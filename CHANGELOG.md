@@ -6,9 +6,9 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Changed
 
-- No unreleased changes yet.
+- README: a short "Used by" section before "Contributing and license" (a team that builds products with AKILI, and the project's inspiration). Copy only.
 
 ## [2.47.0] - 2026-11-27
 
