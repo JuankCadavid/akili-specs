@@ -70,7 +70,7 @@ docs/specs/<spec-path>/tasks.md
   - *Assertion-level red run* — the `Red run` cited must fail on the behavioral assertion, not on setup, an intercept, a timeout, or a synchronous mock.
   - *Real-artifact lock* — presence and visibility claims bind to the shipped file or a rendered measurement, never a fragment authored in the test.
   - *Compile gate* — when the build/type-check is stricter than the test runner, a task assigning into a typed contract includes it in Verification.
-  - *Consumer Sweep* — a changed shared symbol, DOM hook, or event gets one grep per symbol over unit, component, and E2E suites, listed under `Consumers`.
+  - *Consumer Sweep* — a changed shared symbol, DOM hook, or event gets one grep per symbol over unit, component, and E2E suites, listed under `Consumers`; reworded or removed prose gets one grep per removed phrase over the test files.
   - *Rendered-measurement checklist* — only when a gate asserts size, overflow, visibility, position, or containment: baseline, production fonts, real geometry (never class presence), at least two viewports differing on the dimension the gate depends on, effective CSS px with zoom named, and clip containment.
 - Before final approval, every task's four verification fields (`Falsifier`, `Red run`, `Disqualifier`, `Consumers`) are checked present with `n/a`/`none` rather than blank, and every gate asserting size, overflow, visibility, position, or containment is checked against the rendered-measurement checklist above.
 - Any visual design context in the proposal — a Figma link, an agent-generated mockup under `docs/specs/<spec-path>/mockup/`, or a `.stitch/DESIGN.md` reference — is treated as approved input and drives the `Design Impact` guidance across requirements, design, and tasks.

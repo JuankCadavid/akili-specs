@@ -46,7 +46,7 @@ No new lesson. Both root causes with evidence already exist and are recorded as 
 | Target | KZ-004 |
 | Edit | Add source `changes/java-springboot-skill`. Recurrence note: "recurred ×3 in one spec (changes/java-springboot-skill: T4, T5, T7 first attempts failed on pointer sentences whose inputs × outcomes were not enumerated)". The row is `Deferred` while it keeps recurring: re-offer its standardization at this apply pass. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-11-29) — digest row KZ-004 updated (source + recurrence note) and promoted Deferred → Applied: bullet appended to `.claude/templates/reviewer.md` § audit-checklist |
 
 ### P2
 
@@ -56,4 +56,4 @@ No new lesson. Both root causes with evidence already exist and are recorded as 
 | Target | KZ-changes--archify-diagrams-2 |
 | Edit | Add source `changes/java-springboot-skill`. Recurrence note: "recurred after Applied (changes/java-springboot-skill: judgment-day J-1 missed `SKILL_CATALOG`, J-4 missed 5 count consumers; T5 attempt 3 reworded a phrase a test still grepped for, i.e. the consumer search must also key on removed phrases)". The applied standardization did not prevent it, so the apply pass should re-examine where it lives. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-11-29) — digest row KZ-changes--archify-diagrams-2 updated (source + recurrence note); standardization strengthened in `.claude/commands/akili-specify.md` Premise Ledger `consumer` trigger and Step 3.2 Falsifiability item 5 *Consumer Sweep*, mirrored in `docs/commands/akili-specify.md` |
