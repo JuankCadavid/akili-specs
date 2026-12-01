@@ -124,7 +124,7 @@ The CLI never prompts; questions belong to the command. Every argument is valida
 No UI. User-facing surface = chat output of the command:
 
 1. Preflight checklist table (always first; date line before it).
-2. Questions, at most these, each only when needed: profile confirmation (FR-3), which source to estimate (DD-9), ownership `akili | client` (first run per profile), "assumptions skeleton created — fill it and re-run, or estimate with what is declared?".
+2. Questions, at most these, each only when needed: profile confirmation (FR-3 — **wording rule, JC 2026-12-01 at the T3 gate:** without `--profile`, the identity shown comes from `sts get-caller-identity` run with `AWS_PROFILE`/`AWS_DEFAULT_PROFILE` stripped (§7 `aws.cjs`, W-1), so the command never asks the user to confirm "their shell identity"; it names it as the identity the default credential chain resolves without `AWS_PROFILE` and asks for confirmation or a profile name), which source to estimate (DD-9), ownership `akili | client` (first run per profile), "assumptions skeleton created — fill it and re-run, or estimate with what is declared?".
 3. Result summary: counts, totals per scenario with the list-price caveat, not-estimated count, file list, skipped items with fixes.
 
 ## 9. Shared Contracts / Package Extensions

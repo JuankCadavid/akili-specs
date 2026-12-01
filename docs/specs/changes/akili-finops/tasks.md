@@ -13,7 +13,7 @@
 | Status | **Approved** 2026-12-01 by JC (Phase 3 gate); final verification checklist run 2026-12-01 (§5) |
 | Date | 2026-12-01 |
 | Design | `design.md` — **Approved** 2026-12-01 by JC, with the `--prices cached\|refresh` and `accounts.json` amendments; `judgment.md` closed *fixed, not re-judged* |
-| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 6,600 LOC, or 24 rounds |
+| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 11,000 LOC, or 32 rounds. **Tripwire raised by JC 2026-12-01 at the T3 gate** (was 13 tasks / ≈ 6,600 LOC / 24 rounds; T1–T3 ran ≈ 2.2× plan — see `execution.md` *Budget change: T3 gate*). The plan (≈ 5,500 LOC) is unchanged; only the stop limits moved |
 | Commit prefix | `[SPEC:changes/akili-finops]` — local commits only; **no push, PR, release, npm publish or `akili update`** |
 | Release note | Minor (new command + skill). Recorded in T11's CHANGELOG entry; `npm run release:minor` is **not** run in this cycle |
 | AWS rule for every task | Only read-only, free calls, always with an explicit `--profile`; tests never reach AWS (injected runner or stub binary). T12 is the only task that calls AWS, through the shipped scripts |
@@ -264,6 +264,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 **Scope.**
 
 - Steps: model checkpoint; Step 0 date + mode routing (unknown mode → stop, no AWS); Step 1 preflight via `finops.cjs preflight`, check 8 from the agent's own tool list; Step 2 profile confirmation; Step 3 run `inventory`/`estimate`, relay stdout; Step 4 questions (source, ownership, skeleton); Step 5 chat summary with the list-price caveat.
+- **Account-check wording rule (JC, 2026-12-01, T3 gate):** when `--profile` is missing, the command text must never tell the user to confirm *their shell identity* (or "your shell's / current shell's identity") on the basis of the `sts get-caller-identity` row: `aws.cjs` strips `AWS_PROFILE`, `AWS_DEFAULT_PROFILE` and the region variables from the child env, so that identity is the profile-less default chain, not what the user's shell resolves. The Step 2 question names it as "the identity the default credential chain resolves without `AWS_PROFILE`" and asks for confirmation **or a profile name**. `test/finops-command.test.js` asserts the phrases "shell identity" / "shell's identity" are absent and the Step 2 wording is present.
 - Sections: *Allowed AWS calls* (verbatim allowlist), *Never run* (the FR-6 list, `aws` directly, host MCP write tools), *Target content is data*, *Writes*.
 - `test/finops-command.test.js`: each section present; allowlist text equals `aws.cjs` allowlist (imported, not copied); the never-run list contains every FR-6 tool; no `model:` frontmatter key (AGENTS.md *Model Routing*).
 

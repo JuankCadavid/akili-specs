@@ -12,7 +12,7 @@
 | Leader | Claude Code, `opus` (T1 tier) |
 | Implementer / Reviewer | No Step 8E wrappers in this repo → fallback subagents seeded from `.agents/implementer.md` / `.agents/reviewer.md`: Implementer `sonnet` (T2), Reviewer `opus` (T3, ≠ T2) |
 | Personas | `.agents/` copied from the main checkout into this worktree, then `node bin/akili.js doctor --agents --fix --allow-branch` (implementer/leader/reviewer/tester outdated sections FIXED; "No persona drift blocking CI") |
-| Budget (design §13) | 12 tasks · ≈ 5,500 LOC · 24 review rounds; tripwire 13 tasks / ≈ 6,600 LOC / 24 rounds |
+| Budget (design §13) | 12 tasks · ≈ 5,500 LOC · 24 review rounds; tripwire **13 tasks / ≈ 11,000 LOC / 32 rounds** (raised by JC 2026-12-01 at the T3 gate from 13 / ≈ 6,600 / 24 — see *Budget change: T3 gate*) |
 
 ## 2. Task Execution History
 
@@ -192,3 +192,13 @@
 - B: `classify` accepts `describe-stacks`/`list-stack-resources` without `--stack-name`/`--region` (unreachable today); pricing `PriceList` JSON strings are not scrubbed (public prices; the gate still runs); `AKILI_AWS_BIN`/`AKILI_AWS_STUB` bypass the in-target check (user-environment only); `AWS_CLI_AUTO_PROMPT`, `AWS_CONFIG_FILE`, `AWS_SHARED_CREDENTIALS_FILE` kept in the child env (auto-prompt could stall to the 120 s timeout); an `AwsRefused` exits 2 instead of "continues without it" (T7's job); the argv sweep checks `classify` with `classify` (backed by exact-shape tests).
 
 **Running totals**: tasks 3 / 12 · LOC 6,075 (non-spec insertions since `625002e`) / ≈ 5,500 planned (tripwire ≈ 6,600) · review rounds 10 / 24 (T1 2, T2 4, T3 4) → under the tripwire, but the plan is exceeded and T4 (≈ 700 planned; T1–T3 ran ≈ 2.2× plan) will cross ≈ 6,600 → **escalated to JC before T4** (Step 2.4 Budget Tripwire, projected).
+
+## Budget change: T3 gate (JC-approved, 2026-12-01)
+
+- **Trigger:** the projected Budget Tripwire stop raised after T3 (LOC 6,075 against a ≈ 6,600 stop; T4 planned at ≈ 700 LOC; T1–T3 ran ≈ 2.2× plan).
+- **JC decision (2026-12-01, session message):** "Budget: raise the stop limits to about 11,000 lines and 32 review rounds; record this in tasks.md/execution.md (Document Control tripwire + execution log) as a JC-approved budget change."
+- **New stop limits:** 13 tasks · ≈ 11,000 LOC · 32 review rounds (were 13 · ≈ 6,600 · 24). The plan in design §13 (12 tasks · ≈ 5,500 LOC · 24 rounds) is unchanged; only the stop limits moved. Entries above keep the old limit as written at the time.
+- **Same message, recorded decisions:**
+  - **T4 pricing calls gate:** `aws pricing get-products` (us-east-1, `--profile <profile>`, read-only, free) is approved **only after** the Leader lists the exact calls (full command lines, count, one per priced resource type) and JC confirms that list. All non-AWS T4 work (offline code and tests) runs first; no real AWS call before the confirmation.
+  - **T7 account-check wording rule:** without `--profile`, the command text must never tell the user to confirm their shell identity on the basis of the `sts get-caller-identity` check. Recorded in `design.md` §8 item 2 and `tasks.md` T7 *Scope* (with its text-contract assertion). Execute-time spec edit, no approved requirement's meaning changed (FR-3 already says "the identity the default credential chain resolves"); carried as a named conformance check into the T7 Reviewer brief. It closes the T3 ADVISORY "A/B spec tension (FR-3 vs design §7 W-1)".
+  - No push, PR, release or `akili update`. AWS only with `--profile <profile>`, read-only and free.
