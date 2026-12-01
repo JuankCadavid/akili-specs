@@ -11,7 +11,7 @@
 | AI Agent | no — the command is an AKILI command prompt plus deterministic scripts; no model decides actions inside a delivered product |
 | Approval Mode | `gated` |
 | Status | **Approved** 2026-12-01 by JC (Phase 1 gate) |
-| Amendments | 2026-12-01 FR-10 list-price sentence: published $0 tiers applied as published, unpublished free-tier offers never included (JC decision at the Phase 2 gate) |
+| Amendments | 2026-12-01 FR-10 list-price sentence: published $0 tiers applied as published, unpublished free-tier offers never included (JC decision at the Phase 2 gate). 2026-12-01 judgment-day round 1, Fix only (JC): FR-10 fully-loaded formula = fixed ÷ the summed monthly volume of all operations (W-4, approved by JC); FR-1 invocation gains `--prices cached\|refresh` (S-4); FR-12 gains `accounts.json` (W-2); FR-3 Accounts record reads from it |
 | Date | 2026-12-01 |
 | Proposal | `proposal.md` — **Approved** 2026-12-01 by JC with the recommendations on Q1–Q9 (Q7: operation names and volumes come from JC later; start with declared estimates) |
 | Format source | `docs/specs/archive/2026-10-18-changes--akili-security/requirements.md` — this repo has no `docs/specs/general-setup/` (`ls docs/specs/general-setup` → `No such file or directory`, as run 2026-12-01) |
@@ -71,7 +71,7 @@ Today (at `12e7230` unless stated):
 
 ### FR-1: Command and packaged skill
 
-The package SHALL ship `/akili-finops` (`.claude/commands/akili-finops.md`) and a skill `finops` (`.claude/skills/finops/`) carrying the method, references and scripts. The command owns gates, AWS calls and writes; the skill owns method and scripts. Invocation: `/akili-finops <inventory|estimate> [--profile <name>] [--region <code>] [--out <dir>] [--live <stack>[,<stack>…]] [--source <path>]`.
+The package SHALL ship `/akili-finops` (`.claude/commands/akili-finops.md`) and a skill `finops` (`.claude/skills/finops/`) carrying the method, references and scripts. The command owns gates, AWS calls and writes; the skill owns method and scripts. Invocation: `/akili-finops <inventory|estimate> [--profile <name>] [--region <code>] [--out <dir>] [--live <stack>[,<stack>…]] [--source <path>] [--prices cached|refresh]`. `--prices` defaults to `cached` when `prices.json` exists and `refresh` otherwise.
 
 #### Scenario: Install on every host
 
@@ -137,7 +137,7 @@ The command SHALL never use an AWS profile it was not told to use. With `--profi
 #### Scenario: Accounts record
 
 - WHEN a run completes with a profile
-- THEN `docs/finops/README.md` (or `--out`) records an Accounts row: label, profile name, region, ownership (`akili` \| `client`, asked once when not already recorded), modes run
+- THEN `accounts.json` in `docs/finops/` (or `--out`) records an Accounts row, rendered as the Accounts table of `README.md`: label, profile name, region, ownership (`akili` \| `client`, asked once when not already recorded), modes run
 - AND IT MUST NOT record the account number, principal ARN or user name
 
 ### FR-4: AWS call allowlist — read-only, free
@@ -248,7 +248,7 @@ With `--live <stack>[,…]`, `inventory` SHALL list each named stack's resources
 
 ### FR-10: Estimate — deterministic, assumptions visible, fixed vs. variable
 
-`estimate` SHALL compute every number with a shipped script from `inventory`, `prices.json` and `assumptions.json`; the model writes no figure that is not copied from script output. Outputs per source (or per chosen source): monthly **fixed** cost, monthly **variable** cost at the declared monthly volumes, and for each declared operation the **variable cost per operation** and the **fully-loaded cost per operation** (variable + fixed ÷ monthly volume) at each declared volume point. Bedrock tokens are priced **input and output separately**. Every line cites the assumption(s) and price(s) it used. Resources or drivers lacking a price or an assumption are listed as `not estimated` with the missing input named — never counted as zero. Estimates are **list price**: price tiers the Price List publishes are applied as published, a $0 tier included; free-tier offers the Price List does not publish, discounts, Savings Plans, credits and taxes are never included — stated in the output header with the price date (JC decision, 2026-12-01).
+`estimate` SHALL compute every number with a shipped script from `inventory`, `prices.json` and `assumptions.json`; the model writes no figure that is not copied from script output. Outputs per source (or per chosen source): monthly **fixed** cost, monthly **variable** cost at the declared monthly volumes, and for each declared operation the **variable cost per operation** and the **fully-loaded cost per operation** (variable per operation + monthly fixed cost ÷ the summed monthly volume of all declared operations in that scenario; `n/a` when that sum is zero) at each declared volume point. Bedrock tokens are priced **input and output separately**. Every line cites the assumption(s) and price(s) it used. Resources or drivers lacking a price or an assumption are listed as `not estimated` with the missing input named — never counted as zero. Estimates are **list price**: price tiers the Price List publishes are applied as published, a $0 tier included; free-tier offers the Price List does not publish, discounts, Savings Plans, credits and taxes are never included — stated in the output header with the price date (JC decision, 2026-12-01).
 
 #### Scenario: Fixed cost independent of volume
 
@@ -290,7 +290,7 @@ Every file the command writes SHALL pass a redaction check **before** it is writ
 
 ### FR-12: Output files and location
 
-Outputs SHALL go to `docs/finops/` in the target, or to `--out <dir>`. Files: `README.md` (summary, date, Accounts table, sources, skipped items, next steps), `inventory.md` + `inventory.json`, `prices.json`, `assumptions.json` (created as a template with every needed field and `source: declared` placeholders when absent; never overwritten without confirmation), `cost-model.md` (formulas per cost class and per operation, in words), `estimates/<YYYY-MM-DD>.md` + `.json`, `tagging-plan.md`. Tables/JSON use FOCUS column names where a FOCUS column fits (e.g. `ServiceName`, `ResourceType`, `RegionId`, `SkuId`, `PricingUnit`, `PricingQuantity`, `ListUnitPrice`, `ListCost`, `ChargeCategory`, `Tags`); estimate rows fill list-price columns only and never `BilledCost` or `EffectiveCost`. Re-runs overwrite generated files, add a new dated estimate, and keep `assumptions.json` and prior estimates.
+Outputs SHALL go to `docs/finops/` in the target, or to `--out <dir>`. Files: `README.md` (summary, date, Accounts table, sources, skipped items, next steps), `accounts.json` (the Accounts rows, merged by profile, never overwritten wholesale), `inventory.md` + `inventory.json`, `prices.json`, `assumptions.json` (created as a template with every needed field and `source: declared` placeholders when absent; never overwritten without confirmation), `cost-model.md` (formulas per cost class and per operation, in words), `estimates/<YYYY-MM-DD>.md` + `.json`, `tagging-plan.md`. Tables/JSON use FOCUS column names where a FOCUS column fits (e.g. `ServiceName`, `ResourceType`, `RegionId`, `SkuId`, `PricingUnit`, `PricingQuantity`, `ListUnitPrice`, `ListCost`, `ChargeCategory`, `Tags`); estimate rows fill list-price columns only and never `BilledCost` or `EffectiveCost`. Re-runs overwrite generated files, add a new dated estimate, and keep `assumptions.json`, `accounts.json` rows and prior estimates; `prices.json` is replaced only when prices are refreshed.
 
 #### Scenario: Out-of-repo output (pilot)
 

@@ -7,7 +7,7 @@
 | Judges | A and B, model `sonnet` (author ≠ auditor: design authored on `opus`) |
 | Skills passed | `judgment-day` contract; repo `AGENTS.md`; Premise Ledger rules (`/akili-specify` Step 2.2) |
 | AWS during review | Read-only, free calls only, client profile passed explicitly; no identifiers in this record |
-| Status | **Round 1 ledger frozen — awaiting JC decision before any fix** |
+| Status | **Closed — fixed, not re-judged** (JC chose *Fix only*, 2026-12-01) |
 
 ## Severe (fix candidates)
 
@@ -60,4 +60,33 @@ Confirmed by both: P-1…P-11, P-14, P-19. P-13 contradicted (S-1). P-15 confirm
 
 Severe: 6 (4 both-judge, 2 single-judge confirmed by architect re-run) · Both-judge warnings: 9 · Single-judge: 13 · Contradictions between judges: 0.
 
-**Terminal state:** pending — no fix applied; `JUDGMENT:` line written after the round closes.
+## Resolution (JC, 2026-12-01)
+
+Decision: **Fix only** — apply S-1…S-6, W-1…W-9 and five single-judge items (A-11, A-17, A-19, B-5, B-12); no re-judgment. JC approved the W-4 amendment of FR-10.
+
+| ID | Where fixed |
+|---|---|
+| S-1 | design §4 file delta, §9, P-13 full site list (pattern sweep re-run), T9 |
+| S-2 | DD-20, §7 `aws.cjs` local probes |
+| S-3 | DD-16 resolver (`AKILI_AWS_BIN` seam, `.exe` only, neutral cwd), P-18 restated |
+| S-4 | DD-21 `--prices cached\|refresh`, §5 `prices.json`, FR-1 amended |
+| S-5 | DD-15 reversed, P-22, T10 |
+| S-6 | DD-7 dedupe, P-20 (verified), P-21 (per-type table, T4) |
+| W-1 | §7 `aws.cjs` profile rule + child env |
+| W-2 | DD-17, §5 `accounts.json`, FR-3/FR-12 amended |
+| W-3 | DD-7 aggregation, sorted tiers, average-rate attribution |
+| W-4 | FR-10 amended (JC), DD-10, proposal §5 note |
+| W-5 | DD-19 three shapes, per-env counts, `assumptions.environment` |
+| W-6 | DD-8 scopes + naming families, P-16 settled at source |
+| W-7 | §7 `discover.cjs`, DD-27 |
+| W-8 | §13 re-baselined: 12 tasks, ≈ 5,500 LOC, 24 rounds |
+| W-9 | DD-26, §5 decimal strings |
+| A-11 | §7 CDK app detector |
+| A-17 | DD-23, §7 `write.cjs` |
+| A-19 | DD-25 |
+| B-5 | DD-22, P-23 |
+| B-12 | DD-24, §6, §7 error codes |
+
+Not applied (info, unchanged): A-12, A-13 (only `maxBuffer` is named in §7), A-21, A-22, A-23, B-17, B-18. A-15 is covered by S-3. P-17 was settled at source by the architect during the fix (pilot greps).
+
+**Terminal state:** `fixed, not re-judged` — S-1, S-2, S-3, S-4, S-5, S-6, W-1, W-2, W-3, W-4, W-5, W-6, W-7, W-8, W-9, A-11, A-17, A-19, B-5, B-12. No `JUDGMENT: APPROVED` line is recorded (AKILI *Fix only* rule).
