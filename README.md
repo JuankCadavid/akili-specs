@@ -164,6 +164,12 @@ Every option and example: [docs/cli.md](docs/cli.md).
 
 If AKILI helps you, please **[star the repo](https://github.com/JuankCadavid/akili-specs)** ⭐ — it helps others find it.
 
+## Used by
+
+The IBD team at the Alliance of Bioversity International and CIAT — 15–20 people in different roles — builds products with AKILI after training in the methodology.
+
+AKILI-SPECS was inspired by Kiro, which the author first saw at AWS Summit Bogotá.
+
 ## Contributing and license
 
 Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md); releases follow [docs/release-checklist.md](docs/release-checklist.md).

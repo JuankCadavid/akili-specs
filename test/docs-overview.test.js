@@ -318,7 +318,7 @@ test("(d) every '<N> commands|skills' claim equals the derived total", () => {
 test("(e) README heading structure matches FR-1", () => {
   const H2 = [
     "What is AKILI?", "How it works", "Install", "Your first spec",
-    "Commands at a glance", "Learn more", "Contributing and license",
+    "Commands at a glance", "Learn more", "Used by", "Contributing and license",
   ];
   const H3 = [
     ["Install", "What you need"], ["Install", "Install"], ["Install", "Check it worked"],
