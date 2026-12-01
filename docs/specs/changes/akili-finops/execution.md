@@ -71,3 +71,14 @@
 2. **T1 Done vs `npm test` (Leader).** T1 Done expects only the `SKILL_FILE_EXPECTED` red until T9; at HEAD 77 further tests fail because `.claude/skills/finops/` exists without `SKILL.md` until T6 (akili-panel FR-1..4 suites, per-host doctor tests, `list` summary counts, cursor/grokbot/nestjs-official-skills suites, docs catalog checks (a)/(c)/(d)). T5's PR-1 boundary ("green except the expected T9-owned reds … listed by name") inherits the same gap.
 
 **Running totals (Budget Tripwire check)**: tasks 1 / 12 · LOC 1,094 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 1 / 24 → under budget.
+
+## Pivot Record: T1
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-01 |
+| Trigger | T1 Reviewer Pivot evidence (DD-26 vs FR-11) + Leader finding (T1 Done vs `npm test`), raised at the T1 gate |
+| Decision (JC, verbatim) | "JC approves: amend DD-26 so a comma counts as a separator only with a digit on both sides, add tests for that case and for a JSON field, re-test and re-review T1. Option (a): add a minimal finops/SKILL.md stub in T2 so the expected failures match the T9 list. Then continue execution; pause at the next gate that needs JC and at the PR-1 boundary (after T5). AWS only --profile <profile>, read-only and free. No push/PR/release/akili update." |
+| Amended | `design.md` DD-26 + Document Control *Corrections*; `tasks.md` T1 (status `[~]`, amendment bullet), T2 (stub `SKILL.md` bullet). `requirements.md` FR-11 unchanged — its class list names no comma rule (backward sweep: no reference to the removed clause outside design.md DD-26) |
+| Leader reading of the comma rule | JC's rule — "a comma counts as a separator only with a digit on both sides" — read literally would still treat the comma in a compact JSON array `[<12 digits>,<12 digits>]` (digits on both sides) as a separator and leak both numbers, which is the JSON case JC asked to test. A digit-grouped number holds at most 3 digits per group, so a 12-digit run is never one group of a grouped number. The amendment therefore states the consequence: **a comma never shields a 12-digit run**. This satisfies the rule's intent (a comma only separates digit groups) and fails closed. Reported to JC at the next stop |
+| Gate mode from here | Owner brief: continue; pause at the next gate that needs JC (HALT, Pivot, budget tripwire, FATAL_FAIL, an unearned skip, a waiver) and at the PR-1 boundary after T5. Routine per-task gates T1 (re-run) → T5 are logged `auto-approved (owner brief 2026-12-01)` |

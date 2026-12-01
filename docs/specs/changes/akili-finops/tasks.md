@@ -53,7 +53,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[x]` |
+| Status | `[~]` — re-opened 2026-12-01 at the T1 gate (DD-26 comma amendment, Pivot Record T1) |
 | Size | L (~250 LOC scripts · ~550 LOC tests) |
 | Depends on | none |
 | Requirements | FR-11 (both scenarios: `THEN … replaces it with <redacted:account>`, `AND … gate still runs … and passes`; `THEN the write is refused with redaction: arn, account-id in <file> and nothing is written`); FR-12 (`Out-of-repo output`: `THEN nothing is written inside the target`; `Existing assumptions`: `THEN … never overwrites it`; body: `accounts.json` merged and never overwritten wholesale); FR-3 `Accounts record` (`AND IT MUST NOT record the account number, principal ARN or user name`); NFR-2 |
@@ -66,6 +66,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 - `lib/redact.cjs`: DD-26 classes (`account-id`, `arn`, `access-key`, `secret-key`, `session-token`, `physical-id`, `email`); `scan(text) → classes[]` (sorted, unique); `scrub(value)` → `<redacted:<class>>`.
 - `lib/write.cjs`: `--out` realpath once; refuses escape; `lstat` every component below the root and refuses symlinks; `wx` temp file + `rename`; `redact.scan` on final bytes, refusal names file + classes only; never overwrites `assumptions.json`; `mergeAccounts(existing, row, {ownershipFlag})`.
 - Backend route: `stack other; implement lead existing design support none — project conventions; test-first lead tdd support none — project conventions`.
+- **Amendment (JC, 2026-12-01, T1 gate):** DD-26 as amended — a comma never shields a 12-digit run; tests add `<12 digits>,` (trailing comma), a JSON field `{"AccountId": <12 digits>, …}` and a compact JSON array `[<12 digits>,<12 digits>]`, each for both `scan` and `scrub`; a write of such JSON is refused.
 - Tests: `test/finops-money.test.js`, `test/finops-redact.test.js`, `test/finops-write.test.js` (synthetic fixtures only, NFR-5; account-like numbers built at runtime from digit arrays so no 12-digit literal sits in the repo).
 
 **Verification.**
@@ -95,6 +96,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 **Scope.**
 
+- **Amendment (JC, 2026-12-01, T1 gate, option a):** first, a minimal `.claude/skills/finops/SKILL.md` stub (frontmatter `name: finops`, `description`, `license: MIT`, `metadata.author`, `metadata.binding: core`; body one line saying T6 replaces it) so a skill folder without `SKILL.md` stops breaking the installer/doctor/catalog suites; `npm test` reds after it are the T9-owned list (catalogs, counts, `SKILL_FILE_EXPECTED`, doctor baseline), listed by name. T6 replaces the stub with the full `SKILL.md`.
 - `lib/discover.cjs`: sorted `lstat` walk, `/` paths, skip list, > 5 MB → `not read (too large: > 5 MB)`, BOM strip, CRLF → LF, content classification, CDK app detector + staleness by mtime (no git).
 - `lib/yaml.cjs`: DD-4 subset; block scalars never tag-parsed; unsupported feature → `{notRead}`; null-prototype maps; depth cap 64.
 - `lib/cfn.cjs`, `lib/terraform.cjs`: resources, SAM derived rows, DD-19 parameter shapes (CFN CLI, flat/`Parameters`, env-keyed), counts only.
