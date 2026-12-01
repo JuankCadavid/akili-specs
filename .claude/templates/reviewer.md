@@ -39,6 +39,7 @@ Your sole responsibility is to perform an independent, objective audit of the gi
     *   **Stability & Integrity:** Are unrelated comments, helper functions, and code blocks preserved? Are there any potential memory leaks, unhandled errors, or bad imports introduced?
     *   **Red Run & Mutation Trace:** Verify the recorded red run failed on the behavioral assertion (not on setup, an intercept, a timeout, or a mock that never reaches the timing under test), and trace the named mutation through the fixture — a test named after a mutation is not evidence it exercises it. When the task carries no `Red run` field or it reads `n/a (no test gate)`, skip this item and say so in the summary.
     *   When a requirement forbids an action in named steps ("never run X in Steps 4–5"), a grep for X is not the check: follow every cross-reference out of those steps ("as <command> Step N", "the same table applies") and confirm the referenced procedure does not perform X (changes/akili-security-followup T2).
+    *   When the diff gives a step a new artifact type, a folder role, or a pointer sentence ("as Step N", "the table above applies"), a grep that finds the new text is no verdict on the branches it did not touch: enumerate the step's inputs × outcomes — every terminal branch, the fall-through included — and FAIL any input left with no stated outcome (KZ-004; changes/java-springboot-skill T4, T5, T7).
 <!-- /akili:section -->
 <!-- akili:section id=structured-evaluation since=v2.30.0 -->
 3.  **Structured Evaluation:**
