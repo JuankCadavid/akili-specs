@@ -310,3 +310,14 @@ test("writeAccounts: a row smuggling an account number in a kept field is stoppe
   assert.equal(err.message, "redaction: account-id in accounts.json");
   assert.equal(fs.existsSync(path.join(root, "accounts.json")), false);
 });
+
+test("writeFile: JSON with an unquoted AccountId followed by a comma is refused and nothing is written (DD-26)", (t) => {
+  const root = path.join(tmp(t), "out");
+  const err = thrown(() => write.writeFile(root, "inventory.json", `{"AccountId": ${ACCT}, "Name": "x"}\n`));
+  assert.ok(err instanceof write.WriteRefused);
+  assert.equal(err.code, "REDACTION");
+  assert.equal(err.message, "redaction: account-id in inventory.json");
+  assert.ok(!err.message.includes(ACCT));
+  assert.equal(fs.existsSync(path.join(root, "inventory.json")), false);
+  assert.equal(fs.existsSync(root), false);
+});

@@ -41,7 +41,6 @@ test("account-id false positives stay clean (DD-26 boundaries)", () => {
   assert.deepEqual(redact.scan(`total ${THIRTEEN}.00`), []);
   assert.deepEqual(redact.scan(`x_${ACCT}`), []);
   assert.deepEqual(redact.scan(`${ACCT}_x`), []);
-  assert.deepEqual(redact.scan(`1,${ACCT}`), []);
   assert.deepEqual(redact.scan("12345678901"), []); // 11 digits
 });
 
@@ -190,4 +189,29 @@ test("CLASSES lists the seven DD-26 classes", () => {
     "secret-key",
     "session-token",
   ]);
+});
+
+// DD-26 (amended 2026-12-01): a comma never shields a 12-digit run; scan and scrub share one pattern.
+const COMMA_FIXTURES = {
+  "trailing comma": `${ACCT},`,
+  "leading comma": `1,${ACCT}`,
+  "JSON field": `{"AccountId": ${ACCT}, "Name": "x"}`,
+  "compact JSON array": `[${ACCT},${ACCT2}]`,
+  "comma-space list": `${ACCT}, ${ACCT2}`,
+};
+
+for (const [name, text] of Object.entries(COMMA_FIXTURES)) {
+  test(`account-id: comma never shields a run (${name}): scan flags it`, () => {
+    assert.deepEqual(redact.scan(text), ["account-id"]);
+  });
+  test(`account-id: comma never shields a run (${name}): scrub removes every run, scan(scrub(x)) is clean`, () => {
+    const out = redact.scrub(text);
+    assert.ok(out.includes("<redacted:account>"));
+    assert.ok(!out.includes(ACCT) && !out.includes(ACCT2));
+    assert.deepEqual(redact.scan(out), []);
+  });
+}
+
+test("account-id: scrub of a compact JSON array keeps the JSON shape", () => {
+  assert.equal(redact.scrub(`[${ACCT},${ACCT2}]`), "[<redacted:account>,<redacted:account>]");
 });

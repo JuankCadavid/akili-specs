@@ -53,7 +53,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[~]` — re-opened 2026-12-01 at the T1 gate (DD-26 comma amendment, Pivot Record T1) |
+| Status | `[x]` — re-opened 2026-12-01 at the T1 gate (DD-26 comma amendment, Pivot Record T1); re-run PASS |
 | Size | L (~250 LOC scripts · ~550 LOC tests) |
 | Depends on | none |
 | Requirements | FR-11 (both scenarios: `THEN … replaces it with <redacted:account>`, `AND … gate still runs … and passes`; `THEN the write is refused with redaction: arn, account-id in <file> and nothing is written`); FR-12 (`Out-of-repo output`: `THEN nothing is written inside the target`; `Existing assumptions`: `THEN … never overwrites it`; body: `accounts.json` merged and never overwritten wholesale); FR-3 `Accounts record` (`AND IT MUST NOT record the account number, principal ARN or user name`); NFR-2 |

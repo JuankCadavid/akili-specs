@@ -82,3 +82,27 @@
 | Amended | `design.md` DD-26 + Document Control *Corrections*; `tasks.md` T1 (status `[~]`, amendment bullet), T2 (stub `SKILL.md` bullet). `requirements.md` FR-11 unchanged — its class list names no comma rule (backward sweep: no reference to the removed clause outside design.md DD-26) |
 | Leader reading of the comma rule | JC's rule — "a comma counts as a separator only with a digit on both sides" — read literally would still treat the comma in a compact JSON array `[<12 digits>,<12 digits>]` (digits on both sides) as a separator and leak both numbers, which is the JSON case JC asked to test. A digit-grouped number holds at most 3 digits per group, so a 12-digit run is never one group of a grouped number. The amendment therefore states the consequence: **a comma never shields a 12-digit run**. This satisfies the rule's intent (a comma only separates digit groups) and fails closed. Reported to JC at the next stop |
 | Gate mode from here | Owner brief: continue; pause at the next gate that needs JC (HALT, Pivot, budget tripwire, FATAL_FAIL, an unearned skip, a waiver) and at the PR-1 boundary after T5. Routine per-task gates T1 (re-run) → T5 are logged `auto-approved (owner brief 2026-12-01)` |
+
+### T1 — post-Pivot re-run (DD-26 comma amendment) — **PASS**
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-01 |
+| Final status | PASS |
+| Attempts | 1 post-Pivot run (no FAIL consumed; the Pivot is not an attempt) |
+| Skills / effort | `tdd` · `high` |
+| Requirements covered | FR-11 (both scenarios) under DD-26 as amended; named conformance check: `design.md#DD-26` as amended 2026-12-01 |
+
+- Files changed: `.claude/skills/finops/scripts/lib/redact.cjs` (account-id lookarounds `[\d,_]` → `[\d_]` + comment), `test/finops-redact.test.js` (5 comma fixtures × scan/scrub + array-shape test; old assertion `scan("1,<12d>") → []` removed — it encoded the superseded rule and is now the positive "leading comma" fixture), `test/finops-write.test.js` (refusal of `{"AccountId": <12d>, …}`). +38 / −3.
+- First red: `not ok 17 - account-id: comma never shields a run (trailing comma): scan flags it … + [] - [ 'account-id' ]`.
+- Implementer verification: three files 60/60 pass; `npm test` 2363 / 2283 pass / 80 fail (the 80 owned by the SKILL.md-less folder, fixed by T2's stub, + install-cursor).
+- Falsifiers (executed, reverted): re-add `,` to the exclusion → 11 red; `scrub` on the old pattern → 6 red; T1 falsifier (3) both halves still red.
+- Evidence re-run (Leader-inline): **VERIFIED** — 60/60; `npm test` 2363 / 2283 / 80; 12-digit literal grep 0.
+- Reviewer (`opus`, override (e) rework after a Pivot): **PASS** — "The change does what the amended account-id rule … DD-26, the T1 amendment bullet in `tasks.md` … and FR-11 ask for. … Issues: none."
+- Not Done / Assumptions (Implementer, verbatim gist, no owed item): "Under falsifier 1, the comma-space `scan` test stays green. In `<A>, <B>` the second run is preceded by a space, so `scan` flagged it even under the old rule. Only the `scrub`-side test goes red for that fixture."
+- ADVISORY: the write-refusal test covers only the JSON-field shape (compact array covered at `scan` level; same `scan` in the writer).
+- runtime events: none
+- spawns: Implementer 9 calls, 84,514 tokens, ended complete; Reviewer 4 calls, 77,620 tokens, ended complete.
+- Gate: auto-approved (owner brief 2026-12-01).
+
+**Running totals**: tasks 1 / 12 · LOC ≈ 1,129 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 2 / 24 → under budget.

@@ -59,8 +59,8 @@ const DEFS = [
   {
     cls: "account-id",
     placeholder: "account",
-    // 12 digits; not adjacent to a digit, "," or "_"; not followed by "." + digit; not preceded by digit + ".".
-    scan: /(?<![\d,_])(?<!\d\.)\d{12}(?![\d,_])(?!\.\d)/g,
+    // 12 digits; not adjacent to a digit or "_" (a comma never shields a run, DD-26); not followed by "." + digit; not preceded by digit + ".".
+    scan: /(?<![\d_])(?<!\d\.)\d{12}(?![\d_])(?!\.\d)/g,
   },
 ];
 
