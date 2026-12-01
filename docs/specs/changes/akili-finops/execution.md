@@ -106,3 +106,36 @@
 - Gate: auto-approved (owner brief 2026-12-01).
 
 **Running totals**: tasks 1 / 12 · LOC ≈ 1,129 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 2 / 24 → under budget.
+
+### T2 — `discover`, `yaml`, `cfn`, `terraform`, `rules` + fixtures + `SKILL.md` stub — **PASS** (attempt 2)
+
+**Attempt 1 — FAIL (parallel lens reviewers, effort xhigh)**
+
+- Files (new, untracked): `.claude/skills/finops/SKILL.md` (13, stub per Pivot option a), `lib/yaml.cjs` (501), `discover.cjs` (267), `cfn.cjs` (196), `rules.cjs` (168), `terraform.cjs` (55); `test/finops-inventory.test.js` (1,013); 13 fixtures under `test/fixtures/finops/` (368). Total ≈ 2,683 lines.
+- Red run (observed): two-sources test vs stubs `+ []  - [ ['cdk/cdk.out/PilotStack.template.json', 'cdk-synth', ...`.
+- Implementer verification: 45/45; `npm test` 2410 / 2363 / 47 fail — all 47 T9-owned (akili-panel-catalog FR-5 ×2; akili-panel-cli-coverage FR-3 ×2, FR-4 doctor ×6, plugin lands; docs-overview (a)(c)(d); install-akili-panel FR-1 ×9, FR-2 ×5, FR-13, FR-3/FR-4 ×15; install-cursor/install-grokbot "Codex and Cursor share one skills root", "Codex doctor unchanged"). The stub cut the non-T9 reds from 77 to 0.
+- Falsifiers: (1) `17 !== 18`; (2) `'not-read' !== 'read'`; (3) red, `>`→`>=` red too; (4) `+ EndpointSubnetIds: 'subnet-aaaa1111,subnet-bbbb2222' - EndpointSubnetIds: 2` + sweep red; (5) **substituted** (reader returns tree-or-reason, "emit before error" not injectable) → anchor/alias throws neutralised → `'read' !== 'not-read'` (Reviewer A accepted the substitution); (6) decode test + sweep red; (7) `+ undefined - { dev: { EndpointSubnetIds: 2 ...`.
+- Evidence re-run (Leader-inline): VERIFIED — 45/45; `npm test` 2410 / 2363 / 47; 12-digit literal grep 0.
+- Reviewer A (`opus`, RELIABILITY + RESILIENCE lens): **FAIL**, 2 issues — (A1) short-form tags nest without counting depth (DD-27 "nesting depth > 64 → `not read (nesting too deep)`"; `MemorySize: ` + 80 × `!Base64 ` + `128` → `status: read` with the value truncated to `null`); (A2) one unreadable file/dir (`chmod 000`) aborts the whole inventory with `EACCES` (FR-7 "Any other or unreadable file is reported `not read: <path> (<reason>)`").
+- Reviewer B (`opus`, RISK lens): **FAIL**, 4 issues — (B1) resource `Type` used as a key into ordinary `{}` (`Type: constructor` pollutes `counts.byType`; `SELECTORS.cfn[type]` → `TypeError` aborts every source) — DD-27, FR-7; (B2) unscrubbed `reason` from tag text (`!arn:aws:iam::<12d>:root` → `scan` `['account-id','arn']`) — FR-11; (B3) raw `appDir` in `fix` strings — FR-11; (B4) = A1.
+- Leader adjudication: all six in scope of T2 (DD-27, FR-7, FR-11); one rework attempt consumed. Reports relayed verbatim to attempt 2.
+- ADVISORY (recorded, not tasks): `yaml.flowValue` O(n²) on continuation lines (70 KB 0.43 s, 280 KB 7.5 s, ≈ 40 min extrapolated at 5 MB — DoS risk inside the 5 MB cap; raised to JC at the PR-1 boundary); merge key `<<: {…}` parses as a plain key; JSON duplicate logical IDs keep the last value; lone `...` reported as `multi-document stream`; long-form-only YAML not matching `SNIFF` skipped silently; logical IDs not shape-checked (render must escape); parameter names unscrubbed and `collectRefs` runs on scrubbed properties; hard links inside the target are read.
+- runtime events: none
+- spawns: Implementer 40 calls, 247,485 tokens, ended complete; Reviewer A 10 calls, 118,335 tokens, ended fail; Reviewer B 12 calls, 126,474 tokens, ended fail.
+- effort ceiling: held xhigh (attempt 1 started at xhigh, the T2 ceiling; attempt 2 is a fresh `sonnet` spawn at xhigh with the full Attempt History; Reviewer stays `opus`).
+
+**Attempt 2 — PASS**
+
+- Files changed: `lib/discover.cjs` (+24: guarded `readdirSync`/`lstatSync`/`readFileSync`, `unreadable (<CODE>)` reasons and a scrubbed directory note, `Map`-based `tally` with a null-prototype result, scrubbed `reason` in `notRead()`, scrubbed directory in both `fix` strings), `lib/rules.cjs` (+1: `hasOwnProperty` + string guard in `lookup`), `lib/yaml.cjs` (+2: tags count as one nesting level, `tooDeep` in `parseValue` and `flowNode`), `test/finops-inventory.test.js` (+91, 5 regression tests). T2 total at HEAD: 2699 lines (scripts, stub, test, fixtures).
+- Reds (Implementer, quoted): B1 `Cannot convert undefined or null to object`; B2 `['account-id','arn']`; B3 `run \`npx cdk synth\` in acct<12 digits> …`; A1 `+ actual - expected` on the tag-depth test; A2 `EACCES: permission denied, scandir '…/locked'`.
+- Falsifiers re-run: #6 BOM/CRLF → `not ok 11 - discover.decode strips one UTF-8 BOM …`; #4 comma split `;` → `+ EndpointSubnetIds: 1 - EndpointSubnetIds: 2`; #1 not re-run in its original form by the Implementer (the brief did not copy the falsifier text — Leader brief gap) — **executed by the Leader inline**: removed `JobsQueue` from `two-sources/infra/cfn/app.template.yaml` → `not ok 13 - two sources: … expected: 18 actual: 17`, restored, 0 fail.
+- Evidence re-run (Leader-inline): **VERIFIED** — inventory 50/50; `npm test` 2415 / 2368 / 47 fail, every failing name a T9-owned catalog/count/doctor test (akili-panel-catalog FR-5, akili-panel-cli-coverage / install-akili-panel FR-1…FR-4, FR-13, FR-15 doctor count, docs-overview (a)(c)(d), install-cursor/install-grokbot shared-root + Codex doctor); 12-digit literal grep 0.
+- Reviewer A (`opus`, resumed, RELIABILITY + RESILIENCE): **PASS** — "Both issues from attempt 1 are fixed, and nothing that previously worked has broken." Boundary table: no tree deeper than 64 is ever read; tag-before-collection cases stop one level early (safe direction).
+- Reviewer B (`opus`, resumed, RISK): **PASS** — "All four issues from my first review are fixed and confirmed by re-running my probes against the current tree."
+- ADVISORY (recorded, not tasks): tag-before-collection off-by-one (refuses a 64-deep tree); the 65-tag test boundary is loose (64 tags already fail — pin 63 read / 64 refused); multi-source note counts unread files (matches FR-7); `yaml.flowValue` O(n²) still open (raise at PR-1 boundary); `collectRefs` on scrubbed properties loses a dependency on a parameter name holding 12 digits; logical IDs not shape-checked (T5 render must escape); merge keys, JSON duplicate IDs, lone `...` carried over.
+- runtime events: none
+- spawns: Implementer 21 calls, 109,311 tokens, ended complete; Reviewer A (resumed) 2 calls, 124,526 tokens, ended complete; Reviewer B (resumed) 2 calls, 132,855 tokens, ended complete.
+- Gate: auto-approved (owner brief 2026-12-01).
+
+**Running totals**: tasks 2 / 12 · LOC ≈ 3828 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 6 / 24 (T1 1 + T1 re-run 1 + T2 2 × 2 lens verdicts) → under budget; LOC is running ≈ 2× the plan for T1–T2 (KZ-bugfix--init-ctrlc-abort-2 pattern), tripwire likely at T4.
+- Decision (Leader, at commit): `git diff --check` flagged every line of the deliberate CRLF + BOM fixtures in `test/fixtures/finops/bom-crlf/` as trailing whitespace. Following the repo's `impeccable.cmd` precedent, `.gitattributes` gains `test/fixtures/finops/bom-crlf/** -text -whitespace` (with a comment) in the T2 commit; `git diff --cached --check` then clean, inventory 0 fail. T5's `.gitattributes` consumer line covers the golden entries separately.

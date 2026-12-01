@@ -1,0 +1,13 @@
+﻿{
+  "Resources": {
+    "JobsQueue": {
+      "Type": "AWS::SQS::Queue"
+    },
+    "Fn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "MemorySize": 256
+      }
+    }
+  }
+}

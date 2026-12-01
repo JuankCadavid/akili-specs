@@ -1,0 +1,12 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  JobsQueue:
+    Type: AWS::SQS::Queue
+  Database:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+Defaults: &defaults
+  Timeout: 30
+Extra:
+  <<: *defaults

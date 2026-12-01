@@ -59,3 +59,10 @@ assets/akili-flow-animated.svg -text
 # would read as trailing whitespace to `git diff --check`. Exempt only that
 # file from whitespace checks; the bytes stay hash-locked in UPSTREAM.md.
 .claude/skills/impeccable/scripts/impeccable.cmd -text -whitespace
+
+# changes/akili-finops T2, FR-7 / design §7 discover (BOM strip, CRLF → LF).
+#
+# The bom-crlf fixtures are CRLF + UTF-8 BOM by design, so every line would
+# read as trailing whitespace to `git diff --check`. Exempt only that folder;
+# `test/fixtures/** -text` above already keeps the bytes intact.
+test/fixtures/finops/bom-crlf/** -text -whitespace

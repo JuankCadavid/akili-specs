@@ -1,0 +1,4 @@
+{
+  "dev": { "EndpointSubnetIds": "subnet-aaaa1111,subnet-bbbb2222", "VpcId": "vpc-0000ffff" },
+  "prod": { "EndpointSubnetIds": ["subnet-cccc3333", "subnet-dddd4444", "subnet-eeee5555"], "VpcId": "vpc-1111eeee" }
+}
