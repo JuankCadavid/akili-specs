@@ -122,7 +122,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[x]` |
+| Status | `[ ]` |
 | Size | L (~350 LOC scripts · ~650 LOC tests) |
 | Depends on | T2 |
 | Requirements | FR-2 (`Missing AWS CLI` THEN + `AND the run continues` + `BUT it must NOT install, download or configure anything`; `Price List denied` THEN + `AND estimate continues …`; `Everything present` THEN + `AND IT MUST print today's UTC date before the first AWS call`); FR-3 (`Shell default differs` — script side `BUT it must NOT call pricing or cloudformation on the unconfirmed identity`; body: Price List always `us-east-1`); FR-4 (`Write attempt` THEN + `BUT it must NOT run it` — script side; `Paid call in a future mode` `AND IT MUST hold in Phase 1 … with zero such calls`); FR-5 (`Live read denied` THEN + `AND the IaC inventory is still written`; body: expired credential stops AWS work, inventory completes); FR-6 (target code never executed: S-3 planted `aws.exe`); FR-8 (`Pilot shape` — synthetic equivalent THEN + `AND IT MUST report resources present only live … as cost-relevant`; `Stack name not found` THEN; body: no CloudFormation call without `--live`); FR-11 (stdout and error text, DD-24); NFR-3, NFR-4 |

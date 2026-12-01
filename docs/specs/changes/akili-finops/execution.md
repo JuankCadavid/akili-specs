@@ -139,3 +139,4 @@
 
 **Running totals**: tasks 2 / 12 · LOC ≈ 3828 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 6 / 24 (T1 1 + T1 re-run 1 + T2 2 × 2 lens verdicts) → under budget; LOC is running ≈ 2× the plan for T1–T2 (KZ-bugfix--init-ctrlc-abort-2 pattern), tripwire likely at T4.
 - Decision (Leader, at commit): `git diff --check` flagged every line of the deliberate CRLF + BOM fixtures in `test/fixtures/finops/bom-crlf/` as trailing whitespace. Following the repo's `impeccable.cmd` precedent, `.gitattributes` gains `test/fixtures/finops/bom-crlf/** -text -whitespace` (with a comment) in the T2 commit; `git diff --cached --check` then clean, inventory 0 fail. T5's `.gitattributes` consumer line covers the golden entries separately.
+- Correction (Leader, 2026-12-01): the T2 finalize script ran twice (the first commit attempt stopped on `git diff --check`), so the second run flipped T3 to `[x]` in commit `f311716`. T3 had not started; reverted to `[ ]` in the next commit.
