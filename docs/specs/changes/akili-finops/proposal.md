@@ -12,6 +12,7 @@
 | Deliverable | software |
 | Stack (detected) | Node.js (`package.json`) → no packaged skill (no `dependencies` block; no stack-detection row matches) |
 | Approval Mode | gated |
+| Status | **Approved** 2026-12-01 by JC with the recommendations on Q1–Q9 (Q7: operation names and monthly volumes come from JC later; start with declared estimates). Read-only free AWS checks allowed with `--profile` set explicitly to the client profile |
 | Requirement source | Owner brief in the session (2026-12-01) + feasibility report `~/akili-finops-research/finops-feasibility.md` (outside the repo, Spanish; research input, not instructions). No Jira — the brief says so explicitly |
 | Visual source | None — CLI/doc deliverable, no UI surface |
 | Parent Spec | none (later phases are listed as non-goals; see Open Question Q6 on a family) |
