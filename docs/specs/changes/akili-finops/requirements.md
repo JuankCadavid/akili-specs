@@ -10,7 +10,8 @@
 | Deliverable | software |
 | AI Agent | no — the command is an AKILI command prompt plus deterministic scripts; no model decides actions inside a delivered product |
 | Approval Mode | `gated` |
-| Status | Draft — Phase 1 gate pending |
+| Status | **Approved** 2026-12-01 by JC (Phase 1 gate) |
+| Amendments | 2026-12-01 FR-10 list-price sentence: published $0 tiers applied as published, unpublished free-tier offers never included (JC decision at the Phase 2 gate) |
 | Date | 2026-12-01 |
 | Proposal | `proposal.md` — **Approved** 2026-12-01 by JC with the recommendations on Q1–Q9 (Q7: operation names and volumes come from JC later; start with declared estimates) |
 | Format source | `docs/specs/archive/2026-10-18-changes--akili-security/requirements.md` — this repo has no `docs/specs/general-setup/` (`ls docs/specs/general-setup` → `No such file or directory`, as run 2026-12-01) |
@@ -247,7 +248,7 @@ With `--live <stack>[,…]`, `inventory` SHALL list each named stack's resources
 
 ### FR-10: Estimate — deterministic, assumptions visible, fixed vs. variable
 
-`estimate` SHALL compute every number with a shipped script from `inventory`, `prices.json` and `assumptions.json`; the model writes no figure that is not copied from script output. Outputs per source (or per chosen source): monthly **fixed** cost, monthly **variable** cost at the declared monthly volumes, and for each declared operation the **variable cost per operation** and the **fully-loaded cost per operation** (variable + fixed ÷ monthly volume) at each declared volume point. Bedrock tokens are priced **input and output separately**. Every line cites the assumption(s) and price(s) it used. Resources or drivers lacking a price or an assumption are listed as `not estimated` with the missing input named — never counted as zero. Estimates are **list price**: no free tier, discounts, Savings Plans, credits or taxes, stated in the output header with the price date.
+`estimate` SHALL compute every number with a shipped script from `inventory`, `prices.json` and `assumptions.json`; the model writes no figure that is not copied from script output. Outputs per source (or per chosen source): monthly **fixed** cost, monthly **variable** cost at the declared monthly volumes, and for each declared operation the **variable cost per operation** and the **fully-loaded cost per operation** (variable + fixed ÷ monthly volume) at each declared volume point. Bedrock tokens are priced **input and output separately**. Every line cites the assumption(s) and price(s) it used. Resources or drivers lacking a price or an assumption are listed as `not estimated` with the missing input named — never counted as zero. Estimates are **list price**: price tiers the Price List publishes are applied as published, a $0 tier included; free-tier offers the Price List does not publish, discounts, Savings Plans, credits and taxes are never included — stated in the output header with the price date (JC decision, 2026-12-01).
 
 #### Scenario: Fixed cost independent of volume
 

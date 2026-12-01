@@ -73,7 +73,7 @@ Running `/akili-finops <mode>` in a project:
 - Applying `akili:*` tags in any IaC, activating cost allocation tags, creating IAM users/roles, enabling Bedrock invocation logging or inference profiles — documented as proposals only, each behind an explicit future gate.
 - `Estimated Cost` section in `/akili-specify`, checks in `/akili-validate`/`/akili-audit`/`/akili-review`, and the constitution Step 6 template change (Phase 4) — see Q5 for the one exception proposed.
 - Running `cdk synth`, `sam build`, `serverless package` or `terraform plan` on the user's behalf (they execute target code).
-- Non-AWS clouds; free-tier, Savings Plans, RI or negotiated-discount modelling (estimates are list price, stated as such).
+- Non-AWS clouds; free-tier offers the Price List does not publish, Savings Plans, RI or negotiated-discount modelling (estimates are list price, stated as such; published $0 tiers are applied — JC decision 2026-12-01).
 - Changing the pilot repo or the owner's MCP/AWS configuration; installing community FinOps MCPs (nable, IntegrityPulse, Azure FinOps, ADF Cost Intelligence).
 
 ## 7. Affected Users, Systems, And Specs
@@ -146,7 +146,7 @@ Running `/akili-finops <mode>` in a project:
 |---|---|
 | Hand-rolled YAML reader misparses a template | Fail closed; fixtures for each intrinsic form; JSON sources preferred |
 | Bedrock third-party model prices may not be in the Price List API under `AmazonBedrock` (UNVERIFIED) | Verify at specify with a read-only `pricing get-products` run; fallback: user-declared per-token price in `assumptions.json`, labelled `source: declared` |
-| Estimates read as quotes | Every figure carries "list price, no free tier/discounts/taxes, as of <date>", assumptions beside it |
+| Estimates read as quotes | Every figure carries "list price (published tiers applied), no unpublished free tier/discounts/taxes, as of <date>", assumptions beside it |
 | Accidental AWS write through a host MCP or `call_aws` | Verb allowlist in the command; docs forbid the write-enabled serverless MCP |
 | Client/account data leaking into a public repo (this repo, fixtures, CHANGELOG) | `redact-check` on outputs; fixtures are synthetic, never copied from the pilot; this proposal already redacts names |
 | Budget overrun on tests — tests run ~3× code in this repo (**KZ-bugfix--init-ctrlc-abort-2**) | Budget test LOC per clause at specify; rough order: ~650 LOC scripts, ~450 lines command+skill+refs, ~1,500 test LOC, ~250 docs |
