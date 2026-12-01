@@ -6,6 +6,11 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Added
+
+- **`verification-anti-patterns` skill (`conditional`).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Derived from 8+ AKILI-driven specs on the MARLO project (CGIAR). Contributed by Kenji Tanaka.
+- `docs/skills/verification-anti-patterns.md`: documentation page for the new skill.
+
 ### Changed
 
 - **Kaizen apply 2026-11-29 (two recurrences from `changes/java-springboot-skill`).** The Reviewer persona's Audit Checklist gains a bullet: a new artifact type, folder role or pointer sentence is checked by enumerating the step's inputs × outcomes, fall-through included, not by a grep for the new text (KZ-004, promoted from Deferred). `/akili-specify`'s Premise Ledger `consumer` trigger now also searches for removed or reworded phrases and for hand-written catalogs in plugin, hook and script code, and the Step 3.2 *Consumer Sweep* greps the test files for each removed phrase (KZ-changes--archify-diagrams-2).
