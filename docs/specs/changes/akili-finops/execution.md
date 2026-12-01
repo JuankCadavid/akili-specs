@@ -140,3 +140,55 @@
 **Running totals**: tasks 2 / 12 · LOC ≈ 3828 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 6 / 24 (T1 1 + T1 re-run 1 + T2 2 × 2 lens verdicts) → under budget; LOC is running ≈ 2× the plan for T1–T2 (KZ-bugfix--init-ctrlc-abort-2 pattern), tripwire likely at T4.
 - Decision (Leader, at commit): `git diff --check` flagged every line of the deliberate CRLF + BOM fixtures in `test/fixtures/finops/bom-crlf/` as trailing whitespace. Following the repo's `impeccable.cmd` precedent, `.gitattributes` gains `test/fixtures/finops/bom-crlf/** -text -whitespace` (with a comment) in the T2 commit; `git diff --cached --check` then clean, inventory 0 fail. T5's `.gitattributes` consumer line covers the golden entries separately.
 - Correction (Leader, 2026-12-01): the T2 finalize script ran twice (the first commit attempt stopped on `git diff --check`), so the second run flipped T3 to `[x]` in commit `f311716`. T3 had not started; reverted to `[ ]` in the next commit.
+
+### T3 — `aws.cjs`, argument validation, `preflight`, `live`, `finops.cjs` + tests — **PASS** (attempt 2)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-01 |
+| Final status | PASS (attempt 2) |
+| Skills / effort | `tdd`, `error-handling-patterns` (as listed) · `xhigh` (only code path that reaches AWS); attempt 2 held at xhigh (ceiling) |
+| Requirements covered | FR-2 (three scenarios + checklist rows 1–7), FR-3 (script side; Price List `us-east-1`), FR-4 (script side), FR-5, FR-6 (planted `aws`), FR-8 (synthetic `Pilot shape`, `Stack name not found`, no CloudFormation without `--live`), FR-11 (stdout and error text, DD-24), NFR-3, NFR-4 |
+| AWS calls made | **0** — tests use the injected runner or the stub; the Leader's and both Reviewers' runs put a trap `aws` first on `PATH` (logs any invocation, exits 1): no invocation recorded. The real CLI at `/usr/local/bin/aws` never ran |
+
+**P-23 (settled from the source by the Implementer):** AWS CLI v2 user guide, https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-parameters-file.html — "specify a file URL in the following format. `file://{{complete/path/to/file}}`" and "specify that the data is binary content by using the `fileb://` prefix"; the v2 page has no remote-file section. The v1 page (`/cli/v1/userguide/cli-usage-parameters-file.html`) says: "The AWS CLI also supports loading parameters from a file hosted on the internet with an `http://` or `https://` URL." **Deviation logged:** the v2 source lists only `file://`/`fileb://`; DD-22's four prefixes are all kept (stricter is the safe side; validation never looser), exported as `PARAMFILE_PREFIXES`; whether v2 still loads `http(s)://` stays `UNVERIFIED`.
+
+**Attempt 1 — FAIL (parallel lens reviewers)**
+
+- Files (new): `scripts/finops.cjs` (417), `lib/aws.cjs` (476), `lib/live.cjs` (160); `test/finops-aws.test.js` (564), `test/finops-cli.test.js` (539); `test/fixtures/finops/aws-stub.cjs.txt` (31).
+- Red run: the Implementer wrote the implementation before the tests (a `tdd` order deviation); the red was captured against a permissive no-op `aws.cjs`: `Missing expected exception.` expecting `message: 'refused: cloudformation delete-stack'`.
+- Implementer verification: 47/47; `npm test` 2462 / 2415 / 47 (T9-owned).
+- Falsifiers: (1) `get-template` allowed → 3 red (`Missing expected exception.` + exact-allowlist + sweep); (2) profile rule dropped → `Missing expected exception: pricing describe-services`; (3) `AWS_PROFILE` kept → 5 red (`AWS_PROFILE must not reach the AWS CLI when --profile is given`); (4) `.`/empty/relative/in-target PATH entries honoured → 3 red incl. the planted-`aws` marker test (positive control on an absolute PATH entry); (5) **as worded did not fire the stdout gate** — every row string is scrubbed before stdout; substituted raw-stderr-as-reason → 4 red (`AWS errors cross the boundary as codes only`); the gate has its own unit test (exit 2 `{refused:"redaction", classes:["account-id","arn"]}`); (6) leading-dash check removed → `--profile --debug` accepted, 3 red; stack validator/prefix loosened → `file://x` accepted, 2 red; (7) date after checklist → 15 red (`+ undefined - 'Date (UTC): 2026-12-01\n'`).
+- Sweep: both files end with an argv sweep (28+ and 19 argv) asserting every argv classifies into the 9-shape allowlist, with a minimum count.
+- Evidence re-run (Leader-inline): **VERIFIED** — 47/47 with a masked PATH and again with the trap `aws`; full suite with the trap first on PATH: 2462 / 2415 / 47, trap never invoked; 12-digit literal grep 0.
+- Reviewer A (`opus`, RELIABILITY + RESILIENCE): **FAIL**, 1 issue — three preflight rows can be `missing` with `fix: []` (check 5 `other`, check 6 `not found: <stack> in <profile>/<region>`, check 7 no sources / scan failure). Violated: FR-2 body "Every `missing`/`denied` line carries **what** is missing, **why** this run needs it, and **how** to fix it — the exact command(s), IAM action names, or config snippet."
+- Reviewer B (`opus`, RISK): **PASS** — "Issues: none." Allowlist exactly 9 shapes; `--query`, `--debug`, `--endpoint-url`, `--output=json`, non-us-east-1 pricing refused; profile rule enforced twice; env scrub incl. `AWS_ENDPOINT_URL*`; resolver skips empty/`.`/relative/in-target entries after realpath; `mapError` codes only.
+- spawns: Implementer 43 calls, 259,114 tokens, ended complete; Reviewer A 12 calls, 121,172 tokens, ended fail; Reviewer B 10 calls, 110,814 tokens, ended complete.
+
+**Attempt 2 — PASS**
+
+- Files changed: `finops.cjs` (+4: check 5 `other`/`throttled` fix; check 7 `IAC_FIX` fallback), `lib/live.cjs` (+3: `failed()` fixes for `not-found`, `other`/`throttled`, `no-cli`), `test/finops-cli.test.js` (+48: 13-case enumeration, every `missing`/`denied` row has non-empty what/why/fix, floor ≥ 12 rows; scan failure via `finops.preflight`). T3 total: 2,240 lines.
+- Red: `not ok 20 - no missing/denied checklist row has an empty what, why or fix across the error enumeration (FR-2) … 'missing CLI: row 7 (missing: no IaC source found under the target) has an empty fix'`.
+- Falsifiers re-run: (7) → `not ok 30 - the date is printed before the first AWS call …`; (2) → `not ok 7 - a network call other than sts without a validated profile is refused: no profile …` (`Missing expected exception: pricing describe-services`).
+- Evidence re-run (Leader-inline, trap on PATH): **VERIFIED** — 48/48; `npm test` 2463 / 2416 / 47 (T9-owned); trap never invoked; 12-digit grep 0.
+- Reviewer A (`opus`, resumed): **PASS** — "Issue 1 is closed and I found no regression." Reviewer B's attempt-1 PASS stands (attempt 2 touched only fix strings in preflight/live failure branches, all through `safe()`/`scrub`; Leader judgement, recorded).
+- spawns: Implementer 17 calls, 112,399 tokens, ended complete; Reviewer A (resumed) 1 call, 124,203 tokens, ended complete.
+- runtime events: none (both attempts).
+
+**Decisions / deviations (recorded)**
+
+- **§6 stdout shape:** stdout is a `Date (UTC): YYYY-MM-DD` line, then one JSON document — §6 says "Output (stdout JSON)"; the date line satisfies FR-2 "print today's UTC date before the first AWS call" and the T3 scope "date line first". Exit-3 output carries no date line. **T7 must parse the JSON from line 2.**
+- Stub path via `AKILI_AWS_STUB`, honoured only when the resolved binary is `process.execPath`.
+- Local probes always drop credential variables.
+- Boundary strip: `sts` keeps principal type + masked account; CloudFormation loses `PhysicalResourceId`, `StackId`, `*Arn*`, `Parameters`, `Outputs`, values scrubbed; `pricing` only loses dropped keys (price strings unaltered).
+- `estimate` exits 3 (unknown subcommand) until T4/T5; `--ownership` validated but unused; `inventory` writes `inventory.json` only — **T5 must wire `accounts.json` into `inventory` as well** (§5 "every run with a profile").
+- Live-only resources get the costliest cost class their type can have (probing `rules.lookup`), so live-only VPC endpoints are `costRelevant: true` (FR-8 `AND IT MUST`).
+- Windows resolution stays `UNVERIFIED` (P-18) until the Windows CI leg runs on the user's push; planted-`aws` CLI tests skip on win32 with a printed reason.
+
+**ADVISORY (recorded, not tasks)**
+
+- A: a throttled/`other` `sts` failure is reported as "credentials are expired or invalid" with an `aws sso login` fix and stops AWS work — branch on the code; check 3 missing profile makes 5/6 say "credentials not valid"; `inventory` never checks the CLI version (v1 passes `available`); `analyze` merges all live stacks before diffing (logical-ID collisions with ≥ 2 stacks — pin before T12); `closestSource` ties resolve silently to path order.
+- A/B spec tension (FR-3 vs design §7 W-1): without `--profile`, `sts` runs with `AWS_PROFILE` stripped, so the identity shown is not the shell's resolved default chain — the T7 confirm prompt must not present it as "your shell's identity". Raised at the next stop.
+- B: `classify` accepts `describe-stacks`/`list-stack-resources` without `--stack-name`/`--region` (unreachable today); pricing `PriceList` JSON strings are not scrubbed (public prices; the gate still runs); `AKILI_AWS_BIN`/`AKILI_AWS_STUB` bypass the in-target check (user-environment only); `AWS_CLI_AUTO_PROMPT`, `AWS_CONFIG_FILE`, `AWS_SHARED_CREDENTIALS_FILE` kept in the child env (auto-prompt could stall to the 120 s timeout); an `AwsRefused` exits 2 instead of "continues without it" (T7's job); the argv sweep checks `classify` with `classify` (backed by exact-shape tests).
+
+**Running totals**: tasks 3 / 12 · LOC 6,075 (non-spec insertions since `625002e`) / ≈ 5,500 planned (tripwire ≈ 6,600) · review rounds 10 / 24 (T1 2, T2 4, T3 4) → under the tripwire, but the plan is exceeded and T4 (≈ 700 planned; T1–T3 ran ≈ 2.2× plan) will cross ≈ 6,600 → **escalated to JC before T4** (Step 2.4 Budget Tripwire, projected).

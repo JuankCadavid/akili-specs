@@ -1,0 +1,31 @@
+// Synthetic stand-in for the AWS CLI (changes/akili-finops, T3). Never discovered by `node --test`
+// (the .txt name); the test copies it to a temp .cjs and runs it as `node <stub> <argv...>`.
+//
+// STUB_LOG       file that receives one JSON line per invocation: { argv, cwd, env } (env = AWS_* only)
+// STUB_SCENARIO  JSON file: { "<key>": { status, stdout, stderr } }; key = "--version",
+//                "configure list-profiles", "configure get region", or "<service> <op>", optionally
+//                suffixed " <stack-name>" (tried first)
+// An unscripted call exits 1 with a marker on stderr; it never reaches any network.
+"use strict";
+const fs = require("fs");
+
+const argv = process.argv.slice(2);
+const awsEnv = {};
+for (const key of Object.keys(process.env)) if (key.toUpperCase().startsWith("AWS_")) awsEnv[key] = process.env[key];
+if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ argv, cwd: process.cwd(), env: awsEnv }) + "\n");
+
+const scenario = process.env.STUB_SCENARIO ? JSON.parse(fs.readFileSync(process.env.STUB_SCENARIO, "utf8")) : {};
+let key;
+if (argv[0] && argv[0].startsWith("-")) key = argv[0];
+else if (argv[0] === "configure") key = argv.slice(0, argv[1] === "get" ? 3 : 2).join(" ");
+else key = argv.slice(0, 2).join(" ");
+const at = argv.indexOf("--stack-name");
+const specific = at >= 0 ? `${key} ${argv[at + 1]}` : null;
+const entry = (specific && scenario[specific]) || scenario[key];
+if (!entry) {
+  process.stderr.write("stub: unscripted call\n");
+  process.exit(1);
+}
+if (entry.stdout) process.stdout.write(entry.stdout);
+if (entry.stderr) process.stderr.write(entry.stderr);
+process.exit(entry.status || 0);
