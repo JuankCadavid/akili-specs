@@ -10,7 +10,7 @@
 | Deliverable | software |
 | AI Agent | no |
 | Approval Mode | `gated` |
-| Status | Draft — Phase 3 gate pending |
+| Status | **Approved** 2026-12-01 by JC (Phase 3 gate); final verification checklist run 2026-12-01 (§5) |
 | Date | 2026-12-01 |
 | Design | `design.md` — **Approved** 2026-12-01 by JC, with the `--prices cached\|refresh` and `accounts.json` amendments; `judgment.md` closed *fixed, not re-judged* |
 | Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 6,600 LOC, or 24 rounds |
@@ -327,7 +327,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | Red run (executed at baseline, `2c7953d`, stub command + stub skill in a scratch worktree) | `flow-figure` 1 fail (`+ [ '/akili-finops' ]`, owned by T10); `install-cursor` 2 fail (`expected 368 …`, doctor baseline byte mismatch); `docs-overview` 5 fail (`(a) docs/overview.md ## Commands lists every packaged command exactly once` …); `akili-panel-catalog` 2 fail (`+ [ 'finops' ]` both directions); `install-akili-panel` 31 fail (`expected: 38`); `akili-panel-cli-coverage` 8 fail (`expected: 38`). Second wave (catalog entry added + `docs/cli.md` totals moved to 15/39): `akili-marketing-docs` 1 fail (`docs/cli.md states the updated totals (14 commands, 38 skills)`), `diagram-design` 1 fail (`FR-9 … cli.md counts`); `akili-panel-flow` 237/237 **green** (fixture-bound, not to edit) |
 | Falsifier | (1) revert `SKILL_FILE_EXPECTED` to the old sum → `install-cursor` red `expected 368`. (2) remove the catalog entry → `akili-panel-catalog` red `[ 'finops' ]`. (3) leave one `docs/cli.md` total at 14 → `docs-overview` derived-total test red. Each executed post-change, red quoted |
 | Disqualifier | A green suite after editing a test's expected value to whatever the code produces is not evidence: every new literal is derived from P-13 arithmetic (15 commands, 39 skills, core 13, +23 files, ok 62) before the run, and stated in `execution.md` first. A doctor run against the developer's real HOME is not evidence — use a temporary HOME |
-| Consumers | every file in P-13 (that list is this task's Consumers field) |
+| Consumers | every file in P-13 (that list is this task's Consumers field); P-14: `test/akili-panel-flow-coverage.test.js:135-139` (the panel keeps specs for six named commands only — `/akili-finops` maps to none, so no edit; the test is run here to confirm) |
 
 **Done.** `npm test` green except `flow-figure` (T10); the three falsifiers executed and quoted; the sweep re-run quoted with zero stale hits.
 
@@ -354,7 +354,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | Red run (executed at baseline, `2c7953d`) | with a stub command file: `not ok 1 - every command name and Kaizen is drawn as the whole text of an SVG text element` → `+ [ '/akili-finops' ]`; `grep -c akili-finops assets/akili-flow.svg assets/akili-flow-animated.svg docs/flow.md` → `0 0 0` |
 | Falsifier | (1) hand-edit the animated SVG instead of regenerating → the animated test's generator comparison red. (2) leave alt text unequal to `<desc>` → contract test red. Each executed post-change |
 | Disqualifier | Green figure tests prove names and byte-equality, not legibility: a rendered check (no overlap with existing nodes, label readable at README width) is done at the T10 review and recorded; if it cannot be done, it is recorded as a gap for the T12 HITL pause |
-| Consumers | `README.md` (embeds the animated figure), `docs/flow.md` |
+| Consumers | P-22: `test/flow-figure.test.js:45-54` (requires every command drawn), `test/flow-figure-contract.test.js`, `test/flow-figure-animated.test.js`, `test/flow-figure-animated-contract.test.js`; `README.md` (embeds the animated figure), `docs/flow.md` (alt text) |
 
 **Done.** The four figure tests green; falsifiers executed; rendered check recorded.
 
@@ -473,3 +473,31 @@ Every scenario, `BUT` and `AND IT MUST` clause above has a named owner; none is 
 | Windows behaviour (P-18, resolver, symlink tests) | No Windows host here | CI Windows legs on the user's push |
 | Rendered figure legibility | Text tests cannot see layout | T10 visual check |
 | MCP servers actually launching | Installing them is out of scope | Documented as optional; not run |
+
+## 5. Final Verification Checklist (run 2026-12-01)
+
+| Check | Result |
+|---|---|
+| All 3 files exist, non-empty | Pass — requirements 366, design 250, tasks 475 lines (plus proposal 191, judgment 92) |
+| `general-setup/` conventions | Pass with recorded substitute — this repo has no `docs/specs/general-setup/`; the format source is the archived `changes--akili-security` spec, named in each Document Control |
+| Depth re-checked against the finished design | Pass — Full; design §13 re-baselined after judgment (12 tasks, ≈ 5,500 LOC) |
+| Budget recorded | Pass — design §13; tripwire in this file's Document Control |
+| Reverting DDs carry a Step 2.3 outcome | Pass — none revert shipped behavior; DD-15 reverses a draft decision only (design §10 note) |
+| Premise Ledger present; every row cited or `UNVERIFIED` with an owner | Pass — 23 rows, 19 verified, 4 `UNVERIFIED` (P-12 → T6, P-18 → T3, P-21 → T4, P-23 → T3) |
+| Every fired blast-radius trigger has its rows | Pass — `consumer` fired (P-13, P-14, P-22); `live-path` and `shared-state` carry the none-apply line with reason |
+| Every `consumer` row in its owning task's Consumers field | Pass **after fix** — P-14 added to T9 and P-22 to T10 during this check; P-13 was already in T9 |
+| Defect classes mapped to gates | Pass — requirements §8; classes without an automated check carry substitutes (T12 HITL transcript check, T10 visual check) |
+| Requirements are behavior, not implementation | Pass — implementation lives in design.md |
+| Key requirements have GIVEN/WHEN/THEN with `BUT` / `AND IT MUST` | Pass — FR-1…FR-13 scenarios; FR-14/FR-15 are packaging contracts with explicit clauses |
+| Every scenario and clause owned by a named task | Pass — §3 coverage table |
+| Every task references requirements and design | Pass — 12/12 carry *Requirements* and *Design refs* |
+| Done criteria and negative-path verification | Pass — 12/12 carry *Done*; `BUT` clauses have falsifiers in T1–T5, T7 |
+| No dependency cycles | Pass — §2 graph is a chain plus one T9 ∥ T10 fork |
+| Bug Mode | n/a — Type: Change |
+| Spec path taxonomy | Pass — `changes/akili-finops` |
+| Only real skills | Pass — `tdd`, `error-handling-patterns`, `cognitive-doc-design`, `diagram-design`, `caveman` exist under `.claude/skills/`; `finops` (T12) is created by T6 |
+| Video Mode | n/a — Deliverable: software |
+| AI Agent Mode | n/a — AI Agent: no |
+| Four verification fields on every task | Pass — 12/12 carry Falsifier, Red run, Disqualifier, Consumers; executed reds quoted in T8–T11; greenfield predictions name their observing task |
+| `skip-eligible` list shown at the gate | Pass — none, stated at the Phase 3 gate |
+| Rendered-measurement checklist | n/a — no gate asserts size, overflow, visibility, position or containment; T10's legibility check is a human visual review, recorded as such |
