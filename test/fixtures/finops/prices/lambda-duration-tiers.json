@@ -1,0 +1,65 @@
+{
+  "_provenance": "provisional — literals from design.md P-21; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Three tiers listed out of order; tier prices are synthetic shape only. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-Lambda-GB-Second"
+        },
+        "sku": "SYNTHLAM01"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "SYNTHLAM01.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHLAM01.JRTCKXETXF.D0": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "15000000000",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHLAM01.JRTCKXETXF.D0",
+                "beginRange": "6000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000133334"
+                }
+              },
+              "SYNTHLAM01.JRTCKXETXF.D1": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "6000000000",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHLAM01.JRTCKXETXF.D1",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000166667"
+                }
+              },
+              "SYNTHLAM01.JRTCKXETXF.D2": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHLAM01.JRTCKXETXF.D2",
+                "beginRange": "15000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000100000"
+                }
+              }
+            },
+            "sku": "SYNTHLAM01",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    }
+  ]
+}

@@ -202,3 +202,52 @@
   - **T4 pricing calls gate:** `aws pricing get-products` (us-east-1, `--profile <profile>`, read-only, free) is approved **only after** the Leader lists the exact calls (full command lines, count, one per priced resource type) and JC confirms that list. All non-AWS T4 work (offline code and tests) runs first; no real AWS call before the confirmation.
   - **T7 account-check wording rule:** without `--profile`, the command text must never tell the user to confirm their shell identity on the basis of the `sts get-caller-identity` check. Recorded in `design.md` §8 item 2 and `tasks.md` T7 *Scope* (with its text-contract assertion). Execute-time spec edit, no approved requirement's meaning changed (FR-3 already says "the identity the default credential chain resolves"); carried as a named conformance check into the T7 Reviewer brief. It closes the T3 ADVISORY "A/B spec tension (FR-3 vs design §7 W-1)".
   - No push, PR, release or `akili update`. AWS only with `--profile <profile>`, read-only and free.
+
+### T4 — `prices.cjs` + rules price side + cache policy + tests — `[~]` PARKED at the pricing-call list gate (2026-12-01)
+
+**Status:** in progress. The offline part is done and verified. The task's first step (one real `get-products` call per coverage type, P-21) waits for JC to confirm the exact call list (JC decision above). There is no Reviewer yet: the conformance review runs on the completed task, over the whole diff, after the calls and the fixture reconciliation.
+
+**Attempt 1, spawn 1 — offline part (Implementer `sonnet`, effort high, skills: `tdd`)**
+
+- Files (uncommitted until the WIP commit below):
+  - `.claude/skills/finops/scripts/lib/prices.cjs`: new, 302 lines.
+  - `lib/rules.cjs`: +182/−4. It adds the `price` column for 13 priced rules, plus `priceSpec` and `Unpriceable`.
+  - `test/finops-prices.test.js`: new, 442 lines, 49 tests.
+  - `test/fixtures/finops/prices/*.json`: 14 files, each with a `_provenance` "provisional — literals from design.md P-n" header.
+  - T4 total: 2,357 lines.
+- **Red run, a `tdd` order deviation:** the code was written before the tests, so there is no pre-code red (MODULE_NOT_FOUND is not counted as one). The reds come from the falsifier mutations below.
+- **Falsifiers** (each executed after the change, then restored; `cmp` confirmed the restored files are byte-identical):
+  1. Dedupe removed → `ten identical NAT SKUs collapse to one price` fails, `expected: 'priced' actual: 'not-estimated'`. The direct run gives `not estimated (ambiguous price: 10 matches)`.
+  2. Dedupe on `usageType` only → `expected: 'not estimated (ambiguous price: 2 matches)' actual: undefined`.
+  3. First candidate taken → `expected: 'InstanceUsage:db.t3.micro' actual: 'UnusedBox:db.t3.micro'`.
+  4. `us.` mapped to global → `expected: '3.3000000000' actual: '3.0000000000'`.
+  5. Fetch in `cached` mode → `expected: 0 actual: 1` pricing calls.
+  6. Substituted, because `>= 31` is the same as `> 30` for whole days and cannot fire. `>= 30` turns "a 30-day-old cache does not warn" red, and `> 31` turns "a 31-day-old cache warns with both dates" red.
+- **Implementer verification:**
+  - `node --test test/finops-prices.test.js`: 49/49.
+  - The inventory, aws and cli finops tests: 98/98.
+  - `npm test`: 2512 / 2465 / 47. Same 47 failing names as the baseline (T9-owned); the Implementer diffed them against a stashed run.
+- **Evidence re-run (Leader-inline): VERIFIED.**
+  - `node --test test/finops-prices.test.js` → tests 49, pass 49, fail 0.
+  - `npm test` → tests 2512, pass 2465, fail 47. Matches the report.
+- **Not Done / Assumptions** (verbatim summary of the report):
+  - The first-step calls are not done, by the boundary. Every selector design.md does not cite carries `// P-21 pending`.
+  - NAT hours use the cited `USE1-RegionalNatGateway-Hours` (P-20 does not say which usage type is the standard gateway).
+  - `duplicateSkus` = the count of SKUs collapsed into the record (10 for NAT, 1 for a single SKU). Design §5 does not define it.
+  - `ServiceName` = the service code.
+  - Tier ranges are 3-decimal strings, with `Inf` for an open end.
+  - The `declaredPrices[]` shape is the Implementer's choice (`{priceListModel, driver, unit, price:{value, source:"declared"}, reference:{url, date}}`); T5 to confirm.
+  - Extra not-estimated reasons were added: `unsupported engine/storage type`, `price list unavailable (<code>)`.
+- **Stash use:** the Implementer used `git stash push -u -m t4-baseline-check` and popped it immediately. The tree is intact.
+- spawns: Implementer 21 calls, 169,160 tokens, ended partial.
+- runtime events: none.
+
+**Forward pointers:**
+- After the calls, the fixtures are reconciled against the saved responses. The Disqualifier applies: if the responses differ from the P-5/P-6/P-20 citations, the task goes through the Pivot Protocol and no fixture is edited to match the code.
+- `resolve()` issues one call per `priceKey` (26 at runtime for the full set), not one per distinct `(serviceCode, filters)` pair (17). This is recorded for the Reviewer and is not a task.
+
+**Running totals:**
+- Tasks: 3 / 12 (T4 `[~]`).
+- LOC: 8,428 non-spec insertions since `625002e`, against ≈ 5,500 planned and the ≈ 11,000 stop limit. T4 alone is 2,357 against ≈ 700 planned (3.4×, mostly fixtures and tests).
+- Review rounds: 10 / 32.
+- Result: under the raised tripwire.

@@ -1,0 +1,80 @@
+{
+  "_provenance": "provisional — literals from design.md P-5; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Two SKUs with the SAME usage type and different prices (synthetic values). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-Requests-Tier1"
+        },
+        "sku": "SYNTHSQS02"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "SYNTHSQS02.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHSQS02.JRTCKXETXF.D0": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHSQS02.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000004000"
+                }
+              }
+            },
+            "sku": "SYNTHSQS02",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-Requests-Tier1"
+        },
+        "sku": "SYNTHSQS03"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "SYNTHSQS03.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHSQS03.JRTCKXETXF.D0": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHSQS03.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000005000"
+                }
+              }
+            },
+            "sku": "SYNTHSQS03",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    }
+  ]
+}

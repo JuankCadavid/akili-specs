@@ -1,0 +1,80 @@
+{
+  "_provenance": "provisional — literals from design.md P-16; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Claude Sonnet 4.6 output: naming family A; the prices are synthetic (not cited). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock Foundation Models",
+        "attributes": {
+          "servicecode": "AmazonBedrockFoundationModels",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-MP:USE1_OutputTokenCount-Units"
+        },
+        "sku": "SYNTHBED12"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "SYNTHBED12.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHBED12.JRTCKXETXF.D0": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHBED12.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "16.5000000000"
+                }
+              }
+            },
+            "sku": "SYNTHBED12",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-23T09:58:41Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock Foundation Models",
+        "attributes": {
+          "servicecode": "AmazonBedrockFoundationModels",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-MP:USE1_OutputTokenCount_Global-Units"
+        },
+        "sku": "SYNTHBED11"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "SYNTHBED11.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHBED11.JRTCKXETXF.D0": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHBED11.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "15.0000000000"
+                }
+              }
+            },
+            "sku": "SYNTHBED11",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-23T09:58:41Z"
+    }
+  ]
+}

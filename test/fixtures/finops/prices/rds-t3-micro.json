@@ -1,0 +1,80 @@
+{
+  "_provenance": "provisional — literals from design.md P-5; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. UnusedBox is listed FIRST; both SKUs 0.0180000000 USD/Hrs as cited. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "UnusedBox:db.t3.micro"
+        },
+        "sku": "SYNTHRDS01"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNTHRDS01.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHRDS01.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHRDS01.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0180000000"
+                }
+              }
+            },
+            "sku": "SYNTHRDS01",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "InstanceUsage:db.t3.micro"
+        },
+        "sku": "SYNTHRDS02"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNTHRDS02.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHRDS02.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHRDS02.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0180000000"
+                }
+              }
+            },
+            "sku": "SYNTHRDS02",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    }
+  ]
+}

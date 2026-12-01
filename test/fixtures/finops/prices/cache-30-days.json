@@ -1,0 +1,40 @@
+{
+  "_provenance": "provisional — literals from design.md P-20; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. A prices.json fetched 2026-11-01; the tests run with today = 2026-12-01. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-01",
+  "prices": [
+    {
+      "priceKey": "vpc.nat-gateway|hours|us-east-1",
+      "ruleKey": "vpc.nat-gateway",
+      "driver": "hours",
+      "ServiceName": "AmazonEC2",
+      "SkuId": "SYNTHNAT01",
+      "duplicateSkus": 10,
+      "usageType": "USE1-RegionalNatGateway-Hours",
+      "PricingUnit": "Hrs",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0450000000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "productFamily",
+          "Value": "NAT Gateway"
+        }
+      ],
+      "fetchedAt": "2026-11-01",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    }
+  ],
+  "declared": []
+}

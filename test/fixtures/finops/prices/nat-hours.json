@@ -1,0 +1,450 @@
+{
+  "_provenance": "provisional — literals from design.md P-20; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Ten identical USE1-RegionalNatGateway-Hours at 0.045 (lowest SKU id is not listed first), plus RegionalNatGateway-Hours and NatGateway-Hours x1 each (their prices are synthetic and deliberately different). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT05"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT05.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT05.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT05.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT05",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT09"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT09.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT09.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT09.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT09",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT02"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT02.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT02.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT02.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT02",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT10"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT10.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT10.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT10.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT10",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT03"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT03.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT03.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT03.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT03",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT07"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT07.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT07.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT07.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT07",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT01"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT01.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT01.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT01.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT01",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT08"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT08.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT08.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT08.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT08",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT04"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT04.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT04.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT04.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT04",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNAT06"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNAT06.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNAT06.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNAT06.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "SYNTHNAT06",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "RegionalNatGateway-Hours"
+        },
+        "sku": "SYNTHNATA1"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNATA1.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNATA1.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNATA1.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0460000000"
+                }
+              }
+            },
+            "sku": "SYNTHNATA1",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "regionCode": "us-east-1",
+          "usagetype": "NatGateway-Hours"
+        },
+        "sku": "SYNTHNATB1"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "SYNTHNATB1.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHNATB1.JRTCKXETXF.D0": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHNATB1.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0470000000"
+                }
+              }
+            },
+            "sku": "SYNTHNATB1",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-27T00:38:42Z"
+    }
+  ]
+}

@@ -7,9 +7,9 @@
 // Unknown types, and types whose selector cannot be read, are
 // `costClass: unknown` with ruleKey null and no properties.
 //
-// PRICE-SIDE COLUMNS (T4): the Price List service code, filters, usage-type
-// selector and drivers per ruleKey are added to the rows below as `price`
-// (`price: null` until T4 fills it). Nothing here invents a selector.
+// PRICE-SIDE COLUMN (T4): `price` is `null` for a rule with no Price List entry, else `{ drivers: { <driver>: spec } }`
+// (the price table further down: service code, filters, usage-type selector, key parts). Every selector not
+// cited in design.md P-5/P-6/P-16/P-20 is UNVERIFIED until the T4 first-step get-products calls (P-21).
 //
 // Allowlist paths are dotted (`EphemeralStorage.Size`) and are emitted under
 // that dotted name. Everything an allowlisted value carries is scrubbed with
@@ -166,4 +166,182 @@ function byteCompare(a, b) {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
-module.exports = { COST_CLASSES, RULES, byteCompare, lookup, projectProps, clean };
+// ---------- price side (design DD-7, DD-8; P-5, P-6, P-16, P-20, P-21) ----------
+//
+// spec = { serviceCode, filters(region, attrs) -> [[Field, Value]], usage(attrs) -> RegExp, parts(attrs) -> string[] }
+//   filters: TERM_MATCH filters sent in ONE JSON argv element (prices.cjs); `usage`: the usage-type selector applied
+//   to the response; `parts`: what distinguishes one priceKey from another beyond ruleKey, driver and region.
+// A spec throws Unpriceable(reason) when an attribute it needs is missing or has no Price List mapping; the
+// resource is then `not estimated (<reason>)`.
+// `R` is the Region prefix of a usage type (USE1-, EUW1-, ...); a selector writes `${R}?` where the prefix is optional.
+
+class Unpriceable extends Error {
+  constructor(reason) {
+    super(reason);
+    this.reason = reason;
+  }
+}
+
+const R = "(?:[A-Z]{2,5}[0-9]-)";
+const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const need = (attrs, name, label) => {
+  const v = attrs ? attrs[name] : undefined;
+  if (typeof v !== "string" || v === "") throw new Unpriceable(`missing: ${label || name}`);
+  return v;
+};
+const region = (r, more = []) => [["regionCode", r], ...more];
+const mk = (serviceCode, filters, usage, parts = () => []) => Object.freeze({ serviceCode, filters, usage, parts });
+
+// RDS engine names the Price List uses (P-21 pending: confirmed by the T4 first-step get-products call).
+const RDS_ENGINES = { postgres: "PostgreSQL", mysql: "MySQL", mariadb: "MariaDB" };
+const rdsEngine = (a) => {
+  const e = need(a, "engine");
+  if (!Object.prototype.hasOwnProperty.call(RDS_ENGINES, e)) throw new Unpriceable(`unsupported engine: ${redact.scrub(e)}`);
+  return RDS_ENGINES[e];
+};
+const rdsAz = (a) => (a.multiAZ === true ? "Multi-AZ" : "Single-AZ");
+const RDS_STORAGE = {
+  // P-21 pending: confirmed by the T4 first-step get-products call
+  gp2: { volumeType: "General Purpose", usage: "GP2-Storage" },
+  gp3: { volumeType: "General Purpose-GP3", usage: "GP3-Storage" },
+  io1: { volumeType: "Provisioned IOPS", usage: "PIOPS-Storage" },
+};
+const rdsStorage = (a) => {
+  const t = typeof a.storageType === "string" && a.storageType !== "" ? a.storageType : "gp2";
+  if (!Object.prototype.hasOwnProperty.call(RDS_STORAGE, t)) throw new Unpriceable(`unsupported storage type: ${redact.scrub(t)}`);
+  return RDS_STORAGE[t];
+};
+
+const arm = (a) => a && a.architecture === "arm64";
+const bedrockPart = (a) => [need(a, "priceListModel", "priceListModel"), a.scope || "unknown"];
+// DD-8 filters: AmazonBedrockFoundationModels, regionCode, model, feature, inferenceType.
+const bedrockFilters = (inferenceType) => (r, a) =>
+  region(r, [["model", need(a, "priceListModel", "priceListModel")], ["feature", "On-demand Inference"], ["inferenceType", inferenceType]]);
+// DD-8 / P-16 naming families, global and regional scope, input and output; every other usage type is not a
+// per-token on-demand price. Prompt-cache usage types are out of Phase 1 and never match.
+const BEDROCK = Object.freeze({
+  input: Object.freeze({
+    global: [/^[A-Z0-9]+-MP:[A-Z0-9]+_InputTokenCount_Global-Units$/, /^[A-Z0-9]+-MP:[A-Z0-9]+_input_tokens_global_standard-Units$/],
+    regional: [/^[A-Z0-9]+-MP:[A-Z0-9]+_InputTokenCount-Units$/, /^[A-Z0-9]+-MP:[A-Z0-9]+_input_tokens_standard-Units$/],
+  }),
+  output: Object.freeze({
+    global: [/^[A-Z0-9]+-MP:[A-Z0-9]+_OutputTokenCount_Global-Units$/, /^[A-Z0-9]+-MP:[A-Z0-9]+_output_tokens_global_standard-Units$/],
+    regional: [/^[A-Z0-9]+-MP:[A-Z0-9]+_OutputTokenCount-Units$/, /^[A-Z0-9]+-MP:[A-Z0-9]+_output_tokens_standard-Units$/],
+  }),
+});
+const BEDROCK_CACHE = /cache/i;
+
+function bedrockSpec(direction, inferenceType) {
+  const families = BEDROCK[direction];
+  const scopeOf = (a) => (a.scope === "global" ? "global" : "regional");
+  return Object.freeze({
+    ...mk("AmazonBedrockFoundationModels", bedrockFilters(inferenceType), (a) => {
+      const [x, y] = families[scopeOf(a)];
+      return new RegExp(`(?:${x.source})|(?:${y.source})`);
+    }, bedrockPart),
+    recognized: (usageType) => [...families.global, ...families.regional].some((r) => r.test(usageType)),
+    excluded: (usageType) => BEDROCK_CACHE.test(usageType),
+  });
+}
+
+const PRICE = {
+  "lambda.function": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    requests: mk("AWSLambda", (r) => region(r), (a) => new RegExp(`^${R}?Request${arm(a) ? "-ARM" : ""}$`), (a) => [arm(a) ? "arm64" : "x86_64"]),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "duration-gb-seconds": mk("AWSLambda", (r) => region(r), (a) => new RegExp(`^${R}?Lambda-GB-Second${arm(a) ? "-ARM" : ""}$`), (a) => [arm(a) ? "arm64" : "x86_64"]),
+  },
+  "apigw.http": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    requests: mk("AmazonApiGateway", (r) => region(r), () => new RegExp(`^${R}?ApiGatewayHttpApi$`)),
+  },
+  "apigw.rest": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    requests: mk("AmazonApiGateway", (r) => region(r), () => new RegExp(`^${R}?ApiGatewayRequest$`)),
+  },
+  "rds.instance": {
+    // P-5: AmazonRDS, `InstanceUsage:<class>` is the on-demand instance SKU (the `UnusedBox:<class>` SKU, same price, is not).
+    // P-21 pending: the Multi-AZ `Multi-AZUsage:` selector, the filter field names and the engine values are confirmed by the T4 first-step get-products call.
+    "instance-hours": mk(
+      "AmazonRDS",
+      (r, a) => region(r, [["instanceType", need(a, "instanceClass", "instance class")], ["databaseEngine", rdsEngine(a)], ["deploymentOption", rdsAz(a)]]),
+      (a) => new RegExp(`^${R}?${rdsAz(a) === "Multi-AZ" ? "Multi-AZUsage" : "InstanceUsage"}:${esc(need(a, "instanceClass", "instance class"))}$`),
+      (a) => [need(a, "instanceClass", "instance class"), rdsEngine(a), rdsAz(a)],
+    ),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "storage-gb-month": mk(
+      "AmazonRDS",
+      (r, a) => region(r, [["productFamily", "Database Storage"], ["volumeType", rdsStorage(a).volumeType], ["deploymentOption", rdsAz(a)]]),
+      (a) => new RegExp(`^${R}?RDS:${rdsAz(a) === "Multi-AZ" ? "Multi-AZ-" : ""}${rdsStorage(a).usage}$`),
+      (a) => [rdsStorage(a).usage, rdsAz(a)],
+    ),
+  },
+  "s3.bucket": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "storage-gb-month": mk("AmazonS3", (r) => region(r, [["productFamily", "Storage"]]), () => new RegExp(`^${R}?TimedStorage-ByteHrs$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "put-requests": mk("AmazonS3", (r) => region(r, [["productFamily", "API Request"]]), () => new RegExp(`^${R}?Requests-Tier1$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "get-requests": mk("AmazonS3", (r) => region(r, [["productFamily", "API Request"]]), () => new RegExp(`^${R}?Requests-Tier2$`)),
+  },
+  "cloudfront.distribution": {
+    // P-21 pending: confirmed by the T4 first-step get-products call (CloudFront usage types carry a geography prefix, and the Region filter may need `location` instead of `regionCode`)
+    "https-requests": mk("AmazonCloudFront", (r) => region(r), () => /^(?:[A-Z]{2}-)?Requests-Tier2-HTTPS$/),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "data-transfer-out-gb": mk("AmazonCloudFront", (r) => region(r), () => /^(?:[A-Z]{2}-)?DataTransfer-Out-Bytes$/),
+  },
+  "cognito.userpool": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    mau: mk("AmazonCognito", (r) => region(r), () => new RegExp(`^${R}?CognitoUserPools-MAU$`)),
+  },
+  "secretsmanager.secret": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "secret-months": mk("AWSSecretsManager", (r) => region(r), () => new RegExp(`^${R}?AWSSecretsManager-Secrets$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "api-calls": mk("AWSSecretsManager", (r) => region(r), () => new RegExp(`^${R}?AWSSecretsManager-APIRequest$`)),
+  },
+  "dynamodb.table": {
+    // P-21 pending: confirmed by the T4 first-step get-products call (on-demand request units; the standard table class only)
+    "write-requests": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?WriteRequestUnits$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "read-requests": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?ReadRequestUnits$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "storage-gb-month": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?TimedStorage-ByteHrs$`)),
+  },
+  "sqs.queue": {
+    // P-20: the service code is AWSQueueService. P-21 pending: the filters and the usage-type selector are confirmed by the T4 first-step get-products call.
+    requests: mk("AWSQueueService", (r) => region(r), (a) => new RegExp(`^${R}?Requests-${a.fifo === true ? "FIFO-" : ""}Tier1$`), (a) => [a.fifo === true ? "fifo" : "standard"]),
+  },
+  "vpc.nat-gateway": {
+    // P-20: AmazonEC2, productFamily `NAT Gateway`; hours are `USE1-RegionalNatGateway-Hours` (10 identical SKUs, deduped), not `RegionalNatGateway-Hours` or `NatGateway-Hours`.
+    // P-21 pending: which usage type is the standard gateway's hours is confirmed by the T4 first-step get-products call.
+    hours: mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}RegionalNatGateway-Hours$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "data-processed-gb": mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}RegionalNatGateway-Bytes$`)),
+  },
+  "vpc.endpoint-interface": {
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    hours: mk("AmazonVPC", (r) => region(r, [["productFamily", "VpcEndpoint"]]), () => new RegExp(`^${R}VpcEndpoint-Hours$`)),
+    // P-21 pending: confirmed by the T4 first-step get-products call
+    "data-processed-gb": mk("AmazonVPC", (r) => region(r, [["productFamily", "VpcEndpoint"]]), () => new RegExp(`^${R}VpcEndpoint-Bytes$`)),
+  },
+  "bedrock.tokens": {
+    // DD-8, P-6, P-16 (service code and filters per DD-8; naming families per P-16)
+    "input-tokens": bedrockSpec("input", "Input tokens"),
+    "output-tokens": bedrockSpec("output", "Output tokens"),
+  },
+};
+
+for (const rule of RULES) {
+  const drivers = Object.prototype.hasOwnProperty.call(PRICE, rule.ruleKey) ? PRICE[rule.ruleKey] : null;
+  rule.price = drivers ? Object.freeze({ drivers: Object.freeze(drivers) }) : null;
+}
+
+// priceSpec(ruleKey, driver) -> spec | null
+function priceSpec(ruleKey, driver) {
+  const rule = BY_KEY.get(ruleKey);
+  if (!rule || !rule.price || !Object.prototype.hasOwnProperty.call(rule.price.drivers, driver)) return null;
+  return rule.price.drivers[driver];
+}
+
+module.exports = { COST_CLASSES, RULES, byteCompare, lookup, projectProps, clean, priceSpec, Unpriceable };

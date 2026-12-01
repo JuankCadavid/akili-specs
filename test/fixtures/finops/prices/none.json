@@ -1,0 +1,5 @@
+{
+  "_provenance": "provisional — literals from design.md P-21; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Zero matches. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "FormatVersion": "aws_v1",
+  "PriceList": []
+}
