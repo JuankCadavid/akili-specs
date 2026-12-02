@@ -290,7 +290,7 @@ function preflight(opts, { client, today, platform = process.platform }) {
 
 function liveBlock(opts, client, inv) {
   const names = opts.live;
-  const notRun = (line, fix) => ({ status: "not run", stacks: [], drift: [], closestSource: null, lines: [s(line)], fix: (fix || []).map(s) });
+  const notRun = (line, fix) => ({ status: "not run", stacks: [], drift: [], closestByStack: [], closestSource: null, lines: [s(line)], fix: (fix || []).map(s) });
   if (!client.available) return notRun("not run — AWS CLI missing", ["install the AWS CLI v2; see the preflight fix"]);
   if (!opts.profile) {
     return notRun("not run — no profile confirmed; no CloudFormation call was made", ["name the profile with --profile after confirming the identity"]);
@@ -315,6 +315,7 @@ function liveBlock(opts, client, inv) {
       return out;
     }),
     drift: analysis.drift,
+    closestByStack: analysis.closestByStack,
     closestSource: analysis.closestSource,
     lines: read.lines.map(s),
     fix: fix.map(s),
@@ -401,19 +402,27 @@ function inventory(opts, { client, today }) {
 }
 
 function liveSummary(live) {
-  return {
+  // One ok stack: the shape of the single-stack runs, unchanged. Several: each entry names its stack, plus closestByStack (DD-28).
+  const several = live.closestByStack.length > 1;
+  const out = {
     status: live.status,
     lines: live.lines,
     fix: live.fix,
     closestSource: live.closestSource,
-    drift: live.drift.map((d) => ({
-      source: d.source,
+  };
+  if (several) out.closestByStack = live.closestByStack;
+  out.drift = live.drift.map((d) => {
+    const e = { source: d.source };
+    if (several) e.stack = d.stack;
+    return {
+      ...e,
       inIacNotLive: d.inIacNotLive.length,
       liveNotInIac: d.liveNotInIac.length,
       typeMismatch: d.typeMismatch.length,
       liveOnlyCostRelevant: d.liveNotInIac.filter((x) => x.costRelevant).length,
-    })),
-  };
+    };
+  });
+  return out;
 }
 
 // ---------- estimate (FR-9, FR-10, FR-12, FR-13; DD-9, DD-10, DD-17, DD-21) ----------
@@ -463,7 +472,7 @@ function estimateCmd(opts, { client, today }) {
   if (priceResult.file) put("prices.json", render.json(priceResult.file));
 
   put("inventory.json", render.json(inventoryDoc(inv, today, opts, client)));
-  put("inventory.md", render.inventoryMd({ today, sources: inv.sources }));
+  put("inventory.md", render.inventoryMd({ today, sources: inv.sources, live: liveDoc }));
   put("cost-model.md", render.costModelMd());
   put(`estimates/${today}.json`, render.json(doc));
   put(`estimates/${today}.md`, render.estimateMd(doc));
@@ -479,7 +488,7 @@ function estimateCmd(opts, { client, today }) {
   );
   const account = recordAccount(root, opts, client, "estimate", today);
   if (account.recorded) written.push(account.file);
-  put("README.md", render.readmeMd({ today, sources: inv.sources, accounts: readJsonIn(root, "accounts.json"), doc, skeletonCreated }));
+  put("README.md", render.readmeMd({ today, sources: inv.sources, accounts: readJsonIn(root, "accounts.json"), doc, skeletonCreated, live: liveDoc }));
 
   const summary = {
     today,

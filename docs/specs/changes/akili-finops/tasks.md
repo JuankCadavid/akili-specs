@@ -428,7 +428,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 2) |
 | Size | M (~120 LOC scripts · ~150 LOC tests) |
 | Depends on | T12 |
 | Requirements | FR-8 (`Several live stacks` THEN + `AND IT MUST report each stack's live-only resources against that stack's closest source` + `BUT it must NOT compare a source with the union … nor name one source closest for every stack because it holds the most resources`; `Pilot shape` THEN unchanged for one stack; `Stack name not found` unchanged); FR-10 / DD-9 source choice with several stacks |

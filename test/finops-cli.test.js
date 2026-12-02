@@ -382,6 +382,83 @@ test("pilot shape: the hand-written CFN is the closest source; live-only endpoin
   assert.equal(readLog(sb).filter((l) => l.argv[0] === "cloudformation").length, 2);
 });
 
+// FR-8 Several live stacks (DD-28): two templates (small, large) and two stacks, each matching one template.
+// The union rule and the per-stack rule disagree on AppStack: the union holds the large template's five resources,
+// so the large template would be "closest" to both.
+const row = (id, type) => ({ LogicalResourceId: id, ResourceType: type, ResourceStatus: "CREATE_COMPLETE", PhysicalResourceId: VPC_ID });
+const stackOk = (name) => ({ stdout: JSON.stringify({ Stacks: [{ StackName: name, StackStatus: "CREATE_COMPLETE" }] }) });
+const rowsOf = (rows) => ({ stdout: JSON.stringify({ StackResourceSummaries: rows }) });
+
+function multiScenario() {
+  return {
+    ...base(),
+    "cloudformation describe-stacks AppStack": stackOk("AppStack"),
+    "cloudformation describe-stacks DataStack": stackOk("DataStack"),
+    "cloudformation list-stack-resources AppStack": rowsOf([
+      row("JobsQueue", "AWS::SQS::Queue"),
+      row("AlertsTopic", "AWS::SNS::Topic"),
+      row("LiveOnlyEndpoint", "AWS::EC2::VPCEndpoint"),
+    ]),
+    "cloudformation list-stack-resources DataStack": rowsOf([
+      row("Api", "AWS::ApiGatewayV2::Api"),
+      row("ApiFn", "AWS::Lambda::Function"),
+      row("ApiFnRole", "AWS::IAM::Role"),
+      row("Table", "AWS::DynamoDB::Table"),
+      row("UploadsBucket", "AWS::S3::Bucket"),
+    ]),
+  };
+}
+
+test("several live stacks: each stack names its own closest source, never the union's winner (FR-8, DD-28)", (t) => {
+  const sb = sandbox(t);
+  const target = stage(t, "multi-stack");
+  const r = run(sb, ["inventory", "--target", target, "--profile", "alpha", "--region", "eu-west-1", "--live", "AppStack,DataStack"], { scenario: multiScenario() });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const doc = readJson(path.join(target, "docs", "finops", "inventory.json"));
+  assert.deepEqual(doc.live.closestByStack, [
+    { stack: "AppStack", source: "infra/cfn/small.template.json" },
+    { stack: "DataStack", source: "infra/cfn/large.template.json" },
+  ]);
+  assert.equal(doc.live.closestSource, null);
+  assert.equal(doc.live.drift.length, 4, "one entry per source x stack");
+  const pick = (source, stack) => doc.live.drift.find((d) => d.source === source && d.stack === stack);
+  const mine = pick("infra/cfn/small.template.json", "AppStack");
+  assert.equal(mine.differences, 1);
+  assert.deepEqual(mine.liveNotInIac.map((x) => [x.logicalId, x.costRelevant]), [["LiveOnlyEndpoint", true]]);
+  assert.equal(pick("infra/cfn/large.template.json", "DataStack").differences, 0);
+  assert.equal(pick("infra/cfn/large.template.json", "AppStack").differences, 8);
+
+  const { json } = parseOut(r);
+  assert.equal(json.live.closestSource, null);
+  assert.deepEqual(json.live.closestByStack, doc.live.closestByStack);
+  const sm = json.live.drift.find((d) => d.source === "infra/cfn/small.template.json" && d.stack === "AppStack");
+  assert.equal(sm.liveOnlyCostRelevant, 1);
+});
+
+test("several live stacks: estimate asks for --source (closestSource is null) (DD-9, DD-28)", (t) => {
+  const sb = sandbox(t);
+  const target = stage(t, "multi-stack");
+  const out = path.join(tmp(t), "out");
+  const r = run(sb, ["estimate", "--target", target, "--out", out, "--profile", "alpha", "--region", "eu-west-1", "--live", "AppStack,DataStack"], { scenario: multiScenario() });
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr + r.stdout, /choose one source with --source/);
+});
+
+test("estimate --live A,B --source: README and inventory.md carry one closest-source line per stack (FR-8, DD-28)", (t) => {
+  const sb = sandbox(t);
+  const target = stage(t, "multi-stack");
+  const out = path.join(tmp(t), "out");
+  const r = run(sb, ["estimate", "--target", target, "--out", out, "--profile", "alpha", "--region", "eu-west-1", "--live", "AppStack,DataStack", "--source", "infra/cfn/small.template.json"], { scenario: multiScenario() });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  const readme = fs.readFileSync(path.join(out, "README.md"), "utf8");
+  const inv = fs.readFileSync(path.join(out, "inventory.md"), "utf8");
+  const a = "- Stack AppStack: closest source infra/cfn/small.template.json (1 differences)";
+  const d = "- Stack DataStack: closest source infra/cfn/large.template.json (0 differences)";
+  assert.ok(readme.includes(a) && readme.includes(d), readme);
+  assert.ok(inv.includes(a) && inv.includes(d), inv);
+  assert.ok(inv.includes("  - live only, cost-relevant: LiveOnlyEndpoint (AWS::EC2::VPCEndpoint)"));
+});
+
 test("stack name not found: not found: <stack> in <profile>/<region>, the other stack proceeds, the inventory is written (FR-8)", (t) => {
   const sb = sandbox(t);
   const target = stage(t, "two-sources");

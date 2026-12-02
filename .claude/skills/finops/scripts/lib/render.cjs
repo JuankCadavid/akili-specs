@@ -33,9 +33,18 @@ function accountsTable(accounts) {
 
 // ---------- inventory.md ----------
 
-function inventoryMd({ today, sources }) {
+function inventoryMd({ today, sources, live }) {
   const out = [`# Inventory`, "", `Generated (UTC): ${today}`, ""];
   out.push(table(["Source", "Kind", "Status", "Reason"], sources.map((s) => [s.path, s.kind, s.status, s.reason || ""])));
+  if (live && live.status === "run") {
+    // DD-28: one closest-source line per stack, and that stack's live-only resources against it, as a fact about the diff.
+    out.push("", "## Live drift", "");
+    for (const c of live.closestByStack || []) {
+      const d = (live.drift || []).find((x) => x.stack === c.stack && x.source === c.source);
+      out.push(`- Stack ${c.stack}: closest source ${c.source} (${d ? d.differences : 0} differences)`);
+      for (const x of d ? d.liveNotInIac.filter((r) => r.costRelevant) : []) out.push(`  - live only, cost-relevant: ${x.logicalId} (${x.ResourceType})`);
+    }
+  }
   for (const s of sources.filter((x) => x.status === "read")) {
     out.push("", `## ${s.path}`, "");
     out.push(table(["logicalId", "ResourceType", "ruleKey", "costClass"], (s.resources || []).map((r) => [r.logicalId, r.ResourceType, r.ruleKey || "", r.costClass])));
@@ -186,13 +195,20 @@ function missingInputs(scenarios) {
   return [...byKey.values()].map(({ entry, scenarios: names }) => ({ ...entry, scenarios: names.length === scenarios.length ? null : names }));
 }
 
-function readmeMd({ today, sources, accounts, doc, skeletonCreated }) {
+function readmeMd({ today, sources, accounts, doc, skeletonCreated, live }) {
   const out = ["# FinOps", "", `Generated (UTC): ${today}`, "", "## Summary", ""];
   if (doc) {
     out.push(`- Estimate source: ${doc.source}`, `- Prices fetched: ${doc.pricesFetchedAt || "no price used"}`);
     if (doc.pricesWarning) out.push(`- WARNING: ${doc.pricesWarning}`);
     for (const sc of doc.scenarios) out.push(`- Scenario ${sc.name}: fixed ${usd(sc.fixedMonthly)}, variable ${usd(sc.variableMonthly)}, total ${usd(sc.totalMonthly)} per month; ${sc.notEstimated.length} not estimated`);
   } else out.push("- Inventory only: no estimate in this run.");
+  if (live && live.status === "run") {
+    // DD-28: one closest-source line per stack; the live-only lists are in inventory.md.
+    for (const c of live.closestByStack || []) {
+      const d = (live.drift || []).find((x) => x.stack === c.stack && x.source === c.source);
+      out.push(`- Stack ${c.stack}: closest source ${c.source} (${d ? d.differences : 0} differences); live-only resources: inventory.md, Live drift`);
+    }
+  }
   out.push("", "## Accounts", "", accountsTable(accounts), "", "## Sources", "");
   out.push(table(["Source", "Kind", "Status"], sources.map((s) => [s.path, s.kind, s.status])));
   const skipped = sources.filter((s) => s.status !== "read");

@@ -8,7 +8,8 @@
 //   readStacks(client, { profile, region, names }) -> { stacks[], lines[] }; one stack failing does not stop
 //     the others, an expired credential stops AWS work (FR-5).
 //   drift(sourceResources, liveResources) -> { inIacNotLive[], liveNotInIac[], typeMismatch[] } by logical ID and type.
-//   analyze(sources, stacks) -> { drift[], closestSource } - the fewest differences, a fact about the diff.
+//   analyze(sources, stacks) -> { drift[] (one per source x ok stack), closestByStack[], closestSource } - per stack, the
+//     fewest differences, a fact about the diff; closestSource only when exactly one stack was read (DD-28).
 //
 // Every string that reaches output passes redact.scrub; physical IDs never get this far (aws.cjs drops them).
 // Maps keyed by target- or AWS-supplied strings are Map objects, never ordinary `{}` objects.
@@ -140,24 +141,34 @@ function drift(sourceResources, liveResources) {
   return { inIacNotLive, liveNotInIac, typeMismatch };
 }
 
+// DD-28: every read source is diffed against every `ok` stack on its own (never the union of the stacks). Each stack
+// names its closest source (fewest differences; ties by byte order of the path). The top-level `closestSource` is the
+// one stack's closest source, and null when several stacks were read.
 function analyze(sources, stacks) {
-  const liveResources = [];
-  for (const s of stacks) if (s.status === "ok") liveResources.push(...s.resources);
+  const okStacks = stacks.filter((s) => s.status === "ok");
+  const readSources = sources.filter((s) => s.status === "read");
   const out = [];
-  for (const source of sources) {
-    if (source.status !== "read") continue;
-    const d = drift(source.resources || [], liveResources);
-    out.push({
-      source: source.path,
-      ...d,
-      differences: d.inIacNotLive.length + d.liveNotInIac.length + d.typeMismatch.length,
-    });
+  for (const source of readSources) {
+    for (const stack of okStacks) {
+      const d = drift(source.resources || [], stack.resources || []);
+      out.push({
+        source: source.path,
+        stack: stack.name,
+        ...d,
+        differences: d.inIacNotLive.length + d.liveNotInIac.length + d.typeMismatch.length,
+      });
+    }
   }
-  let closest = null;
-  for (const entry of out) {
-    if (closest === null || entry.differences < closest.differences) closest = entry;
+  const closestByStack = [];
+  for (const stack of okStacks) {
+    let best = null;
+    for (const entry of out) {
+      if (entry.stack !== stack.name) continue;
+      if (best === null || entry.differences < best.differences || (entry.differences === best.differences && rules.byteCompare(entry.source, best.source) < 0)) best = entry;
+    }
+    if (best) closestByStack.push({ stack: stack.name, source: best.source });
   }
-  return { drift: out, closestSource: stacks.some((s) => s.status === "ok") && closest ? closest.source : null };
+  return { drift: out, closestByStack, closestSource: okStacks.length === 1 && closestByStack.length === 1 ? closestByStack[0].source : null };
 }
 
 module.exports = { IAM_REF, readStack, readStacks, drift, analyze, liveCost };

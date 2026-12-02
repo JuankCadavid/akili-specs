@@ -533,6 +533,56 @@ test("closest source = fewest differences, a fact about the diff; none when no s
   assert.equal(live.analyze(sources, [{ name: "Demo", status: "not-found" }]).closestSource, null);
 });
 
+test("several stacks: each stack is diffed against each source alone; ties go to the earlier path; closestSource is null (FR-8, DD-28)", () => {
+  const r = (id, type) => ({ logicalId: id, ResourceType: type });
+  const small = [r("JobsQueue", "AWS::SQS::Queue"), r("AlertsTopic", "AWS::SNS::Topic")];
+  const large = [r("Api", "AWS::ApiGatewayV2::Api"), r("ApiFn", "AWS::Lambda::Function"), r("ApiFnRole", "AWS::IAM::Role"), r("Table", "AWS::DynamoDB::Table"), r("UploadsBucket", "AWS::S3::Bucket")];
+  const sources = [
+    { path: "z/large.json", status: "read", resources: large },
+    { path: "m/twin.json", status: "read", resources: small },
+    { path: "a/small.json", status: "read", resources: small },
+  ];
+  const stacks = [
+    { name: "AppStack", status: "ok", resources: [...small, r("LiveOnlyEndpoint", "AWS::EC2::VPCEndpoint")] },
+    { name: "Gone", status: "not-found" },
+    { name: "DataStack", status: "ok", resources: large },
+  ];
+  const out = live.analyze(sources, stacks);
+  assert.equal(out.closestSource, null);
+  assert.deepEqual(out.closestByStack, [{ stack: "AppStack", source: "a/small.json" }, { stack: "DataStack", source: "z/large.json" }]);
+  assert.equal(out.drift.length, 6);
+  const app = out.drift.find((d) => d.source === "a/small.json" && d.stack === "AppStack");
+  assert.deepEqual(app.liveNotInIac.map((x) => x.logicalId), ["LiveOnlyEndpoint"]);
+  assert.equal(out.drift.find((d) => d.source === "z/large.json" && d.stack === "AppStack").differences, 8);
+  // one ok stack among several named: the single stack's closest source is kept
+  assert.equal(live.analyze(sources, [stacks[0], stacks[1]]).closestSource, "a/small.json");
+});
+
+test("inventory.md prints one closest-source line per stack with that stack's live-only cost-relevant list; unchanged without live (FR-8, DD-28)", () => {
+  const render = require(path.join(LIB, "render.cjs"));
+  const sources = [{ path: "a/small.json", kind: "cfn-json", status: "read", resources: [] }];
+  const plain = render.inventoryMd({ today: "2026-12-02", sources });
+  assert.ok(!plain.includes("Live drift"));
+  assert.equal(render.inventoryMd({ today: "2026-12-02", sources, live: null }), plain);
+  const ep = { logicalId: "LiveOnlyEndpoint", ResourceType: "AWS::EC2::VPCEndpoint", costClass: "mixed", costRelevant: true };
+  const quiet = { logicalId: "Meta", ResourceType: "AWS::CDK::Metadata", costClass: "free", costRelevant: false };
+  const md = render.inventoryMd({
+    today: "2026-12-02",
+    sources,
+    live: {
+      status: "run",
+      closestByStack: [{ stack: "AppStack", source: "a/small.json" }, { stack: "DataStack", source: "z/large.json" }],
+      drift: [
+        { source: "a/small.json", stack: "AppStack", differences: 2, liveNotInIac: [ep, quiet] },
+        { source: "z/large.json", stack: "DataStack", differences: 0, liveNotInIac: [] },
+        { source: "z/large.json", stack: "AppStack", differences: 9, liveNotInIac: [{ ...ep, logicalId: "Wrong" }] },
+      ],
+    },
+  });
+  assert.ok(md.includes("- Stack AppStack: closest source a/small.json (2 differences)\n  - live only, cost-relevant: LiveOnlyEndpoint (AWS::EC2::VPCEndpoint)\n- Stack DataStack: closest source z/large.json (0 differences)\n"));
+  assert.ok(!md.includes("Wrong") && !md.includes("Meta"));
+});
+
 test("hostile logical IDs stay plain data (no prototype keys, no throw)", () => {
   const evil = ["__proto__", "constructor", "prototype", "hasOwnProperty"];
   const iac = evil.map((id) => ({ logicalId: id, ResourceType: "AWS::SQS::Queue" }));
