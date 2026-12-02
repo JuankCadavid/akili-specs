@@ -220,7 +220,7 @@ test("Price List denied: check 5 denied with the three actions and the policy pa
   const fix = json.rows[4].fix.join(" ");
   for (const action of ["pricing:DescribeServices", "pricing:GetAttributeValues", "pricing:GetProducts", "references/iam-readonly.md"]) assert.ok(fix.includes(action), `${action} in ${fix}`);
   assert.equal(json.capabilities.canPrice, false);
-  assert.ok(json.notes.some((n) => n.includes("not estimated (no price source)")));
+  assert.ok(json.notes.some((n) => n.includes("not estimated (price list unavailable (<reason>))") && n.includes("prices.json") && !n.includes("no price source")));
   for (const leak of [ACCT, "arn:", "AccessDenied", "is not authorized"]) assert.ok(!r.stdout.includes(leak), `${leak} must not reach stdout`);
 });
 

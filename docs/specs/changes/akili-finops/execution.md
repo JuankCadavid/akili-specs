@@ -572,3 +572,27 @@
   - LOC: 8,865 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit.
   - Review rounds: 17 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3, T6 2).
   - Result: under the tripwire.
+
+## Correction: FR-2 `Price List denied` wording (JC-approved, 2026-12-02)
+
+- **Trigger:** the spec tension raised at the T6 gate (T6 entry, *Decisions*).
+- **JC decision (session answer, verbatim option):** "Amend FR-2 to code (Recommended)" — change FR-2's wording to what the code does (no cache → `not estimated (price list unavailable (denied …))`; `prices.json` present → cached prices plus a note, DD-21), and correct the two `finops.cjs` notes, `setup.md` and `iam-readonly.md` the same way. No code behavior change.
+- **Spec edits (Leader, Correction Closure):**
+  - `requirements.md` FR-2 `Price List denied` AND clause amended (dated note in place; FR-9's `no price source` meaning stated as unchanged).
+  - `tasks.md` §3 coverage row FR-2 amended.
+  - `tasks.md` T6 *Disqualifier* aligned with the amended T6 *Command* (Reviewer advisory 3 below — a forward-sweep miss of the 2026-12-01 amendment).
+  - Forward sweep `grep -rn "no price source" docs/specs/changes/akili-finops/{requirements,design,tasks}.md` → only FR-9 (`requirements.md:242`, `tasks.md:163`) remains; DD-21 already states the cache fallback.
+- **Implementer (`sonnet`, effort medium, `tdd` + `cognitive-doc-design`):**
+  - Files: `finops.cjs:221,224` (both preflight notes state the two cases; preflight cannot know whether a cache exists, so it states both), `test/finops-cli.test.js:223` (requires the new wording and `prices.json`, rejects `no price source`), `references/setup.md` (relay rule), `references/iam-readonly.md` (§ When an action is denied).
+  - Red first: `not ok 4 - Price List denied: check 5 denied with the three actions and the policy path; ...` `expected: true` `actual: false`.
+  - Falsifier: old note restored → same red; restored → cli 20/20.
+  - Sweep: `grep -rn "no price source" .claude/skills/finops test/finops-*.test.js` → 18 hits, every remaining one a Bedrock (FR-9), Multi-AZ or CloudFront reason; `price list unavailable` hits all true; `test/fixtures/` untouched.
+- **Evidence re-run (Leader-inline): VERIFIED.** 4 finops suites 121/121; `npm test` 2580 / 2533 / 47 (no finops-named failure; T9 family); `git diff --check` clean.
+- **Reviewer (`opus`, lens checklist, effort medium): PASS.** Quote: "Spec conformance holds. Every changed sentence matches what `prices.cjs` builds, the phrase sweep is complete, and FR-9's `no price source` is unchanged." It traced the reason string to `aws.cjs:335` (`denied (pricing:GetProducts)`, pinned by `finops-prices.test.js:378`); `node --test test/finops-*.test.js` 275/275.
+- **ADVISORY (recorded, not tasks):**
+  - Cache-present wording simplifies DD-21: with a default `--prices cached` no pricing call is made, and a key missing from the cache reads `no cached price — re-run with --prices refresh`; the text omits that case.
+  - The "unavailable" note (`finops.cjs:224`) can over-forecast: non-`UNAVAILABLE` failures are not sticky in `resolve`, so later keys may still be priced.
+  - T6 Disqualifier wording stale — fixed in this correction (above).
+- spawns: Implementer 9 calls, 87,365 tokens, ended complete; Reviewer 6 calls, 77,487 tokens, ended complete.
+- runtime events: none.
+- **Running totals:** tasks 6 / 12 · LOC 8,866 (authored, excl. `test/fixtures/**`) / ≈ 11,000 · review rounds 18 / 32 (this correction counted as 1) → under the tripwire.

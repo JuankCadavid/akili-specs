@@ -18,6 +18,6 @@ Every run starts with `finops.cjs preflight`: the UTC date from the system clock
 - **Order and date.** The date line comes before the first AWS call. Print the checklist before any inventory output.
 - **No `--profile`.** Check 4 shows the identity the default credential chain resolves *without* `AWS_PROFILE`, marked `(default credential chain)`. Ask the user to confirm it or name a profile. Until then no `pricing` or `cloudformation` call is made.
 - **Missing AWS CLI.** Check 2 reads `missing` with the install fix; the run continues with inventory only and says pricing was skipped.
-- **Price List denied.** Check 5 reads `denied` and prints the three pricing actions and the path of `iam-readonly.md`; `estimate` continues and reports every resource `not estimated (no price source)`.
+- **Price List denied.** Check 5 reads `denied` and prints the three pricing actions and the path of `iam-readonly.md`; `estimate` continues: without `prices.json` every priced resource reads `not estimated (price list unavailable (<reason>))`; with `prices.json` the cached prices are used and a note says so.
 - **Denied or expired later.** An `AccessDenied` on any allowlisted call becomes a checklist line naming the missing action; the run continues without that source. Expired credentials stop AWS work with the `aws sso login` fix; inventory from IaC still completes.
 - **Fixes are text.** Print them as given. Do not run them, do not wrap them in your own commands.

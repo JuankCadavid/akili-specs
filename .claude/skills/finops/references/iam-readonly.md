@@ -57,4 +57,4 @@ Do not add these now. Each is a paid or wider read, and a later phase must annou
 
 ## When an action is denied
 
-The preflight line names the missing action and this file. Grant it to the profile, or accept that source being skipped: a denied Price List leaves every resource `not estimated (no price source)`, a denied `cloudformation:` action skips that stack.
+The preflight line names the missing action and this file. Grant it to the profile, or accept that source being skipped: a denied Price List leaves every priced resource `not estimated (price list unavailable (<reason>))` unless a `prices.json` cache exists, in which case its prices are used and a note says so, a denied `cloudformation:` action skips that stack.

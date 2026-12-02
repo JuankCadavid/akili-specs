@@ -218,10 +218,10 @@ function preflight(opts, { client, today, platform = process.platform }) {
       rows.push(mkRow(5, item5, "ok", "pricing:DescribeServices answered", why5, []));
     } else if (r.code === "denied") {
       rows.push(mkRow(5, item5, "denied", "the profile cannot read the Price List", why5, [`grant ${ACTIONS_PRICING.join(", ")}; see ${POLICY_REF}`]));
-      notes.push("Price List denied: estimate continues with every resource reported 'not estimated (no price source)'.");
+      notes.push("Price List denied: estimate continues. Without prices.json every priced resource reads 'not estimated (price list unavailable (<reason>))'; with prices.json the cached prices are used and a note says so.");
     } else {
       rows.push(mkRow(5, item5, "missing", `Price List call failed (${r.reason})`, why5, ["retry the run", `verify as the user: aws pricing describe-services --region us-east-1 --profile ${opts.profile}`]));
-      notes.push("Price List unavailable: estimate continues with every resource reported 'not estimated (no price source)'.");
+      notes.push("Price List unavailable: estimate continues. Without prices.json every priced resource reads 'not estimated (price list unavailable (<reason>))'; with prices.json the cached prices are used and a note says so.");
     }
   }
 

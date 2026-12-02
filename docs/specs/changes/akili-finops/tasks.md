@@ -244,7 +244,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | Command | `node --test test/finops-skill.test.js` · `node bin/akili.js install --tool all --skills-only` into a scratch HOME plus `--tool cursor\|codex\|grokbot --target <scratch>` (each host's `finops/` holds `scripts/lib/*.cjs`). *Amended 2026-12-01 at the T6 closure: `install --tool all --dry-run` prints one `finops` directory line per host and never the files under it, so it cannot show `scripts/lib` (factual correction, `execution.md` T6)* |
 | Red run | predicted — greenfield artifact (observed in T6): coverage equality with `coverage.md` absent → red naming every rule key |
 | Falsifier | (1) delete one row from `coverage.md` → equality red naming it. (2) add a rule to `rules.cjs` only → red naming it. (3) drop `cloudformation:GetTemplate` from `iam-readonly.md` → red. Each executed post-change |
-| Disqualifier | Presence tests prove the text exists, not that it is correct: the Reviewer reads `setup.md` fixes against FR-2's table and the IAM list against FR-4. A dry-run that does not show `scripts/lib/*.cjs` under each host's `finops/` is a failure, not a partial pass |
+| Disqualifier | Presence tests prove the text exists, not that it is correct: the Reviewer reads `setup.md` fixes against FR-2's table and the IAM list against FR-4. An install that does not put `scripts/lib/*.cjs` under each host's `finops/` is a failure, not a partial pass (was "A dry-run that does not show …"; aligned with the amended *Command* 2026-12-02) |
 | Consumers | `test/install-cursor.test.js` and `test/fixtures/doctor-codex-baseline.txt` (expected red until T9) |
 
 **Done.** Skill test green; three falsifiers executed; P-12 recorded from the source.
@@ -425,7 +425,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | FR-1 | Install on every host — THEN; AND IT MUST no installer change, no npm dependency | T6, T9, T11 |
 | FR-1 | Unknown mode — THEN; BUT no AWS call | T7 |
 | FR-2 | Missing AWS CLI — THEN; AND continues; BUT never installs | T3 (script), T6 (fix text), T7 (relay) |
-| FR-2 | Price List denied — THEN (actions + policy path); AND estimate continues `not estimated (no price source)` | T3, T4, T6 |
+| FR-2 | Price List denied — THEN (actions + policy path); AND estimate continues `not estimated (price list unavailable (<reason>))`, or with cached prices when `prices.json` exists (amended 2026-12-02, JC) | T3, T4, T6 |
 | FR-2 | Everything present — THEN; AND IT MUST date before first AWS call | T3, T7 |
 | FR-3 | Shell default differs — THEN stops and asks; BUT no pricing/cloudformation on the unconfirmed identity | T7 (asks), T3 (refuses without profile) |
 | FR-3 | Accounts record — THEN; AND IT MUST NOT record account number, ARN, user name | T1, T5 |

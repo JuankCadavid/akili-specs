@@ -115,7 +115,7 @@ Before any inventory or estimate step, the command SHALL (1) establish the curre
 - GIVEN the profile lacks `pricing:GetProducts`
 - WHEN preflight runs check 5
 - THEN it reads `denied` and prints the IAM actions `pricing:DescribeServices`, `pricing:GetAttributeValues`, `pricing:GetProducts` and the path of the read-only policy reference in the skill
-- AND estimate continues with every resource reported `not estimated (no price source)`
+- AND estimate continues: when no `prices.json` exists, every priced resource is reported `not estimated (price list unavailable (<reason>))` (for this scenario `<reason>` is `denied (pricing:GetProducts)`); when a `prices.json` exists, its cached prices are used and a note says so (DD-21) *(amended 2026-12-02, JC, at the T6 gate: the earlier wording `not estimated (no price source)` did not match the T4 code, which names the denial and uses the cache; `no price source` stays the reason for a model absent from the Price List with nothing declared, FR-9)*
 
 #### Scenario: Everything present
 
