@@ -30,6 +30,9 @@ const RULES = [
   priced("rds.instance", "mixed", ["AWS::RDS::DBInstance"], ["aws_db_instance"],
     ["DBInstanceClass", "Engine", "MultiAZ", "AllocatedStorage", "StorageType", "Iops"],
     ["instance_class", "engine", "multi_az", "allocated_storage", "storage_type", "iops"]),
+  priced("rds.aurora-cluster", "variable", ["AWS::RDS::DBCluster"], ["aws_rds_cluster"],
+    ["Engine", "StorageType", "ServerlessV2ScalingConfiguration.MinCapacity", "ServerlessV2ScalingConfiguration.MaxCapacity"],
+    ["engine", "storage_type", "serverlessv2_scaling_configuration"]),
   priced("s3.bucket", "mixed", ["AWS::S3::Bucket"], ["aws_s3_bucket"], ["VersioningConfiguration.Status"], []),
   priced("cloudfront.distribution", "variable", ["AWS::CloudFront::Distribution"], ["aws_cloudfront_distribution"], ["DistributionConfig.PriceClass"], ["price_class"]),
   priced("cognito.userpool", "variable", ["AWS::Cognito::UserPool"], ["aws_cognito_user_pool"],
@@ -195,10 +198,32 @@ const mk = (serviceCode, filters, usage, parts = () => []) => Object.freeze({ se
 // RDS engine names the Price List uses. P-21 verified 2026-12-01: AmazonRDS, productFamily "Database Storage"
 // (databaseEngine values Oracle, MySQL, SQL Server, PostgreSQL, Db2, Any, MariaDB) and the call 3 filter set — get-products calls 3, 4.
 const RDS_ENGINES = { postgres: "PostgreSQL", mysql: "MySQL", mariadb: "MariaDB" };
+// Aurora engines (DD-30). P-24 pending: synthetic until the JC-approved calls — the databaseEngine values are assumed.
+// The legacy `aurora` engine is deliberately absent (unsupported engine).
+const AURORA_ENGINES = { "aurora-postgresql": "Aurora PostgreSQL", "aurora-mysql": "Aurora MySQL" };
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const isAuroraEngine = (e) => typeof e === "string" && has(AURORA_ENGINES, e);
 const rdsEngine = (a) => {
   const e = need(a, "engine");
-  if (!Object.prototype.hasOwnProperty.call(RDS_ENGINES, e)) throw new Unpriceable(`unsupported engine: ${redact.scrub(e)}`);
+  if (has(AURORA_ENGINES, e)) return AURORA_ENGINES[e];
+  if (!has(RDS_ENGINES, e)) throw new Unpriceable(`unsupported engine: ${redact.scrub(e)}`);
   return RDS_ENGINES[e];
+};
+// A cluster prices only Aurora engines.
+const auroraEngine = (a) => {
+  const e = need(a, "engine");
+  if (!has(AURORA_ENGINES, e)) throw new Unpriceable(`unsupported engine: ${redact.scrub(e)}`);
+  return AURORA_ENGINES[e];
+};
+// Cluster StorageType -> { io: "standard" | "iopt" } or { ioReason }. Absent and `aurora` are Aurora Standard.
+const classifyAuroraStorage = (t) => {
+  if (t === undefined || t === null || t === "" || t === "aurora") return { io: "standard" };
+  if (t === "aurora-iopt1") return { io: "iopt" };
+  return { ioReason: typeof t === "string" ? `unsupported storage type: ${redact.scrub(t)}` : "unresolved: cluster storage type" };
+};
+const auroraIo = (a) => {
+  if (a && (a.io === "standard" || a.io === "iopt")) return a.io;
+  throw new Unpriceable((a && a.ioReason) || "unresolved: cluster storage type");
 };
 // Only Single-AZ was fetched (calls 3, 4 filter deploymentOption Single-AZ), so a Multi-AZ resource has no verified price source.
 const rdsAz = (a) => {
@@ -295,6 +320,15 @@ const sqsKind = (a) => {
 const nat = (base) => mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}?NatGateway-${base}$`));
 const CLOUDFRONT = "no price source in Phase 1 (CloudFront is priced by edge location, not regionCode)";
 
+function auroraAcu() {
+  return mk(
+    "AmazonRDS",
+    (r, a) => region(r, [["productFamily", "ServerlessV2"], ["databaseEngine", auroraEngine(a)]]),
+    (a) => new RegExp(`^${R}?Aurora:ServerlessV2${auroraIo(a) === "iopt" ? "IOOptimized" : ""}Usage$`),
+    (a) => [auroraEngine(a), auroraIo(a)],
+  );
+}
+
 const PRICE = {
   "lambda.function": {
     // P-21 verified 2026-12-01: AWSLambda, regionCode, ^R?Request$ (x86_64) / ^R?Request-ARM$ (arm64) — get-products call 1
@@ -313,20 +347,59 @@ const PRICE = {
   "rds.instance": {
     // P-5, P-21 verified 2026-12-01: AmazonRDS, regionCode + instanceType + databaseEngine + deploymentOption Single-AZ,
     // ^R?InstanceUsage:<class>$ (the `UnusedBox:<class>` SKU, same price, is not selected) — get-products call 3. Multi-AZ: Unpriceable (not fetched).
+    // P-24 pending: synthetic until the JC-approved calls — Aurora engines: productFamily "Database Instance", no deploymentOption (Multi-AZ does not
+    // apply), ^R?InstanceUsage:<class>$ (Aurora Standard) / ^R?InstanceUsageIOOptimized:<class>$ (I/O-Optimized).
     "instance-hours": mk(
       "AmazonRDS",
-      (r, a) => region(r, [["instanceType", need(a, "instanceClass", "instance class")], ["databaseEngine", rdsEngine(a)], ["deploymentOption", rdsAz(a)]]),
-      (a) => new RegExp(`^${R}?InstanceUsage:${esc(need(a, "instanceClass", "instance class"))}$`),
-      (a) => [need(a, "instanceClass", "instance class"), rdsEngine(a), rdsAz(a)],
+      (r, a) => {
+        const cls = need(a, "instanceClass", "instance class");
+        const engine = rdsEngine(a);
+        if (isAuroraEngine(a.engine)) return region(r, [["productFamily", "Database Instance"], ["instanceType", cls], ["databaseEngine", engine]]);
+        return region(r, [["instanceType", cls], ["databaseEngine", engine], ["deploymentOption", rdsAz(a)]]);
+      },
+      (a) => {
+        const cls = esc(need(a, "instanceClass", "instance class"));
+        if (isAuroraEngine(a.engine)) return new RegExp(`^${R}?InstanceUsage${auroraIo(a) === "iopt" ? "IOOptimized" : ""}:${cls}$`);
+        return new RegExp(`^${R}?InstanceUsage:${cls}$`);
+      },
+      (a) => {
+        const base = [need(a, "instanceClass", "instance class"), rdsEngine(a)];
+        return isAuroraEngine(a.engine) ? [...base, auroraIo(a)] : [...base, rdsAz(a)];
+      },
     ),
     // P-21 verified 2026-12-01: AmazonRDS, regionCode + productFamily "Database Storage" + volumeType "General Purpose" + deploymentOption Single-AZ,
     // ^R?RDS:GP2-Storage$ (18 identical SKUs across engines, deduped) — get-products call 4. gp3, io1, Multi-AZ: Unpriceable (not fetched).
+    // An Aurora instance has no storage line: its storage is the cluster's (estimate.cjs never plans it).
     "storage-gb-month": mk(
       "AmazonRDS",
       (r, a) => region(r, [["productFamily", "Database Storage"], ["volumeType", rdsStorage(a).volumeType], ["deploymentOption", rdsAz(a)]]),
       (a) => new RegExp(`^${R}?RDS:${rdsStorage(a).usage}$`),
       (a) => [rdsStorage(a).usage, rdsAz(a)],
     ),
+    // P-24 pending: synthetic until the JC-approved calls — Serverless v2 (class db.serverless): AmazonRDS, regionCode + productFamily ServerlessV2 + databaseEngine,
+    // ^R?Aurora:ServerlessV2Usage$ / ^R?Aurora:ServerlessV2IOOptimizedUsage$.
+    "acu-hours": auroraAcu(),
+  },
+  "rds.aurora-cluster": {
+    // P-24 pending: synthetic until the JC-approved calls — AmazonRDS, regionCode + productFamily "Database Storage" + databaseEngine,
+    // ^R?Aurora:StorageUsage$ (Standard) / ^R?Aurora:IO-OptimizedStorageUsage$ (I/O-Optimized).
+    "storage-gb-month": mk(
+      "AmazonRDS",
+      (r, a) => region(r, [["productFamily", "Database Storage"], ["databaseEngine", auroraEngine(a)]]),
+      (a) => new RegExp(`^${R}?Aurora:${auroraIo(a) === "iopt" ? "IO-Optimized" : ""}StorageUsage$`),
+      (a) => [auroraEngine(a), auroraIo(a)],
+    ),
+    // P-24 pending: synthetic until the JC-approved calls — AmazonRDS, regionCode + productFamily "System Operation" + databaseEngine,
+    // ^R?Aurora:StorageIOUsage$ (Aurora Standard only; the driver does not apply to an I/O-Optimized cluster).
+    "io-requests": mk(
+      "AmazonRDS",
+      (r, a) => region(r, [["productFamily", "System Operation"], ["databaseEngine", auroraEngine(a)]]),
+      () => new RegExp(`^${R}?Aurora:StorageIOUsage$`),
+      (a) => [auroraEngine(a)],
+    ),
+    // P-24 pending: synthetic until the JC-approved calls — same selector as the instance's acu-hours; applies only when the source holds no
+    // db.serverless instance of the engine (one owner for ACU, see driverApplies).
+    "acu-hours": auroraAcu(),
   },
   "s3.bucket": {
     // P-21 verified 2026-12-01: AmazonS3, regionCode + productFamily Storage, ^R?TimedStorage-ByteHrs$ (Standard; Files-/Annotation- are not) — get-products call 5
@@ -396,4 +469,26 @@ function priceSpec(ruleKey, driver) {
   return rule.price.drivers[driver];
 }
 
-module.exports = { COST_CLASSES, RULES, byteCompare, lookup, projectProps, clean, priceSpec, Unpriceable };
+// driverApplies(ruleKey, driver, attrs) -> boolean: whether a priced driver is a line of this resource at all (DD-30).
+// Only rds.* has conditional drivers; every other rule applies all of its drivers.
+//   rds.instance:   an Aurora instance has no storage (the cluster's); db.serverless has acu-hours and no instance-hours;
+//                   a provisioned instance has no acu-hours.
+//   rds.aurora-cluster: io-requests only on Aurora Standard; acu-hours only for a Serverless v2 cluster whose source holds
+//                   no db.serverless instance of the engine, so ACU has one owner (the instance).
+function driverApplies(ruleKey, driver, attrs) {
+  const a = attrs || {};
+  if (ruleKey === "rds.instance") {
+    const aurora = isAuroraEngine(a.engine);
+    const serverless = aurora && a.instanceClass === "db.serverless";
+    if (driver === "instance-hours") return !serverless;
+    if (driver === "storage-gb-month") return !aurora;
+    if (driver === "acu-hours") return serverless;
+  }
+  if (ruleKey === "rds.aurora-cluster") {
+    if (driver === "io-requests") return a.io !== "iopt";
+    if (driver === "acu-hours") return a.serverless === true && a.hasServerlessInstance !== true;
+  }
+  return true;
+}
+
+module.exports = { COST_CLASSES, RULES, byteCompare, lookup, projectProps, clean, priceSpec, Unpriceable, driverApplies, classifyAuroraStorage, isAuroraEngine };

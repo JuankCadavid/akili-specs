@@ -1,0 +1,111 @@
+{
+  "_provenance": "synthetic — P-24 pending; replaced by trimmed real responses after the JC-approved calls",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "Aurora:StorageUsage",
+          "databaseEngine": "Aurora PostgreSQL"
+        },
+        "sku": "SYNSTOR1"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNSTOR1.T1": {
+            "priceDimensions": {
+              "SYNSTOR1.T1.D1": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1000000000"
+                }
+              }
+            },
+            "sku": "SYNSTOR1",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "Aurora:IO-OptimizedStorageUsage",
+          "databaseEngine": "Aurora PostgreSQL"
+        },
+        "sku": "SYNSTOR2"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNSTOR2.T1": {
+            "priceDimensions": {
+              "SYNSTOR2.T1.D1": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2250000000"
+                }
+              }
+            },
+            "sku": "SYNSTOR2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "Aurora:BackupUsage",
+          "databaseEngine": "Aurora PostgreSQL"
+        },
+        "sku": "SYNSTOR3"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNSTOR3.T1": {
+            "priceDimensions": {
+              "SYNSTOR3.T1.D1": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0210000000"
+                }
+              }
+            },
+            "sku": "SYNSTOR3",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

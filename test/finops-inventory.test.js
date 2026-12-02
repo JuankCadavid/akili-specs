@@ -289,7 +289,7 @@ test("rules: every FR-9 coverage type maps to its ruleKey and cost class (DD-5)"
 test("rules: an uncovered type, an unreadable selector or a non-HTTP API is `unknown` with no allowlist", () => {
   const unknown = [
     ["cfn", "AWS::Kinesis::Stream", {}],
-    ["cfn", "AWS::RDS::DBCluster", {}],
+    ["cfn", "AWS::RDS::DBProxy", {}],
     ["cfn", "AWS::ApiGatewayV2::Api", { ProtocolType: "WEBSOCKET" }],
     ["cfn", "AWS::ApiGatewayV2::Api", {}],
     ["cfn", "AWS::EC2::VPCEndpoint", { VpcEndpointType: { Ref: "T" } }],

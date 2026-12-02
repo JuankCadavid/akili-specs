@@ -1,0 +1,114 @@
+{
+  "_provenance": "synthetic — P-24 pending; replaced by trimmed real responses after the JC-approved calls",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "InstanceUsage:db.r6g.large",
+          "databaseEngine": "Aurora PostgreSQL",
+          "instanceType": "db.r6g.large"
+        },
+        "sku": "SYNINST1"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNINST1.T1": {
+            "priceDimensions": {
+              "SYNINST1.T1.D1": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2600000000"
+                }
+              }
+            },
+            "sku": "SYNINST1",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "InstanceUsageIOOptimized:db.r6g.large",
+          "databaseEngine": "Aurora PostgreSQL",
+          "instanceType": "db.r6g.large"
+        },
+        "sku": "SYNINST2"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNINST2.T1": {
+            "priceDimensions": {
+              "SYNINST2.T1.D1": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.3380000000"
+                }
+              }
+            },
+            "sku": "SYNINST2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "UnusedBox:db.r6g.large",
+          "databaseEngine": "Aurora PostgreSQL",
+          "instanceType": "db.r6g.large"
+        },
+        "sku": "SYNINST3"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNINST3.T1": {
+            "priceDimensions": {
+              "SYNINST3.T1.D1": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2600000000"
+                }
+              }
+            },
+            "sku": "SYNINST3",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

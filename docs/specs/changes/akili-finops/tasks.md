@@ -482,7 +482,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[~]` — PARKED 2026-12-02 at the Aurora call-list gate (offline part done; 8 `get-products` calls await JC's approval) |
 | Size | M (~150 LOC scripts · ~200 LOC tests · fixtures excluded) |
 | Depends on | T14 |
 | Requirements | FR-9 (coverage list as amended: Aurora instance-hours per engine, cluster storage and I/O requests, Serverless v2 ACU-hours; `Ambiguous match` BUT; exactly-one rule); FR-10 (`Missing assumption` BUT no default volume; list price); FR-11 (no cluster identifier in any output) |

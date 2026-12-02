@@ -1,0 +1,76 @@
+{
+  "_provenance": "synthetic — P-24 pending; replaced by trimmed real responses after the JC-approved calls",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "Aurora:ServerlessV2Usage",
+          "databaseEngine": "Aurora MySQL"
+        },
+        "sku": "SYNACU1"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNACU1.T1": {
+            "priceDimensions": {
+              "SYNACU1.T1.D1": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1200000000"
+                }
+              }
+            },
+            "sku": "SYNACU1",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "regionCode": "us-east-1",
+          "usagetype": "Aurora:ServerlessV2IOOptimizedUsage",
+          "databaseEngine": "Aurora MySQL"
+        },
+        "sku": "SYNACU2"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "SYNACU2.T1": {
+            "priceDimensions": {
+              "SYNACU2.T1.D1": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1600000000"
+                }
+              }
+            },
+            "sku": "SYNACU2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "T1",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "synthetic",
+      "publicationDate": "2026-12-01T00:00:00Z"
+    }
+  ]
+}

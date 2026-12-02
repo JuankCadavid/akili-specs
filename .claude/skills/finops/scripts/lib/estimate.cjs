@@ -90,18 +90,47 @@ function chooseSource(sources, opts = {}) {
 
 // ---------- price attributes (T4 hand-off b): inventory property names -> the names prices/rules expect ----------
 
-function attrsFor(ruleKey, props) {
+// Aurora (DD-30): an instance cannot see its cluster's StorageType (DBClusterIdentifier is never kept, FR-11), so it reads the clusters of
+// the same source with the same Engine: all Standard -> standard, all I/O-Optimized -> iopt, none visible or any mix -> not estimated.
+const clusterRows = (source) => list(source && source.resources).filter((r) => r && r.ruleKey === "rds.aurora-cluster");
+function instanceIo(engine, source) {
+  const kinds = new Set();
+  for (const c of clusterRows(source)) {
+    if (pick(c.properties, "Engine", "engine") !== engine) continue;
+    const k = rules.classifyAuroraStorage(pick(c.properties, "StorageType", "storage_type"));
+    kinds.add(k.io || "unknown");
+  }
+  if (kinds.size === 0) return { ioReason: "unresolved: cluster storage type (no cluster of this engine in the source)" };
+  if (kinds.size > 1 || kinds.has("unknown")) return { ioReason: "unresolved: cluster storage type (clusters differ or are unresolved)" };
+  return { io: [...kinds][0] };
+}
+const hasServerlessInstance = (engine, source) =>
+  list(source && source.resources).some((r) => r && r.ruleKey === "rds.instance" && pick(r.properties, "Engine", "engine") === engine && pick(r.properties, "DBInstanceClass", "instance_class") === "db.serverless");
+const isServerlessV2 = (props) => Object.keys(props || {}).some((k) => k.startsWith("ServerlessV2ScalingConfiguration") || k === "serverlessv2_scaling_configuration");
+
+function attrsFor(ruleKey, props, source) {
   switch (ruleKey) {
     case "lambda.function":
       return { Architectures: pick(props, "Architectures", "architectures") };
     case "rds.instance": {
       const multi = pick(props, "MultiAZ", "multi_az");
+      const engine = pick(props, "Engine", "engine");
       return {
         instanceClass: pick(props, "DBInstanceClass", "instance_class"),
-        engine: pick(props, "Engine", "engine"),
+        engine,
         multiAZ: !(multi === undefined || multi === false), // anything unresolved is treated as Multi-AZ: no price, never a wrong one
         storageType: pick(props, "StorageType", "storage_type"),
         iops: pick(props, "Iops", "iops"),
+        ...(rules.isAuroraEngine(engine) ? instanceIo(engine, source) : {}),
+      };
+    }
+    case "rds.aurora-cluster": {
+      const engine = pick(props, "Engine", "engine");
+      return {
+        engine,
+        ...rules.classifyAuroraStorage(pick(props, "StorageType", "storage_type")),
+        serverless: isServerlessV2(props),
+        hasServerlessInstance: hasServerlessInstance(engine, source),
       };
     }
     case "cognito.userpool":
@@ -293,11 +322,13 @@ function plan({ source, assumptions, region }) {
     const rule = ruleOf(res.ruleKey);
     if (!rule || !rule.price) continue; // free and negligible-internal rows carry no price column
     for (const driver of Object.keys(rule.price.drivers).sort(bytes)) {
+      const attrs = attrsFor(res.ruleKey, res.properties || {}, source);
+      if (!rules.driverApplies(res.ruleKey, driver, attrs)) continue;
       const item = { res, ruleKey: res.ruleKey, driver, kind: KIND[`${res.ruleKey}|${driver}`] || "other" };
       item.logicalId = res.logicalId;
       item.ResourceType = res.ResourceType;
       item.costClass = res.costClass;
-      item.need = { ruleKey: res.ruleKey, driver, region, attrs: attrsFor(res.ruleKey, res.properties || {}) };
+      item.need = { ruleKey: res.ruleKey, driver, region, attrs };
       item.qty = quantity(item, ctx);
       items.push(item);
     }

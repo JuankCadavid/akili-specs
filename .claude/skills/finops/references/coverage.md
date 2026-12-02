@@ -11,7 +11,8 @@ Cost classes: `fixed`, `variable`, `mixed` (fixed and variable drivers), `free`,
 | `lambda.function` | variable | `AWS::Lambda::Function`, `AWS::Serverless::Function` | `aws_lambda_function` | `requests`, `duration-gb-seconds` | `MemorySize`, `Architectures`, `Timeout`, `EphemeralStorage.Size` |
 | `apigw.http` | variable | `AWS::Serverless::HttpApi` | — | `requests` | `ProtocolType` |
 | `apigw.rest` | variable | `AWS::ApiGateway::RestApi`, `AWS::Serverless::Api` | `aws_api_gateway_rest_api` | `requests` | — |
-| `rds.instance` | mixed | `AWS::RDS::DBInstance` | `aws_db_instance` | `instance-hours`, `storage-gb-month` | `DBInstanceClass`, `Engine`, `MultiAZ`, `AllocatedStorage`, `StorageType`, `Iops` |
+| `rds.instance` | mixed | `AWS::RDS::DBInstance` | `aws_db_instance` | `instance-hours`, `storage-gb-month`, `acu-hours` | `DBInstanceClass`, `Engine`, `MultiAZ`, `AllocatedStorage`, `StorageType`, `Iops` |
+| `rds.aurora-cluster` | variable | `AWS::RDS::DBCluster` | `aws_rds_cluster` | `storage-gb-month`, `io-requests`, `acu-hours` | `Engine`, `StorageType`, `ServerlessV2ScalingConfiguration.MinCapacity`, `ServerlessV2ScalingConfiguration.MaxCapacity` |
 | `s3.bucket` | mixed | `AWS::S3::Bucket` | `aws_s3_bucket` | `storage-gb-month`, `put-requests`, `get-requests` | `VersioningConfiguration.Status` |
 | `cloudfront.distribution` | variable | `AWS::CloudFront::Distribution` | `aws_cloudfront_distribution` | `https-requests`, `data-transfer-out-gb` | `DistributionConfig.PriceClass` |
 | `cognito.userpool` | variable | `AWS::Cognito::UserPool` | `aws_cognito_user_pool` | `mau` | `UserPoolTier`, `MfaConfiguration`, `UserPoolAddOns.AdvancedSecurityMode` |
@@ -48,6 +49,8 @@ Cost classes: `fixed`, `variable`, `mixed` (fixed and variable drivers), `free`,
 
 ## Price selectors
 
+The Aurora selectors (`rds.instance:acu-hours` and every `rds.aurora-cluster` row, and the Aurora branches of `rds.instance:instance-hours`) await verification against the Price List (P-24) and are synthetic-tested only.
+
 Each priced driver fetches `get-products` with the filters shown, in the resource's Region (`regionCode`), then keeps the SKUs whose usage type matches the selector, ignoring the Region prefix (`USE1-` and the like). SKUs that are identical in usage type, unit and tiers are merged. **Exactly one** distinct price must remain: zero is `not estimated (no price match)`, two or more is `not estimated (ambiguous price: <n> matches)`. The first result is never picked and matches are never averaged.
 
 | ruleKey:driver | Service code | Filters beyond `regionCode` | Usage type |
@@ -56,8 +59,12 @@ Each priced driver fetches `get-products` with the filters shown, in the resourc
 | `lambda.function:duration-gb-seconds` | `AWSLambda` | none | `Lambda-GB-Second`; `Lambda-GB-Second-ARM` for `arm64` |
 | `apigw.http:requests` | `AmazonApiGateway` | none | `ApiGatewayHttpRequest` |
 | `apigw.rest:requests` | `AmazonApiGateway` | none | `ApiGatewayRequest` |
-| `rds.instance:instance-hours` | `AmazonRDS` | `instanceType`, `databaseEngine` (`postgres`, `mysql`, `mariadb` only), `deploymentOption` Single-AZ | `InstanceUsage:<class>` |
-| `rds.instance:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `volumeType` General Purpose, `deploymentOption` Single-AZ | `RDS:GP2-Storage`; an explicit `gp2` only |
+| `rds.instance:instance-hours` | `AmazonRDS` | `instanceType`, `databaseEngine` (`postgres`, `mysql`, `mariadb`; Aurora: `Aurora PostgreSQL` / `Aurora MySQL` with `productFamily` Database Instance); `deploymentOption` Single-AZ except Aurora | `InstanceUsage:<class>`; Aurora I/O-Optimized: `InstanceUsageIOOptimized:<class>`; none for `db.serverless` |
+| `rds.instance:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `volumeType` General Purpose, `deploymentOption` Single-AZ | `RDS:GP2-Storage`; an explicit `gp2` only; none for an Aurora instance (its storage is the cluster's) |
+| `rds.instance:acu-hours` | `AmazonRDS` | `productFamily` ServerlessV2, `databaseEngine` Aurora | `Aurora:ServerlessV2Usage`; `Aurora:ServerlessV2IOOptimizedUsage` for I/O-Optimized; `db.serverless` instances only |
+| `rds.aurora-cluster:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `databaseEngine` Aurora | `Aurora:StorageUsage`; `Aurora:IO-OptimizedStorageUsage` for `aurora-iopt1` |
+| `rds.aurora-cluster:io-requests` | `AmazonRDS` | `productFamily` System Operation, `databaseEngine` Aurora | `Aurora:StorageIOUsage`; Aurora Standard only |
+| `rds.aurora-cluster:acu-hours` | `AmazonRDS` | `productFamily` ServerlessV2, `databaseEngine` Aurora | as `rds.instance:acu-hours`; only when the source has no `db.serverless` instance of that engine (one owner for ACU) |
 | `s3.bucket:storage-gb-month` | `AmazonS3` | `productFamily` Storage | `TimedStorage-ByteHrs` (Standard) |
 | `s3.bucket:put-requests` | `AmazonS3` | `productFamily` API Request | `Requests-Tier1` |
 | `s3.bucket:get-requests` | `AmazonS3` | `productFamily` API Request | `Requests-Tier2` |

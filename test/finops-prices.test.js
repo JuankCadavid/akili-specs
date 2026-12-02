@@ -642,7 +642,7 @@ test("no selector in the price column is still marked P-21 pending", () => {
 
 test("every FR-9 coverage ruleKey has price drivers with a service code; unpriced rules keep null", () => {
   const covered = [
-    "lambda.function", "apigw.http", "apigw.rest", "rds.instance", "s3.bucket", "cloudfront.distribution", "cognito.userpool",
+    "lambda.function", "apigw.http", "apigw.rest", "rds.instance", "rds.aurora-cluster", "s3.bucket", "cloudfront.distribution", "cognito.userpool",
     "secretsmanager.secret", "dynamodb.table", "sqs.queue", "vpc.nat-gateway", "vpc.endpoint-interface", "bedrock.tokens",
   ];
   for (const key of covered) {
