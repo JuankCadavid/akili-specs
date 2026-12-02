@@ -543,3 +543,32 @@
   - `SKILL.md` "Re-runs overwrite generated files" may read as including `prices.json` (FR-12: replaced only on refresh).
 - spawns: Implementer 68 calls, 204,094 tokens, ended complete (past the 60-call checkpoint bound without a checkpoint — host count); Reviewer 27 calls, 161,997 tokens, ended fail.
 - **Attempt 2:** Implementer `sonnet` at effort xhigh (bumped from high), with the verbatim FAIL report.
+
+#### T6: attempt 2, PASS (2026-12-01)
+
+- **Status:** PASS. Attempts: 2. Review rounds: 2.
+- **Attempt 2** (Implementer `sonnet`, effort xhigh, `cognitive-doc-design`, verbatim FAIL report + Attempt History):
+  - Files: `references/iam-readonly.md` (`pricing:GetAttributeValues` row → "nothing in Phase 1 … granted but unused", kept in the policy JSON; the line under the table names both unused actions and states no `pricing:` action runs with `--prices cached` or in `inventory` mode, no `cloudformation:` action without `--live`); `references/setup.md` (row 8 "detected or not" + `.mcp.json.example` pointer, Claude Code path `~/.claude/akili/.mcp.json.example`, "the folder differs per tool"; intro "UTC date from the system clock"); `references/mcp.md` (one sentence); `SKILL.md` (allowlist row: no script calls `get-attribute-values` or `GetTemplate`); `test/finops-skill.test.js` (+2 assertions: the unused row, the row-8 pointer).
+  - Sweeps: `grep -rn "GetAttributeValues\|attribute values\|AttributeValues" .claude/skills/finops/` → 5 hits, each true to the code; `grep -rn "network(" scripts/` → exactly 5 call sites (`finops.cjs:183,215`, `prices.cjs:249`, `live.cjs:53,59`), every IAM row matched; all 8 `setup.md` rows walked against the FR-2 table.
+  - Falsifiers re-executed: `GetTemplate` dropped → red (`lacks cloudformation:GetTemplate`); the row reverted to "estimate" → red; row-8 pointer removed → red. Restored byte-identical.
+  - Implementer verification: finops-skill 8/8; `npm test` 2580 / 2533 / 47 (T9 family: "38 skills" catalog/count/doctor tests + packaged-file count 391 vs 368); `git diff --check` clean.
+  - `Not Done / Assumptions` (verbatim, no owed item): "`setup.md` and `iam-readonly.md` both say a denied Price List leaves every resource `not estimated (no price source)`. This copies the FR-2 scenario and the script's own note. `prices.cjs` actually emits `price list unavailable (denied)`, or falls back to cached prices. I left it because it follows FR-2, but it may need a spec or code decision."
+- **Evidence re-run (Leader-inline): VERIFIED.** finops-skill 8/8; `npm test` 2580 / 2533 / 47; `git diff --check` clean; `git status` holds only the 10 T6 files.
+- **Reviewer (`opus`, resumed): PASS.** Quote: "Both issues from attempt 1 are closed, the new claims hold against the code, and nothing regressed." It checked the new pricing/`--live` sentence against `prices.cjs:241`, `finops.cjs:127,458-459,544` and the Claude resources path against `bin/akili.js:151,171,1472`.
+- spawns: Implementer 48 calls, 139,252 tokens, ended partial (assumption only, no owed item); Reviewer (resumed) 4 calls, 171,746 tokens, ended complete.
+- runtime events: none.
+- **Requirements covered:** FR-1 (skill half: installs on every host with no installer change and no npm dependency — scratch installs, 9 roots); FR-2 (each checklist row's what/why/how in `setup.md`); FR-14 (IAM reference, future-phase actions, `GetTemplate` granted-but-unused, read-only role, MCP snippets, three warnings, AWS-CLI-only path); FR-15 (author, MIT, `binding: core`); DD-8 (cache tokens out of scope stated); P-12 verified (no rename).
+- **Decisions / spec edits:**
+  - `tasks.md` T6 *Command* amended (factual correction: the dry-run lists directories only; substitute = scratch installs). No requirement's meaning changed.
+  - **Spec tension raised to JC (Pivot Detection, lightest form):** FR-2 `Price List denied` AND clause says every resource is `not estimated (no price source)`; the T4 code (`prices.cjs:276`) emits `not estimated (price list unavailable (denied (pricing:GetProducts)))` without a cache and uses cached prices with a note when `prices.json` exists (DD-21); `finops.cjs:221,224` notes repeat the FR-2 string. The T6 references follow FR-2. Presented at the T6 gate as a one-line amendment proposal; JC's answer is recorded in the spec before T7.
+- **ADVISORY (recorded, not tasks):**
+  - The reference text on a denied Price List misdescribes the runtime string and omits the cache fallback (same decision as above).
+  - `SKILL.md` quick path does not say `--mode estimate` for preflight before an estimate; the `--prices` default text does not apply to `preflight`.
+  - `coverage.md` "Properties kept" lists CloudFormation names only.
+  - `ServiceName` / `PricingUnit` carry AWS values, not the FOCUS meanings.
+  - `SKILL.md` "Re-runs overwrite generated files" omits that `prices.json` is replaced only on refresh.
+- **Running totals:**
+  - Tasks: 6 / 12.
+  - LOC: 8,865 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit.
+  - Review rounds: 17 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3, T6 2).
+  - Result: under the tripwire.

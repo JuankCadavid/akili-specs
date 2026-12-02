@@ -224,7 +224,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-01 (attempt 2) |
 | Size | M (~450 LOC Markdown · ~80 LOC test) |
 | Depends on | T5 |
 | Requirements | FR-1 (skill half; `Install on every host` THEN + `AND IT MUST need no installer code change and no npm dependency`); FR-14 (IAM reference with every listed action and future-phase actions marked, `GetTemplate` granted-but-unused note, read-only role recommendation, MCP snippets, the three warnings, `AND IT MUST work end to end with the AWS CLI only`); FR-15 (author, license, `metadata.binding: core`); FR-2 (each checklist row's *what / why / how* text in `references/setup.md`) |
@@ -241,7 +241,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Command | `node --test test/finops-skill.test.js` · `node bin/akili.js install --tool all --dry-run` (lists `finops/` files on every host) |
+| Command | `node --test test/finops-skill.test.js` · `node bin/akili.js install --tool all --skills-only` into a scratch HOME plus `--tool cursor\|codex\|grokbot --target <scratch>` (each host's `finops/` holds `scripts/lib/*.cjs`). *Amended 2026-12-01 at the T6 closure: `install --tool all --dry-run` prints one `finops` directory line per host and never the files under it, so it cannot show `scripts/lib` (factual correction, `execution.md` T6)* |
 | Red run | predicted — greenfield artifact (observed in T6): coverage equality with `coverage.md` absent → red naming every rule key |
 | Falsifier | (1) delete one row from `coverage.md` → equality red naming it. (2) add a rule to `rules.cjs` only → red naming it. (3) drop `cloudformation:GetTemplate` from `iam-readonly.md` → red. Each executed post-change |
 | Disqualifier | Presence tests prove the text exists, not that it is correct: the Reviewer reads `setup.md` fixes against FR-2's table and the IAM list against FR-4. A dry-run that does not show `scripts/lib/*.cjs` under each host's `finops/` is a failure, not a partial pass |
