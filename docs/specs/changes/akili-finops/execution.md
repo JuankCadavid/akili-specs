@@ -140,7 +140,7 @@
 
 **Running totals**: tasks 2 / 12 · LOC ≈ 3828 / ≈ 5,500 (tripwire ≈ 6,600) · review rounds 6 / 24 (T1 1 + T1 re-run 1 + T2 2 × 2 lens verdicts) → under budget; LOC is running ≈ 2× the plan for T1–T2 (KZ-bugfix--init-ctrlc-abort-2 pattern), tripwire likely at T4.
 - Decision (Leader, at commit): `git diff --check` flagged every line of the deliberate CRLF + BOM fixtures in `test/fixtures/finops/bom-crlf/` as trailing whitespace. Following the repo's `impeccable.cmd` precedent, `.gitattributes` gains `test/fixtures/finops/bom-crlf/** -text -whitespace` (with a comment) in the T2 commit; `git diff --cached --check` then clean, inventory 0 fail. T5's `.gitattributes` consumer line covers the golden entries separately.
-- Correction (Leader, 2026-12-01): the T2 finalize script ran twice (the first commit attempt stopped on `git diff --check`), so the second run flipped T3 to `[x]` in commit `f311716`. T3 had not started; reverted to `[ ]` in the next commit.
+- Correction (Leader, 2026-12-01): the T2 finalize script ran twice (the first commit attempt stopped on `git diff --check`), so the second run flipped T3 to `[x]` in commit `d6e6f9b`. T3 had not started; reverted to `[ ]` in the next commit.
 
 ### T3 — `aws.cjs`, argument validation, `preflight`, `live`, `finops.cjs` + tests — **PASS** (attempt 2)
 
@@ -836,7 +836,7 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
 - **T12 checks:**
   - `git status --porcelain -uall` + `HEAD` of `<pilot>`, before = after (5 lines, identical); `find -newer` over the tree, excluding `.git`: **0 files changed**. The pre-existing dirty state (3 porcelain lines, none under `infra/`) was recorded at prep and is unchanged.
   - `redact.scan` over the output directory: 43 files, **0 hits**.
-  - Identifier sweep (18 values: the distribution ID, 15 function names, the cluster and instance physical IDs) over the output directory and this spec folder: **0 hits**. One 12-digit match in this file is the fake fixture account `123456789012` from T1 (`4da46af`).
+  - Identifier sweep (18 values: the distribution ID, 15 function names, the cluster and instance physical IDs) over the output directory and this spec folder: **0 hits**. One 12-digit match in this file is the fake fixture account `123456789012` from T1 (`81ddd08`).
   - Call-log scan: 48 lines tagged `finops.cjs`, 17 tagged `direct` (the approved CloudWatch reads), nothing else.
   - FR-12: `--out` outside the target wrote nothing inside it (porcelain + `find -newer`).
   - NFR-3: STS, CloudFormation reads and the Price List API are no-charge; the 17 `GetMetricStatistics` requests fall in the CloudWatch API free tier (1M requests/month), USD 0.01 per 1,000 beyond it.
@@ -845,7 +845,7 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
   2. FR-8 multi-stack drift compares against the union of live stacks (above).
   3. ADVISORY: 7 of 13 `get-products` argv repeat an earlier one byte for byte (one call per driver, not per filter set).
   4. ADVISORY: `cdk.out` is 48 days older than the newest CDK source; the pilot could not refresh it (`cdk synth` writes under `infra/`).
-  5. **History (JC decides before any push):** the T12 preparation entry (`f3f1ccf`) names the client project, the profile and the four stacks. T12's scope says `execution.md` records "no client, profile or stack name". It holds no account number, distribution ID or cluster ID. Whether to scrub it from history before the push is JC's call; nothing was rewritten.
+  5. **History (JC decides before any push):** the T12 preparation entry (`a4db8b9`) names the client project, the profile and the four stacks. T12's scope says `execution.md` records "no client, profile or stack name". It holds no account number, distribution ID or cluster ID. Whether to scrub it from history before the push is JC's call; nothing was rewritten.
 
 #### T12: Reviewer (2026-12-02), PASS — HITL review with JC pending
 
@@ -870,3 +870,20 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
 #### T12: HITL review (2026-12-02) — ACCEPTED
 
 - JC accepted T12 at the HITL review. `tasks.md` T12 → `[x]`. Tasks: 12 / 12.
+
+#### History scrub (2026-12-02) — approved by JC
+
+- **Approval:** JC approved a one-time rewrite of the local, never-pushed `feat/akili-finops` commits (`origin/dev..HEAD`, 40 commits) so no commit names the pilot client, its AWS profile or its stack names. Backup branch kept: `backup/akili-finops-pre-scrub` (old HEAD `8f4ddcb`).
+- **Tool and scope:** `git filter-branch --tree-filter` over `origin/dev..feat/akili-finops` only, editing `execution.md` and `design.md` of this spec with `perl -pi`. Replacements: the output path → `~/.akili/finops-pilot/<pilot-client>/`; the four stack names → `<stack-1>`…`<stack-4>`; the client name (any case) → `<pilot-client>`; the profile → `<profile>`. Commit messages had 0 hits and were not filtered. No other branch or ref changed (`origin/dev` unchanged; filter-branch's own `refs/original/` backup left in place).
+- **Before:** 18 tokens in 2 files, introduced by 7 commits; 0 in commit messages; 0 outside this spec folder (no test or fixture used the profile as a generic example).
+- **After:** `git log -p origin/dev..HEAD` and `git log --format=%B origin/dev..HEAD` → 0 hits each; no account number, distribution ID or cluster ID anywhere in the range. The only 12-digit numbers are synthetic: the fixture account `123456789012` and the SQS tier bounds `100000000000` / `200000000000` in `test/` fixtures. The first 9 commits (proposal → tasks approval) are unchanged; 31 commits got new SHAs with identical subjects. `npm test` → 2619 / 2619 pass.
+- **Hash citations updated in this commit** (the old hashes stay reachable on the backup branch):
+
+  | Old | New | Commit |
+  |---|---|---|
+  | `4da46af` | `81ddd08` | T1: money, redact, write modules + tests |
+  | `f311716` | `d6e6f9b` | T2: IaC discovery, YAML subset, CFN/SAM/TF parsers |
+  | `25c3c9b` | `99827ac` | T4 continuation 1 (WIP) |
+  | `f3f1ccf` | `a4db8b9` | T12 preparation |
+
+- **Finding 5 of the T12 review** (history) is closed by this scrub.
