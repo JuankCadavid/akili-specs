@@ -12,7 +12,7 @@
 | Leader | Claude Code, `opus` (T1 tier) |
 | Implementer / Reviewer | No Step 8E wrappers in this repo → fallback subagents seeded from `.agents/implementer.md` / `.agents/reviewer.md`: Implementer `sonnet` (T2), Reviewer `opus` (T3, ≠ T2) |
 | Personas | `.agents/` copied from the main checkout into this worktree, then `node bin/akili.js doctor --agents --fix --allow-branch` (implementer/leader/reviewer/tester outdated sections FIXED; "No persona drift blocking CI") |
-| Budget (design §13) | 12 tasks · ≈ 5,500 LOC · 24 review rounds; tripwire **13 tasks / ≈ 11,000 LOC / 32 rounds** (raised by JC 2026-12-01 at the T3 gate from 13 / ≈ 6,600 / 24 — see *Budget change: T3 gate*) |
+| Budget (design §13) | 12 tasks · ≈ 5,500 LOC · 24 review rounds; tripwire **13 tasks / ≈ 11,000 LOC / 32 rounds** (raised by JC 2026-12-01 at the T3 gate from 13 / ≈ 6,600 / 24 — see *Budget change: T3 gate*); **LOC = authored lines only, excluding `test/fixtures/**`** (JC 2026-12-01 — see *Budget change: T4 tripwire*) |
 
 ## 2. Task Execution History
 
@@ -326,3 +326,9 @@
   - T4 code + tests: `prices.cjs` 302, `rules.cjs` +389, `finops-prices.test.js` 648.
 - **State:** T4 stays `[~]`. The offline part and the P-21 continuation are done and verified (evidence re-run VERIFIED). **The conformance Reviewer has not run.** It was held because the tripwire fires first and the diff may change with JC's decision.
 - Review rounds: 10 / 32. Tasks: 3 / 12.
+
+## Budget change: T4 tripwire (JC-approved, 2026-12-01)
+
+- **JC decision (session message):** "(A) the line budget counts authored lines only, excluding test/fixtures/**, limit remains about 11,000 lines and 32 review rounds; record this as a JC budget-rule change, run the T4 Reviewer, then continue to T5. (B) CloudFront and RDS Multi-AZ/gp3 stay not estimated in Phase 1; no new AWS calls."
+- **Count rule from now on:** LOC = non-spec insertions since `625002e` excluding `test/fixtures/**`. At this point that is **6,850 / ≈ 11,000**. Stop limits unchanged: 13 tasks · ≈ 11,000 LOC · 32 rounds.
+- **Coverage decision (B):** CloudFront (requests, data out) and RDS Multi-AZ and storage types other than gp2 stay `not estimated` in Phase 1. No AWS call beyond the approved 17. Carried to T6 `coverage.md` and the T4 closure.
