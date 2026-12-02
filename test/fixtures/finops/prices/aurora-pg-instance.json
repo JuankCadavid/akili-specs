@@ -1,0 +1,171 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 8 (P-24), AmazonRDS, regionCode us-east-1, productFamily Database Instance, instanceType db.r6g.large, databaseEngine Aurora PostgreSQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: all three SKUs (InstanceUsage, InstanceUsageIOOptimized, and UnusedBox at the same price as InstanceUsage).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "engineCode": "21",
+          "instanceTypeFamily": "R6G",
+          "memory": "16 GiB",
+          "vcpu": "2",
+          "instanceType": "db.r6g.large",
+          "unbundledLicensing": "FALSE",
+          "usagetype": "InstanceUsage:db.r6g.large",
+          "locationType": "AWS Region",
+          "storage": "EBS Only",
+          "normalizationSizeFactor": "4",
+          "instanceFamily": "Memory optimized",
+          "databaseEngine": "Aurora PostgreSQL",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "physicalProcessor": "AWS Graviton2",
+          "licenseModel": "No license required",
+          "currentGeneration": "Yes",
+          "networkPerformance": "Up to 10 Gigabit",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "processorArchitecture": "64-bit",
+          "operation": "CreateDBInstance:0021"
+        },
+        "sku": "4U9P9G87PY8QVQH5"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "4U9P9G87PY8QVQH5.JRTCKXETXF": {
+            "priceDimensions": {
+              "4U9P9G87PY8QVQH5.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "$ 0.26 per RDS db.r6g.large Single-AZ instance hour (or partial hour) running Aurora PostgreSQL",
+                "appliesTo": [],
+                "rateCode": "4U9P9G87PY8QVQH5.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2600000000"
+                }
+              }
+            },
+            "sku": "4U9P9G87PY8QVQH5",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "engineCode": "21",
+          "instanceTypeFamily": "R6G",
+          "memory": "16 GiB",
+          "vcpu": "2",
+          "instanceType": "db.r6g.large",
+          "usagetype": "InstanceUsageIOOptimized:db.r6g.large",
+          "locationType": "AWS Region",
+          "storage": "Aurora IO Optimization Mode",
+          "normalizationSizeFactor": "5.2",
+          "instanceFamily": "Memory optimized",
+          "databaseEngine": "Aurora PostgreSQL",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "physicalProcessor": "AWS Graviton2",
+          "licenseModel": "No license required",
+          "currentGeneration": "Yes",
+          "networkPerformance": "Up to 10 Gigabit",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "processorArchitecture": "64-bit",
+          "operation": "CreateDBInstance:0021"
+        },
+        "sku": "7CFEGM5J3GVAWQ6J"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "7CFEGM5J3GVAWQ6J.JRTCKXETXF": {
+            "priceDimensions": {
+              "7CFEGM5J3GVAWQ6J.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "USD 0.338 per RDS db.r6g.large IO-optimized Single-AZ instance hour (or partial hour) running Aurora PostgreSQL.",
+                "appliesTo": [],
+                "rateCode": "7CFEGM5J3GVAWQ6J.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.3380000000"
+                }
+              }
+            },
+            "sku": "7CFEGM5J3GVAWQ6J",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "engineCode": "21",
+          "memory": "16 GiB",
+          "vcpu": "2",
+          "instanceType": "db.r6g.large",
+          "usagetype": "UnusedBox:db.r6g.large",
+          "locationType": "AWS Region",
+          "normalizationSizeFactor": "4",
+          "instanceFamily": "Memory optimized",
+          "databaseEngine": "Aurora PostgreSQL",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "physicalProcessor": "AWS Graviton2",
+          "licenseModel": "No license required",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "processorArchitecture": "64-bit",
+          "operation": "CreateDBInstance:0021"
+        },
+        "sku": "FGCHKX99FD6F6A5Q"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "FGCHKX99FD6F6A5Q.JRTCKXETXF": {
+            "priceDimensions": {
+              "FGCHKX99FD6F6A5Q.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "$ 0.26 per RDS db.r6g.large Single-AZ unused capacity reservation hour (or partial hour) for Aurora PostgreSQL",
+                "appliesTo": [],
+                "rateCode": "FGCHKX99FD6F6A5Q.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2600000000"
+                }
+              }
+            },
+            "sku": "FGCHKX99FD6F6A5Q",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

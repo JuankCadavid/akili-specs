@@ -583,6 +583,28 @@ test("inventory.md prints one closest-source line per stack with that stack's li
   assert.ok(!md.includes("Wrong") && !md.includes("Meta"));
 });
 
+test("inventory.md closest-source line is singular for exactly one difference: (1 difference), (0 differences), (2 differences)", () => {
+  const render = require(path.join(LIB, "render.cjs"));
+  const sources = [{ path: "a/small.json", kind: "cfn-json", status: "read", resources: [] }];
+  const md = render.inventoryMd({
+    today: "2026-12-02",
+    sources,
+    live: {
+      status: "run",
+      closestByStack: [{ stack: "One", source: "a/small.json" }, { stack: "Zero", source: "a/small.json" }, { stack: "Two", source: "a/small.json" }],
+      drift: [
+        { source: "a/small.json", stack: "One", differences: 1, liveNotInIac: [] },
+        { source: "a/small.json", stack: "Zero", differences: 0, liveNotInIac: [] },
+        { source: "a/small.json", stack: "Two", differences: 2, liveNotInIac: [] },
+      ],
+    },
+  });
+  assert.ok(md.includes("- Stack One: closest source a/small.json (1 difference)\n"));
+  assert.ok(md.includes("- Stack Zero: closest source a/small.json (0 differences)\n"));
+  assert.ok(md.includes("- Stack Two: closest source a/small.json (2 differences)\n"));
+  assert.ok(!md.includes("1 differences"));
+});
+
 test("hostile logical IDs stay plain data (no prototype keys, no throw)", () => {
   const evil = ["__proto__", "constructor", "prototype", "hasOwnProperty"];
   const iac = evil.map((id) => ({ logicalId: id, ResourceType: "AWS::SQS::Queue" }));

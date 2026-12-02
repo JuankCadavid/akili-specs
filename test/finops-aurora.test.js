@@ -7,9 +7,11 @@
 // Requirements: FR-9 (Aurora coverage, exactly-one), FR-10 (no default volume, list price), FR-11 (no cluster
 // identifier in any output); DD-5, DD-7, DD-30.
 //
-// Fixtures test/fixtures/finops/prices/aurora-*.json are SYNTHETIC (P-24 pending). Expected values are hand-computed
-// literals from them: instance 0.26 (standard) / 0.338 (I/O-Optimized) USD/Hrs x 730 h; storage 0.10 / 0.225 USD/GB-Mo;
-// I/O 0.0000002 USD/IO; ACU 0.12 / 0.16 USD/ACU-Hr.
+// Fixtures test/fixtures/finops/prices/aurora-{pg,mysql}-{instance,storage,io,acu}.json are REAL, trimmed get-products
+// responses (P-24 verified 2026-12-02, us-east-1; each carries `_provenance`). Expected values are hand-computed literals:
+// instance 0.26 (standard) / 0.338 (I/O-Optimized) USD/Hrs x 730 h (both engines); storage 0.10 (PostgreSQL only) /
+// 0.225 USD/GB-Mo; I/O 0.0000002 USD/IO (PostgreSQL only); ACU 0.12 / 0.16 USD/ACU-Hr. Aurora MySQL has no Standard
+// storage SKU and no StorageIOUsage SKU in the Price List: those come out "no price match", never priced, never zero.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -29,19 +31,22 @@ const TODAY = "2026-12-01";
 const REGION = "us-east-1";
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(FIX, `${name}.json`), "utf8"));
 const encode = (fx) => ({ FormatVersion: fx.FormatVersion, PriceList: fx.PriceList.map((e) => JSON.stringify(e)) });
-const FAMILY_FIXTURE = { "Database Instance": "aurora-instance", "Database Storage": "aurora-storage", "System Operation": "aurora-io", ServerlessV2: "aurora-acu" };
+const FAMILY_SUFFIX = { "Database Instance": "instance", "Database Storage": "storage", "System Operation": "io", ServerlessV2: "acu" };
+const ENGINE_PREFIX = { "Aurora PostgreSQL": "pg", "Aurora MySQL": "mysql" };
 
-// A client answering each get-products call from the fixture for its productFamily; `calls` records every filter set.
-function clientFor(override = {}) {
+// A client answering each get-products call from the fixture for its (productFamily, databaseEngine); `calls` records every
+// filter set. `override(family, engine)` may return a replacement fixture object (or undefined to keep the real one).
+function clientFor(override = () => undefined) {
   const calls = [];
   const runner = (call) => {
     const a = call.args;
     const filters = JSON.parse(a[a.indexOf("--filters") + 1]);
     calls.push({ serviceCode: a[a.indexOf("--service-code") + 1], filters: filters.map((f) => [f.Field, f.Value]) });
     const family = (filters.find((f) => f.Field === "productFamily") || {}).Value;
-    const name = override[family] || FAMILY_FIXTURE[family];
+    const engine = (filters.find((f) => f.Field === "databaseEngine") || {}).Value;
+    const name = FAMILY_SUFFIX[family] && ENGINE_PREFIX[engine] ? `aurora-${ENGINE_PREFIX[engine]}-${FAMILY_SUFFIX[family]}` : null;
     if (!name) return { status: 0, stdout: JSON.stringify({ FormatVersion: "aws_v1", PriceList: [] }), stderr: "" };
-    return { status: 0, stdout: JSON.stringify(encode(fixture(name))), stderr: "" };
+    return { status: 0, stdout: JSON.stringify(encode(override(family, engine) || fixture(name))), stderr: "" };
   };
   const client = aws.createClient({ runner, bin: path.join(path.parse(process.cwd()).root, "fake-dir", "aws"), env: { PATH: "/usr/bin" }, tmpdir: "/neutral-tmp", platform: "linux" });
   return { client, calls };
@@ -83,7 +88,7 @@ test("an Aurora PostgreSQL instance and its cluster are in coverage (was: unsupp
   assert.equal(src.resources.find((r) => r.logicalId === "Cluster").ruleKey, "rds.aurora-cluster");
 });
 
-// ---------- each driver priced from the synthetic Price List ----------
+// ---------- each driver priced from the real (trimmed) Price List ----------
 
 test("Aurora PostgreSQL instance-hours: 730 h x 0.26 = 189.80 on a standard cluster", () => {
   const { sc } = run(sourceOf({ Cluster: cluster(), Writer: instance() }), {});
@@ -186,9 +191,72 @@ test("an Aurora instance with no cluster of its engine in the source is not esti
 // ---------- exactly-one (DD-7) ----------
 
 test("two storage SKUs that differ after dedupe: ambiguous price: 2 matches, never the first", () => {
-  const { sc } = run(sourceOf({ Cluster: cluster() }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(1) } }, { "Database Storage": "aurora-storage-ambiguous" });
+  // Built here from a real Aurora:StorageUsage SKU: same usage type, different sku and a different price.
+  const ambiguous = () => {
+    const fx = fixture("aurora-pg-storage");
+    const base = fx.PriceList.find((e) => /Aurora:StorageUsage$/.test(e.product.attributes.usagetype));
+    assert.ok(base, "real fixture holds an Aurora:StorageUsage SKU");
+    const clone = JSON.parse(JSON.stringify(base));
+    clone.product.sku = "CLONEDSKU000001";
+    for (const term of Object.values(clone.terms.OnDemand)) {
+      for (const dim of Object.values(term.priceDimensions)) dim.pricePerUnit.USD = "0.1500000000";
+    }
+    fx.PriceList.push(clone);
+    return fx;
+  };
+  const { sc } = run(sourceOf({ Cluster: cluster() }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(1) } }, (family) => (family === "Database Storage" ? ambiguous() : undefined));
   assert.equal(missing(sc, "Cluster", "storage-gb-month"), "ambiguous price: 2 matches");
   assert.equal(line(sc, "Cluster", "storage-gb-month"), undefined);
+});
+
+// ---------- the real Price List's shape (P-24, 2026-12-02) ----------
+
+test("Aurora MySQL Standard storage: the Price List has only the I/O-Optimized SKU, so not estimated (no price match), never priced or zero", () => {
+  const { sc } = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql" }) }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(1) } });
+  assert.equal(missing(sc, "Cluster", "storage-gb-month"), "no price match");
+  assert.equal(line(sc, "Cluster", "storage-gb-month"), undefined);
+  // the same MySQL fixture does price I/O-Optimized storage: the selector is not simply broken for MySQL
+  const iop = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql", StorageType: "aurora-iopt1" }) }), { Cluster: { "storage-gb-month": d(100) } });
+  assert.equal(cost(iop.sc, "Cluster", "storage-gb-month"), 22.5);
+});
+
+test("Aurora MySQL I/O requests: the System Operation response has no StorageIOUsage SKU, so not estimated (no price match)", () => {
+  const { sc } = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql" }) }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(5000000) } });
+  assert.equal(missing(sc, "Cluster", "io-requests"), "no price match");
+  assert.equal(line(sc, "Cluster", "io-requests"), undefined);
+  // storage on the same cluster is not poisoned by the I/O miss
+  assert.equal(missing(sc, "Cluster", "storage-gb-month"), "no price match");
+});
+
+test("Aurora PostgreSQL storage and I/O ignore the $0.00 LimitlessPreview SKUs: priced 0.10 and 0.0000002, never 0", () => {
+  for (const [name, re] of [["aurora-pg-storage", /LimitlessPreview/], ["aurora-pg-io", /LimitlessPreview/]]) {
+    assert.ok(fixture(name).PriceList.some((e) => re.test(e.product.attributes.usagetype)), `${name} holds a LimitlessPreview SKU`);
+  }
+  const std = run(sourceOf({ Cluster: cluster() }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(5000000) } });
+  assert.equal(cost(std.sc, "Cluster", "storage-gb-month"), 10);
+  assert.equal(cost(std.sc, "Cluster", "io-requests"), 1);
+  assert.equal(Number(line(std.sc, "Cluster", "storage-gb-month").ListUnitPrice), 0.1);
+  assert.equal(Number(line(std.sc, "Cluster", "io-requests").ListUnitPrice), 0.0000002);
+  const iop = run(sourceOf({ Cluster: cluster({ StorageType: "aurora-iopt1" }) }), { Cluster: { "storage-gb-month": d(100) } });
+  assert.equal(cost(iop.sc, "Cluster", "storage-gb-month"), 22.5);
+});
+
+test("UnusedBox:<class> is never selected for instance-hours (same price in the data, but not the usage type)", () => {
+  for (const name of ["aurora-pg-instance", "aurora-mysql-instance"]) {
+    assert.ok(fixture(name).PriceList.some((e) => /^([A-Z0-9]+-)?UnusedBox:db\.r6g\.large$/.test(e.product.attributes.usagetype)), `${name} holds an UnusedBox SKU`);
+  }
+  // Drop the real InstanceUsage SKUs: with only UnusedBox left the driver must find no price rather than fall back to it.
+  const onlyUnused = () => {
+    const fx = fixture("aurora-pg-instance");
+    fx.PriceList = fx.PriceList.filter((e) => /UnusedBox/.test(e.product.attributes.usagetype));
+    return fx;
+  };
+  const { sc } = run(sourceOf({ Cluster: cluster(), Writer: instance() }), {}, (family) => (family === "Database Instance" ? onlyUnused() : undefined));
+  assert.equal(missing(sc, "Writer", "instance-hours"), "no price match");
+  assert.equal(line(sc, "Writer", "instance-hours"), undefined);
+  // and on the real data the one selected SKU is the 0.26 InstanceUsage one
+  const real = run(sourceOf({ Cluster: cluster(), Writer: instance() }), {});
+  assert.equal(cost(real.sc, "Writer", "instance-hours"), 189.8);
 });
 
 // ---------- the requests prepare makes (shape P-24 assumes, one place per selector) ----------
@@ -237,11 +305,12 @@ test("Terraform: aws_rds_cluster is rds.aurora-cluster and keeps only engine, st
   assert.equal(JSON.stringify(row).includes("prod-secret-id"), false);
 });
 
-test("rules: rds.aurora-cluster covers the CFN and TF types and its drivers carry the pending-P-24 marker", () => {
+test("rules: rds.aurora-cluster covers the CFN and TF types and its drivers carry the P-24 verified marker", () => {
   const rule = rules.RULES.find((r) => r.ruleKey === "rds.aurora-cluster");
   assert.deepEqual(rule.cfn, ["AWS::RDS::DBCluster"]);
   assert.deepEqual(rule.tf, ["aws_rds_cluster"]);
   assert.deepEqual(Object.keys(rule.price.drivers).sort(), ["acu-hours", "io-requests", "storage-gb-month"]);
   const src = fs.readFileSync(path.join(LIB, "rules.cjs"), "utf8");
-  assert.match(src, /P-24 pending: synthetic until the JC-approved calls/);
+  assert.match(src, /P-24 verified 2026-12-02 against the Price List/);
+  assert.doesNotMatch(src, /P-24 pending/);
 });

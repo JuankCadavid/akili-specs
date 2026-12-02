@@ -980,3 +980,31 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
 - **Reviewer:** deferred to after the continuation (T4 precedent): the selectors and fixtures change once the real responses are in, so one conformance review then covers the whole task.
 - **Running totals:** tasks 14 done + T15 parked / 15; review rounds 32 / 38; LOC: see the commit entry below.
 - **LOC after the T15 offline commit `36f1880`:** 11,077 / ≈ 12,000 (non-spec insertions since `625002e`, excluding `test/fixtures/**`). `npm test` 2683 / 2683 (Leader re-run).
+
+### T15 continuation — Aurora pricing — **PASS** (attempt 1) (2026-12-02)
+
+- **JC approval (verbatim, widget t440s3648):** "Apruebo las 8 llamadas de precios de Aurora con <profile>, solo lectura" · "Sí, corrige "(1 differences)" en T15". (Profile name redacted to `<profile>`.)
+
+#### T15 continuation — AWS call log
+
+The 8 calls ran exactly as listed in the T15 parked entry, once each, one per shell command, output redirected to a scratch file outside the repo. **Diff against the approved list: none** (same service code, filters, filter order, flags; no extra, changed or repeated call). All succeeded (exit 0, no `NextToken`), `FormatVersion` `aws_v1`, `publicationDate` `2026-12-02T14:22:57Z`, fetched 2026-12-02. Every call is `aws pricing get-products --service-code AmazonRDS --filters '[regionCode=us-east-1, productFamily, (instanceType), databaseEngine]' --format-version aws_v1 --output json --profile <profile> --region us-east-1`.
+
+| # | productFamily · databaseEngine | SKUs | On-demand prices returned |
+|---|---|---|---|
+| 1 | ServerlessV2 · Aurora MySQL | 2 | `Aurora:ServerlessV2Usage` 0.12 /ACU-Hr; `Aurora:ServerlessV2IOOptimizedUsage` 0.16 |
+| 2 | System Operation · Aurora MySQL | 2 | `Aurora:SnapshotExportToS3` 0.01 /GB; `Aurora:BacktrackUsage` 0.000000012 /CR-Hr — **no `Aurora:StorageIOUsage`** |
+| 3 | Database Storage · Aurora MySQL | 1 | `Aurora:IO-OptimizedStorageUsage` 0.225 /GB-Mo — **no `Aurora:StorageUsage`** |
+| 4 | Database Instance · db.r6g.large · Aurora MySQL | 3 | `InstanceUsage:db.r6g.large` 0.26 /Hrs; `InstanceUsageIOOptimized:db.r6g.large` 0.338; `UnusedBox:db.r6g.large` 0.26 (skipped) |
+| 5 | ServerlessV2 · Aurora PostgreSQL | 2 | `Aurora:ServerlessV2Usage` 0.12 /ACU-Hr; `Aurora:ServerlessV2IOOptimizedUsage` 0.16 |
+| 6 | System Operation · Aurora PostgreSQL | 3 | `Aurora:StorageIOUsage` 0.0000002 /IOs (0.20 per million); `Aurora:StorageIOUsage-LimitlessPreview` 0.00 (skipped); `Aurora:SnapshotExportToS3` 0.01 (dropped from the fixture) |
+| 7 | Database Storage · Aurora PostgreSQL | 3 | `Aurora:StorageUsage` 0.10 /GB-Mo; `Aurora:IO-OptimizedStorageUsage` 0.225; `Aurora:IO-OptimizedStorageUsage-LimitlessPreview` 0.00 (skipped) |
+| 8 | Database Instance · db.r6g.large · Aurora PostgreSQL | 3 | `InstanceUsage:db.r6g.large` 0.26 /Hrs; `InstanceUsageIOOptimized:db.r6g.large` 0.338; `UnusedBox:db.r6g.large` 0.26 (skipped) |
+
+- **P-24 settled:** the offline selectors hold unchanged (anchored usage types skip `UnusedBox` and the $0.00 `-LimitlessPreview` SKUs). Gap: Aurora MySQL Standard storage and I/O requests have no SKU under `databaseEngine` `Aurora MySQL` → `not estimated (no price match)`, visible, never zero (`coverage.md` states it). Closing it would need a new call (e.g. another `databaseEngine` value); none was made — a JC decision, not part of this task.
+- **Fixtures:** 5 synthetic `aurora-*.json` removed; 8 trimmed real responses `aurora-{pg,mysql}-{instance,storage,io,acu}.json` (OnDemand terms only; every returned SKU kept except pg-io `SnapshotExportToS3`), each with a `_provenance` naming its call, filters, fetch and publication date. Leak check: 0 pilot names, 0 12-digit numbers (the only long number is the 14-digit Price List `version`). NFR-5 holds: the data is public AWS list prices, as with T4's real fixtures (P-21).
+- **Implementer** (`sonnet`): fake client answers per (productFamily, databaseEngine); expected values hand-computed from the raw prices; ambiguity test built in-test from a cloned real SKU; new tests for MySQL storage/I/O `no price match`, LimitlessPreview never priced, `UnusedBox` never selected; `rules.cjs` markers now `P-24 verified 2026-12-02 against the Price List`; `coverage.md` pending line removed, MySQL gap stated; `render.cjs` `diffText` → "1 difference" / "N differences" (T13 follow-up, JC-approved) with tests.
+- **Evidence re-run (Leader, non-author): VERIFIED** — finops 383/383; fixtures byte-identical to the Leader's trimmed files.
+- **Reviewer** (`opus`, checklist, whole T15 = `36f1880` + continuation): **PASS**. Fixtures verified SKU-by-SKU against raw responses; falsifiers in a scratch copy: storage selector un-anchored → 2 red; instance selector admitting `UnusedBox` → 4 red; I/O selector `StorageIOUsage.*` → 3 red; `diffText` always plural → 2 red; MySQL engine mapping dropped → 4 red; `coverage.md` row renamed → 1 red; removing only the leading `^` stays green (harmless on this data). `npm test` 2688/2688; leak grep 0.
+  - ADVISORY (recorded only): (1) the Aurora MySQL Standard storage/I/O gap above; (2) traceability notes — addressed in this entry and `tasks.md`; (3) `cost-model.md` *Out of scope* does not repeat the MySQL gap (`coverage.md` has it).
+- **Running totals:** tasks 15 / 15; review rounds 33 / 38; LOC: see the commit entry below.
+- **LOC after the T15 continuation commit:** 11,167 / ≈ 12,000 (non-spec insertions since `625002e`, excluding `test/fixtures/**`). **Budget final:** tasks 15 / 15 · review rounds 33 / 38 · LOC 11,167 / ≈ 12,000 — no tripwire crossed. Next: the `/akili-archive` gate (JC).

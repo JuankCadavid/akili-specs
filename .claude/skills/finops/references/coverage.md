@@ -49,8 +49,6 @@ Cost classes: `fixed`, `variable`, `mixed` (fixed and variable drivers), `free`,
 
 ## Price selectors
 
-The Aurora selectors (`rds.instance:acu-hours` and every `rds.aurora-cluster` row, and the Aurora branches of `rds.instance:instance-hours`) await verification against the Price List (P-24) and are synthetic-tested only.
-
 Each priced driver fetches `get-products` with the filters shown, in the resource's Region (`regionCode`), then keeps the SKUs whose usage type matches the selector, ignoring the Region prefix (`USE1-` and the like). SKUs that are identical in usage type, unit and tiers are merged. **Exactly one** distinct price must remain: zero is `not estimated (no price match)`, two or more is `not estimated (ambiguous price: <n> matches)`. The first result is never picked and matches are never averaged.
 
 | ruleKey:driver | Service code | Filters beyond `regionCode` | Usage type |
@@ -62,8 +60,8 @@ Each priced driver fetches `get-products` with the filters shown, in the resourc
 | `rds.instance:instance-hours` | `AmazonRDS` | `instanceType`, `databaseEngine` (`postgres`, `mysql`, `mariadb`; Aurora: `Aurora PostgreSQL` / `Aurora MySQL` with `productFamily` Database Instance); `deploymentOption` Single-AZ except Aurora | `InstanceUsage:<class>`; Aurora I/O-Optimized: `InstanceUsageIOOptimized:<class>`; none for `db.serverless` |
 | `rds.instance:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `volumeType` General Purpose, `deploymentOption` Single-AZ | `RDS:GP2-Storage`; an explicit `gp2` only; none for an Aurora instance (its storage is the cluster's) |
 | `rds.instance:acu-hours` | `AmazonRDS` | `productFamily` ServerlessV2, `databaseEngine` Aurora | `Aurora:ServerlessV2Usage`; `Aurora:ServerlessV2IOOptimizedUsage` for I/O-Optimized; `db.serverless` instances only |
-| `rds.aurora-cluster:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `databaseEngine` Aurora | `Aurora:StorageUsage`; `Aurora:IO-OptimizedStorageUsage` for `aurora-iopt1` |
-| `rds.aurora-cluster:io-requests` | `AmazonRDS` | `productFamily` System Operation, `databaseEngine` Aurora | `Aurora:StorageIOUsage`; Aurora Standard only |
+| `rds.aurora-cluster:storage-gb-month` | `AmazonRDS` | `productFamily` Database Storage, `databaseEngine` Aurora | `Aurora:StorageUsage`; `Aurora:IO-OptimizedStorageUsage` for `aurora-iopt1`. Aurora MySQL Standard storage has no SKU under `databaseEngine` "Aurora MySQL" in the Price List: reported not estimated (no price match) |
+| `rds.aurora-cluster:io-requests` | `AmazonRDS` | `productFamily` System Operation, `databaseEngine` Aurora | `Aurora:StorageIOUsage`; Aurora Standard only. Aurora MySQL I/O requests have no SKU under `databaseEngine` "Aurora MySQL" in the Price List: reported not estimated (no price match) |
 | `rds.aurora-cluster:acu-hours` | `AmazonRDS` | `productFamily` ServerlessV2, `databaseEngine` Aurora | as `rds.instance:acu-hours`; only when the source has no `db.serverless` instance of that engine (one owner for ACU) |
 | `s3.bucket:storage-gb-month` | `AmazonS3` | `productFamily` Storage | `TimedStorage-ByteHrs` (Standard) |
 | `s3.bucket:put-requests` | `AmazonS3` | `productFamily` API Request | `Requests-Tier1` |

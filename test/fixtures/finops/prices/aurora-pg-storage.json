@@ -1,0 +1,151 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 7 (P-24), AmazonRDS, regionCode us-east-1, productFamily Database Storage, databaseEngine Aurora PostgreSQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: all three SKUs, including the $0.00 Aurora:IO-OptimizedStorageUsage-LimitlessPreview SKU the anchored selector must skip.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "volumeType": "IO Optimized-Aurora",
+          "engineCode": "21",
+          "usagetype": "Aurora:IO-OptimizedStorageUsage",
+          "locationType": "AWS Region",
+          "maxVolumeSize": "128 TB",
+          "databaseEngine": "Aurora PostgreSQL",
+          "storageMedia": "SSD",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "minVolumeSize": "10 GB"
+        },
+        "sku": "5YXZF9S373QUR5VW"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "5YXZF9S373QUR5VW.JRTCKXETXF": {
+            "priceDimensions": {
+              "5YXZF9S373QUR5VW.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "USD 0.225 per GB-month of I/O-Optimized consumed storage (Aurora PostgreSQL)",
+                "appliesTo": [],
+                "rateCode": "5YXZF9S373QUR5VW.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2250000000"
+                }
+              }
+            },
+            "sku": "5YXZF9S373QUR5VW",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "volumeType": "General Purpose-Aurora",
+          "engineCode": "21",
+          "usagetype": "Aurora:StorageUsage",
+          "locationType": "AWS Region",
+          "maxVolumeSize": "64 TB",
+          "databaseEngine": "Aurora PostgreSQL",
+          "storageMedia": "SSD",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "minVolumeSize": "10 GB"
+        },
+        "sku": "7GYUVAA992PFJPCB"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "7GYUVAA992PFJPCB.JRTCKXETXF": {
+            "priceDimensions": {
+              "7GYUVAA992PFJPCB.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.10 per GB-month of consumed storage (Aurora PostgreSQL)",
+                "appliesTo": [],
+                "rateCode": "7GYUVAA992PFJPCB.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1000000000"
+                }
+              }
+            },
+            "sku": "7GYUVAA992PFJPCB",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "volumeType": "IO Optimized-Aurora",
+          "engineCode": "21",
+          "limitlesspreview": "Yes",
+          "usagetype": "Aurora:IO-OptimizedStorageUsage-LimitlessPreview",
+          "locationType": "AWS Region",
+          "maxVolumeSize": "128 TB",
+          "databaseEngine": "Aurora PostgreSQL",
+          "storageMedia": "SSD",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "minVolumeSize": "10 GB"
+        },
+        "sku": "WR3R62UBW5ARFVDV"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "WR3R62UBW5ARFVDV.JRTCKXETXF": {
+            "priceDimensions": {
+              "WR3R62UBW5ARFVDV.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.00 per GB-month of consumed storage (Aurora PostgreSQL Limitless Database Preview)",
+                "appliesTo": [],
+                "rateCode": "WR3R62UBW5ARFVDV.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000000000"
+                }
+              }
+            },
+            "sku": "WR3R62UBW5ARFVDV",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

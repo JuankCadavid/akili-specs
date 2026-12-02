@@ -452,7 +452,7 @@ test("estimate --live A,B --source: README and inventory.md carry one closest-so
   assert.equal(r.status, 0, r.stderr + r.stdout);
   const readme = fs.readFileSync(path.join(out, "README.md"), "utf8");
   const inv = fs.readFileSync(path.join(out, "inventory.md"), "utf8");
-  const a = "- Stack AppStack: closest source infra/cfn/small.template.json (1 differences)";
+  const a = "- Stack AppStack: closest source infra/cfn/small.template.json (1 difference)";
   const d = "- Stack DataStack: closest source infra/cfn/large.template.json (0 differences)";
   assert.ok(readme.includes(a) && readme.includes(d), readme);
   assert.ok(inv.includes(a) && inv.includes(d), inv);

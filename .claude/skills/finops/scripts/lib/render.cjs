@@ -21,6 +21,7 @@ const table = (head, rows) => [`| ${head.join(" | ")} |`, `| ${head.map(() => "-
 const cents = (text) => money.render(money.parse(text), 2);
 const micro = (text) => (/^\d/.test(text) ? money.render(money.parse(text), 6) : text);
 const usd = (text) => `USD ${cents(text)}`;
+const diffText = (d) => { const n = d ? d.differences : 0; return `${n} ${n === 1 ? "difference" : "differences"}`; };
 const ne = (n) => `not estimated (${n.missing})`;
 
 // ---------- Accounts table (FR-3, DD-17) ----------
@@ -41,7 +42,7 @@ function inventoryMd({ today, sources, live }) {
     out.push("", "## Live drift", "");
     for (const c of live.closestByStack || []) {
       const d = (live.drift || []).find((x) => x.stack === c.stack && x.source === c.source);
-      out.push(`- Stack ${c.stack}: closest source ${c.source} (${d ? d.differences : 0} differences)`);
+      out.push(`- Stack ${c.stack}: closest source ${c.source} (${diffText(d)})`);
       for (const x of d ? d.liveNotInIac.filter((r) => r.costRelevant) : []) out.push(`  - live only, cost-relevant: ${x.logicalId} (${x.ResourceType})`);
     }
   }
@@ -206,7 +207,7 @@ function readmeMd({ today, sources, accounts, doc, skeletonCreated, live }) {
     // DD-28: one closest-source line per stack; the live-only lists are in inventory.md.
     for (const c of live.closestByStack || []) {
       const d = (live.drift || []).find((x) => x.stack === c.stack && x.source === c.source);
-      out.push(`- Stack ${c.stack}: closest source ${c.source} (${d ? d.differences : 0} differences); live-only resources: inventory.md, Live drift`);
+      out.push(`- Stack ${c.stack}: closest source ${c.source} (${diffText(d)}); live-only resources: inventory.md, Live drift`);
     }
   }
   out.push("", "## Accounts", "", accountsTable(accounts), "", "## Sources", "");

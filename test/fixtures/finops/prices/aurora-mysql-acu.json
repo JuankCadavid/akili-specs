@@ -1,0 +1,93 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 1 (P-24), AmazonRDS, regionCode us-east-1, productFamily ServerlessV2, databaseEngine Aurora MySQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: both SKUs (Standard and I/O-Optimized ACU-hours).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "engineCode": "16",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "usagetype": "Aurora:ServerlessV2IOOptimizedUsage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "storage": "Aurora IO Optimization Mode",
+          "operation": "CreateDBInstance:0016",
+          "databaseEngine": "Aurora MySQL"
+        },
+        "sku": "MK5Y97VKQVCZA44G"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "MK5Y97VKQVCZA44G.JRTCKXETXF": {
+            "priceDimensions": {
+              "MK5Y97VKQVCZA44G.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "description": "USD 0.16 per Aurora Capacity Unit hour running Aurora MySQL Serverless v2 IO-Optimized",
+                "appliesTo": [],
+                "rateCode": "MK5Y97VKQVCZA44G.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1600000000"
+                }
+              }
+            },
+            "sku": "MK5Y97VKQVCZA44G",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "engineCode": "16",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "usagetype": "Aurora:ServerlessV2Usage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0016",
+          "databaseEngine": "Aurora MySQL"
+        },
+        "sku": "TP8SQX8FAU6UNY5B"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "TP8SQX8FAU6UNY5B.JRTCKXETXF": {
+            "priceDimensions": {
+              "TP8SQX8FAU6UNY5B.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "description": "USD 0.12 per Aurora Capacity Unit hour running Aurora MySQL Serverless v2",
+                "appliesTo": [],
+                "rateCode": "TP8SQX8FAU6UNY5B.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1200000000"
+                }
+              }
+            },
+            "sku": "TP8SQX8FAU6UNY5B",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

@@ -198,7 +198,7 @@ const mk = (serviceCode, filters, usage, parts = () => []) => Object.freeze({ se
 // RDS engine names the Price List uses. P-21 verified 2026-12-01: AmazonRDS, productFamily "Database Storage"
 // (databaseEngine values Oracle, MySQL, SQL Server, PostgreSQL, Db2, Any, MariaDB) and the call 3 filter set — get-products calls 3, 4.
 const RDS_ENGINES = { postgres: "PostgreSQL", mysql: "MySQL", mariadb: "MariaDB" };
-// Aurora engines (DD-30). P-24 pending: synthetic until the JC-approved calls — the databaseEngine values are assumed.
+// Aurora engines (DD-30). P-24 verified 2026-12-02 against the Price List: the databaseEngine values are "Aurora PostgreSQL" / "Aurora MySQL".
 // The legacy `aurora` engine is deliberately absent (unsupported engine).
 const AURORA_ENGINES = { "aurora-postgresql": "Aurora PostgreSQL", "aurora-mysql": "Aurora MySQL" };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -347,8 +347,8 @@ const PRICE = {
   "rds.instance": {
     // P-5, P-21 verified 2026-12-01: AmazonRDS, regionCode + instanceType + databaseEngine + deploymentOption Single-AZ,
     // ^R?InstanceUsage:<class>$ (the `UnusedBox:<class>` SKU, same price, is not selected) — get-products call 3. Multi-AZ: Unpriceable (not fetched).
-    // P-24 pending: synthetic until the JC-approved calls — Aurora engines: productFamily "Database Instance", no deploymentOption (Multi-AZ does not
-    // apply), ^R?InstanceUsage:<class>$ (Aurora Standard) / ^R?InstanceUsageIOOptimized:<class>$ (I/O-Optimized).
+    // P-24 verified 2026-12-02 against the Price List — Aurora engines: productFamily "Database Instance", no deploymentOption (Multi-AZ does not
+    // apply), ^R?InstanceUsage:<class>$ (Aurora Standard) / ^R?InstanceUsageIOOptimized:<class>$ (I/O-Optimized); `UnusedBox:<class>` is not selected.
     "instance-hours": mk(
       "AmazonRDS",
       (r, a) => {
@@ -376,28 +376,28 @@ const PRICE = {
       (a) => new RegExp(`^${R}?RDS:${rdsStorage(a).usage}$`),
       (a) => [rdsStorage(a).usage, rdsAz(a)],
     ),
-    // P-24 pending: synthetic until the JC-approved calls — Serverless v2 (class db.serverless): AmazonRDS, regionCode + productFamily ServerlessV2 + databaseEngine,
+    // P-24 verified 2026-12-02 against the Price List — Serverless v2 (class db.serverless): AmazonRDS, regionCode + productFamily ServerlessV2 + databaseEngine,
     // ^R?Aurora:ServerlessV2Usage$ / ^R?Aurora:ServerlessV2IOOptimizedUsage$.
     "acu-hours": auroraAcu(),
   },
   "rds.aurora-cluster": {
-    // P-24 pending: synthetic until the JC-approved calls — AmazonRDS, regionCode + productFamily "Database Storage" + databaseEngine,
-    // ^R?Aurora:StorageUsage$ (Standard) / ^R?Aurora:IO-OptimizedStorageUsage$ (I/O-Optimized).
+    // P-24 verified 2026-12-02 against the Price List — AmazonRDS, regionCode + productFamily "Database Storage" + databaseEngine,
+    // ^R?Aurora:StorageUsage$ (Standard) / ^R?Aurora:IO-OptimizedStorageUsage$ (I/O-Optimized); the $0.00 -LimitlessPreview SKUs do not match. Aurora MySQL has no Standard storage SKU, so it resolves to no price match.
     "storage-gb-month": mk(
       "AmazonRDS",
       (r, a) => region(r, [["productFamily", "Database Storage"], ["databaseEngine", auroraEngine(a)]]),
       (a) => new RegExp(`^${R}?Aurora:${auroraIo(a) === "iopt" ? "IO-Optimized" : ""}StorageUsage$`),
       (a) => [auroraEngine(a), auroraIo(a)],
     ),
-    // P-24 pending: synthetic until the JC-approved calls — AmazonRDS, regionCode + productFamily "System Operation" + databaseEngine,
-    // ^R?Aurora:StorageIOUsage$ (Aurora Standard only; the driver does not apply to an I/O-Optimized cluster).
+    // P-24 verified 2026-12-02 against the Price List — AmazonRDS, regionCode + productFamily "System Operation" + databaseEngine,
+    // ^R?Aurora:StorageIOUsage$ (Aurora Standard only; the driver does not apply to an I/O-Optimized cluster); the -LimitlessPreview SKU does not match. Aurora MySQL has no StorageIOUsage SKU under "System Operation", so it resolves to no price match.
     "io-requests": mk(
       "AmazonRDS",
       (r, a) => region(r, [["productFamily", "System Operation"], ["databaseEngine", auroraEngine(a)]]),
       () => new RegExp(`^${R}?Aurora:StorageIOUsage$`),
       (a) => [auroraEngine(a)],
     ),
-    // P-24 pending: synthetic until the JC-approved calls — same selector as the instance's acu-hours; applies only when the source holds no
+    // P-24 verified 2026-12-02 against the Price List — same selector as the instance's acu-hours; applies only when the source holds no
     // db.serverless instance of the engine (one owner for ACU, see driverApplies).
     "acu-hours": auroraAcu(),
   },
