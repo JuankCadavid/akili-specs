@@ -799,3 +799,50 @@
   - Coverage: the Aurora writer reads `unsupported engine: aurora-postgresql` and CloudFront reads `no price source in Phase 1`: the two likely largest <pilot-client> cost lines are `not estimated` by design in Phase 1.
   - ADVISORY: `prices.resolve` issues byte-identical `get-products` argv once per driver (e.g. 2× `AWSLambda`, 3× `AmazonDynamoDB`): 7 of 13 pricing calls repeat an earlier argv. Free, but a dedupe-by-filters follow-up candidate.
 - **Gate:** waiting for JC: approval of the exact call list, the database stack name, the dirty-worktree decision, and `--ownership`.
+
+#### T12: pilot run (2026-12-02), results — awaiting the HITL review
+
+Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the named profile JC approved), `<stack-fe>`, `<stack-fn>`, `<stack-api>`, `<stack-db>` (the four in-scope stacks), `<redacted:account>`, `<redacted:distribution>`, `<redacted:cluster>`. Physical names and IDs appear in no akili-specs file.
+
+- **Approval (JC, 2026-12-02):** the 49-line list (the `list-stacks` line was run by the Methodology session and confirmed the database stack name matches the CDK code, so 48 remained for the scripts) plus 17 read-only CloudWatch `get-metric-statistics` calls; `--ownership client`; the scripts run from a local install. Eight other stacks in the account are **out of scope, not covered** by this pilot.
+- **Install:** `HOME=<scratchpad>/akili-home AKILI_NO_UPDATE_CHECK=1 node bin/akili.js install --tool claude`, a temporary HOME. JC's real HOME and global config were not touched; the installed `finops` skill is byte-identical to the worktree (`diff -r` clean). Every run used `<scratchpad>/akili-home/.claude/skills/finops/scripts/finops.cjs`.
+- **Call log:** `AKILI_AWS_BIN` (the DD-16 test seam) pointed at a logging wrapper that appends each argv and then runs the real `/usr/local/bin/aws` unchanged. It also saved the raw `list-stack-resources` output (mode 0600, scratchpad), the only source of the CloudWatch dimensions. Those raw files were deleted after the checks. Trade-off: the run did not exercise the PATH walk of `resolveAws` (covered by T3 tests).
+- **Runs (all exit 0):**
+
+  | Run | Command | AWS argv logged |
+  |---|---|---|
+  | A | `preflight --mode inventory --live <4 stacks>` | 11 (2 local probes, 1 sts, 8 cloudformation) |
+  | B | `inventory --live <4 stacks> --out ~/.akili/finops-pilot/<pilot>/inventory --ownership client` | 8 cloudformation |
+  | C1–C4 | `preflight --mode estimate --prices refresh` (one per estimate) | 16 (8 local probes, 4 sts, 4 `describe-services`) |
+  | D1–D4 | `estimate --source infra/cdk.out/<stack>.template.json --prices refresh --ownership client`, one `--out` per stack | 13 `get-products` (5 + 5 + 1 + 2) |
+  | CloudWatch | `get-metric-statistics`, run directly, 2026-11-01→2026-12-01, `--period 2592000 --statistics Sum` | 17 (15 Lambda `Invocations`, 1 CloudFront `Requests` with `DistributionId=<redacted:distribution>`, 1 API Gateway `Count`) |
+
+  **Total logged: 65 = 48 by `finops.cjs` (10 local probes + 38 network) + 17 CloudWatch**, plus the 1 `list-stacks` run beforehand by the Methodology session (not in this log). Every script line equals the simulated list line for line. Every network line carries `--profile <profile>`; every CloudWatch line carries `--profile <profile> --region us-east-1`. No other AWS call ran.
+- **Preflight (Run A):** 1 ok, 2 ok, 3 ok, 4 ok (`principal user, account <redacted:account>`, masked by the script), 5 skipped (inventory), 6 ok (4 stacks), 7 ok (13 read, **13 stale**; fix printed for the user, not run). Row 8 (agent): AWS MCP Server detected; `aws-pricing` and `billing-cost-management` not detected. C1–C4: rows 1–5 and 7 ok, 6 skipped.
+- **Live drift (Run B, FR-8):** live read ok for all 4 stacks; `closestSource` = the `<stack-fn>` template. The FR-8 shape was **observed with a deviation**: `drift` compares each single template against the *union* of all four live stacks, so every source shows 99–160 `liveNotInIac`, and "closest" means "the template with the most resources", not "the deployed source". For a multi-stack CDK app, pairing stack ↔ template by name would be the meaningful comparison. Live-only cost-relevant resources were reported per source (37–69). This is a finding for JC (see below), not a task.
+- **Estimates (list price; both scenarios identical because no volume is declared):**
+
+  | Stack | Lines estimated | Not estimated | Why not estimated | Fixed / variable / total per month (USD) |
+  |---|---|---|---|---|
+  | `<stack-fe>` | 0 | 21 | 8 missing volume, 11 not in coverage, 2 CloudFront (no Phase 1 price source) | 0.00 / 0.00 / 0.00 |
+  | `<stack-fn>` | 0 | 48 | 30 missing volume, 18 not in coverage | 0.00 / 0.00 / 0.00 |
+  | `<stack-api>` | 0 | 6 | 2 missing volume, 4 not in coverage | 0.00 / 0.00 / 0.00 |
+  | `<stack-db>` | 1 (Secrets Manager secret) | 7 | 3 missing input, 3 not in coverage (incl. the `<redacted:cluster>` cluster), 1 `unsupported engine: aurora-postgresql` | 0.40 / 0.00 / 0.40 |
+
+  The zeros are **not** "costs nothing": no resource with a missing price or volume was counted. Prices were fetched and matched for Lambda (request, GB-second), DynamoDB (read, write, storage), S3, API Gateway and Secrets Manager (`prices.json` per stack, 2026-12-02). `assumptions.json` skeletons were created and left as created (all `null`), per JC: no volume invented.
+- **CloudWatch, November 2026 (numbers only; mapping to names kept in the pilot output, not here):** 11 of 17 metrics returned one datapoint: Lambda functions 1, 10, 265, 7, 93, 69, 48,736, 67 and 33,851 invocations (9 functions); CloudFront 28,462 requests; API Gateway 40,197 requests. **6 Lambda functions returned no datapoints.**
+  - Why: CloudWatch publishes Lambda `Invocations` only when there is at least one invocation, so "no datapoint" reads as zero traffic. **Wrong dimension** is unlikely: the values came from the live stack's own physical IDs, extracted the same way as for the 9 functions that returned data. **Period alignment** is ruled out: the same single 30-day period returned data for the other 11 metrics, and November is inside the retention windows. Supporting evidence for 2 of the 6: their only trigger in the template is an EventBridge schedule with `State: DISABLED`. The other 4 (two user-facing handlers, one streaming editor, the image optimizer) are unexplained beyond "no traffic". A `cloudwatch list-metrics` call would confirm it, but that call is not approved and was not made.
+  - The API Gateway `ApiName` value came from the template, not from a live call (the live listing has only the API ID). It returned data, so the name matches.
+- **T12 checks:**
+  - `git status --porcelain -uall` + `HEAD` of `<pilot>`, before = after (5 lines, identical); `find -newer` over the tree, excluding `.git`: **0 files changed**. The pre-existing dirty state (3 porcelain lines, none under `infra/`) was recorded at prep and is unchanged.
+  - `redact.scan` over the output directory: 43 files, **0 hits**.
+  - Identifier sweep (18 values: the distribution ID, 15 function names, the cluster and instance physical IDs) over the output directory and this spec folder: **0 hits**. One 12-digit match in this file is the fake fixture account `123456789012` from T1 (`4da46af`).
+  - Call-log scan: 48 lines tagged `finops.cjs`, 17 tagged `direct` (the approved CloudWatch reads), nothing else.
+  - FR-12: `--out` outside the target wrote nothing inside it (porcelain + `find -newer`).
+  - NFR-3: STS, CloudFormation reads and the Price List API are no-charge; the 17 `GetMetricStatistics` requests fall in the CloudWatch API free tier (1M requests/month), USD 0.01 per 1,000 beyond it.
+- **Findings for the HITL review (recorded, not tasks):**
+  1. Aurora (`unsupported engine: aurora-postgresql`) and CloudFront (no Phase 1 price source) are unpriced. They are likely the two largest lines of a CDK web app.
+  2. FR-8 multi-stack drift compares against the union of live stacks (above).
+  3. ADVISORY: 7 of 13 `get-products` argv repeat an earlier one byte for byte (one call per driver, not per filter set).
+  4. ADVISORY: `cdk.out` is 48 days older than the newest CDK source; the pilot could not refresh it (`cdk synth` writes under `infra/`).
+  5. **History (JC decides before any push):** the T12 preparation entry (`f3f1ccf`) names the client project, the profile and the four stacks. T12's scope says `execution.md` records "no client, profile or stack name". It holds no account number, distribution ID or cluster ID. Whether to scrub it from history before the push is JC's call; nothing was rewritten.
