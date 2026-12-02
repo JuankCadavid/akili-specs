@@ -160,19 +160,48 @@ function findKey(text) {
 
 const isSeqLine = (text) => text === "-" || text.startsWith("- ");
 
-// Counts bracket balance of one (comment-stripped) line, ignoring quoted text.
-function flowBalance(s) {
-  let depth = 0;
-  for (let i = 0; i < s.length; i++) {
-    if (opensQuote(s, i)) {
-      const end = quotedEnd(s, i);
-      if (end < 0) return depth;
-      i = end - 1;
-    } else if (s[i] === "[" || s[i] === "{") depth++;
-    else if (s[i] === "]" || s[i] === "}") depth--;
+// Bracket balance of a flow collection joined from several lines, ignoring quoted text: `st` carries depth and an open-quote state across appended pieces, so a
+// multi-line flow collection is scanned once (linear) while counting exactly as one pass over the whole joined text.
+// A piece after the first starts with a space, so a quote can never open at its index 0 and the
+// single-quote lookahead never needs a character from a later piece.
+function flowScan(st, piece, first) {
+  const s = piece;
+  let i = 0;
+  if (st.q) {
+    // inside a quoted scalar opened by an earlier piece
+    i = st.j;
   }
-  return depth;
+  while (i < s.length) {
+    if (st.q) {
+      const q = st.q;
+      let closed = false;
+      for (; i < s.length; i++) {
+        if (q === '"') {
+          if (s[i] === "\\") i++;
+          else if (s[i] === '"') { closed = true; i++; break; }
+        } else if (s[i] === "'") {
+          if (s[i + 1] === "'") i++;
+          else { closed = true; i++; break; }
+        }
+      }
+      if (!closed) { st.j = Math.max(0, i - s.length); return; }
+      st.q = null;
+      continue;
+    }
+    const opens = (s[i] === '"' || s[i] === "'") && (i === 0 ? first : /[\s\[{,:]/.test(s[i - 1]));
+    if (opens) {
+      st.q = s[i];
+      i++;
+    } else {
+      if (s[i] === "[" || s[i] === "{") st.depth++;
+      else if (s[i] === "]" || s[i] === "}") st.depth--;
+      i++;
+    }
+  }
+  st.j = 0;
 }
+
+const FLOW_TAG = /![^\s,\[\]{}]*/y;
 
 function applyTag(name, value) {
   const out = Object.create(null);
@@ -376,15 +405,18 @@ class Parser {
 
   // `first` starts with [ or {; further lines are joined until the brackets balance.
   flowValue(first, depth) {
-    let text = first;
-    let bal = flowBalance(text);
-    while (bal > 0) {
+    const parts = [first];
+    const st = { depth: 0, q: null, j: 0 };
+    flowScan(st, first, true);
+    while (st.depth > 0) {
       const next = this.peek();
       if (!next) throw unsupported("unterminated flow collection");
       this.i = next.idx + 1;
-      text += " " + next.text.trim();
-      bal = flowBalance(text);
+      const piece = " " + next.text.trim();
+      parts.push(piece);
+      flowScan(st, piece, false);
     }
+    const text = parts.length === 1 ? first : parts.join("");
     const ctx = { s: text, p: 0 };
     const value = this.flowNode(ctx, depth);
     skipFlowSpace(ctx);
@@ -410,7 +442,8 @@ class Parser {
     if (c === "&") throw unsupported("anchor");
     if (c === "*") throw unsupported("alias");
     if (c === "!") {
-      const m = /^![^\s,\[\]{}]*/.exec(s.slice(ctx.p));
+      FLOW_TAG.lastIndex = ctx.p;
+      const m = FLOW_TAG.exec(s);
       const token = m[0];
       const name = token.slice(1);
       if (token[1] === "!" || !SHORT_TAGS.has(name)) throw unsupported(`tag ${safeTagName(token)}`);

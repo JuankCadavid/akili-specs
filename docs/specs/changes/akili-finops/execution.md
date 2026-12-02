@@ -933,3 +933,21 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
 - **Evidence re-run (Leader): VERIFIED** — finops 355/355; `npm test` 2660/2660 (Implementer), re-run at T14.
 - **Reviewer (resumed): PASS.** Quote: "Attempt 2 fixes the README gap from attempt 1, and T13 now meets its Scope." ADVISORY (recorded, not tasks): "(1 differences)" plural for exactly one.
 - **Status:** PASS. Attempts: 2. Review rounds: 2 (31 / 38).
+
+### T14 — Linear YAML flow collections (validation W-3) — **PASS** (attempt 1)
+
+- **Implementer** (`sonnet`, effort high, `tdd`): `lib/yaml.cjs` `flowValue` collects continuation lines in an array and joins once; `flowScan` carries bracket depth and open-quote state across appended lines (whole-text `flowBalance` removed); the tag scan in `flowNode` uses a sticky regex at the cursor. Other flow paths already read bounded slices. New `test/finops-yaml-perf.test.js` (3 tests): ≈ 1.08 MB multi-line flow mapping and flow sequence, each parsed in a child process with a 60 s kill and a 5 s bound; a parity test for quoted scalars spanning lines.
+- **Red run:** against the old `yaml.cjs` both size tests were killed: `parse did not finish within 60000 ms` (this is also falsifier 1, the whole-text re-scan).
+- **Times (same synthetic multi-line flow mapping):**
+
+  | Size | Before | After |
+  |---|---|---|
+  | 18 KB | 33 ms (Leader: 54 ms) | 4 ms (Leader: 4 ms) |
+  | 78 KB | 481 ms (Leader: 482 ms) | 10 ms (Leader: 6 ms) |
+  | 1 MB | > 60 s (killed) | 47 ms |
+  | 5 MB | not run | 217 ms |
+
+- **Parity (falsifier 2):** differential old vs new over the 4 YAML fixtures and 200,000 random flow strings (Implementer) → 0 differences.
+- **Evidence re-run (Leader, non-author): VERIFIED** — finops 358/358; the Leader's own probe 17.9 KB 4 ms / 77.9 KB 6 ms.
+- **Reviewer** (`opus`, lens checklist): **PASS.** It reproduced the red with the HEAD code (10 s kill), proved the incremental quote state equal to the old scan case by case (unterminated quote, `\` at a line end, `''`, where a quote may open), found no other O(n²) flow path, and ran its own differential: 300,000 seeded documents + the 4 fixtures → 0 differences. ADVISORY (recorded, not tasks): `flowScan` repeats the `opensQuote` check inline; a 20 s kill would surface a regression faster than 60 s.
+- **Status:** PASS. Attempts: 1. Review rounds: 1 (32 / 38).

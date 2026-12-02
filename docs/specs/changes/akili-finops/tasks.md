@@ -455,7 +455,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 1) |
 | Size | S (~60 LOC scripts · ~60 LOC tests) |
 | Depends on | T13 |
 | Requirements | FR-7 (parse every source; a hostile size must not stall the run), FR-6 (target content is data) |
