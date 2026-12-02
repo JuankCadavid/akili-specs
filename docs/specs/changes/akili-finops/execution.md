@@ -979,3 +979,4 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
   The I/O-Optimized usage types share each request with the standard ones, so they add no call. **No call has run. STOP: awaiting JC's approval of this exact list.**
 - **Reviewer:** deferred to after the continuation (T4 precedent): the selectors and fixtures change once the real responses are in, so one conformance review then covers the whole task.
 - **Running totals:** tasks 14 done + T15 parked / 15; review rounds 32 / 38; LOC: see the commit entry below.
+- **LOC after the T15 offline commit `36f1880`:** 11,077 / ≈ 12,000 (non-spec insertions since `625002e`, excluding `test/fixtures/**`). `npm test` 2683 / 2683 (Leader re-run).
