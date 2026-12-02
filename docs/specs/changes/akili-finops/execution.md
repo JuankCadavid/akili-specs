@@ -720,3 +720,22 @@
 - **ADVISORY (recorded, not tasks):** the `docs/flow.md` Artifacts row lists the `docs/finops/` files without `accounts.json` and `prices.json` (`SKILL.md:63` lists both) — carried `[advisory-grade]` into attempt 2; the substitute PNG title font recorded above; the rendered check recorded here.
 - spawns: Implementer 23 calls, 123,454 tokens, ended partial (PNG fallback owed); Implementer (resumed, continuation) 11 calls, 145,863 tokens, ended complete; Reviewer 7 calls, 92,712 tokens, ended fail.
 - **Attempt 2:** Implementer `sonnet` at effort xhigh (bumped from high), with the verbatim FAIL report.
+
+#### T10: attempt 2, PASS (2026-12-02)
+
+- **Status:** PASS. Attempts: 2. Review rounds: 2.
+- **Attempt 2** (Implementer `sonnet`, resumed, effort xhigh, verbatim FAIL report): `CHANGELOG.md` — one line under `## [Unreleased]` / `### Changed`: "**The lifecycle figure draws `/akili-finops`; the animated figure is regenerated: `assets/akili-flow-animated.svg` (137894 bytes)** (was 136694). The new node sits in the Anytime lane; the animation is unchanged." (size = `wc -c`); `[advisory-grade]` `docs/flow.md` Artifacts `docs/finops/` row now lists `accounts.json` and `prices.json` (matches `SKILL.md:63`).
+  - Falsifier: stated size 137895 → FR-7/KZ-002 red `137895 !== 137894`; restored → four figure test files 48 / 0.
+- **Evidence re-run (Leader-inline): VERIFIED.** `npm test` **2619 / 2619 / 0 fail** — the first fully green suite of this spec; `git diff --check` clean.
+- **Reviewer (`opus`, resumed): PASS.** Quote: "The rework closes the earlier issue. The four figure test files now run 48 passed, 0 failed, and the KZ-002 byte-size test is green." It confirmed the size by `wc -c`, the released sections untouched (`git diff -U0`: one added line under `[Unreleased]`), and "the animation is unchanged" (the node reuses `data-animate="node"` `--step: 12`; no CSS, keyframe or timing change; the generator re-run is byte-identical).
+- spawns: Implementer (resumed) 3 calls, 150,045 tokens, ended complete; Reviewer (resumed) 1 call, 96,580 tokens, ended complete.
+- runtime events: none.
+- **Requirements covered:** FR-15 (`docs/flow.md` where it enumerates commands: the anytime sentence, Artifacts, Methodology Contract); DD-15; P-22 consumers plus the two added ones (`assets/akili-flow.png`, the CHANGELOG size line).
+- **Rendered check (Disqualifier):** recorded in the T10 attempt-1 entry (Implementer and Leader views of both renders and the PNG fallback; legible, no overlap).
+- **Forward pointer to T11 (copy into its brief):** keep the `[Unreleased]` animated-SVG size line as written (FR-7/KZ-002 reads the first size statement, newest section first); write the rest of the finops entry around it.
+- **Owner rule check (JC, 2026-12-01):** the suite is fully green. **No push made** — PR 1 and PR 2 wait for JC's separate explicit OK.
+- **Running totals:**
+  - Tasks: 10 / 12.
+  - LOC: 9603 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit.
+  - Review rounds: 27 / 32 (… T9 1, T10 2).
+  - Result: under the tripwire.

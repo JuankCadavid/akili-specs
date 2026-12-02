@@ -341,7 +341,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 2) |
 | Size | S (~40 LOC SVG/doc edits + regenerated file) |
 | Depends on | T8 |
 | Requirements | FR-15 (`docs/flow.md` where it enumerates commands); DD-15 |

@@ -10,6 +10,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 - **Kaizen apply 2026-11-29 (two recurrences from `changes/java-springboot-skill`).** The Reviewer persona's Audit Checklist gains a bullet: a new artifact type, folder role or pointer sentence is checked by enumerating the step's inputs × outcomes, fall-through included, not by a grep for the new text (KZ-004, promoted from Deferred). `/akili-specify`'s Premise Ledger `consumer` trigger now also searches for removed or reworded phrases and for hand-written catalogs in plugin, hook and script code, and the Step 3.2 *Consumer Sweep* greps the test files for each removed phrase (KZ-changes--archify-diagrams-2).
 - README: a short "Used by" section before "Contributing and license" (a team that builds products with AKILI, and the project's inspiration). Copy only.
+- **The lifecycle figure draws `/akili-finops`; the animated figure is regenerated: `assets/akili-flow-animated.svg` (137894 bytes)** (was 136694). The new node sits in the Anytime lane; the animation is unchanged.
 
 ## [2.47.0] - 2026-11-27
 

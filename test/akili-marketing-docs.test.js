@@ -97,8 +97,8 @@ test("@akili-spec changes/akili-marketing FR-12: the command is in every README/
   const overview = read("docs/overview.md");
   assert.ok(hasLine(overview, "(commands/akili-marketing.md)"), "docs/overview.md command page link");
   assert.ok(hasLine(overview, "| `/akili-marketing <mode> [args]` |"), "docs/overview.md command table");
-  const anytime = read("docs/flow.md").split("\n").find((l) => l.startsWith("Seven anytime commands run outside this loop")) || "";
-  for (const name of ["resume", "audit", "quick", "seo", "security", "marketing", "review"]) {
+  const anytime = read("docs/flow.md").split("\n").find((l) => l.startsWith("Eight anytime commands run outside this loop")) || "";
+  for (const name of ["resume", "audit", "quick", "seo", "security", "marketing", "finops", "review"]) {
     assert.ok(anytime.includes(`\`/akili-${name}\``), `docs/flow.md anytime-commands sentence names /akili-${name}`);
   }
   assert.doesNotMatch(read("docs/flow.md"), /^Six anytime commands/m, "no stale Six anytime commands");
