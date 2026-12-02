@@ -775,3 +775,27 @@
   - Review rounds: 28 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3, T6 2, FR-2 correction 1, T7 4, T8 2, T9 1, T10 2, T11 1).
   - Result: under the tripwire.
 - **Gate:** T12 (pilot run, HITL) is next. Execution stops here for JC (owner brief: "Pause at … T12"). No push, PR, release or `akili update`; PR 1 and PR 2 wait for JC's explicit OK.
+
+#### T12: preparation (2026-12-02) — no AWS call made
+
+- **Status:** `[ ]`, prepared and stopped at the HITL gate. **No AWS call was made**, the output directory was not created, and nothing was pushed, tagged, released, or updated with `akili update`.
+- **JC decisions (recorded verbatim in substance, 2026-12-02):**
+  - Mode routing confirmed: `actual` = Phase 2, `unit` = Phase 3, `report` = Phase 5.
+  - No push until after the pilot; PR 1 and PR 2 each need JC's later explicit OK.
+  - Pilot target: a <pilot-client> worktree on `dev` (not the `fix/cap-*` worktrees), CDK app in `infra/`; strictly read-only. `git status --porcelain` recorded before any run, must be unchanged after.
+  - Output: `~/.akili/finops-pilot/<pilot-client>/` (outside both the <pilot-client> repo and akili-specs).
+  - Stacks: CDK, `us-east-1`, `--profile <profile>` only: `<stack-1>`, `<stack-2>`, `<stack-3>`, plus the database stack, whose exact name must come from a read-only `cloudformation list-stacks` (never guessed).
+  - Operations: web/API requests (Know, Produce, Ask, Analytics, Share), Bedrock-using Lambda invocations, Aurora Data API queries. **No verified monthly volumes**: none invented.
+  - Forbidden: AWS writes; `cdk diff`/`cdk deploy`; reading or printing `web/.env.local` or any Secrets Manager value; anything touching Supabase; writing into <pilot-client>'s Orca sessions; modifying `main`, `lambda/**`, `web/e2e`, `infra/` (read only).
+  - Public-repo rule: no account number, CloudFront distribution ID, or Aurora cluster identifier in any akili-specs file; placeholders `<redacted:account>`, `<redacted:distribution>`, `<redacted:cluster>`.
+- **Pre-run state (read-only checks, local):**
+  - The only `dev` worktree is not clean: 3 porcelain lines (4 with `-uall`): one modified tracked file and two untracked paths, none under `infra/`. Recorded before any run (SHA-1 of the porcelain kept outside the repo); re-checked unchanged after the offline simulation. Creating a fresh worktree would itself write <pilot-client> git metadata, so it was not done: decision for JC.
+  - `infra/cdk.out` holds 13 synthesized templates (one per stack), all `stale` (templates 2026-10-15, newest CDK source 2026-11-05). `cdk synth` would write under `infra/` and is out of bounds, so the pilot runs on the stale templates and `--live` drift reports the gap.
+  - The CDK app declares a database stack id in `infra/bin/infra.ts`; per JC it is **not** used as the stack name until `list-stacks` confirms it.
+- **Offline call-list simulation:** `finops.cjs` driven through its runner seam with a recording stub (no process spawned, no network); outputs to the session scratchpad only. It yields the exact argv per run (presented to JC; 38 script network calls + 10 local probes + 1 JC-run `list-stacks`).
+- **Pre-run findings (recorded, not tasks):**
+  - `cloudformation list-stacks` is not on the allowlist (`lib/aws.cjs` `NETWORK`), and the command forbids running `aws` directly: the database stack name is resolved by JC running the call, not the scripts.
+  - CloudWatch reads are outside the Phase 1 allowlist and need physical IDs the scripts deliberately drop: presented as a separate, optional, JC-run list.
+  - Coverage: the Aurora writer reads `unsupported engine: aurora-postgresql` and CloudFront reads `no price source in Phase 1`: the two likely largest <pilot-client> cost lines are `not estimated` by design in Phase 1.
+  - ADVISORY: `prices.resolve` issues byte-identical `get-products` argv once per driver (e.g. 2× `AWSLambda`, 3× `AmazonDynamoDB`): 7 of 13 pricing calls repeat an earlier argv. Free, but a dedupe-by-filters follow-up candidate.
+- **Gate:** waiting for JC: approval of the exact call list, the database stack name, the dirty-worktree decision, and `--ownership`.
