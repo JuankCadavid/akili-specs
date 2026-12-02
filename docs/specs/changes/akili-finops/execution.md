@@ -846,3 +846,23 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
   3. ADVISORY: 7 of 13 `get-products` argv repeat an earlier one byte for byte (one call per driver, not per filter set).
   4. ADVISORY: `cdk.out` is 48 days older than the newest CDK source; the pilot could not refresh it (`cdk synth` writes under `infra/`).
   5. **History (JC decides before any push):** the T12 preparation entry (`f3f1ccf`) names the client project, the profile and the four stacks. T12's scope says `execution.md` records "no client, profile or stack name". It holds no account number, distribution ID or cluster ID. Whether to scrub it from history before the push is JC's call; nothing was rewritten.
+
+#### T12: Reviewer (2026-12-02), PASS — HITL review with JC pending
+
+- **Reviewer (`sonnet`, a different model from the author `opus`; lens `checklist`): PASS.** It verified independently, read-only, with no AWS call and no writes:
+  - call counts (48 `finops.cjs` + 17 `direct`; 11/8/16/13; `--profile` on every non-probe line; no verb outside the allowlist)
+  - porcelain identical, re-run that day, and `find -newer` = 0
+  - `redact.scan` 0 hits over 43 files (positive control: a fake account string → `["account-id"]`)
+  - per-stack figures vs `estimates/2026-12-02.json`, CloudWatch sums vs `cw-results.json`, preflight rows, drift ranges
+  - placeholder rule (0 hits for the client, profile or stack names in the results entry)
+  - installed skill `diff -r` clean
+  - T12 Done criteria, with the FR-8 "observed with a deviation" claim judged honest
+
+  Quote: "**Overall: PASS.** Every item holds."
+- **Reviewer advisories, handled:**
+  1. "Period alignment is ruled out" overstates the evidence. **Corrected here:** read it as "period alignment is **unlikely**" (the same 30-day period returned data for 11 other metrics; that is evidence, not proof).
+  2. "No datapoint reads as zero traffic" is an **inference**, the only hypothesis tested. Not ruled out: an alias or version dimension, or a function serving another Region. `cloudwatch list-metrics` would settle it and is not approved.
+  3. "Every script line equals the simulated list line for line" was not re-verified by the Reviewer. **Closed by the Leader:** the offline simulation was re-run for all ten runs (stub runner, no process spawned) and compared with the 48 `finops.cjs` lines of the call log: 48 vs 48, `diff` empty.
+  4. The history finding on the preparation entry is JC's decision (finding 5 above); nothing rewritten.
+- spawns: Reviewer 15 calls, 90,662 tokens, ended complete.
+- **Status:** T12 stays `[ ]` until JC's HITL review (`Done`: "Owner reviews the outputs at the HITL pause; deviations recorded; FR-8 pilot scenario observed"). No push, PR, tag, release, publish or `akili update`.
