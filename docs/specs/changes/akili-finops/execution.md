@@ -251,3 +251,36 @@
 - LOC: 8,428 non-spec insertions since `625002e`, against ≈ 5,500 planned and the ≈ 11,000 stop limit. T4 alone is 2,357 against ≈ 700 planned (3.4×, mostly fixtures and tests).
 - Review rounds: 10 / 32.
 - Result: under the raised tripwire.
+
+#### T4 first step — AWS call log (P-21), 2026-12-01
+
+- **Approval:** JC confirmed the exact 17-line list (session message, 2026-12-01): "JC confirms the exact 17 listed aws pricing get-products calls: run them with --profile <profile> --region us-east-1, read-only and free." The list was generated from `prices.prepare` and the `aws.cjs` argv builder with a recording runner, and saved as scratchpad `call-list.txt`.
+- **Run by** the Leader with `aws-cli/2.36.19` (`/usr/local/bin/aws`) and `AWS_PAGER=""`. All calls were `aws pricing get-products … --format-version aws_v1 --output json --profile <profile> --region us-east-1`, which is read-only and has no charge. Raw responses stayed in the session scratchpad, uncommitted; only trimmed fixtures are committed.
+- **Leader script error, disclosed:**
+  - The shell loop extracted the service code with `[A-Za-z]+`, which does not match codes containing a digit. For commands 5 (`AmazonS3`), 6 (`AmazonS3`) and 12 (`AmazonEC2`) it passed the whole command line as `--service-code`.
+  - AWS rejected those 3 requests: `InvalidParameterException: ServiceCode should contain no more than 100 chars`. No data was returned and no charge applies.
+  - Commands 5, 6 and 12 were then run once each with argv built directly. Before running, the Leader asserted that the argv joined back into a string equals the approved line character for character.
+  - **Total requests sent: 20.** That is the 17 approved commands, each run successfully once (the CLI paged where needed), plus the 3 malformed, rejected requests. No command outside the approved list was run.
+
+| # | Service code / filters | PriceList size | Design citation check |
+|---|---|---|---|
+| 1 | AWSLambda | 607 | — |
+| 2 | AmazonApiGateway | 19 | — |
+| 3 | AmazonRDS db.t3.micro PostgreSQL Single-AZ | 2 (`InstanceUsage`, `UnusedBox`, both 0.0180000000) | **P-5 holds** |
+| 4 | AmazonRDS Database Storage GP Single-AZ | 18 (`RDS:GP2-Storage` 0.115 across engines) | — |
+| 5 | AmazonS3 Storage | 17 | — |
+| 6 | AmazonS3 API Request | 33 | — |
+| 7 | AmazonCloudFront | 3 (Lambda@Edge ×2, Origin Shield; no request / data-out SKUs) | — |
+| 8 | AmazonCognito | 42 | — |
+| 9 | AWSSecretsManager | 2 | — |
+| 10 | AmazonDynamoDB | 33 | — |
+| 11 | AWSQueueService | 3 | P-20 (service code) holds |
+| 12 | AmazonEC2 NAT Gateway | 26 (10 identical `USE1-RegionalNatGateway-Hours` 0.045, plus `RegionalNatGateway-Hours` and `NatGateway-Hours` ×1 each) | **P-20 holds** |
+| 13 | AmazonVPC VpcEndpoint | 11 | — |
+| 14–17 | AmazonBedrockFoundationModels, Sonnet 4.6 / 5.5, input / output, On-demand | 2 each (global + regional). Input: 3.00/3.30 (4.6) and 2.00/2.20 (5.5). Output: 15.00/16.50 (4.6) and 10.00/11.00 (5.5) | **P-6/P-16 hold** (input prices and both naming families) |
+
+- **Result:** no response contradicts a design citation, so the Disqualifier pivot is not triggered.
+- **Selector findings carried to continuation 1:**
+  - Wrong guesses to fix: API Gateway HTTP, Secrets Manager API, SQS, Cognito (per-tier MAU).
+  - New selector branches: Lambda arm64 types; NAT moves to operation `NatGateway`. The `USE1-RegionalNatGateway-*` SKUs carry Transit Gateway / Cloud WAN operations.
+  - CloudFront cannot be reached through `regionCode` and stays `not estimated` with no pricing call; reported at the T4 closure.
