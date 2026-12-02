@@ -332,3 +332,25 @@
 - **JC decision (session message):** "(A) the line budget counts authored lines only, excluding test/fixtures/**, limit remains about 11,000 lines and 32 review rounds; record this as a JC budget-rule change, run the T4 Reviewer, then continue to T5. (B) CloudFront and RDS Multi-AZ/gp3 stay not estimated in Phase 1; no new AWS calls."
 - **Count rule from now on:** LOC = non-spec insertions since `625002e` excluding `test/fixtures/**`. At this point that is **6,850 / ≈ 11,000**. Stop limits unchanged: 13 tasks · ≈ 11,000 LOC · 32 rounds.
 - **Coverage decision (B):** CloudFront (requests, data out) and RDS Multi-AZ and storage types other than gp2 stay `not estimated` in Phase 1. No AWS call beyond the approved 17. Carried to T6 `coverage.md` and the T4 closure.
+
+#### T4 attempt 1: Reviewer verdict (2026-12-01)
+
+- **Reviewer (`opus`, lens checklist, effort high): FAIL**, 1 issue (verbatim):
+  1. **Discovered Issue:** for needs that fail early (Unpriceable thrown from `parts()`), `prepare()` builds the `priceKey` without parts, and `resolve()` keeps only the first need per `priceKey`. Different resources failing for different reasons collapse into one entry with one reason. Reproduced: `{engine:"oracle-ee"}` and `{engine:"postgres", multiAZ:true}` both get `rds.instance|instance-hours|us-east-1`, so the Multi-AZ instance would read `not estimated (unsupported engine: oracle-ee)`. Same for two Bedrock needs lacking `priceListModel`, or DynamoDB/Cognito/SQS needs hitting different early reasons. No wrong price, but a wrong missing-input name.
+     - **Violated Rule:** `requirements.md` FR-10 body ("listed as `not estimated` with the missing input named"); FR-9 body ("the resource is `not estimated (…)`").
+     - **Remediation:** make early keys reason-unique, or skip the collapse for early needs; add a two-differently-failing-RDS-needs test.
+- **Reviewer's own checks:**
+  - 69/69 pass.
+  - All 30 needs resolve to exactly one price against the 17 full saved responses.
+  - Falsifier (3) as worded ("take `PriceList[0]`") turns 28 tests red, including `not ok 9 RDS: the InstanceUsage SKU wins over the UnusedBox SKU listed first`. The Implementer's "first candidate" mutation was narrower.
+  - The 3 execute-time edits are consistent with T4.
+- **ADVISORY (recorded, not tasks):**
+  - Risk: `rdsStorage` defaults an absent `storageType` to gp2 and ignores `Iops`. **Leader adjudication:** this silently prices non-gp2 storage at gp2, against JC decision (B) and FR-10's "must NOT assume". It is not new scope, so it goes into attempt 2 as a narrowing item: only an explicit `gp2` is priced.
+  - Scope: no `coverage.md` draft was written; the selector table is deferred to T6. Recorded at closure.
+  - Ledger: design §11 P-21 still reads UNVERIFIED; it is updated at closure.
+  - Reliability: `candidatesOf` throws on any malformed element.
+  - A declared `scope` with the wrong case is silently ignored.
+  - In cached mode, declared prices come from `prices.json` and not from the current `assumptions.json`; the run notes should say so.
+  - A SKU with several OnDemand terms would be counted twice in `duplicateSkus` (none seen).
+- spawns: Reviewer 19 calls, 127,467 tokens, ended fail.
+- **Attempt 2:** Implementer `sonnet` at effort xhigh (bumped from high), with the verbatim FAIL report, test-first.
