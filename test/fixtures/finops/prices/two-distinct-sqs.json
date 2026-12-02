@@ -1,5 +1,5 @@
 {
-  "_provenance": "provisional — literals from design.md P-5; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Two SKUs with the SAME usage type and different prices (synthetic values). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "synthetic — one real Requests-RBP SKU (call 11) plus a hand-made twin SKU (SYNTHSQS02, prices changed) on the same usage type, so DD-7 finds two distinct SKUs",
   "FormatVersion": "aws_v1",
   "PriceList": [
     {
@@ -7,8 +7,75 @@
         "productFamily": "API Request",
         "attributes": {
           "servicecode": "AWSQueueService",
+          "servicename": "Amazon Simple Queue Service",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-Requests-Tier1"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Requests-RBP",
+          "operation": ""
+        },
+        "sku": "8RN6B8U4MERHRXP3"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "8RN6B8U4MERHRXP3.JRTCKXETXF": {
+            "priceDimensions": {
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.24 per million Amazon SQS standard requests in Tier3 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT",
+                "beginRange": "200000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000002400"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY": {
+                "unit": "Requests",
+                "endRange": "100000000000",
+                "description": "$0.40 per million Amazon SQS standard requests in Tier1 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000004000"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY": {
+                "unit": "Requests",
+                "endRange": "200000000000",
+                "description": "$0.30 per million Amazon SQS standard requests in Tier2 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY",
+                "beginRange": "100000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000003000"
+                }
+              }
+            },
+            "sku": "8RN6B8U4MERHRXP3",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150123",
+      "publicationDate": "2026-11-25T15:01:23Z"
+    },
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "servicename": "Amazon Simple Queue Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Requests-RBP",
+          "operation": ""
         },
         "sku": "SYNTHSQS02"
       },
@@ -17,64 +84,49 @@
         "OnDemand": {
           "SYNTHSQS02.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHSQS02.JRTCKXETXF.D0": {
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT": {
                 "unit": "Requests",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.24 per million Amazon SQS standard requests in Tier3 in US East (N Virginia)",
                 "appliesTo": [],
-                "rateCode": "SYNTHSQS02.JRTCKXETXF.D0",
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT",
+                "beginRange": "200000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000009900"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY": {
+                "unit": "Requests",
+                "endRange": "100000000000",
+                "description": "$0.40 per million Amazon SQS standard requests in Tier1 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY",
                 "beginRange": "0",
                 "pricePerUnit": {
-                  "USD": "0.0000004000"
+                  "USD": "0.0000009900"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY": {
+                "unit": "Requests",
+                "endRange": "200000000000",
+                "description": "$0.30 per million Amazon SQS standard requests in Tier2 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY",
+                "beginRange": "100000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000009900"
                 }
               }
             },
-            "sku": "SYNTHSQS02",
+            "sku": "8RN6B8U4MERHRXP3",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
-    },
-    {
-      "product": {
-        "productFamily": "API Request",
-        "attributes": {
-          "servicecode": "AWSQueueService",
-          "regionCode": "us-east-1",
-          "usagetype": "USE1-Requests-Tier1"
-        },
-        "sku": "SYNTHSQS03"
-      },
-      "serviceCode": "AWSQueueService",
-      "terms": {
-        "OnDemand": {
-          "SYNTHSQS03.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHSQS03.JRTCKXETXF.D0": {
-                "unit": "Requests",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHSQS03.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "0.0000005000"
-                }
-              }
-            },
-            "sku": "SYNTHSQS03",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261125150123",
+      "publicationDate": "2026-11-25T15:01:23Z"
     }
   ]
 }

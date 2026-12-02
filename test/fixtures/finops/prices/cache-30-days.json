@@ -1,5 +1,5 @@
 {
-  "_provenance": "provisional — literals from design.md P-20; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. A prices.json fetched 2026-11-01; the tests run with today = 2026-12-01. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "synthetic — a prices.json fetched 2026-11-01 (30 days before the test date 2026-12-01), written by hand in the cache-file shape (design section 5); the NAT record carries the real call 12 NatGateway-Hours SKU id and price",
   "schemaVersion": 1,
   "generatedAt": "2026-11-01",
   "prices": [
@@ -8,9 +8,9 @@
       "ruleKey": "vpc.nat-gateway",
       "driver": "hours",
       "ServiceName": "AmazonEC2",
-      "SkuId": "SYNTHNAT01",
-      "duplicateSkus": 10,
-      "usageType": "USE1-RegionalNatGateway-Hours",
+      "SkuId": "M2YSHUBETB3JX4M4",
+      "duplicateSkus": 1,
+      "usageType": "NatGateway-Hours",
       "PricingUnit": "Hrs",
       "tiers": [
         {

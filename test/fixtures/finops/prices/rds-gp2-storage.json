@@ -1,0 +1,138 @@
+{
+  "_provenance": "trimmed from get-products call 4, us-east-1, 2026-12-01. Three of the 18 identical RDS:GP2-Storage SKUs (one per engine edition), the rest dropped.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "servicename": "Amazon Relational Database Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "RDS:GP2-Storage",
+          "operation": "CreateDBInstance:0052",
+          "databaseEngine": "SQL Server",
+          "deploymentOption": "Single-AZ",
+          "volumeType": "General Purpose"
+        },
+        "sku": "JKPKB3K6CRPNEDB2"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "JKPKB3K6CRPNEDB2.JRTCKXETXF": {
+            "priceDimensions": {
+              "JKPKB3K6CRPNEDB2.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.115 per GB-month of provisioned gp2 storage running SQL Server",
+                "appliesTo": [],
+                "rateCode": "JKPKB3K6CRPNEDB2.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1150000000"
+                }
+              }
+            },
+            "sku": "JKPKB3K6CRPNEDB2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201210018",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "servicename": "Amazon Relational Database Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "RDS:GP2-Storage",
+          "operation": "CreateDBInstance",
+          "databaseEngine": "Any",
+          "deploymentOption": "Single-AZ",
+          "volumeType": "General Purpose"
+        },
+        "sku": "MDEVVMNGQWXMZ8ZJ"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "MDEVVMNGQWXMZ8ZJ.JRTCKXETXF": {
+            "priceDimensions": {
+              "MDEVVMNGQWXMZ8ZJ.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.115 per GB-month of provisioned GP2 storage",
+                "appliesTo": [],
+                "rateCode": "MDEVVMNGQWXMZ8ZJ.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1150000000"
+                }
+              }
+            },
+            "sku": "MDEVVMNGQWXMZ8ZJ",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201210018",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "servicename": "Amazon Relational Database Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "RDS:GP2-Storage",
+          "operation": "CreateDBInstance:0053",
+          "databaseEngine": "SQL Server",
+          "deploymentOption": "Single-AZ",
+          "volumeType": "General Purpose"
+        },
+        "sku": "YQDRD45WHZVV94SG"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "YQDRD45WHZVV94SG.JRTCKXETXF": {
+            "priceDimensions": {
+              "YQDRD45WHZVV94SG.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.115 per GB-month of provisioned gp2 storage running SQL Server",
+                "appliesTo": [],
+                "rateCode": "YQDRD45WHZVV94SG.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1150000000"
+                }
+              }
+            },
+            "sku": "YQDRD45WHZVV94SG",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201210018",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    }
+  ]
+}

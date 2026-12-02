@@ -8,8 +8,8 @@
 // `costClass: unknown` with ruleKey null and no properties.
 //
 // PRICE-SIDE COLUMN (T4): `price` is `null` for a rule with no Price List entry, else `{ drivers: { <driver>: spec } }`
-// (the price table further down: service code, filters, usage-type selector, key parts). Every selector not
-// cited in design.md P-5/P-6/P-16/P-20 is UNVERIFIED until the T4 first-step get-products calls (P-21).
+// (the price table further down: service code, filters, usage-type selector, key parts). Every selector is
+// P-21 verified against the 2026-12-01 get-products calls; each carries its call number.
 //
 // Allowlist paths are dotted (`EphemeralStorage.Size`) and are emitted under
 // that dotted name. Everything an allowlisted value carries is scrubbed with
@@ -192,33 +192,53 @@ const need = (attrs, name, label) => {
 const region = (r, more = []) => [["regionCode", r], ...more];
 const mk = (serviceCode, filters, usage, parts = () => []) => Object.freeze({ serviceCode, filters, usage, parts });
 
-// RDS engine names the Price List uses (P-21 pending: confirmed by the T4 first-step get-products call).
+// RDS engine names the Price List uses. P-21 verified 2026-12-01: AmazonRDS, productFamily "Database Storage"
+// (databaseEngine values Oracle, MySQL, SQL Server, PostgreSQL, Db2, Any, MariaDB) and the call 3 filter set — get-products calls 3, 4.
 const RDS_ENGINES = { postgres: "PostgreSQL", mysql: "MySQL", mariadb: "MariaDB" };
 const rdsEngine = (a) => {
   const e = need(a, "engine");
   if (!Object.prototype.hasOwnProperty.call(RDS_ENGINES, e)) throw new Unpriceable(`unsupported engine: ${redact.scrub(e)}`);
   return RDS_ENGINES[e];
 };
-const rdsAz = (a) => (a.multiAZ === true ? "Multi-AZ" : "Single-AZ");
-const RDS_STORAGE = {
-  // P-21 pending: confirmed by the T4 first-step get-products call
-  gp2: { volumeType: "General Purpose", usage: "GP2-Storage" },
-  gp3: { volumeType: "General Purpose-GP3", usage: "GP3-Storage" },
-  io1: { volumeType: "Provisioned IOPS", usage: "PIOPS-Storage" },
+// Only Single-AZ was fetched (calls 3, 4 filter deploymentOption Single-AZ), so a Multi-AZ resource has no verified price source.
+const rdsAz = (a) => {
+  if (a && a.multiAZ === true) throw new Unpriceable("no price source in Phase 1: Multi-AZ");
+  return "Single-AZ";
 };
+// Only General Purpose (gp2) storage was fetched (call 4: volumeType "General Purpose", usage type RDS:GP2-Storage).
+const RDS_STORAGE = { gp2: { volumeType: "General Purpose", usage: "GP2-Storage" } };
 const rdsStorage = (a) => {
   const t = typeof a.storageType === "string" && a.storageType !== "" ? a.storageType : "gp2";
   if (!Object.prototype.hasOwnProperty.call(RDS_STORAGE, t)) throw new Unpriceable(`unsupported storage type: ${redact.scrub(t)}`);
   return RDS_STORAGE[t];
 };
 
-const arm = (a) => a && a.architecture === "arm64";
+// A property that is one of a closed set; anything else (absent, a {Ref}, a list) is the caller's reason.
+const oneOf = (v, set) => (typeof v === "string" && Object.prototype.hasOwnProperty.call(set, v) ? v : undefined);
+// Lambda `Architectures` is a one-element list (CloudFormation, Terraform) or a bare string; absent means x86_64.
+const lambdaArch = (a) => {
+  const v = a ? a.Architectures : undefined;
+  const list = v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
+  if (list.length === 0) return "x86_64";
+  if (list.length === 1 && list[0] === "x86_64") return "x86_64";
+  if (list.length === 1 && list[0] === "arm64") return "arm64";
+  throw new Unpriceable(`unsupported architecture: ${list.length === 1 && typeof list[0] === "string" ? redact.scrub(list[0]) : "not a single known value"}`);
+};
+const lambdaUsage = (base) => (a) => new RegExp(`^${R}?${base}${lambdaArch(a) === "arm64" ? "-ARM" : ""}$`);
+const noSource = (serviceCode, reason) => {
+  const fail = () => {
+    throw new Unpriceable(reason);
+  };
+  return mk(serviceCode, fail, fail, fail);
+};
 const bedrockPart = (a) => [need(a, "priceListModel", "priceListModel"), a.scope || "unknown"];
 // DD-8 filters: AmazonBedrockFoundationModels, regionCode, model, feature, inferenceType.
 const bedrockFilters = (inferenceType) => (r, a) =>
   region(r, [["model", need(a, "priceListModel", "priceListModel")], ["feature", "On-demand Inference"], ["inferenceType", inferenceType]]);
 // DD-8 / P-16 naming families, global and regional scope, input and output; every other usage type is not a
 // per-token on-demand price. Prompt-cache usage types are out of Phase 1 and never match.
+// P-21 verified 2026-12-01: AmazonBedrockFoundationModels, regionCode + model + feature "On-demand Inference" + inferenceType,
+// the four family selectors below — get-products calls 14, 15, 16, 17.
 const BEDROCK = Object.freeze({
   input: Object.freeze({
     global: [/^[A-Z0-9]+-MP:[A-Z0-9]+_InputTokenCount_Global-Units$/, /^[A-Z0-9]+-MP:[A-Z0-9]+_input_tokens_global_standard-Units$/],
@@ -244,89 +264,115 @@ function bedrockSpec(direction, inferenceType) {
   });
 }
 
+const COGNITO_TIERS = { LITE: "CognitoLiteMAU", ESSENTIALS: "CognitoEssentialsMAU", PLUS: "CognitoPlusMAU" };
+const cognitoTier = (a) => {
+  const t = oneOf(a ? a.UserPoolTier : undefined, COGNITO_TIERS);
+  if (!t) throw new Unpriceable("missing: UserPoolTier");
+  return t;
+};
+// DynamoDB: on-demand only; the infrequent-access class prices under an `IA-` usage-type prefix (call 10).
+const dynamoClass = (a) => {
+  const b = a ? a.BillingMode : undefined;
+  if (b !== "PAY_PER_REQUEST") throw new Unpriceable(b === undefined ? "missing: BillingMode" : "unsupported billing mode: on-demand only");
+  const c = a.TableClass;
+  if (c === undefined || c === "STANDARD") return "";
+  if (c === "STANDARD_INFREQUENT_ACCESS") return "IA-";
+  throw new Unpriceable("unsupported table class");
+};
+const dynamo = (base) => mk("AmazonDynamoDB", (r) => region(r), (a) => new RegExp(`^${R}?${dynamoClass(a)}${base}$`), (a) => [dynamoClass(a) === "IA-" ? "ia" : "standard"]);
+const sqsKind = (a) => {
+  const f = a ? a.FifoQueue : undefined;
+  if (f === undefined || f === false) return "standard";
+  if (f === true) return "fifo";
+  throw new Unpriceable("unsupported FifoQueue value");
+};
+const nat = (base) => mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}?NatGateway-${base}$`));
+const CLOUDFRONT = "no price source in Phase 1 (CloudFront is priced by edge location, not regionCode)";
+
 const PRICE = {
   "lambda.function": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    requests: mk("AWSLambda", (r) => region(r), (a) => new RegExp(`^${R}?Request${arm(a) ? "-ARM" : ""}$`), (a) => [arm(a) ? "arm64" : "x86_64"]),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "duration-gb-seconds": mk("AWSLambda", (r) => region(r), (a) => new RegExp(`^${R}?Lambda-GB-Second${arm(a) ? "-ARM" : ""}$`), (a) => [arm(a) ? "arm64" : "x86_64"]),
+    // P-21 verified 2026-12-01: AWSLambda, regionCode, ^R?Request$ (x86_64) / ^R?Request-ARM$ (arm64) — get-products call 1
+    requests: mk("AWSLambda", (r) => region(r), lambdaUsage("Request"), (a) => [lambdaArch(a)]),
+    // P-21 verified 2026-12-01: AWSLambda, regionCode, ^R?Lambda-GB-Second$ / ^R?Lambda-GB-Second-ARM$ (different tiers) — get-products call 1
+    "duration-gb-seconds": mk("AWSLambda", (r) => region(r), lambdaUsage("Lambda-GB-Second"), (a) => [lambdaArch(a)]),
   },
   "apigw.http": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    requests: mk("AmazonApiGateway", (r) => region(r), () => new RegExp(`^${R}?ApiGatewayHttpApi$`)),
+    // P-21 verified 2026-12-01: AmazonApiGateway, regionCode, ^R?ApiGatewayHttpRequest$ (operation ApiGatewayHttpApi) — get-products call 2
+    requests: mk("AmazonApiGateway", (r) => region(r), () => new RegExp(`^${R}?ApiGatewayHttpRequest$`)),
   },
   "apigw.rest": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonApiGateway, regionCode, ^R?ApiGatewayRequest$ — get-products call 2
     requests: mk("AmazonApiGateway", (r) => region(r), () => new RegExp(`^${R}?ApiGatewayRequest$`)),
   },
   "rds.instance": {
-    // P-5: AmazonRDS, `InstanceUsage:<class>` is the on-demand instance SKU (the `UnusedBox:<class>` SKU, same price, is not).
-    // P-21 pending: the Multi-AZ `Multi-AZUsage:` selector, the filter field names and the engine values are confirmed by the T4 first-step get-products call.
+    // P-5, P-21 verified 2026-12-01: AmazonRDS, regionCode + instanceType + databaseEngine + deploymentOption Single-AZ,
+    // ^R?InstanceUsage:<class>$ (the `UnusedBox:<class>` SKU, same price, is not selected) — get-products call 3. Multi-AZ: Unpriceable (not fetched).
     "instance-hours": mk(
       "AmazonRDS",
       (r, a) => region(r, [["instanceType", need(a, "instanceClass", "instance class")], ["databaseEngine", rdsEngine(a)], ["deploymentOption", rdsAz(a)]]),
-      (a) => new RegExp(`^${R}?${rdsAz(a) === "Multi-AZ" ? "Multi-AZUsage" : "InstanceUsage"}:${esc(need(a, "instanceClass", "instance class"))}$`),
+      (a) => new RegExp(`^${R}?InstanceUsage:${esc(need(a, "instanceClass", "instance class"))}$`),
       (a) => [need(a, "instanceClass", "instance class"), rdsEngine(a), rdsAz(a)],
     ),
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonRDS, regionCode + productFamily "Database Storage" + volumeType "General Purpose" + deploymentOption Single-AZ,
+    // ^R?RDS:GP2-Storage$ (18 identical SKUs across engines, deduped) — get-products call 4. gp3, io1, Multi-AZ: Unpriceable (not fetched).
     "storage-gb-month": mk(
       "AmazonRDS",
       (r, a) => region(r, [["productFamily", "Database Storage"], ["volumeType", rdsStorage(a).volumeType], ["deploymentOption", rdsAz(a)]]),
-      (a) => new RegExp(`^${R}?RDS:${rdsAz(a) === "Multi-AZ" ? "Multi-AZ-" : ""}${rdsStorage(a).usage}$`),
+      (a) => new RegExp(`^${R}?RDS:${rdsStorage(a).usage}$`),
       (a) => [rdsStorage(a).usage, rdsAz(a)],
     ),
   },
   "s3.bucket": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonS3, regionCode + productFamily Storage, ^R?TimedStorage-ByteHrs$ (Standard; Files-/Annotation- are not) — get-products call 5
     "storage-gb-month": mk("AmazonS3", (r) => region(r, [["productFamily", "Storage"]]), () => new RegExp(`^${R}?TimedStorage-ByteHrs$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonS3, regionCode + productFamily "API Request", ^R?Requests-Tier1$ (PUT, COPY, POST, LIST) — get-products call 6
     "put-requests": mk("AmazonS3", (r) => region(r, [["productFamily", "API Request"]]), () => new RegExp(`^${R}?Requests-Tier1$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonS3, regionCode + productFamily "API Request", ^R?Requests-Tier2$ (GET and others) — get-products call 6
     "get-requests": mk("AmazonS3", (r) => region(r, [["productFamily", "API Request"]]), () => new RegExp(`^${R}?Requests-Tier2$`)),
   },
   "cloudfront.distribution": {
-    // P-21 pending: confirmed by the T4 first-step get-products call (CloudFront usage types carry a geography prefix, and the Region filter may need `location` instead of `regionCode`)
-    "https-requests": mk("AmazonCloudFront", (r) => region(r), () => /^(?:[A-Z]{2}-)?Requests-Tier2-HTTPS$/),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "data-transfer-out-gb": mk("AmazonCloudFront", (r) => region(r), () => /^(?:[A-Z]{2}-)?DataTransfer-Out-Bytes$/),
+    // P-21 verified 2026-12-01: AmazonCloudFront with regionCode returns only Lambda@Edge and Origin Shield SKUs (get-products call 7): no price source.
+    "https-requests": noSource("AmazonCloudFront", CLOUDFRONT),
+    "data-transfer-out-gb": noSource("AmazonCloudFront", CLOUDFRONT),
   },
   "cognito.userpool": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    mau: mk("AmazonCognito", (r) => region(r), () => new RegExp(`^${R}?CognitoUserPools-MAU$`)),
+    // P-21 verified 2026-12-01: AmazonCognito, regionCode, ^R?Cognito<Lite|Essentials|Plus>MAU$ by UserPoolTier; the legacy CognitoUserPoolsMAU
+    // and the MRR/Enterprise/ASF usage types are never selected, and an absent tier is never defaulted — get-products call 8
+    mau: mk("AmazonCognito", (r) => region(r), (a) => new RegExp(`^${R}?${COGNITO_TIERS[cognitoTier(a)]}$`), (a) => [cognitoTier(a)]),
   },
   "secretsmanager.secret": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AWSSecretsManager, regionCode, ^R?AWSSecretsManager-Secrets$ — get-products call 9
     "secret-months": mk("AWSSecretsManager", (r) => region(r), () => new RegExp(`^${R}?AWSSecretsManager-Secrets$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "api-calls": mk("AWSSecretsManager", (r) => region(r), () => new RegExp(`^${R}?AWSSecretsManager-APIRequest$`)),
+    // P-21 verified 2026-12-01: AWSSecretsManager, regionCode, ^R?AWSSecretsManagerAPIRequest$ (no dash) — get-products call 9
+    "api-calls": mk("AWSSecretsManager", (r) => region(r), () => new RegExp(`^${R}?AWSSecretsManagerAPIRequest$`)),
   },
   "dynamodb.table": {
-    // P-21 pending: confirmed by the T4 first-step get-products call (on-demand request units; the standard table class only)
-    "write-requests": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?WriteRequestUnits$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "read-requests": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?ReadRequestUnits$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "storage-gb-month": mk("AmazonDynamoDB", (r) => region(r), () => new RegExp(`^${R}?TimedStorage-ByteHrs$`)),
+    // P-21 verified 2026-12-01: AmazonDynamoDB, regionCode, ^R?(IA-)?WriteRequestUnits$ / ReadRequestUnits$ / TimedStorage-ByteHrs$ — get-products call 10.
+    // On-demand only (BillingMode PAY_PER_REQUEST); the TimedStorage-ByteHrs $0 first-25-GB tier is the published list price (FR-10).
+    "write-requests": dynamo("WriteRequestUnits"),
+    "read-requests": dynamo("ReadRequestUnits"),
+    "storage-gb-month": dynamo("TimedStorage-ByteHrs"),
   },
   "sqs.queue": {
-    // P-20: the service code is AWSQueueService. P-21 pending: the filters and the usage-type selector are confirmed by the T4 first-step get-products call.
-    requests: mk("AWSQueueService", (r) => region(r), (a) => new RegExp(`^${R}?Requests-${a.fifo === true ? "FIFO-" : ""}Tier1$`), (a) => [a.fifo === true ? "fifo" : "standard"]),
+    // P-20, P-21 verified 2026-12-01: AWSQueueService, regionCode, ^R?Requests-RBP$ (standard) / ^R?Requests-FIFO-RBP$ (FifoQueue true);
+    // Requests-Fair-RBP is never selected — get-products call 11
+    requests: mk("AWSQueueService", (r) => region(r), (a) => new RegExp(`^${R}?Requests-${sqsKind(a) === "fifo" ? "FIFO-" : ""}RBP$`), (a) => [sqsKind(a)]),
   },
   "vpc.nat-gateway": {
-    // P-20: AmazonEC2, productFamily `NAT Gateway`; hours are `USE1-RegionalNatGateway-Hours` (10 identical SKUs, deduped), not `RegionalNatGateway-Hours` or `NatGateway-Hours`.
-    // P-21 pending: which usage type is the standard gateway's hours is confirmed by the T4 first-step get-products call.
-    hours: mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}RegionalNatGateway-Hours$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
-    "data-processed-gb": mk("AmazonEC2", (r) => region(r, [["productFamily", "NAT Gateway"]]), () => new RegExp(`^${R}RegionalNatGateway-Bytes$`)),
+    // P-20, P-21 verified 2026-12-01: AmazonEC2, regionCode + productFamily "NAT Gateway", ^R?NatGateway-Hours$ (operation NatGateway; the standard gateway
+    // AWS::EC2::NatGateway creates). The USE1-RegionalNatGateway-* SKUs are Transit Gateway / Cloud WAN operations and NatGateway-Prvd-* is not selected — get-products call 12
+    hours: nat("Hours"),
+    // P-21 verified 2026-12-01: same filters, ^R?NatGateway-Bytes$ — get-products call 12
+    "data-processed-gb": nat("Bytes"),
   },
   "vpc.endpoint-interface": {
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: AmazonVPC, regionCode + productFamily VpcEndpoint, ^R-VpcEndpoint-Hours$ — get-products call 13
     hours: mk("AmazonVPC", (r) => region(r, [["productFamily", "VpcEndpoint"]]), () => new RegExp(`^${R}VpcEndpoint-Hours$`)),
-    // P-21 pending: confirmed by the T4 first-step get-products call
+    // P-21 verified 2026-12-01: same filters, ^R-VpcEndpoint-Bytes$ — get-products call 13
     "data-processed-gb": mk("AmazonVPC", (r) => region(r, [["productFamily", "VpcEndpoint"]]), () => new RegExp(`^${R}VpcEndpoint-Bytes$`)),
   },
   "bedrock.tokens": {
-    // DD-8, P-6, P-16 (service code and filters per DD-8; naming families per P-16)
+    // DD-8, P-6, P-16, P-21 verified 2026-12-01 (calls 14-17)
     "input-tokens": bedrockSpec("input", "Input tokens"),
     "output-tokens": bedrockSpec("output", "Output tokens"),
   },

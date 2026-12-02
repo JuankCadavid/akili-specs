@@ -1,5 +1,5 @@
 {
-  "_provenance": "provisional — literals from design.md P-20; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Ten identical USE1-RegionalNatGateway-Hours at 0.045 (lowest SKU id is not listed first), plus RegionalNatGateway-Hours and NatGateway-Hours x1 each (their prices are synthetic and deliberately different). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "trimmed from get-products call 12, us-east-1, 2026-12-01. All 10 identical USE1-RegionalNatGateway-Hours SKUs (Transit Gateway / Cloud WAN operations); used to test DD-7 dedupe.",
   "FormatVersion": "aws_v1",
   "PriceList": [
     {
@@ -7,444 +7,410 @@
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayVPC"
         },
-        "sku": "SYNTHNAT05"
+        "sku": "8N9XU5B545ZWESS9"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT05.JRTCKXETXF": {
+          "8N9XU5B545ZWESS9.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT05.JRTCKXETXF.D0": {
+              "8N9XU5B545ZWESS9.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayVPC)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT05.JRTCKXETXF.D0",
+                "rateCode": "8N9XU5B545ZWESS9.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT05",
+            "sku": "8N9XU5B545ZWESS9",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayConnect"
         },
-        "sku": "SYNTHNAT09"
+        "sku": "AJ7PN4UK76UV3XAA"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT09.JRTCKXETXF": {
+          "AJ7PN4UK76UV3XAA.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT09.JRTCKXETXF.D0": {
+              "AJ7PN4UK76UV3XAA.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayConnect)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT09.JRTCKXETXF.D0",
+                "rateCode": "AJ7PN4UK76UV3XAA.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT09",
+            "sku": "AJ7PN4UK76UV3XAA",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "CloudWANConnect"
         },
-        "sku": "SYNTHNAT02"
+        "sku": "D9JXD7X9S6AXJHJ5"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT02.JRTCKXETXF": {
+          "D9JXD7X9S6AXJHJ5.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT02.JRTCKXETXF.D0": {
+              "D9JXD7X9S6AXJHJ5.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (CloudWANConnect)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT02.JRTCKXETXF.D0",
+                "rateCode": "D9JXD7X9S6AXJHJ5.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT02",
+            "sku": "D9JXD7X9S6AXJHJ5",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "CloudWANS2SVPN"
         },
-        "sku": "SYNTHNAT10"
+        "sku": "DDS5UD2KCEWARJXX"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT10.JRTCKXETXF": {
+          "DDS5UD2KCEWARJXX.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT10.JRTCKXETXF.D0": {
+              "DDS5UD2KCEWARJXX.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (CloudWANS2SVPN)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT10.JRTCKXETXF.D0",
+                "rateCode": "DDS5UD2KCEWARJXX.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT10",
+            "sku": "DDS5UD2KCEWARJXX",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "CloudWANDirectConnect"
         },
-        "sku": "SYNTHNAT03"
+        "sku": "GUKGGHXDJZFXH86R"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT03.JRTCKXETXF": {
+          "GUKGGHXDJZFXH86R.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT03.JRTCKXETXF.D0": {
+              "GUKGGHXDJZFXH86R.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (CloudWANDirectConnect)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT03.JRTCKXETXF.D0",
+                "rateCode": "GUKGGHXDJZFXH86R.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT03",
+            "sku": "GUKGGHXDJZFXH86R",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayConcentratorVPN"
         },
-        "sku": "SYNTHNAT07"
+        "sku": "JSMB5K5HRBVZPHGK"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT07.JRTCKXETXF": {
+          "JSMB5K5HRBVZPHGK.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT07.JRTCKXETXF.D0": {
+              "JSMB5K5HRBVZPHGK.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayConcentratorVPN)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT07.JRTCKXETXF.D0",
+                "rateCode": "JSMB5K5HRBVZPHGK.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT07",
+            "sku": "JSMB5K5HRBVZPHGK",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayVPN"
         },
-        "sku": "SYNTHNAT01"
+        "sku": "MG9UKTH7JGHQJSF2"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT01.JRTCKXETXF": {
+          "MG9UKTH7JGHQJSF2.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT01.JRTCKXETXF.D0": {
+              "MG9UKTH7JGHQJSF2.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayVPN)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT01.JRTCKXETXF.D0",
+                "rateCode": "MG9UKTH7JGHQJSF2.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT01",
+            "sku": "MG9UKTH7JGHQJSF2",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayDirectConnect"
         },
-        "sku": "SYNTHNAT08"
+        "sku": "Q6GVKAN2FQ4T35JV"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT08.JRTCKXETXF": {
+          "Q6GVKAN2FQ4T35JV.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT08.JRTCKXETXF.D0": {
+              "Q6GVKAN2FQ4T35JV.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayDirectConnect)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT08.JRTCKXETXF.D0",
+                "rateCode": "Q6GVKAN2FQ4T35JV.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT08",
+            "sku": "Q6GVKAN2FQ4T35JV",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayPeering"
         },
-        "sku": "SYNTHNAT04"
+        "sku": "WGB6A7JEVPA77R3M"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT04.JRTCKXETXF": {
+          "WGB6A7JEVPA77R3M.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT04.JRTCKXETXF.D0": {
+              "WGB6A7JEVPA77R3M.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayPeering)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT04.JRTCKXETXF.D0",
+                "rateCode": "WGB6A7JEVPA77R3M.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT04",
+            "sku": "WGB6A7JEVPA77R3M",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     },
     {
       "product": {
         "productFamily": "NAT Gateway",
         "attributes": {
           "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-RegionalNatGateway-Hours"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "CloudWANVPC"
         },
-        "sku": "SYNTHNAT06"
+        "sku": "ZHT2UHCQCAVHUJ7J"
       },
       "serviceCode": "AmazonEC2",
       "terms": {
         "OnDemand": {
-          "SYNTHNAT06.JRTCKXETXF": {
+          "ZHT2UHCQCAVHUJ7J.JRTCKXETXF": {
             "priceDimensions": {
-              "SYNTHNAT06.JRTCKXETXF.D0": {
+              "ZHT2UHCQCAVHUJ7J.JRTCKXETXF.6YS6EN2CT7": {
                 "unit": "Hrs",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "$0.045 per Regional NAT Gateway Hour (CloudWANVPC)",
                 "appliesTo": [],
-                "rateCode": "SYNTHNAT06.JRTCKXETXF.D0",
+                "rateCode": "ZHT2UHCQCAVHUJ7J.JRTCKXETXF.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "0.0450000000"
                 }
               }
             },
-            "sku": "SYNTHNAT06",
+            "sku": "ZHT2UHCQCAVHUJ7J",
             "effectiveDate": "2026-11-01T00:00:00Z",
             "offerTermCode": "JRTCKXETXF",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
-    },
-    {
-      "product": {
-        "productFamily": "NAT Gateway",
-        "attributes": {
-          "servicecode": "AmazonEC2",
-          "regionCode": "us-east-1",
-          "usagetype": "RegionalNatGateway-Hours"
-        },
-        "sku": "SYNTHNATA1"
-      },
-      "serviceCode": "AmazonEC2",
-      "terms": {
-        "OnDemand": {
-          "SYNTHNATA1.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHNATA1.JRTCKXETXF.D0": {
-                "unit": "Hrs",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHNATA1.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "0.0460000000"
-                }
-              }
-            },
-            "sku": "SYNTHNATA1",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
-    },
-    {
-      "product": {
-        "productFamily": "NAT Gateway",
-        "attributes": {
-          "servicecode": "AmazonEC2",
-          "regionCode": "us-east-1",
-          "usagetype": "NatGateway-Hours"
-        },
-        "sku": "SYNTHNATB1"
-      },
-      "serviceCode": "AmazonEC2",
-      "terms": {
-        "OnDemand": {
-          "SYNTHNATB1.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHNATB1.JRTCKXETXF.D0": {
-                "unit": "Hrs",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHNATB1.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "0.0470000000"
-                }
-              }
-            },
-            "sku": "SYNTHNATB1",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-27T00:38:42Z"
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
     }
   ]
 }

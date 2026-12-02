@@ -1,0 +1,378 @@
+{
+  "_provenance": "trimmed from get-products call 1, us-east-1, 2026-12-01. Request and duration SKUs for x86_64 and arm64, plus look-alike SKUs that must never be selected (Edge, Provisioned, Web, Managed Instances).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-GB-Second-ARM",
+          "operation": ""
+        },
+        "sku": "72SBSFWPMDTH8S3J"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "72SBSFWPMDTH8S3J.JRTCKXETXF": {
+            "priceDimensions": {
+              "72SBSFWPMDTH8S3J.JRTCKXETXF.AVR3V96UTF": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "Inf",
+                "description": "AWS Lambda - Total Compute for ARM - US East (Northern Virginia)-Tier-3",
+                "appliesTo": [],
+                "rateCode": "72SBSFWPMDTH8S3J.JRTCKXETXF.AVR3V96UTF",
+                "beginRange": "18750000000",
+                "pricePerUnit": {
+                  "USD": "0.0000106667"
+                }
+              },
+              "72SBSFWPMDTH8S3J.JRTCKXETXF.6JGAYSJBNY": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "18750000000",
+                "description": "AWS Lambda - Total Compute for ARM - US East (Northern Virginia)-Tier-2",
+                "appliesTo": [],
+                "rateCode": "72SBSFWPMDTH8S3J.JRTCKXETXF.6JGAYSJBNY",
+                "beginRange": "7500000000",
+                "pricePerUnit": {
+                  "USD": "0.0000120001"
+                }
+              },
+              "72SBSFWPMDTH8S3J.JRTCKXETXF.6NBUNBXSC3": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "7500000000",
+                "description": "AWS Lambda - Total Compute for ARM - US East (Northern Virginia)-Tier-1",
+                "appliesTo": [],
+                "rateCode": "72SBSFWPMDTH8S3J.JRTCKXETXF.6NBUNBXSC3",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000133334"
+                }
+              }
+            },
+            "sku": "72SBSFWPMDTH8S3J",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Request",
+          "operation": ""
+        },
+        "sku": "GU2ZS9HVP6QTQ7KE"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "GU2ZS9HVP6QTQ7KE.JRTCKXETXF": {
+            "priceDimensions": {
+              "GU2ZS9HVP6QTQ7KE.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "AWS Lambda - Total Requests - US East (Northern Virginia)",
+                "appliesTo": [],
+                "rateCode": "GU2ZS9HVP6QTQ7KE.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000002000"
+                }
+              }
+            },
+            "sku": "GU2ZS9HVP6QTQ7KE",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Request-ARM",
+          "operation": ""
+        },
+        "sku": "K7BX6567RJ67A2KE"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "K7BX6567RJ67A2KE.JRTCKXETXF": {
+            "priceDimensions": {
+              "K7BX6567RJ67A2KE.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "AWS Lambda - Total Requests for ARM - US East (Northern Virginia)",
+                "appliesTo": [],
+                "rateCode": "K7BX6567RJ67A2KE.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000002000"
+                }
+              }
+            },
+            "sku": "K7BX6567RJ67A2KE",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Web-Request-ARM",
+          "operation": ""
+        },
+        "sku": "NF4DBCNTEKETXKQS"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "NF4DBCNTEKETXKQS.JRTCKXETXF": {
+            "priceDimensions": {
+              "NF4DBCNTEKETXKQS.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Request",
+                "endRange": "Inf",
+                "description": "$0.0000003 per Request for Lambda-Web-Request-ARM in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "NF4DBCNTEKETXKQS.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000003000"
+                }
+              }
+            },
+            "sku": "NF4DBCNTEKETXKQS",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Edge-Request",
+          "operation": ""
+        },
+        "sku": "NQA9ZMGJKNJQT78E"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "NQA9ZMGJKNJQT78E.JRTCKXETXF": {
+            "priceDimensions": {
+              "NQA9ZMGJKNJQT78E.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Request",
+                "endRange": "Inf",
+                "description": "AWS Lambda Edge - Total Requests - US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "NQA9ZMGJKNJQT78E.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000006000"
+                }
+              }
+            },
+            "sku": "NQA9ZMGJKNJQT78E",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Managed-Instances-Request",
+          "operation": ""
+        },
+        "sku": "SCF6N47SEQAVPP3M"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "SCF6N47SEQAVPP3M.JRTCKXETXF": {
+            "priceDimensions": {
+              "SCF6N47SEQAVPP3M.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.0000002 per Request for Lambda-Managed-Instances-Request in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "SCF6N47SEQAVPP3M.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000002000"
+                }
+              }
+            },
+            "sku": "SCF6N47SEQAVPP3M",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-GB-Second",
+          "operation": ""
+        },
+        "sku": "TG3M4CAGBA3NYQBH"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "TG3M4CAGBA3NYQBH.JRTCKXETXF": {
+            "priceDimensions": {
+              "TG3M4CAGBA3NYQBH.JRTCKXETXF.QZE2SB4KVB": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "15000000000",
+                "description": "AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-2",
+                "appliesTo": [],
+                "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.QZE2SB4KVB",
+                "beginRange": "6000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000150000"
+                }
+              },
+              "TG3M4CAGBA3NYQBH.JRTCKXETXF.V7R92EXG27": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "Inf",
+                "description": "AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-3",
+                "appliesTo": [],
+                "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.V7R92EXG27",
+                "beginRange": "15000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000133334"
+                }
+              },
+              "TG3M4CAGBA3NYQBH.JRTCKXETXF.CUKFZ388N3": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "6000000000",
+                "description": "AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-1",
+                "appliesTo": [],
+                "rateCode": "TG3M4CAGBA3NYQBH.JRTCKXETXF.CUKFZ388N3",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000166667"
+                }
+              }
+            },
+            "sku": "TG3M4CAGBA3NYQBH",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AWSLambda",
+          "servicename": "AWS Lambda",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Provisioned-GB-Second",
+          "operation": ""
+        },
+        "sku": "ZZF88MXYPS4DGSEZ"
+      },
+      "serviceCode": "AWSLambda",
+      "terms": {
+        "OnDemand": {
+          "ZZF88MXYPS4DGSEZ.JRTCKXETXF": {
+            "priceDimensions": {
+              "ZZF88MXYPS4DGSEZ.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "Inf",
+                "description": "AWS Lambda - Total Compute (Provisioned) - US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "ZZF88MXYPS4DGSEZ.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000097222"
+                }
+              }
+            },
+            "sku": "ZZF88MXYPS4DGSEZ",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125205755",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    }
+  ]
+}

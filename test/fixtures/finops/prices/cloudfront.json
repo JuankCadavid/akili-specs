@@ -1,0 +1,129 @@
+{
+  "_provenance": "trimmed from get-products call 7, us-east-1, 2026-12-01. The whole response: only Lambda@Edge and Origin Shield SKUs, no request or data-out SKU.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AmazonCloudFront",
+          "servicename": "Amazon CloudFront",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Edge-GB-Second",
+          "operation": ""
+        },
+        "sku": "PN592W3XFEHYAJER"
+      },
+      "serviceCode": "AmazonCloudFront",
+      "terms": {
+        "OnDemand": {
+          "PN592W3XFEHYAJER.JRTCKXETXF": {
+            "priceDimensions": {
+              "PN592W3XFEHYAJER.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Lambda-GB-Second",
+                "endRange": "Inf",
+                "description": "$0.00005001 per Lambda-GB-Second for  in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "PN592W3XFEHYAJER.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000500100"
+                }
+              }
+            },
+            "sku": "PN592W3XFEHYAJER",
+            "effectiveDate": "2026-10-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261019150500",
+      "publicationDate": "2026-10-19T15:05:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Serverless",
+        "attributes": {
+          "servicecode": "AmazonCloudFront",
+          "servicename": "Amazon CloudFront",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Lambda-Edge-Request",
+          "operation": ""
+        },
+        "sku": "UH5MRG7QT9XX6YBP"
+      },
+      "serviceCode": "AmazonCloudFront",
+      "terms": {
+        "OnDemand": {
+          "UH5MRG7QT9XX6YBP.JRTCKXETXF": {
+            "priceDimensions": {
+              "UH5MRG7QT9XX6YBP.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Request",
+                "endRange": "Inf",
+                "description": "$6.0E-7  per Request for  in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "UH5MRG7QT9XX6YBP.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000006000"
+                }
+              }
+            },
+            "sku": "UH5MRG7QT9XX6YBP",
+            "effectiveDate": "2026-10-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261019150500",
+      "publicationDate": "2026-10-19T15:05:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Request",
+        "attributes": {
+          "servicecode": "AmazonCloudFront",
+          "servicename": "Amazon CloudFront",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-Requests-OriginShield",
+          "operation": ""
+        },
+        "sku": "VN4VYBAF9PPSN7NQ"
+      },
+      "serviceCode": "AmazonCloudFront",
+      "terms": {
+        "OnDemand": {
+          "VN4VYBAF9PPSN7NQ.JRTCKXETXF": {
+            "priceDimensions": {
+              "VN4VYBAF9PPSN7NQ.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.0075 per 10,000 Origin Shield Requests",
+                "appliesTo": [],
+                "rateCode": "VN4VYBAF9PPSN7NQ.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000007500"
+                }
+              }
+            },
+            "sku": "VN4VYBAF9PPSN7NQ",
+            "effectiveDate": "2026-10-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261019150500",
+      "publicationDate": "2026-10-19T15:05:00Z"
+    }
+  ]
+}

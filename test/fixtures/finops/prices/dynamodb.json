@@ -1,0 +1,390 @@
+{
+  "_provenance": "trimmed from get-products call 10, us-east-1, 2026-12-01. Standard and infrequent-access on-demand request, storage SKUs, plus backup/PITR/stream look-alikes.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "ReplWriteRequestUnits",
+          "operation": "PayPerRequestThroughput"
+        },
+        "sku": "3XWM5KJM296GT93W"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "3XWM5KJM296GT93W.JRTCKXETXF": {
+            "priceDimensions": {
+              "3XWM5KJM296GT93W.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ReplicatedWriteRequestUnits",
+                "endRange": "Inf",
+                "description": "$0.625 per million replicated write request units (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "3XWM5KJM296GT93W.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000006250"
+                }
+              }
+            },
+            "sku": "3XWM5KJM296GT93W",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "ReadRequestUnits",
+          "operation": "PayPerRequestThroughput"
+        },
+        "sku": "4W4ZMC46EHE8XTTZ"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "4W4ZMC46EHE8XTTZ.JRTCKXETXF": {
+            "priceDimensions": {
+              "4W4ZMC46EHE8XTTZ.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ReadRequestUnits",
+                "endRange": "Inf",
+                "description": "$0.125 per million read request units (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "4W4ZMC46EHE8XTTZ.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000001250"
+                }
+              }
+            },
+            "sku": "4W4ZMC46EHE8XTTZ",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "IA-TimedStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Amazon DynamoDB - Indexed DataStore - IA"
+        },
+        "sku": "DUA7FNC8NKEMZ7AA"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "DUA7FNC8NKEMZ7AA.JRTCKXETXF": {
+            "priceDimensions": {
+              "DUA7FNC8NKEMZ7AA.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.10000 per GB-Month of IA storage in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "DUA7FNC8NKEMZ7AA.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1000000000"
+                }
+              }
+            },
+            "sku": "DUA7FNC8NKEMZ7AA",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB On-Demand Backup Storage",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-TimedBackupStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Amazon DynamoDB - On-Demand Backup Storage"
+        },
+        "sku": "EDC5UVDZNFN2S777"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "EDC5UVDZNFN2S777.JRTCKXETXF": {
+            "priceDimensions": {
+              "EDC5UVDZNFN2S777.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Month",
+                "endRange": "Inf",
+                "description": "$0.10 per GB-Month of storage used for on-demand backup",
+                "appliesTo": [],
+                "rateCode": "EDC5UVDZNFN2S777.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1000000000"
+                }
+              }
+            },
+            "sku": "EDC5UVDZNFN2S777",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Amazon DynamoDB - Indexed DataStore"
+        },
+        "sku": "F3E2EDSYC6ZNW7XP"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "F3E2EDSYC6ZNW7XP.JRTCKXETXF": {
+            "priceDimensions": {
+              "F3E2EDSYC6ZNW7XP.JRTCKXETXF.G2A93NZ7DT": {
+                "unit": "GB-Mo",
+                "endRange": "25",
+                "description": "$0.00 per GB-Month of storage for first 25 free GB-Months",
+                "appliesTo": [],
+                "rateCode": "F3E2EDSYC6ZNW7XP.JRTCKXETXF.G2A93NZ7DT",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000000000"
+                }
+              },
+              "F3E2EDSYC6ZNW7XP.JRTCKXETXF.VYAP54KATQ": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.25 per GB-Month of storage used beyond first 25 free GB-Months",
+                "appliesTo": [],
+                "rateCode": "F3E2EDSYC6ZNW7XP.JRTCKXETXF.VYAP54KATQ",
+                "beginRange": "25",
+                "pricePerUnit": {
+                  "USD": "0.2500000000"
+                }
+              }
+            },
+            "sku": "F3E2EDSYC6ZNW7XP",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "WriteRequestUnits",
+          "operation": "PayPerRequestThroughput"
+        },
+        "sku": "FGXVD96DKJMUASY3"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "FGXVD96DKJMUASY3.JRTCKXETXF": {
+            "priceDimensions": {
+              "FGXVD96DKJMUASY3.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "WriteRequestUnits",
+                "endRange": "Inf",
+                "description": "$0.625 per million write request units (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "FGXVD96DKJMUASY3.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000006250"
+                }
+              }
+            },
+            "sku": "FGXVD96DKJMUASY3",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "IA-WriteRequestUnits",
+          "operation": "PayPerRequestThroughput"
+        },
+        "sku": "MJVXP493BSJ5SKSQ"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "MJVXP493BSJ5SKSQ.JRTCKXETXF": {
+            "priceDimensions": {
+              "MJVXP493BSJ5SKSQ.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "WriteRequestUnits",
+                "endRange": "Inf",
+                "description": "$0.78 per million IA write request units in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "MJVXP493BSJ5SKSQ.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000007800"
+                }
+              }
+            },
+            "sku": "MJVXP493BSJ5SKSQ",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-TimedPITRStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Amazon DynamoDB - Point-In-Time-Restore (PITR) Backup Storage"
+        },
+        "sku": "TFXQN9PEG62G7A67"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "TFXQN9PEG62G7A67.JRTCKXETXF": {
+            "priceDimensions": {
+              "TFXQN9PEG62G7A67.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.20 per GB-Month of storage used for DynamoDB PITR backup",
+                "appliesTo": [],
+                "rateCode": "TFXQN9PEG62G7A67.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.2000000000"
+                }
+              }
+            },
+            "sku": "TFXQN9PEG62G7A67",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon DynamoDB PayPerRequest Throughput",
+        "attributes": {
+          "servicecode": "AmazonDynamoDB",
+          "servicename": "Amazon DynamoDB",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "IA-ReadRequestUnits",
+          "operation": "PayPerRequestThroughput"
+        },
+        "sku": "YR9NFVSXEN3QWYDU"
+      },
+      "serviceCode": "AmazonDynamoDB",
+      "terms": {
+        "OnDemand": {
+          "YR9NFVSXEN3QWYDU.JRTCKXETXF": {
+            "priceDimensions": {
+              "YR9NFVSXEN3QWYDU.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ReadRequestUnits",
+                "endRange": "Inf",
+                "description": "$0.155 per million IA read request units in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "YR9NFVSXEN3QWYDU.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000001550"
+                }
+              }
+            },
+            "sku": "YR9NFVSXEN3QWYDU",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150209",
+      "publicationDate": "2026-11-25T15:02:09Z"
+    }
+  ]
+}

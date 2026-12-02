@@ -1,5 +1,5 @@
 {
-  "_provenance": "provisional — literals from design.md P-16; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Only prompt-cache SKUs (synthetic): excluded from Phase 1. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "synthetic — two prompt-cache usage types (CacheReadInputTokenCount, CacheWriteInputTokenCount) shaped like the call 14 SKUs, with invented SKU ids and prices; the real responses (calls 14-17) hold no cache SKU, and the test needs a response whose only matches are cache types",
   "FormatVersion": "aws_v1",
   "PriceList": [
     {

@@ -1,5 +1,5 @@
 {
-  "_provenance": "provisional — literals from design.md P-16; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Two input SKUs whose usage types match neither naming family (synthetic). PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "synthetic — two input SKUs whose usage types match neither naming family (invented SKU ids and prices), to exercise the unrecognized-usage-type path for a model the real responses do not hold",
   "FormatVersion": "aws_v1",
   "PriceList": [
     {

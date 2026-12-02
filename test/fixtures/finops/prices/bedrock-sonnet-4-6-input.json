@@ -1,191 +1,92 @@
 {
-  "_provenance": "provisional — literals from design.md P-6 / P-16; reconciled against the T4 first-step get-products responses. Synthetic: SKU ids are invented, nothing is account-bound. Claude Sonnet 4.6 input: Global 3.00 and regional 3.30 as cited; the cache and batch SKUs are synthetic distractors. PriceList elements are stored decoded here; the test encodes each as a JSON string, as the API does.",
+  "_provenance": "trimmed from get-products call 14, us-east-1, 2026-12-01.",
   "FormatVersion": "aws_v1",
   "PriceList": [
     {
       "product": {
-        "productFamily": "Amazon Bedrock Foundation Models",
+        "productFamily": "Amazon Bedrock",
         "attributes": {
-          "servicecode": "AmazonBedrockFoundationModels",
+          "servicename": "Claude Sonnet 4.6 (Amazon Bedrock Edition)",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-MP:USE1_InputTokenCount_Batch-Units"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-MP:USE1_InputTokenCount_Global-Units",
+          "operation": "",
+          "model": "Claude Sonnet 4.6",
+          "feature": "On-demand Inference",
+          "inferenceType": "Input tokens"
         },
-        "sku": "SYNTHBED04"
+        "sku": "4BCSX42248MW35W4"
       },
       "serviceCode": "AmazonBedrockFoundationModels",
       "terms": {
         "OnDemand": {
-          "SYNTHBED04.JRTCKXETXF": {
+          "4BCSX42248MW35W4.4799GE89SK": {
             "priceDimensions": {
-              "SYNTHBED04.JRTCKXETXF.D0": {
+              "4BCSX42248MW35W4.4799GE89SK.6YS6EN2CT7": {
                 "unit": "1M tokens",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "AWS Marketplace software usage|us-east-1|Million Input Tokens Global",
                 "appliesTo": [],
-                "rateCode": "SYNTHBED04.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "1.5000000000"
-                }
-              }
-            },
-            "sku": "SYNTHBED04",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-23T09:58:41Z"
-    },
-    {
-      "product": {
-        "productFamily": "Amazon Bedrock Foundation Models",
-        "attributes": {
-          "servicecode": "AmazonBedrockFoundationModels",
-          "regionCode": "us-east-1",
-          "usagetype": "USE1-MP:USE1_InputTokenCount-Units"
-        },
-        "sku": "SYNTHBED02"
-      },
-      "serviceCode": "AmazonBedrockFoundationModels",
-      "terms": {
-        "OnDemand": {
-          "SYNTHBED02.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHBED02.JRTCKXETXF.D0": {
-                "unit": "1M tokens",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHBED02.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "3.3000000000"
-                }
-              }
-            },
-            "sku": "SYNTHBED02",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-23T09:58:41Z"
-    },
-    {
-      "product": {
-        "productFamily": "Amazon Bedrock Foundation Models",
-        "attributes": {
-          "servicecode": "AmazonBedrockFoundationModels",
-          "regionCode": "us-east-1",
-          "usagetype": "USE1-MP:USE1_CacheReadInputTokenCount-Units"
-        },
-        "sku": "SYNTHBED05"
-      },
-      "serviceCode": "AmazonBedrockFoundationModels",
-      "terms": {
-        "OnDemand": {
-          "SYNTHBED05.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHBED05.JRTCKXETXF.D0": {
-                "unit": "1M tokens",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHBED05.JRTCKXETXF.D0",
-                "beginRange": "0",
-                "pricePerUnit": {
-                  "USD": "0.3000000000"
-                }
-              }
-            },
-            "sku": "SYNTHBED05",
-            "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
-            "termAttributes": {}
-          }
-        }
-      },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-23T09:58:41Z"
-    },
-    {
-      "product": {
-        "productFamily": "Amazon Bedrock Foundation Models",
-        "attributes": {
-          "servicecode": "AmazonBedrockFoundationModels",
-          "regionCode": "us-east-1",
-          "usagetype": "USE1-MP:USE1_InputTokenCount_Global-Units"
-        },
-        "sku": "SYNTHBED01"
-      },
-      "serviceCode": "AmazonBedrockFoundationModels",
-      "terms": {
-        "OnDemand": {
-          "SYNTHBED01.JRTCKXETXF": {
-            "priceDimensions": {
-              "SYNTHBED01.JRTCKXETXF.D0": {
-                "unit": "1M tokens",
-                "endRange": "Inf",
-                "description": "synthetic",
-                "appliesTo": [],
-                "rateCode": "SYNTHBED01.JRTCKXETXF.D0",
+                "rateCode": "4BCSX42248MW35W4.4799GE89SK.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
                   "USD": "3.0000000000"
                 }
               }
             },
-            "sku": "SYNTHBED01",
+            "sku": "4BCSX42248MW35W4",
             "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
+            "offerTermCode": "4799GE89SK",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-23T09:58:41Z"
+      "version": "20261201164130",
+      "publicationDate": "2026-12-01T16:41:30Z"
     },
     {
       "product": {
-        "productFamily": "Amazon Bedrock Foundation Models",
+        "productFamily": "Amazon Bedrock",
         "attributes": {
-          "servicecode": "AmazonBedrockFoundationModels",
+          "servicename": "Claude Sonnet 4.6 (Amazon Bedrock Edition)",
           "regionCode": "us-east-1",
-          "usagetype": "USE1-MP:USE1_CacheWriteInputTokenCount_Global-Units"
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-MP:USE1_InputTokenCount-Units",
+          "operation": "",
+          "model": "Claude Sonnet 4.6",
+          "feature": "On-demand Inference",
+          "inferenceType": "Input tokens"
         },
-        "sku": "SYNTHBED06"
+        "sku": "KPFGPZJ8VWMREGAV"
       },
       "serviceCode": "AmazonBedrockFoundationModels",
       "terms": {
         "OnDemand": {
-          "SYNTHBED06.JRTCKXETXF": {
+          "KPFGPZJ8VWMREGAV.4799GE89SK": {
             "priceDimensions": {
-              "SYNTHBED06.JRTCKXETXF.D0": {
+              "KPFGPZJ8VWMREGAV.4799GE89SK.6YS6EN2CT7": {
                 "unit": "1M tokens",
                 "endRange": "Inf",
-                "description": "synthetic",
+                "description": "AWS Marketplace software usage|us-east-1|Million Input Tokens Regional CRIS",
                 "appliesTo": [],
-                "rateCode": "SYNTHBED06.JRTCKXETXF.D0",
+                "rateCode": "KPFGPZJ8VWMREGAV.4799GE89SK.6YS6EN2CT7",
                 "beginRange": "0",
                 "pricePerUnit": {
-                  "USD": "3.7500000000"
+                  "USD": "3.3000000000"
                 }
               }
             },
-            "sku": "SYNTHBED06",
+            "sku": "KPFGPZJ8VWMREGAV",
             "effectiveDate": "2026-11-01T00:00:00Z",
-            "offerTermCode": "JRTCKXETXF",
+            "offerTermCode": "4799GE89SK",
             "termAttributes": {}
           }
         }
       },
-      "version": "20261127000000",
-      "publicationDate": "2026-11-23T09:58:41Z"
+      "version": "20261201164130",
+      "publicationDate": "2026-12-01T16:41:30Z"
     }
   ]
 }

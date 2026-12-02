@@ -284,3 +284,45 @@
   - Wrong guesses to fix: API Gateway HTTP, Secrets Manager API, SQS, Cognito (per-tier MAU).
   - New selector branches: Lambda arm64 types; NAT moves to operation `NatGateway`. The `USE1-RegionalNatGateway-*` SKUs carry Transit Gateway / Cloud WAN operations.
   - CloudFront cannot be reached through `regionCode` and stays `not estimated` with no pricing call; reported at the T4 closure.
+
+#### T4 attempt 1, continuation 1: P-21 results applied (2026-12-01)
+
+- continuations: 1 (owed: the first-step selector results and fixture reconciliation, after the JC-approved calls)
+- **Files:**
+  - `lib/rules.cjs`: now 393 lines. Selectors were fixed or added for API Gateway HTTP, Secrets Manager API, SQS standard/FIFO, Cognito per tier, Lambda arm64, NAT (operation `NatGateway`), and DynamoDB on-demand and IA. CloudFront is Unpriceable and makes no call. No `P-21 pending` remains, and a test locks that.
+  - `test/finops-prices.test.js`: 648 lines, 69 tests.
+  - Fixtures: 12 new, 7 retrimmed from the saved responses, 6 kept as synthetic with a stated reason, 2 deleted. `prices.cjs` is untouched.
+- **Falsifiers re-run** (reds quoted in the Implementer report):
+  1. Dedupe removed → `not ok 4`.
+  2. Dedupe on usageType only → `not ok 3`.
+  3. First candidate → `not ok 3`.
+  4. `us.` mapped to global → `not ok 14`, expected `'3.3000000000'`, actual `'3.0000000000'`.
+  5. Fetch in cached mode → `not ok 31/33/34`, expected 0 pricing calls, actual 1.
+  6. The age-threshold pair → `not ok 41` / `not ok 40`.
+  7. New: arm64 mapped to the x86 type → `not ok 55`, expected `'Request-ARM'`, actual `'Request'`.
+- **Red order:** the tests again came after the code; the falsifier reds are the evidence.
+- **Evidence re-run (Leader-inline): VERIFIED.**
+  - `node --test test/finops-prices.test.js` → 69/69.
+  - `npm test` → 2532 / 2485 / 47, with 0 finops tests among the failures.
+  - `P-21 pending` count 0. `git diff --check` clean.
+- **Disqualifier check (Leader, mechanical):** every fixture element whose SKU exists in the saved responses has `terms.OnDemand` and `usagetype` equal to the response. Result: 86 match, 0 differ. 5 SKUs are synthetic, all inside the fixtures marked synthetic.
+- **Implementer judgment calls, carried to the gate:**
+  1. The attrs keys are `Architectures`, `FifoQueue` (boolean only), `UserPoolTier`, `BillingMode` and `TableClass`. T5 must emit these names.
+  2. DynamoDB with no `BillingMode` → `missing: BillingMode`, because CloudFormation and Terraform default to provisioned. Provisioned is not estimated (FR-9 covers on-demand only).
+  3. DynamoDB IA is priced, because the IA on-demand types exist in call 10.
+  4. RDS Multi-AZ and storage types other than gp2 are now `not estimated`, because only Single-AZ gp2 was fetched. The earlier guessed selectors were removed rather than marked verified.
+  5. Cognito with no `UserPoolTier` → `missing: UserPoolTier` (no default tier is assumed).
+- spawns: Implementer 30 calls, 181,259 tokens, ended complete.
+- runtime events: none.
+
+## Budget tripwire: T4 (2026-12-01): STOP, escalated to JC
+
+> "When actual execution exceeds it, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted."
+
+- **Measure:** non-spec insertions since `625002e` = **11,645** against the ≈ 11,000 stop limit JC set at the T3 gate. The overrun is ≈ 645 lines.
+- **Cause:** fixtures.
+  - `test/fixtures/**` is 4,795 lines of the total; T4's real Price List fixtures alone are 4,396 (pretty-printed JSON).
+  - Without fixtures the total is 6,850.
+  - T4 code + tests: `prices.cjs` 302, `rules.cjs` +389, `finops-prices.test.js` 648.
+- **State:** T4 stays `[~]`. The offline part and the P-21 continuation are done and verified (evidence re-run VERIFIED). **The conformance Reviewer has not run.** It was held because the tripwire fires first and the diff may change with JC's decision.
+- Review rounds: 10 / 32. Tasks: 3 / 12.
