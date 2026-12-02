@@ -438,3 +438,22 @@
 - spawns: Implementer 36 calls, 227,028 tokens, ended complete; Reviewer 15 calls, 147,932 tokens, ended fail.
 - runtime events: none.
 - **Attempt 2:** Implementer `sonnet` at effort xhigh, with the verbatim FAIL report, test-first.
+
+**Attempt 2 — FAIL**
+
+- **Implementer** (`sonnet`, effort xhigh, test-first).
+  - `render.cjs`: the heading is now `# Estimate`.
+  - `estimate.cjs`: per-scenario `volumeGaps` puts an operation with no volume into that scenario's `notEstimated`.
+  - Tests: a per-file determinism test (≤ 1 differing line per file, no global replace) and an undeclared-volume test.
+  - Golden: only `estimates/2026-12-01.md` line 1 changed.
+  - **Reds before the fix:** `expected: 1 actual: 0`; `estimates/2026-12-01.md: 2 lines differ: [["# Estimate 2026-12-01","# Estimate 2026-12-02"],["Generated (UTC): 2026-12-01","Generated (UTC): 2026-12-02"]]`.
+  - **Falsifiers:** date back in the heading → red; a second differing line in `tagging-plan.md` → red; no `volumeGaps` → red; `Date.now()` → the golden byte comparison red (run-twice alone allows one such line; the two tests together cover it).
+- **Evidence re-run (Leader-inline): VERIFIED.** 80/80; 2571 / 2524 / 47; 0 finops failures; `unset`; clean.
+- **Reviewer (`opus`, resumed): FAIL, 1 issue.** Attempt-1 issue 1 is closed, and the FR-10 item is correct inside each scenario.
+  - **New issue (verbatim):** "`notEstimated` is now scenario-dependent, but `render.readmeMd` (`render.cjs:189`, `doc.scenarios[0].notEstimated`) builds '## Missing inputs' from scenario 0 only, and `finops.cjs:496` (`notEstimatedCount`) counts scenario 0 only … Probe: golden assumptions with `high` volume left empty → README summary says 'Scenario high: … 4 not estimated' but 'Missing inputs' lists only the three Cdn/Nat entries … and stdout `notEstimatedCount` stays 3."
+  - **Violated:** FR-12 *Existing assumptions* ("missing fields are listed in the README"); FR-10 body; design §6.
+- spawns: Implementer 16 calls, 100,144 tokens, ended complete; Reviewer (resumed) 2 calls, 156,447 tokens, ended fail.
+- runtime events: none.
+- **Attempt 3 (the last):**
+  - effort ceiling: held xhigh. Fresh `sonnet` spawn with the full attempt history; the Reviewer stays `opus`.
+  - No distinct stronger in-host auditor was pinned, so the hold branch applies.
