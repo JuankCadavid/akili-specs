@@ -314,7 +314,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 1) |
 | Size | M (~60 edit sites across tests and docs; no rules document — command, persona or template — is edited) |
 | Depends on | T8 |
 | Requirements | FR-15 (`docs/overview.md`, README command table, `docs/cli.md`, `docs/skills/README.md` + governance counts and core list, `SKILL_FILE_EXPECTED`, `SKILL_CATALOG`, doctor baseline); FR-1 `Install on every host` (doctor/install evidence) |

@@ -36,6 +36,7 @@ These run outside the per-spec loop. `/akili-seo` and `/akili-marketing` form th
 | `/akili-seo <site-domain>` | Set up Google Search Console ownership and audit SEO: `seo-setup-report.md` and `seo-audit-report.md` under `docs/specs/seo/<domain>/` | [commands/akili-seo.md](commands/akili-seo.md) |
 | `/akili-security [<path>…]` | Audit a repository for security vulnerabilities behind a plan gate. Full findings stay in the run directory (always outside the target); the only tracked repository content written is a redacted index at `docs/specs/audits/security-<YYYY-MM-DD>[-<safe-branch>][-N].md`. Confirmed findings are routed to `/akili-propose bugfix/security-<YYYY-MM-DD>-r<N>-s<n>`. Not supported on native Windows: run it from WSL, Linux or macOS | [commands/akili-security.md](commands/akili-security.md) |
 | `/akili-marketing <mode> [args]` | Draft LinkedIn, Instagram and Facebook social marketing as reviewable Markdown under `docs/marketing/` (brand voice, angles, campaigns, calendar, posts); drafts only, it never publishes, and each post ends at a copy-paste block you place by hand | [commands/akili-marketing.md](commands/akili-marketing.md) |
+| `/akili-finops <inventory\|estimate> [flags]` | Inventory every IaC source of a project and estimate its monthly AWS cost at list price (fixed and variable apart, every assumption visible); Phase 1 is read-only, free and makes no paid AWS call | [commands/akili-finops.md](commands/akili-finops.md) |
 | `/akili-review [<pr> \| <base>..<head> \| --staged]` | Review a pull request, a commit range or staged changes against its specs: a filtered and tiered diff, lens reviewers, verified findings. It posts one summary comment only when asked (`--comment`) or from CI, and only through the packaged scripts; it never edits, approves or blocks. Runs in CI too ([docs/ci/README.md](ci/README.md)) | [commands/akili-review.md](commands/akili-review.md) |
 
 ## Skills by purpose
@@ -97,11 +98,12 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 
 ### Deliverables
 
-Security audits, SEO audits, diagrams, social marketing and video deliverables sit beside the core spec loop; each fires at a specific point and tells you what, if anything, to install.
+Security audits, SEO audits, cost estimates, diagrams, social marketing and video deliverables sit beside the core spec loop; each fires at a specific point and tells you what, if anything, to install.
 
 | Skill | Binding | Use it for |
 |---|---|---|
 | [`diagram-design`](skills/diagram-design.md) | conditional | Diagram slots as inline Mermaid, filled at `/akili-constitution` Steps 3-5 and `/akili-specify` Step 2.1, plus an optional Archify interactive view; nothing to install, Archify is optional |
+| [`finops`](skills/finops.md) | core | The IaC inventory and list-price monthly AWS cost estimate that `/akili-finops` loads, with its read-only IAM policy and optional MCP servers; scripts make every AWS call, nothing extra to install |
 | [`security-audit`](skills/security-audit.md) | core | The defensive, source-first full-repository security audit that `/akili-security` loads, with validated findings and a coverage ledger; nothing extra to install |
 | [`seo-audit`](skills/seo-audit.md) | core | Technical, on-page, structured-data, international, generative-engine (GEO) and optional GA4/Clarity analytics audits, loaded by `/akili-seo`; its domain verification needs Python 3 with `google-auth` and `google-api-python-client` |
 | [`social-marketing`](skills/social-marketing.md) | core | Native LinkedIn, Instagram and Facebook drafts (brand voice, hooks, campaign planning, per-platform rules), loaded by `/akili-marketing`; adapted from Sergey Bulaev's MIT skill packs. Draft-only: it never publishes; nothing extra to install |
@@ -170,7 +172,7 @@ Every command runs without these; each row says what you lose.
 | Archive | Completed AKILI-SPECS history moved under `docs/specs/archive/` by `/akili-archive` |
 | Slash command | A command prompt you invoke by name, such as `/akili-specify`; the host tool loads it from a Markdown file |
 | Growth track | The documentation grouping of `/akili-seo` and `/akili-marketing`; not a command. Customer facts flow from the PRD into the brand voice and angles, and a filled brand voice and approved angles come back as cited defaults in `/akili-constitution` (see [flow](flow.md#2c-social-marketing-akili-marketing)) |
-| Anytime command | A command that runs outside the per-spec loop: `/akili-resume`, `/akili-audit`, `/akili-quick`, `/akili-seo`, `/akili-security`, `/akili-marketing`, `/akili-review` |
+| Anytime command | A command that runs outside the per-spec loop: `/akili-resume`, `/akili-audit`, `/akili-quick`, `/akili-seo`, `/akili-security`, `/akili-marketing`, `/akili-finops`, `/akili-review` |
 | Skill | A packaged Markdown guide an agent loads when a task needs domain-specific guidance |
 | Binding | How a skill loads: `core`, `conditional` or `stack` (see *Skills by purpose*) |
 | Kaizen | The continuous-improvement loop that turns each spec's evidence into lessons and standards |
@@ -215,6 +217,7 @@ Every command runs without these; each row says what you lose.
 | Check whether the code still matches the specs | `/akili-audit` |
 | Audit a repository for security vulnerabilities | `/akili-security` |
 | Audit a site's SEO | `/akili-seo <site-domain>` |
+| Estimate a project's monthly AWS cost at list price | `/akili-finops <inventory\|estimate> [flags]` |
 | Draft LinkedIn, Instagram or Facebook posts | `/akili-marketing <mode> [args]` |
 | Map content angles for a pillar | `/akili-marketing angles [<pillar>]` |
 | Review a pull request or diff | `/akili-review [<pr> \| <base>..<head> \| --staged]` |

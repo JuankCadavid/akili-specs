@@ -36,7 +36,8 @@ Inventory every IaC source of a project, then estimate its monthly AWS cost at *
 | 2 | Binding declared | `core`, wired into `/akili-finops` in the same change; `metadata.binding: core` |
 | 3 | Attribution | Author and licence above; original, so no `source` |
 | 4 | Size justified | One skill with eight `references/` (progressive disclosure) instead of sibling skills; the `scripts/` payload (Node built-ins only, zero dependencies) is the one thing that must run deterministically, so it ships with the skill: 23 files, 223344 bytes |
-| 5 | Docs + CHANGELOG | This page, plus the README command row, the `docs/overview.md` rows, the skills catalog and the CHANGELOG entry |
+| 5 | Docs + CHANGELOG | This page, plus the README command row, the `docs/overview.md` rows, the row in [README.md](README.md), [governance.md](governance.md) *Current assignment* and the CHANGELOG entry |
+| 6 | Panel catalog | `SKILL_CATALOG` entry `{ name: 'finops', binding: 'core' }` in `.claude/skills/akili-panel/hooks/flow.mjs`; `test/akili-panel-catalog.test.js` pins it to the folders on disk |
 
 ## Source
 
