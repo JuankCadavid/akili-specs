@@ -395,7 +395,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 1; Reviewer PASS); accepted by JC at the HITL review |
 | Size | S (no code; evidence only) |
 | Depends on | T11 |
 | Requirements | requirements §8 substitutes: command obedience (FR-4, FR-6 runtime), preflight message quality (FR-2), real-world IaC shape (FR-7); FR-8 `Pilot shape` (`THEN the CFN YAML is reported as the closest source` + `AND IT MUST report resources present only live … as cost-relevant`); FR-12 `Out-of-repo output` |

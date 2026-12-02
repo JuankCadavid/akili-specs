@@ -866,3 +866,7 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
   4. The history finding on the preparation entry is JC's decision (finding 5 above); nothing rewritten.
 - spawns: Reviewer 15 calls, 90,662 tokens, ended complete.
 - **Status:** T12 stays `[ ]` until JC's HITL review (`Done`: "Owner reviews the outputs at the HITL pause; deviations recorded; FR-8 pilot scenario observed"). No push, PR, tag, release, publish or `akili update`.
+
+#### T12: HITL review (2026-12-02) — ACCEPTED
+
+- JC accepted T12 at the HITL review. `tasks.md` T12 → `[x]`. Tasks: 12 / 12.
