@@ -395,3 +395,46 @@
   - LOC: **6,883** authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`, per the JC count rule) against ≈ 5,500 planned and the ≈ 11,000 stop limit.
   - Review rounds: 12 / 32 (T1 2, T2 4, T3 4, T4 2).
   - Result: under the tripwire.
+
+### T5 — `estimate.cjs`, `render.cjs`, assumptions skeleton, tagging plan, golden outputs — in progress (2026-12-01)
+
+**Attempt 1 — FAIL**
+
+- **Implementer** (`sonnet`, effort high, `tdd`, test-first against a zero-returning stub).
+  - **New:** `lib/estimate.cjs` (506 lines), `lib/render.cjs` (200 lines), `test/finops-estimate.test.js` (283 lines, 20 tests), `test/finops-golden.test.js` (252 lines, 15 tests), goldens under `test/fixtures/finops/golden/`.
+  - **Changed:** `finops.cjs` (+≈155: `estimate` subcommand, `accounts.json` from `inventory`/`estimate`), `.gitattributes` (explicit golden `-text` line), `test/finops-cli.test.js:500` (the unknown-subcommand case is now `estimates`).
+- **First reds:**
+  - `expected: '15.4400000000' actual: '0.0000000000'`
+  - `expected: '0.1544168667' actual: '0.0000000000'`
+  - `expected: 'n/a (no declared volume)' actual: '0.0000000000'`
+  - `Missing expected exception`
+- **Falsifiers:**
+  1. Fixed ÷ the operation's own volume → `expected '0.1544168667' / actual '0.2573502000'`.
+  2. Unguarded zero volume → `RangeError: division by zero`.
+  3. Per-line tiering → `expected '65000.1000000000' / actual '66666.8000000000'`.
+  4. A missing invocation count defaulted → the not-estimated assertions go red.
+  5. `BilledCost` written → the FOCUS test and the golden byte comparison go red.
+  6. `Date.now()` in the body → the run-twice test goes red.
+  7. `-text` dropped → red only with both lines removed (the blanket `test/fixtures/** -text` already covers the goldens).
+- **Implementer verification:**
+  - 35/35.
+  - `npm test` 2570 / 2523 / 47 (T9-owned, listed by name: catalog, overview / skills README counts, `38 skills` / plugin counts in list/doctor, doctor baselines).
+  - `check-attr` → `unset`.
+  - Redaction sweep over the goldens: 0 hits.
+- **Evidence re-run (Leader-inline): VERIFIED.** 35/35; 2570 / 2523 / 47; 0 finops failures; `unset`; clean.
+- **Reviewer (`opus`, lens checklist): FAIL, 1 issue.**
+  - **Golden review (Disqualifier) passed:** every number was recomputed by hand. Fixed 48.29; low variable 0.01473336, fully-loaded 0.0483047334; high fully-loaded 0.0004976334. Prices and SKUs match the T4 fixtures.
+  - **Issue 1 (verbatim):** "`render.estimateMd` emits the run date on two lines — the heading `# Estimate ${doc.generatedAt}` and `Generated (UTC): ${doc.generatedAt}` — so two estimate runs on different days with the same inputs differ on two lines of the same file. The run-twice test … normalizes with `norm = s.split("2026-12-02").join("2026-12-01")`, which masks any number of date occurrences."
+    - **Violated:** FR-10 *Determinism* ("byte-identical apart from the run timestamp line"); NFR-2.
+    - **Remediation:** drop the date from the heading; compare line by line, with at most one differing line per file.
+  - **ADVISORY:**
+    - `cost-model.md` claims "rounded once" while the Markdown re-rounds the 10-digit strings.
+    - `inventory` with `--profile` and no `--live`/`--region` records region `"unspecified"`, and `mergeAccounts` never updates it.
+    - `estimateCmd` runs `liveBlock` twice.
+    - **An operation with no declared volume in a scenario adds zero and is not in `notEstimated`.** *Leader adjudication:* this conflicts with the FR-10 body ("lacking … an assumption are listed as `not estimated` … never counted as zero"). It is a conformance obligation of this task, not new scope, so it goes into attempt 2.
+    - A line's `costClass` is taken from the resource.
+    - No profile and no region → pricing uses `us-east-1` without saying so.
+    - Lambda without `MemorySize` is `missing` (AWS's documented default is 128 MB).
+- spawns: Implementer 36 calls, 227,028 tokens, ended complete; Reviewer 15 calls, 147,932 tokens, ended fail.
+- runtime events: none.
+- **Attempt 2:** Implementer `sonnet` at effort xhigh, with the verbatim FAIL report, test-first.
