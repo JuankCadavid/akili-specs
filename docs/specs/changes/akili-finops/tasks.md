@@ -190,7 +190,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-01 (attempt 3) |
 | Size | L (~300 LOC scripts · ~550 LOC tests + goldens) |
 | Depends on | T4 |
 | Requirements | FR-10 (all four scenarios: `Fixed cost independent of volume` THEN + `AND the fully-loaded … differs by exactly the fixed share`; `Missing assumption` THEN + `BUT it must NOT assume a default volume`; `Summed tokens only` THEN; `Determinism` THEN; body: amended fully-loaded formula, `n/a` at zero volume, input/output tokens separate, list-price header with price date); FR-12 (file set incl. `accounts.json`, FOCUS columns, never `BilledCost`/`EffectiveCost`, re-run rules); FR-13 (`BUT it must NOT edit IaC, call any tagging API, or activate cost allocation tags`; proposed values per DD-25); NFR-2 |

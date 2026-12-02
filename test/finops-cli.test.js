@@ -497,7 +497,7 @@ test("bad arguments exit 3 naming the flag and never echoing the value; no AWS c
     if (value) assert.ok(!r.stdout.includes(value), `value echoed: ${args.join(" ")}`);
     assert.ok(!r.stdout.startsWith("Date"), "nothing ran, so no date line");
   }
-  for (const args of [["preflight", ...T, "--bogus", "x"], ["estimate", ...T], ["preflight", target], ["preflight", ...T, "--profile=p1"]]) {
+  for (const args of [["preflight", ...T, "--bogus", "x"], ["estimates", ...T], ["preflight", target], ["preflight", ...T, "--profile=p1"]]) {
     const r = run(sb, args, { scenario: base() });
     assert.equal(r.status, 3, args.join(" "));
     const out = JSON.parse(r.stdout);

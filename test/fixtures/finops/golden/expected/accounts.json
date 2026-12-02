@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "accounts": [
+    {
+      "label": "synthetic-profile",
+      "profile": "synthetic-profile",
+      "region": "us-east-1",
+      "ownership": "akili",
+      "modes": [
+        "estimate"
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-01"
+}

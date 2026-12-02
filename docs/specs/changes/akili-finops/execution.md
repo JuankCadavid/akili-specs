@@ -457,3 +457,62 @@
 - **Attempt 3 (the last):**
   - effort ceiling: held xhigh. Fresh `sonnet` spawn with the full attempt history; the Reviewer stays `opus`.
   - No distinct stronger in-host auditor was pinned, so the hold branch applies.
+
+**Attempt 3 — PASS**
+
+- **Implementer** (`sonnet`, effort held at xhigh, test-first).
+  - `render.cjs`: new `missingInputs(scenarios)`, the union of every scenario's `notEstimated` deduped by (logicalId, driver, missing). An entry that is not in every scenario carries a ` (scenario: <names>)` suffix; `readmeMd` uses it.
+  - `finops.cjs`: the top-level `notEstimatedCount` is the union count, and each stdout `scenarios[]` entry has its own `notEstimatedCount`.
+  - `finops-golden.test.js`: a second-scenario-gap test and per-scenario count assertions.
+  - No golden file changed.
+- **Red before the fix:** the README regex missed the `(scenario: high)` line; the per-scenario count read `undefined` where `3` was expected.
+- **Falsifiers:** README built from `scenarios[0]` → `not ok 6 - a volume missing only in the second scenario is named in the README and counted on stdout`; stdout count from scenario 0 → the same test red on the count assertion.
+- **Evidence re-run (Leader-inline): VERIFIED.**
+  - 4 finops suites 81/81.
+  - `npm test` 2572 / 2525 / 47, 0 finops failures.
+  - `git diff --check` clean.
+- **Reviewer (`opus`, resumed): PASS.** Quote: "the attempt 2 issue is closed and nothing regressed." It ran 57/57 and confirmed the hand-checked golden numbers still hold.
+- spawns: Implementer 13 calls, 88,955 tokens, ended complete; Reviewer (resumed) 1 call, 160,769 tokens, ended complete.
+- runtime events: none.
+- effort ceiling: held xhigh (no distinct stronger in-host auditor).
+
+**T5 closure**
+
+- **Status:** PASS. Attempts: 3. Review rounds: 3.
+- **Requirements covered:**
+  - FR-10: all four scenarios plus the body, including the amended fully-loaded formula, `n/a` at zero volume, split tokens, the list-price header with price date, and undeclared volumes listed `not estimated`.
+  - FR-12: file set incl. `accounts.json`, FOCUS columns, no `BilledCost`/`EffectiveCost`, re-run rules, missing inputs listed in the README across all scenarios.
+  - FR-13, including its negative (no IaC edit, tagging API call or tag activation).
+  - FR-3 *Accounts record*; NFR-2 (one timestamp line per file).
+- **Forward pointers closed:**
+  - `estimate` is wired in `finops.cjs` per §6.
+  - `accounts.json` is written from `inventory` and `estimate` when `--profile` is given; a new profile without `--ownership` gets a note and no guessed row.
+  - Price entries are looked up with `prepare(need).priceKey`.
+  - Attrs are mapped by `attrsFor`.
+  - The `declaredPrices[]` shape is kept (design §5 does not contradict it).
+- **Decisions:**
+  - `test/finops-cli.test.js:500`: the unknown-subcommand case changed from `estimate` to `estimates`, keeping the test's intent.
+  - Region resolves as `--region`, else the profile's configured region, else `us-east-1`. `inventory` without `--live` skips the probe, so the region is recorded `"unspecified"`.
+  - Unresolved `MultiAZ` is treated as Multi-AZ, so it is not estimated.
+  - `perOperation.apiRequests` applies to every `apigw.*` resource.
+  - With no scenarios, one `(no scenario declared)` run is produced.
+- **ADVISORY (recorded, not tasks):**
+  - `cost-model.md` says "rounded once", but the Markdown re-rounds.
+  - The `"unspecified"` region in `accounts.json` is never updated.
+  - `liveBlock` runs twice in `estimate`.
+  - A line's `costClass` is taken from the resource.
+  - Pricing defaults silently to `us-east-1`.
+  - The Lambda `MemorySize` note could mention the 128 MB default.
+  - Duplicate scenario names merge in the README tag.
+- **PR 1 boundary (Done):** `npm test` is green except the expected T9-owned reds (47), listed by name family:
+  - The skill catalog: `FR-5 every skill folder is in the catalog…`, `FR-5 the catalog has no duplicate name…`.
+  - Skill counts in `list` and `doctor` across all six tools: `FR-1/FR-2/FR-3/FR-4/FR-13/FR-15` akili-panel/plugin tests asserting `38 skills`.
+  - `docs/overview.md` and `docs/skills/README.md` count claims.
+  - The doctor baselines (cursor, codex, grokbot).
+  - All 47 are caused by the new `finops` skill folder; T9 updates the catalogs and counts.
+- **Running totals:**
+  - Tasks: 5 / 12.
+  - LOC: 8,351 authored lines, excluding `test/fixtures/**`, against the ≈ 11,000 stop limit and ≈ 5,500 planned.
+  - Review rounds: 15 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3).
+  - Result: under the tripwire.
+- **Gate:** PR-1 boundary (T1–T5) reached. Execution stops here for JC (owner instruction).

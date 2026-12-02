@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "note": "Edit this file: it is yours.",
+  "currency": "USD",
+  "environment": null,
+  "scenarios": [
+    { "name": "low", "operations": { "checkout": { "value": 1000, "source": "declared" } } },
+    { "name": "high", "operations": { "checkout": { "value": 100000, "source": "declared" } } }
+  ],
+  "operations": [
+    {
+      "name": "checkout",
+      "perOperation": {
+        "lambda": [{ "logicalId": "Fn", "invocations": { "value": 1, "source": "declared" }, "durationMs": { "value": 800, "source": "declared" } }],
+        "other": [{ "logicalId": "JobsQueue", "driver": "requests", "quantity": { "value": 3, "source": "declared" } }]
+      }
+    }
+  ],
+  "baseline": {},
+  "declaredPrices": []
+}

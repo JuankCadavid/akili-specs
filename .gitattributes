@@ -66,3 +66,12 @@ assets/akili-flow-animated.svg -text
 # read as trailing whitespace to `git diff --check`. Exempt only that folder;
 # `test/fixtures/** -text` above already keeps the bytes intact.
 test/fixtures/finops/bom-crlf/** -text -whitespace
+
+# changes/akili-finops T5, NFR-2 / AGENTS.md byte-compare rule.
+#
+# test/finops-golden.test.js compares the files `finops.cjs estimate` writes with
+# the goldens byte for byte; a Windows checkout (core.autocrlf=true) that turned
+# their LF into CRLF would fail every golden. The blanket `test/fixtures/** -text`
+# above already covers them; this line names the goldens so the rule survives
+# a narrowing of the blanket one.
+test/fixtures/finops/golden/** -text

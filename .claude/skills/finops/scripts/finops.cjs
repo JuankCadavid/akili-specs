@@ -10,7 +10,8 @@
 // document passes redact.scan; a hit replaces it with {"refused":"redaction","classes":[...]} and exit 2 (DD-24).
 // Exit: 0 ok (a checklist state is data) | 2 refusal (redaction, write refusal) | 3 bad arguments (names the flag,
 // never the value, DD-22) | 1 internal error. The CLI never prompts; questions belong to the command.
-// `estimate` is not part of this task (T4/T5); it is an unknown subcommand until then.
+//   node finops.cjs estimate  --target <dir> [--out dir] [--profile p] [--region r] [--live s1,s2] [--ownership akili|client] [--source path] [--prices cached|refresh]
+// `inventory` and `estimate` record an Accounts row (accounts.json) when a profile is given (FR-3, DD-17).
 
 const fs = require("fs");
 const path = require("path");
@@ -19,6 +20,9 @@ const live = require("./lib/live.cjs");
 const discover = require("./lib/discover.cjs");
 const redact = require("./lib/redact.cjs");
 const write = require("./lib/write.cjs");
+const estimateLib = require("./lib/estimate.cjs");
+const prices = require("./lib/prices.cjs");
+const render = require("./lib/render.cjs");
 
 const { ArgError, AwsRefused, validate } = aws;
 
@@ -27,6 +31,7 @@ const { ArgError, AwsRefused, validate } = aws;
 const FLAGS = {
   preflight: ["target", "profile", "region", "live", "mode", "prices"],
   inventory: ["target", "out", "profile", "region", "live", "ownership"],
+  estimate: ["target", "out", "profile", "region", "live", "ownership", "source", "prices"],
 };
 const ENUMS = { mode: ["inventory", "estimate"], prices: ["cached", "refresh"], ownership: ["akili", "client"] };
 
@@ -64,6 +69,7 @@ function validateOptions(sub, raw) {
   if (!stat || !stat.isDirectory()) throw new ArgError("--target", "not a directory");
   opts.target = path.resolve(target);
   if (raw.has("out")) opts.out = validate.pathArg("--out", raw.get("out"));
+  if (raw.has("source")) opts.source = validate.pathArg("--source", raw.get("source"));
   if (raw.has("profile")) opts.profile = validate.profile(raw.get("profile"));
   if (raw.has("region")) opts.region = validate.region(raw.get("region"));
   if (raw.has("live")) {
@@ -315,13 +321,65 @@ function liveBlock(opts, client, inv) {
   };
 }
 
-function inventory(opts, { client, today }) {
-  const inv = discover.inventory(opts.target);
+// Reads a JSON file under the output root: null when absent; a symlink or invalid JSON is refused, never replaced.
+function readJsonIn(root, name) {
+  const file = path.join(root, name);
+  let st;
+  try {
+    st = fs.lstatSync(file);
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    throw err;
+  }
+  if (st.isSymbolicLink()) throw new write.WriteRefused("SYMLINK", "refused: symlink in output path");
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (_) {
+    throw new write.WriteRefused("BADJSON", `refused: ${name} is not valid JSON`, { file: name });
+  }
+}
+
+// The profile's region (FR-3): --region, else the profile's configured region (a local probe), else null.
+function regionFor(opts, client, probe = true) {
+  if (opts.region) return opts.region;
+  if (probe && opts.profile && client.available) {
+    const r = client.probe("region", { profile: opts.profile });
+    if (r.ok && r.data.region) return r.data.region;
+  }
+  return null;
+}
+
+// FR-3 Accounts record: one row per profile, merged (DD-17). The CLI never prompts: a new profile without --ownership
+// is reported, not guessed. No account number, ARN or user name ever enters the row.
+function recordAccount(root, opts, client, mode, today, probe = true) {
+  if (!opts.profile) return { recorded: false, note: "no profile: no Accounts row" };
+  const row = { label: opts.profile, profile: opts.profile, region: regionFor(opts, client, probe) || "unspecified", modes: [mode] };
+  try {
+    write.writeAccounts(root, row, { ownershipFlag: opts.ownership, generatedAt: today });
+    return { recorded: true, file: "accounts.json" };
+  } catch (err) {
+    if (err instanceof TypeError && /ownership is required/.test(err.message)) {
+      return { recorded: false, note: "ownership not recorded: pass --ownership akili|client for a new profile" };
+    }
+    throw err;
+  }
+}
+
+function inventoryDoc(inv, today, opts, client) {
   const doc = { schemaVersion: 1, generatedAt: today, sources: inv.sources, notes: inv.notes };
   if (opts.live) doc.live = liveBlock(opts, client, inv);
+  return doc;
+}
+
+function inventory(opts, { client, today }) {
+  const inv = discover.inventory(opts.target);
+  const doc = inventoryDoc(inv, today, opts, client);
 
   const root = write.resolveRoot({ out: opts.out, target: opts.target });
-  const file = write.writeFile(root, "inventory.json", JSON.stringify(doc, null, 2) + "\n");
+  const file = write.writeFile(root, "inventory.json", render.json(doc));
+  const written = [file.rel];
+  const account = recordAccount(root, opts, client, "inventory", today, Boolean(opts.live));
+  if (account.recorded) written.push(account.file);
 
   const summary = {
     today,
@@ -333,23 +391,117 @@ function inventory(opts, { client, today }) {
       return e;
     }),
     notes: inv.notes,
-    written: [file.rel],
+    written,
   };
+  if (account.note) summary.accounts = account.note;
   if (doc.live) {
-    summary.live = {
-      status: doc.live.status,
-      lines: doc.live.lines,
-      fix: doc.live.fix,
-      closestSource: doc.live.closestSource,
-      drift: doc.live.drift.map((d) => ({
-        source: d.source,
-        inIacNotLive: d.inIacNotLive.length,
-        liveNotInIac: d.liveNotInIac.length,
-        typeMismatch: d.typeMismatch.length,
-        liveOnlyCostRelevant: d.liveNotInIac.filter((x) => x.costRelevant).length,
-      })),
-    };
+    summary.live = liveSummary(doc.live);
   }
+  return summary;
+}
+
+function liveSummary(live) {
+  return {
+    status: live.status,
+    lines: live.lines,
+    fix: live.fix,
+    closestSource: live.closestSource,
+    drift: live.drift.map((d) => ({
+      source: d.source,
+      inIacNotLive: d.inIacNotLive.length,
+      liveNotInIac: d.liveNotInIac.length,
+      typeMismatch: d.typeMismatch.length,
+      liveOnlyCostRelevant: d.liveNotInIac.filter((x) => x.costRelevant).length,
+    })),
+  };
+}
+
+// ---------- estimate (FR-9, FR-10, FR-12, FR-13; DD-9, DD-10, DD-17, DD-21) ----------
+
+function packageName(target) {
+  try {
+    const file = path.join(target, "package.json");
+    if (fs.lstatSync(file).isSymbolicLink()) return null;
+    const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+    return pkg && typeof pkg.name === "string" ? pkg.name : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function estimateCmd(opts, { client, today }) {
+  const inv = discover.inventory(opts.target);
+  const liveDoc = opts.live ? liveBlock(opts, client, inv) : null;
+  const picked = estimateLib.chooseSource(inv.sources, { source: opts.source, closestSource: liveDoc ? liveDoc.closestSource : null });
+  if (!picked.ok) throw new ArgError("--source", `${picked.reason}${picked.choices.length ? `: ${picked.choices.join(", ")}` : ""}`);
+
+  const root = write.resolveRoot({ out: opts.out, target: opts.target });
+  const written = [];
+  const put = (rel, content) => written.push(write.writeFile(root, rel, content).rel);
+
+  // assumptions.json: read when present (never overwritten), else the skeleton is created (FR-12).
+  let asm = readJsonIn(root, "assumptions.json");
+  const skeletonCreated = asm === null;
+  if (skeletonCreated) {
+    asm = estimateLib.skeleton({ source: picked.source });
+    put("assumptions.json", render.json(asm));
+  }
+  const cache = readJsonIn(root, "prices.json");
+  const region = regionFor(opts, client) || "us-east-1";
+
+  let priceResult = null;
+  const doc = estimateLib.build({
+    source: picked.source,
+    assumptions: asm,
+    region,
+    today,
+    resolvePrices: (needs) => {
+      priceResult = prices.resolve({ client, profile: opts.profile, needs, cache, mode: opts.prices, today, declaredPrices: asm.declaredPrices });
+      return priceResult;
+    },
+  });
+  if (priceResult.file) put("prices.json", render.json(priceResult.file));
+
+  put("inventory.json", render.json(inventoryDoc(inv, today, opts, client)));
+  put("inventory.md", render.inventoryMd({ today, sources: inv.sources }));
+  put("cost-model.md", render.costModelMd());
+  put(`estimates/${today}.json`, render.json(doc));
+  put(`estimates/${today}.md`, render.estimateMd(doc));
+  put(
+    "tagging-plan.md",
+    render.taggingPlanMd({
+      packageName: packageName(opts.target),
+      targetName: path.basename(opts.target),
+      sources: inv.sources,
+      liveStacks: liveDoc ? liveDoc.stacks.filter((x) => x.status === "ok").map((x) => x.name) : [],
+      environment: asm.environment,
+    }),
+  );
+  const account = recordAccount(root, opts, client, "estimate", today);
+  if (account.recorded) written.push(account.file);
+  put("README.md", render.readmeMd({ today, sources: inv.sources, accounts: readJsonIn(root, "accounts.json"), doc, skeletonCreated }));
+
+  const summary = {
+    today,
+    source: picked.source.path,
+    pricesMode: priceResult.mode,
+    pricesFetchedAt: doc.pricesFetchedAt,
+    scenarios: doc.scenarios.map((sc) => ({
+      name: sc.name,
+      fixedMonthly: sc.fixedMonthly,
+      variableMonthly: sc.variableMonthly,
+      totalMonthly: sc.totalMonthly,
+      notEstimatedCount: sc.notEstimated.length,
+      operations: sc.operations.map((o) => ({ name: o.name, variablePerOp: o.variablePerOp, fullyLoadedPerOp: o.fullyLoadedPerOp })),
+    })),
+    notEstimatedCount: render.missingInputs(doc.scenarios).length,
+    skeletonCreated,
+    written: written.sort(),
+  };
+  if (doc.pricesWarning) summary.pricesWarning = doc.pricesWarning;
+  if (doc.priceNotes.length > 0) summary.priceNotes = doc.priceNotes;
+  if (account.note) summary.accounts = account.note;
+  if (liveDoc) summary.live = liveSummary(liveDoc);
   return summary;
 }
 
@@ -389,10 +541,14 @@ function main(argv, io) {
   let code = 0;
   try {
     const client = aws.createClient({ runner: io.runner, env: io.env || process.env, target: opts.target, platform: io.platform });
-    result = sub === "preflight" ? preflight(opts, { client, today, platform: io.platform }) : inventory(opts, { client, today });
+    const run = { preflight: () => preflight(opts, { client, today, platform: io.platform }), inventory: () => inventory(opts, { client, today }), estimate: () => estimateCmd(opts, { client, today }) };
+    result = run[sub]();
   } catch (err) {
     if (err instanceof ArgError) {
       result = { error: "bad-argument", flag: err.flag, reason: err.reason };
+      code = 3;
+    } else if (err instanceof estimateLib.AssumptionsError) {
+      result = { error: "bad-assumptions", reason: s(err.message) };
       code = 3;
     } else if (err instanceof write.WriteRefused) {
       result = err.code === "REDACTION" ? { refused: "redaction", classes: err.classes, file: err.file } : { refused: s(err.message) };
