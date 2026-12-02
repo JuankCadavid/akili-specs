@@ -368,7 +368,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 1) |
 | Size | S (~20 LOC) |
 | Depends on | T9, T10 |
 | Requirements | FR-15 (CHANGELOG entry); requirements §8 KZ-002 row |

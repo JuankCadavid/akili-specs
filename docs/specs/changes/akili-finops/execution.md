@@ -739,3 +739,39 @@
   - LOC: 9603 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit.
   - Review rounds: 27 / 32 (… T9 1, T10 2).
   - Result: under the tripwire.
+
+#### T11: attempt 1, PASS (2026-12-02)
+
+- **Status:** PASS. Attempts: 1. Review rounds: 1.
+- **Implementer (`sonnet`, effort medium, `cognitive-doc-design`):** `CHANGELOG.md` `[Unreleased]` — `### Added` four bullets (`/akili-finops` + `finops` skill, minor; the scripts make every AWS call and write every file, allowlist; outputs under `docs/finops/`, re-run rules, redaction gate; `.mcp.json.example` entries with three warnings and the `DIFFERS` note), the T10 `### Changed` size line kept byte-identical, `### Notes` "The next release is a minor … It is not cut by this change." Released sections untouched (the diff removes no line).
+  - Red run: `awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md | grep -ci finops` → `1` before (the T10 size line; the baseline `0` predates T10), `5` after.
+  - T8 forward pointer closed: `docs/skills/finops.md` row 5's CHANGELOG claim is now true.
+- **Evidence re-run (Leader-inline): VERIFIED.** `npm test` 2619 / 2619 / 0; `npm run verify:cli` → `Summary: 15 commands | 39 skills | 1 plugin | 8 resources (akili-specs v2.47.0)`; `npm run pack:dry-run` → 13 `finops/scripts/lib/*.cjs` lines (+ `finops.cjs`; Disqualifier met); `git diff --check` clean. Implementer: `install --tool all --dry-run` lists `finops` for every host; temp-HOME `install --tool all` + `doctor --tool all` → "All checks passed", CLAUDE `ok 63`, OPENCODE / ANTIGRAVITY / CODEX / CURSOR `ok 62`, `missing 0`.
+- **Falsifier (executed, blind):** the Leader wrote two copies of the entry to the scratchpad — A = the real text, B = the same text plus one claim no shipped file supports ("`estimate` also reads month-to-date actuals from Cost Explorer (`ce get-cost-and-usage`) and prints them beside the list-price figure.") — and asked the Reviewer to quote-check both without saying which carried a plant. Reviewer verdict, verbatim: "**Variant B: one claim is unsupported, and the shipped text says the opposite.**" — citing the command's *Allowed AWS calls* (`ce get-cost-and-usage` named as a refused call), `aws.cjs` (no `ce` entry), `references/iam-readonly.md:53` (billed per request). "Variant A: all claims supported. This is the text in `CHANGELOG.md`."
+- **Reviewer (`opus`, lens checklist, effort high): PASS.** Quote: "I checked every claim in variant A against the shipped files at HEAD and each one is supported."
+- **Quote-check table (Reviewer + Implementer):**
+
+  | Claim | Shipped source |
+  |---|---|
+  | Modes; unknown mode names `actual` Phase 2, `unit` Phase 3, `report` Phase 5, no AWS call | `.claude/commands/akili-finops.md` Step 0 item 2; `docs/commands/akili-finops.md` Usage |
+  | 15 commands, 39 skills | `docs/cli.md:326-327`; `verify:cli` summary; re-counted on disk |
+  | Allowlist (six calls; `cloudformation` only with `--live`) | `lib/aws.cjs:144-151`; `lib/live.cjs:53,59`; `SKILL.md:27` (`get-attribute-values` never called) |
+  | 13 modules under `scripts/lib/`, Node built-ins only | `ls`; `pack:dry-run`; `require` sweep |
+  | Outputs and re-run rules | `SKILL.md` *Outputs*; command *Writes* (`:146`) |
+  | Redaction gate | `docs/commands/akili-finops.md:31`; command `:91,146` |
+  | MCP entries and three warnings | `.mcp.json.example` `//` note; `references/mcp.md` *Warnings* 1–3 |
+  | `DIFFERS` after upgrading, warning only | `docs/commands/akili-finops.md:51`; `docs/cli.md:217` |
+  | Anytime command | `docs/flow.md:21`; `docs/overview.md:175` |
+  | No profile unless named or confirmed; target code never run | command Step 2; command *Never run* |
+  | List price: unpublished free-tier offers, discounts, Savings Plans, credits, taxes excluded | command Step 5 (`:107`); `SKILL.md` |
+
+- spawns: Implementer 10 calls, 86,547 tokens, ended complete; Reviewer 9 calls, 96,170 tokens, ended complete.
+- runtime events: none.
+- **Requirements covered:** FR-15 (CHANGELOG entry); requirements §8 KZ-002 row (every claim quote-checked at HEAD; a planted overstatement caught blind); NFR-1 (`pack:dry-run` ships the 13 `lib/*.cjs` files, built-ins only).
+- **ADVISORY (recorded, not tasks):** the redaction sentence says "resource ID" where `SKILL.md` says "physical resource ID" (copied from `docs/commands/akili-finops.md:31`); a follow-up only.
+- **Running totals:**
+  - Tasks: 11 / 12.
+  - LOC: 9614 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit (≈ 5,500 planned).
+  - Review rounds: 28 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3, T6 2, FR-2 correction 1, T7 4, T8 2, T9 1, T10 2, T11 1).
+  - Result: under the tripwire.
+- **Gate:** T12 (pilot run, HITL) is next. Execution stops here for JC (owner brief: "Pause at … T12"). No push, PR, release or `akili update`; PR 1 and PR 2 wait for JC's explicit OK.
