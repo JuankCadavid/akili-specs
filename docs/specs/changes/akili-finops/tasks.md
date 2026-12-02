@@ -287,7 +287,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 2) |
 | Size | S (~140 LOC docs · ~40 LOC test) |
 | Depends on | T7 |
 | Requirements | FR-14 (`.mcp.json.example` gains `aws-pricing` and `billing-cost-management`; the three warnings in docs); FR-15 (doc pages; `AGENTS.md` *Skill Usage* bullet) |

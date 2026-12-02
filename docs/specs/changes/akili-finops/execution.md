@@ -660,3 +660,24 @@
 - **ADVISORY (recorded, not tasks):** `docs/skills/finops.md:39` points at "the spec's catalog and release tasks" (stale once T9/T11 land; same pattern ships in `security-audit.md:88`, `impeccable.md:73`); the size row could state a growth bound; the command page *Safety* row drops "unpublished" before "free-tier offers" (the shipped command says "published price tiers apply as published; unpublished free-tier offers … are never included"); the skill page checklist stops at governance item 5 (item 6 *Panel catalog* lands with T9); no page restates the amended FR-2 wording (no drift).
 - spawns: Implementer 11 calls, 98,667 tokens, ended complete; Reviewer 9 calls, 91,205 tokens, ended fail.
 - **Attempt 2:** Implementer `sonnet` at effort high (bumped from medium), with the verbatim FAIL report; the "unpublished" qualifier and the stale row-5 wording carried `[advisory-grade]` (text of this task's own files).
+
+#### T8: attempt 2, PASS (2026-12-02)
+
+- **Status:** PASS. Attempts: 2. Review rounds: 2.
+- **Attempt 2** (Implementer `sonnet`, effort high, `cognitive-doc-design`, verbatim FAIL report + Attempt History):
+  - Files: `.mcp.json.example` (the `//` note, still one JSON string, carries the three FR-14 warnings worded like `references/mcp.md` § Warnings; `gsc` wording unchanged); `test/finops-docs.test.js` (+1 test: "the top-level note carries the three FinOps MCP warnings (FR-14)", 11 tests); `[advisory-grade]` — `docs/commands/akili-finops.md` *Safety* row now "Published price tiers apply as published; unpublished free-tier offers, …"; `docs/skills/finops.md` row 5 names the README command row, the `docs/overview.md` rows, the skills catalog and the CHANGELOG entry instead of the spec's tasks.
+  - Red: the deprecated clause replaced by "the other packages are deprecated" → `not ok 7 - the top-level note carries the three FinOps MCP warnings (FR-14)`; restored (`cmp` identical).
+  - Falsifiers re-executed: `AWS_PROFILE` placeholder → `default` gives `not ok 2 - aws-pricing env carries only the AWS_PROFILE placeholder`; AGENTS.md bullet deleted gives `not ok 11 - AGENTS.md Skill Usage has a bullet naming finops and /akili-finops`. Restored.
+- **Evidence re-run (Leader-inline): VERIFIED.** finops-docs 11/11; JSON parses; `npm test` 2619 / 2569 / 50, failing-name set identical to after T7; `git diff --check` clean.
+- **Reviewer (`opus`, resumed): PASS.** Quote: "My one attempt-1 issue is closed. Design §9 asks that the top-level `//` note "name `/akili-finops` and the warnings". The note now does both, and states each FR-14 warning".
+- spawns: Implementer 9 calls, 76,045 tokens, ended complete; Reviewer (resumed) 1 call, 94,827 tokens, ended complete.
+- runtime events: none.
+- **Requirements covered:** FR-14 (`.mcp.json.example` gains `aws-pricing` and `billing-cost-management`, uvx-launched, `AWS_PROFILE` placeholder, no literal; the three warnings in the note and the docs); FR-15 (command page, skill page with attribution, binding and size statement — 23 files, 223,344 bytes, measured; `AGENTS.md` *Skill Usage* bullet); design §9; B-17 (existing installs see `DIFFERS` for the edited example — warning only, confirmed in `bin/akili.js`).
+- **Known gap (Disqualifier):** the JSON parse proves syntax, not that the servers launch; launching is out of scope (FR-2 `BUT`), recorded in the test header.
+- **Forward pointer to T9 / T11 (copy into their briefs):** `docs/skills/finops.md` row 5 claims a README command row, `docs/overview.md` rows, a skills-catalog entry and a CHANGELOG entry that do not exist until T9/T11 land — quote-check it at HEAD (KZ-002) and name `docs/skills/README.md` instead of "skills catalog" (precedent `security-audit.md:88`). The skill page checklist stops at governance item 5; item 6 (*Panel catalog*, `SKILL_CATALOG`) lands with T9.
+- **ADVISORY (recorded, not tasks):** as in the forward pointer; size row could state a growth bound (precedent `security-audit.md:87`).
+- **Running totals:**
+  - Tasks: 8 / 12.
+  - LOC: 9512 authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`) against the ≈ 11,000 stop limit.
+  - Review rounds: 24 / 32 (T1 2, T2 4, T3 4, T4 2, T5 3, T6 2, FR-2 correction 1, T7 4, T8 2).
+  - Result: under the tripwire. T9 (≈ 60 edit sites), T10 (figure), T11 (CHANGELOG) remain; 8 rounds left for 3 tasks.

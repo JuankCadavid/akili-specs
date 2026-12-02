@@ -1,11 +1,36 @@
 {
-  "//": "Reference MCP server configuration for /akili-seo. Copy the `gsc` entry into your global ~/.claude.json or a project-local .mcp.json. Replace the GSC_SERVICE_ACCOUNT_KEY_PATH with the absolute path to your service account JSON key. Do NOT commit the key file itself — only the path reference.",
+  "//": "Reference MCP server configuration. Copy the entries you want into your global ~/.claude.json or a project-local .mcp.json. /akili-seo: the `gsc` entry; replace GSC_SERVICE_ACCOUNT_KEY_PATH with the absolute path to your service account JSON key (never commit the key file, only the path reference). /akili-finops: the optional `aws-pricing` and `billing-cost-management` entries, launched with uvx; set AWS_PROFILE to your read-only FinOps profile, never an administrator profile. The finops skill works with the AWS CLI alone; neither server is a dependency, and community FinOps MCP servers are not dependencies either. Warnings: do not use `awslabs.aws-serverless-mcp-server` configured with `--allow-write --allow-sensitive-data-access` for FinOps, because it can deploy and change resources and read sensitive data; the `cost-explorer-mcp-server` and `cdk-mcp-server` packages are deprecated, so do not add them.",
   "mcpServers": {
     "gsc": {
       "command": "npx",
-      "args": ["-y", "@mikusnuz/gsc-mcp"],
+      "args": [
+        "-y",
+        "@mikusnuz/gsc-mcp"
+      ],
       "env": {
         "GSC_SERVICE_ACCOUNT_KEY_PATH": "/absolute/path/to/service-account.json"
+      }
+    },
+    "aws-pricing": {
+      "command": "uvx",
+      "args": [
+        "awslabs.aws-pricing-mcp-server@latest"
+      ],
+      "env": {
+        "AWS_PROFILE": "<finops-readonly-profile>",
+        "AWS_REGION": "us-east-1",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      }
+    },
+    "billing-cost-management": {
+      "command": "uvx",
+      "args": [
+        "awslabs.billing-cost-management-mcp-server@latest"
+      ],
+      "env": {
+        "AWS_PROFILE": "<finops-readonly-profile>",
+        "AWS_REGION": "us-east-1",
+        "FASTMCP_LOG_LEVEL": "ERROR"
       }
     }
   }
