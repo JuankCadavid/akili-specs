@@ -887,3 +887,32 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
   | `f3f1ccf` | `a4db8b9` | T12 preparation |
 
 - **Finding 5 of the T12 review** (history) is closed by this scrub.
+
+## Validation follow-up (2026-12-02): JC decisions on W-1…W-4
+
+- **JC decisions (verbatim, from `validation-report.md` §11):** W-1 "Corrige la comparación de varios stacks antes del archive"; W-2 "Agrega el precio de Aurora antes del archive"; W-3 "Abre un fix del lector YAML antes del PR 1"; W-4 "Sí, corrige el texto de NAT antes del archive". Order: W-4, W-1, W-3, W-2 (Aurora AWS calls only after JC approves the exact list).
+
+### Correction: NAT SKU wording (validation W-4, JC-approved, 2026-12-02)
+
+- **What changed (text only, no code):** `design.md` §2 (Executive Summary), §5 `prices.json` `duplicateSkus`, DD-7 why-column, and `tasks.md` T4 `duplicateSkus` rule no longer call the 10 identical `USE1-RegionalNatGateway-Hours` SKUs "NAT SKUs"; they now say T4 identified them as Transit Gateway / Cloud WAN (P-21). `design.md` Document Control *Corrections* gains the entry.
+- **Correction closure:**
+  - Forward grep `git grep -nE "NAT-family|identical NAT|10 identical NAT|NAT SKUs"` over the spec folder, `.claude/`, `test/`, `docs/`: remaining hits are this log's T4 entry (historical quote of an earlier test name, left as the audit trail) and `validation-report.md` (the finding itself, a dated snapshot). The live test is already named `dedupe: ten identical SKUs collapse to one price` and its comment says Transit Gateway / Cloud WAN (`test/finops-prices.test.js:106,115`); the fixtures' `_provenance` say the same.
+  - Backward: P-20 is the premise the old wording cited; it gains a correction note pointing to P-21 (the SKU counts hold; the NAT reading did not). `rules.cjs:368-369` already selects operation `NatGateway` and documents the Transit Gateway SKUs; `judgment.md` S-6 is a dated judge finding and stays as written. No requirement cites the claim.
+- **Review:** spec-text correction by the Leader, not a task: no Implementer, no Reviewer round, no LOC (spec docs are excluded from the count).
+
+### Budget tripwire: validation follow-up (2026-12-02): STOP, escalated to JC
+
+> "When actual execution exceeds it, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted." JC's brief for this follow-up: "if the new work crosses a tripwire, STOP and report with a recommendation, do not push through."
+
+- **Measured now:** tasks 12 / 13; LOC 10,429 / ≈ 11,000 (`git diff --shortstat 625002e..HEAD` excluding `docs/specs/**` and `test/fixtures/**`; it now includes the 36 `/akili-test` tests); review rounds 29 / 32 (28 at T11 + T12 Reviewer 1).
+- **Planned new tasks** (W-4 needed none):
+
+  | Task | Item | Projected LOC (code + tests) | Projected rounds |
+  |---|---|---|---|
+  | T13 | W-1: drift per live stack: each source compared with each live stack separately, `closestStack` per source, `closestSource` per stack; requirements FR-8 gains a multi-stack scenario; design DD-28 | 200–300 | 1–2 |
+  | T14 | W-3: `yaml.cjs` `flowValue` linear (no re-scan of the accumulated text per continuation line), plus a timing-ratio regression test; design DD-29 | 60–120 | 1–2 |
+  | T15 | W-2: Aurora (`aurora-postgresql`, `aurora-mysql` instances, `AWS::RDS::DBCluster` storage + I/O, Serverless v2 ACU-hours); FR-9 coverage list amended; offline part on synthetic fixtures, then a JC-approved `get-products` list to settle the selectors (P-21 style); `coverage.md` | 300–500 | 2–3 |
+
+- **Tripwires crossed by the plan:** tasks 15 > 13 (fires on the first new task); rounds 32–36 against 32; LOC 10,990–11,350 against ≈ 11,000. Nothing was started beyond W-4.
+- **W-3 placement (Leader decision, for JC to see):** a task in this branch (T14), not a separate `fix/` branch. `yaml.cjs` exists only on the unpushed `feat/akili-finops`; a `fix/` branch from `dev` cannot contain it, and a branch stacked on this one adds a PR dependency without isolating anything. PR 1 (T1–T5 scope) must ship without the defect, so the fix belongs in its history.
+- **Recommendation:** raise the stop limits to **15 tasks · ≈ 12,000 LOC · 38 review rounds** and run T13 → T14 → T15 offline, stopping at the Aurora call list. Alternative: keep the limits and move W-2 (Aurora) to a follow-up spec after archive, which contradicts JC's "before the archive".
