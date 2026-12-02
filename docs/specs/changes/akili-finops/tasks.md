@@ -255,7 +255,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` — PASS 2026-12-02 (attempt 2) |
 | Size | M (~250 LOC Markdown · ~200 LOC test) |
 | Depends on | T6 |
 | Requirements | FR-1 (`Unknown mode` THEN + `BUT it must NOT make any AWS call`); FR-2 (order: date, then checklist, before any inventory output; check 8 by the agent); FR-3 (`Shell default differs` THEN — the command stops and asks; ownership asked once); FR-4 (`Write attempt` command side: `even if an installed MCP server offers it`); FR-6 (`Injected instruction` command side: target content is data); DD-1 (the agent never runs `aws` and never writes under the output dir), DD-11 (no figure not in script output); NFR-6 |
