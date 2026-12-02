@@ -11,7 +11,7 @@
 | AI Agent | no — the command is an AKILI command prompt plus deterministic scripts; no model decides actions inside a delivered product |
 | Approval Mode | `gated` |
 | Status | **Approved** 2026-12-01 by JC (Phase 1 gate) |
-| Amendments | 2026-12-01 FR-10 list-price sentence: published $0 tiers applied as published, unpublished free-tier offers never included (JC decision at the Phase 2 gate). 2026-12-01 judgment-day round 1, Fix only (JC): FR-10 fully-loaded formula = fixed ÷ the summed monthly volume of all operations (W-4, approved by JC); FR-1 invocation gains `--prices cached\|refresh` (S-4); FR-12 gains `accounts.json` (W-2); FR-3 Accounts record reads from it |
+| Amendments | 2026-12-01 FR-10 list-price sentence: published $0 tiers applied as published, unpublished free-tier offers never included (JC decision at the Phase 2 gate). 2026-12-01 judgment-day round 1, Fix only (JC): FR-10 fully-loaded formula = fixed ÷ the summed monthly volume of all operations (W-4, approved by JC); FR-1 invocation gains `--prices cached\|refresh` (S-4); FR-12 gains `accounts.json` (W-2); FR-3 Accounts record reads from it. 2026-12-02 validation follow-up (JC, W-1 and W-2): FR-8 gains the *Several live stacks* scenario (drift per stack, never against the union); FR-9's coverage list gains Aurora (instances by engine, cluster storage and I/O, Serverless v2 ACU-hours) |
 | Date | 2026-12-01 |
 | Proposal | `proposal.md` — **Approved** 2026-12-01 by JC with the recommendations on Q1–Q9 (Q7: operation names and volumes come from JC later; start with declared estimates) |
 | Format source | `docs/specs/archive/2026-10-18-changes--akili-security/requirements.md` — this repo has no `docs/specs/general-setup/` (`ls docs/specs/general-setup` → `No such file or directory`, as run 2026-12-01) |
@@ -213,7 +213,7 @@ Each resource gets a cost class: `fixed`, `variable`, `mixed` (both, e.g. RDS in
 
 ### FR-8: Live read and drift (opt-in)
 
-With `--live <stack>[,…]`, `inventory` SHALL list each named stack's resources (allowlisted calls only) and, for each IaC source, report drift as three lists by logical ID and type: in IaC not live; live not in IaC; type mismatch. The best-matching source (fewest differences) is named as `closest source`, as a fact about the diff, not a verdict. Without `--live`, no CloudFormation call is made.
+With `--live <stack>[,…]`, `inventory` SHALL list each named stack's resources (allowlisted calls only) and, for each IaC source and each live stack, report drift as three lists by logical ID and type: in IaC not live; live not in IaC; type mismatch. Each source is compared with each stack on its own, never with the stacks merged. The best-matching source of each stack (fewest differences) is named as that stack's `closest source`, as a fact about the diff, not a verdict. Without `--live`, no CloudFormation call is made. *(Amended 2026-12-02, JC, validation W-1: the shipped T3 code compared every source with the union of all live stacks.)*
 
 #### Scenario: Pilot shape
 
@@ -221,13 +221,20 @@ With `--live <stack>[,…]`, `inventory` SHALL list each named stack's resources
 - THEN the CFN YAML is reported as the closest source and the synth's differences are listed
 - AND IT MUST report resources present only live (e.g. VPC endpoints) as cost-relevant
 
+#### Scenario: Several live stacks
+
+- GIVEN `--live` names two or more stacks and the target holds one IaC source per stack (e.g. a multi-stack CDK app synthesized into one template per stack)
+- THEN each source is compared with each live stack separately, and each live stack names its own closest source
+- AND IT MUST report each stack's live-only resources against that stack's closest source, as cost-relevant where their type is
+- BUT it must NOT compare a source with the union of the stacks, nor name one source closest for every stack because it holds the most resources
+
 #### Scenario: Stack name not found
 
 - THEN the line reads `not found: <stack> in <profile>/<region>` and other stacks proceed
 
 ### FR-9: Price retrieval and `prices.json`
 
-`estimate` SHALL obtain list prices with the Price List API for each priced resource type in the closed coverage list (Lambda, API Gateway HTTP and REST, RDS instance + storage, S3 storage + requests, CloudFront requests + data transfer out, Cognito MAU, Secrets Manager, DynamoDB on-demand, SQS, NAT Gateway, VPC interface endpoint, Bedrock tokens in and out per model). Each price SHALL be recorded in `prices.json` with: SKU, service code, usage type, unit, unit price (USD), region, the filters used, the fetch date, and the Price List publication date. A filter set that matches **zero or more than one** distinct priced SKU after usage-type filtering is not a price: the resource is `not estimated (ambiguous price: <n> matches)` or `(no price match)`.
+`estimate` SHALL obtain list prices with the Price List API for each priced resource type in the closed coverage list (Lambda, API Gateway HTTP and REST, RDS instance + storage, Aurora (instance-hours per engine, cluster storage and I/O requests, Serverless v2 ACU-hours; added 2026-12-02, JC, validation W-2), S3 storage + requests, CloudFront requests + data transfer out, Cognito MAU, Secrets Manager, DynamoDB on-demand, SQS, NAT Gateway, VPC interface endpoint, Bedrock tokens in and out per model). Each price SHALL be recorded in `prices.json` with: SKU, service code, usage type, unit, unit price (USD), region, the filters used, the fetch date, and the Price List publication date. A filter set that matches **zero or more than one** distinct priced SKU after usage-type filtering is not a price: the resource is `not estimated (ambiguous price: <n> matches)` or `(no price match)`.
 
 #### Scenario: Ambiguous match
 

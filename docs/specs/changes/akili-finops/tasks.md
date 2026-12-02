@@ -13,7 +13,7 @@
 | Status | **Approved** 2026-12-01 by JC (Phase 3 gate); final verification checklist run 2026-12-01 (§5) |
 | Date | 2026-12-01 |
 | Design | `design.md` — **Approved** 2026-12-01 by JC, with the `--prices cached\|refresh` and `accounts.json` amendments; `judgment.md` closed *fixed, not re-judged* |
-| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 11,000 LOC, or 32 rounds. **Tripwire raised by JC 2026-12-01 at the T3 gate** (was 13 tasks / ≈ 6,600 LOC / 24 rounds; T1–T3 ran ≈ 2.2× plan — see `execution.md` *Budget change: T3 gate*). The plan (≈ 5,500 LOC) is unchanged; only the stop limits moved. **Count rule (JC 2026-12-01, T4 tripwire):** LOC counts authored lines only — non-spec insertions since `625002e` excluding `test/fixtures/**` (verbatim Price List data) |
+| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 11,000 LOC, or 32 rounds. **Tripwire raised by JC 2026-12-01 at the T3 gate** (was 13 tasks / ≈ 6,600 LOC / 24 rounds; T1–T3 ran ≈ 2.2× plan — see `execution.md` *Budget change: T3 gate*). The plan (≈ 5,500 LOC) is unchanged; only the stop limits moved. **Count rule (JC 2026-12-01, T4 tripwire):** LOC counts authored lines only — non-spec insertions since `625002e` excluding `test/fixtures/**` (verbatim Price List data). **Raised by JC 2026-12-02 (validation follow-up, T13–T15 added):** stop limits **15 tasks · ≈ 12,000 LOC · 38 review rounds**, same count rule (see `execution.md` *Budget change: validation follow-up*) |
 | Commit prefix | `[SPEC:changes/akili-finops]` — local commits only; **no push, PR, release, npm publish or `akili update`** |
 | Release note | Minor (new command + skill). Recorded in T11's CHANGELOG entry; `npm run release:minor` is **not** run in this cycle |
 | AWS rule for every task | Only read-only, free calls, always with an explicit `--profile`; tests never reach AWS (injected runner or stub binary). T12 is the only task that calls AWS, through the shipped scripts |
@@ -35,7 +35,12 @@ T1 (money, redact, write)
  │                       │                 └─→ T10 (flow figure)
  │                       │                       T9 + T10 ─→ T11 (CHANGELOG + full verification)
  │                       │                                      └─→ T12 (pilot run — HITL)
+ │                       │                                             └─→ T13 (drift per stack, W-1)
+ │                       │                                                   └─→ T14 (linear YAML flow collections, W-3)
+ │                       │                                                         └─→ T15 (Aurora pricing, W-2; AWS calls after JC approves the list)
 ```
+
+**Validation follow-up (JC 2026-12-02):** T13–T15 come from `validation-report.md` W-1, W-3, W-2 and run in that order on this branch, before PR 1 is pushed (T14's fix belongs in the history PR 1 ships). They touch PR 1's scripts and so travel with PR 1.
 
 No cycles. The script chain is strictly serial because each module consumes the previous one's data shape. T9 and T10 can run in parallel: they touch disjoint files. T11 waits for everything, so the CHANGELOG is quote-checked against shipped text, not design text (KZ-002).
 
@@ -418,6 +423,92 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 ---
 
+
+### T13 — Drift per live stack (validation W-1)
+
+| Field | Value |
+|---|---|
+| Status | `[ ]` |
+| Size | M (~120 LOC scripts · ~150 LOC tests) |
+| Depends on | T12 |
+| Requirements | FR-8 (`Several live stacks` THEN + `AND IT MUST report each stack's live-only resources against that stack's closest source` + `BUT it must NOT compare a source with the union … nor name one source closest for every stack because it holds the most resources`; `Pilot shape` THEN unchanged for one stack; `Stack name not found` unchanged); FR-10 / DD-9 source choice with several stacks |
+| Design refs | §5 `inventory.json` `live`, §7 `live.cjs`, DD-9, DD-28 |
+| Review | `checklist` |
+
+**Scope.** `lib/live.cjs` `analyze`: one drift entry per (read source × `ok` stack) carrying `stack` and `differences`; `closestByStack[]` (`{stack, source}`, ties by byte order of the path); top-level `closestSource` = the one stack's closest source, `null` with several stacks. `finops.cjs` summary and `render.cjs` `inventory.md` / `README.md`: one closest-source line per stack and the live-only cost-relevant list per stack. Estimate source choice: unchanged code path (`chooseSource` sees `null` with several stacks and asks). Synthetic fixture: two templates (a small and a large one) and two stub stacks, each matching one template. Tests in `test/finops-cli.test.js` / a new `test/finops-live.test.js`.
+
+**Verification.**
+
+| Field | Value |
+|---|---|
+| Command | `env -u AWS_PROFILE node --test test/finops-*.test.js` · `npm test` |
+| Red run | the new multi-stack test against the current `analyze`: stack 1's closest source is the large template (union rule) — quoted |
+| Falsifier | (1) restore the union (concatenate stack resources before `drift`) → the multi-stack test red. (2) choose the closest source globally (one winner for all stacks) → red. (3) a single-stack run's `closestSource`, drift lists and goldens unchanged (`finops-golden` green) |
+| Disqualifier | A fixture in which the large template also matches stack 1 best proves nothing: the fixture must make the union rule and the per-stack rule disagree |
+| Consumers | `finops.cjs` summary, `render.cjs` inventory/README, `estimate.chooseSource`, `references/iac-sources.md` and `SKILL.md` if they describe closest source (read; update only a sentence the change makes false) |
+
+**Done.** Tests green; three falsifiers executed and quoted; single-stack goldens byte-identical.
+
+---
+
+### T14 — Linear YAML flow collections (validation W-3)
+
+| Field | Value |
+|---|---|
+| Status | `[ ]` |
+| Size | S (~60 LOC scripts · ~60 LOC tests) |
+| Depends on | T13 |
+| Requirements | FR-7 (parse every source; a hostile size must not stall the run), FR-6 (target content is data) |
+| Design refs | §7 `yaml.cjs`, DD-4, DD-29 |
+| Review | `checklist` |
+
+**Scope.** `lib/yaml.cjs` `flowValue`: incremental balance and quote state per appended line, one join; `flowNode` / `flowSeq` / `flowMap` and scalar/tag scanning read at the cursor without `slice` to the end. Parse results unchanged for every existing fixture. Regression test: a synthetic template with one ≈ 1 MB multi-line flow mapping parses in under a generous wall-clock bound (e.g. 5 s; pre-fix it takes minutes), plus a ratio check only if it is stable on CI.
+
+**Verification.**
+
+| Field | Value |
+|---|---|
+| Command | `node --test test/finops-inventory.test.js` (or a new `test/finops-yaml-perf.test.js`) · `npm test` |
+| Red run | the size-bound test against the current `yaml.cjs` times out or exceeds the bound — quoted with the measured time |
+| Falsifier | (1) restore the whole-text `flowBalance` re-scan → the bound test red. (2) every existing YAML fixture parses to the same tree (inventory goldens unchanged) |
+| Disqualifier | A bound so loose that the quadratic code passes it (check: the red run must fail it), or a test that only times a single-line flow collection (the quadratic path is the multi-line join) |
+| Consumers | none — internal to `yaml.cjs` |
+
+**Done.** Bound test green and red-proven; goldens unchanged; measured times before and after recorded in `execution.md`.
+
+---
+
+### T15 — Aurora pricing (validation W-2)
+
+| Field | Value |
+|---|---|
+| Status | `[ ]` |
+| Size | M (~150 LOC scripts · ~200 LOC tests · fixtures excluded) |
+| Depends on | T14 |
+| Requirements | FR-9 (coverage list as amended: Aurora instance-hours per engine, cluster storage and I/O requests, Serverless v2 ACU-hours; `Ambiguous match` BUT; exactly-one rule); FR-10 (`Missing assumption` BUT no default volume; list price); FR-11 (no cluster identifier in any output) |
+| Design refs | §7 `rules`, `prices`, DD-5, DD-7, DD-30, P-24 |
+| Review | `checklist` (after the continuation, as in T4) |
+
+**Scope.**
+
+- **Offline first (no AWS call):** `rules.cjs` — Aurora engines on `rds.instance`, `db.serverless` → `acu-hours`, I/O-Optimized instance usage, new rule `rds.aurora-cluster` (`AWS::RDS::DBCluster`, `aws_rds_cluster`) with `storage-gb-month`, `io-requests`, `acu-hours`; assumptions skeleton gains the drivers; `references/coverage.md` rows (the equality test keeps it in step with `rules.cjs`) and the one-line Aurora statement while the selectors are unverified. Synthetic fixtures only, marked `_provenance: synthetic`.
+- **Call list (HARD STOP):** the Leader generates the exact `aws pricing get-products` list from `prices.prepare` with a recording runner (T4 method), shows it in full with the count and each call's purpose, and stops for JC. No call runs before JC approves.
+- **Continuation (after approval only):** run the approved list, settle P-24, replace synthetic fixtures with trimmed real ones, fix selectors, update `coverage.md`; then the Reviewer.
+
+**Verification.**
+
+| Field | Value |
+|---|---|
+| Command | `env -u AWS_PROFILE node --test test/finops-prices.test.js test/finops-estimate.test.js test/finops-skill.test.js` · `npm test` |
+| Red run | an Aurora PostgreSQL instance + cluster fixture against the current rules: `unsupported engine: aurora-postgresql` and `not in coverage` — quoted |
+| Falsifier | (1) drop the engine mapping → red. (2) price a `db.serverless` instance as instance-hours → red. (3) two Aurora storage SKUs that differ after dedupe → `ambiguous price: 2 matches`, never the first. (4) `coverage.md` row removed → equality test red |
+| Disqualifier | A price asserted from a fixture generated from the selector's own output is a tautology (T4 rule); after the continuation, a selector not traced to a P-24 call is unverified |
+| Consumers | `references/coverage.md`, `references/cost-model.md` (Aurora drivers), `assumptions.json` skeleton, `finops-skill` coverage equality test |
+
+**Done.** Offline: tests green on synthetic fixtures, falsifiers quoted, exact call list shown to JC. After approval: P-24 settled, fixtures real, Reviewer PASS.
+
+---
+
 ## 3. Scenario and Clause Coverage
 
 | Requirement | Scenario / clause | Task(s) |
@@ -443,9 +534,12 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | FR-7 | Unparsable YAML — THEN; BUT no partial list | T2 |
 | FR-8 | Pilot shape — THEN closest source; AND IT MUST live-only resources cost-relevant | T3 (synthetic), T12 (pilot) |
 | FR-8 | Stack name not found — THEN | T3 |
+| FR-8 | Several live stacks — THEN; AND IT MUST per-stack live-only list; BUT never the union, never one winner for all (added 2026-12-02) | T13 |
 | FR-9 | Ambiguous match — THEN; BUT not first, not average | T4 |
 | FR-9 | Model not in the Price List — THEN declared; AND otherwise not estimated | T4 |
 | FR-9 | Old prices — THEN warning with both dates | T4 |
+| FR-9 | Body: Aurora coverage (added 2026-12-02) | T15 |
+| FR-7 | Body: parse time linear in a flow collection's size (DD-29) | T14 |
 | FR-10 | Fixed cost independent of volume — THEN; AND fully-loaded differs by the fixed share (amended formula) | T5 |
 | FR-10 | Missing assumption — THEN; BUT no default volume | T5 |
 | FR-10 | Summed tokens only — THEN rejected | T5 |

@@ -916,3 +916,10 @@ Placeholders in this entry: `<pilot>` (the client CDK project), `<profile>` (the
 - **Tripwires crossed by the plan:** tasks 15 > 13 (fires on the first new task); rounds 32–36 against 32; LOC 10,990–11,350 against ≈ 11,000. Nothing was started beyond W-4.
 - **W-3 placement (Leader decision, for JC to see):** a task in this branch (T14), not a separate `fix/` branch. `yaml.cjs` exists only on the unpushed `feat/akili-finops`; a `fix/` branch from `dev` cannot contain it, and a branch stacked on this one adds a PR dependency without isolating anything. PR 1 (T1–T5 scope) must ship without the defect, so the fix belongs in its history.
 - **Recommendation:** raise the stop limits to **15 tasks · ≈ 12,000 LOC · 38 review rounds** and run T13 → T14 → T15 offline, stopping at the Aurora call list. Alternative: keep the limits and move W-2 (Aurora) to a follow-up spec after archive, which contradicts JC's "before the archive".
+
+## Budget change: validation follow-up (JC-approved, 2026-12-02)
+
+- **JC decision (verbatim):** "Sube los topes a 15 tareas, ~12.000 líneas y 38 rondas; corre T13, T14 y T15 y para en la lista de llamadas de Aurora".
+- **New stop limits:** **15 tasks · ≈ 12,000 LOC · 38 review rounds** (were 13 · ≈ 11,000 · 32). Count rule unchanged: LOC = non-spec insertions since `625002e`, excluding `test/fixtures/**`. Approver: JC, 2026-12-02.
+- **Spec amendments (Leader, carrying JC's W-1…W-3 decisions):** `requirements.md` FR-8 body + scenario *Several live stacks*, FR-9 coverage list gains Aurora; `design.md` DD-28, DD-29, DD-30, P-24 (UNVERIFIED, settled in T15 by JC-approved calls), §5/§7/§13/§14; `tasks.md` T13–T15, graph, coverage rows, Document Control budget. No approved requirement loses meaning; FR-8 replaces the union behavior the T12 pilot exposed.
+- **Start of the follow-up:** tasks 12 / 15; LOC 10,429 / ≈ 12,000; review rounds 29 / 38.
