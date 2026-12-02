@@ -157,7 +157,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 | Field | Value |
 |---|---|
-| Status | `[~]` — offline part done 2026-12-01 (code + tests + falsifiers); parked at the JC pricing-call list gate (first-step `get-products` calls not yet run); no Reviewer yet |
+| Status | `[x]` — PASS 2026-12-01 (attempt 2); P-21 settled by 17 JC-approved get-products calls |
 | Size | M (~250 LOC scripts · ~450 LOC tests + fixtures) |
 | Depends on | T3 |
 | Requirements | FR-9 (`Ambiguous match` THEN + `BUT it must NOT pick the first result or average the matches`; `Model not in the Price List` THEN + `AND otherwise … not estimated (no price source)`; `Old prices` THEN; body: record fields, closed coverage list); FR-10 body (published $0 tiers applied as published; unpublished free tier never); NFR-3 |

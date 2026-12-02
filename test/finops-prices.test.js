@@ -583,7 +583,7 @@ test("s3: Standard storage tiers, PUT (Tier1) and GET (Tier2) request prices", (
 });
 
 test("rds storage: 3 identical GP2 SKUs collapse to one price (0.115), lowest SkuId kept", () => {
-  const e = priceFor("rds-gp2-storage", need("rds.instance", "storage-gb-month", { instanceClass: "db.t3.micro", engine: "postgres" }));
+  const e = priceFor("rds-gp2-storage", need("rds.instance", "storage-gb-month", { instanceClass: "db.t3.micro", engine: "postgres", storageType: "gp2" }));
   assert.equal(e.record.usageType, "RDS:GP2-Storage");
   assert.equal(e.record.duplicateSkus, 3);
   assert.equal(e.record.SkuId, "JKPKB3K6CRPNEDB2");
@@ -594,6 +594,32 @@ test("rds: Multi-AZ, gp3 and io1 have no verified price source and are not estim
   const { client, calls } = always("rds-t3-micro");
   assert.equal(one(client, need("rds.instance", "instance-hours", { instanceClass: "db.t3.micro", engine: "postgres", multiAZ: true })).line, "not estimated (no price source in Phase 1: Multi-AZ)");
   assert.equal(one(client, need("rds.instance", "storage-gb-month", { storageType: "gp3" })).line, "not estimated (unsupported storage type: gp3)");
+  assert.equal(calls.length, 0);
+});
+
+test("rds storage: an absent storage type is not estimated (missing: StorageType), never assumed gp2, no pricing call", () => {
+  const { client, calls } = always("rds-gp2-storage");
+  assert.equal(one(client, need("rds.instance", "storage-gb-month", { instanceClass: "db.t3.micro", engine: "postgres" })).line, "not estimated (missing: StorageType)");
+  assert.equal(one(client, need("rds.instance", "storage-gb-month", { storageType: "" })).line, "not estimated (missing: StorageType)");
+  assert.equal(calls.length, 0);
+});
+
+test("rds storage: Iops without a storage type, or with a non-gp2 type, is not estimated, never priced at gp2", () => {
+  const { client, calls } = always("rds-gp2-storage");
+  assert.equal(one(client, need("rds.instance", "storage-gb-month", { iops: 3000 })).line, "not estimated (unsupported storage type: Iops set without StorageType)");
+  assert.equal(one(client, need("rds.instance", "storage-gb-month", { Iops: 3000 })).line, "not estimated (unsupported storage type: Iops set without StorageType)");
+  assert.equal(one(client, need("rds.instance", "storage-gb-month", { storageType: "io1", iops: 3000 })).line, "not estimated (unsupported storage type: io1)");
+  assert.equal(calls.length, 0);
+});
+
+test("two RDS needs failing for different reasons each keep their own reason (FR-10 per resource)", () => {
+  const { client, calls } = always("rds-t3-micro");
+  const oracle = { ...RDS, attrs: { instanceClass: "db.t3.micro", engine: "oracle-ee" } };
+  const multi = { ...RDS, attrs: { instanceClass: "db.t3.micro", engine: "postgres", multiAZ: true } };
+  const r = prices.resolve({ client, profile: PROFILE, needs: [oracle, multi], today: TODAY, mode: "refresh" });
+  assert.equal(r.entries.length, 2);
+  assert.equal(r.byKey.get(prices.prepare(oracle).priceKey).line, "not estimated (unsupported engine: oracle-ee)");
+  assert.equal(r.byKey.get(prices.prepare(multi).priceKey).line, "not estimated (no price source in Phase 1: Multi-AZ)");
   assert.equal(calls.length, 0);
 });
 

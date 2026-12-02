@@ -88,7 +88,8 @@ function prepare(need) {
     if (!(e instanceof rules.Unpriceable)) throw e;
     prepared.early = prepared.early || e.reason;
   }
-  prepared.priceKey = [need.ruleKey, need.driver, need.region, ...parts].join("|");
+  // An early failure is keyed by its reason too: two resources failing for different reasons stay two entries.
+  prepared.priceKey = [need.ruleKey, need.driver, need.region, ...parts, ...(prepared.early ? [`!${prepared.early}`] : [])].join("|");
   return prepared;
 }
 

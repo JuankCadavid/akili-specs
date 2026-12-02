@@ -354,3 +354,44 @@
   - A SKU with several OnDemand terms would be counted twice in `duplicateSkus` (none seen).
 - spawns: Reviewer 19 calls, 127,467 tokens, ended fail.
 - **Attempt 2:** Implementer `sonnet` at effort xhigh (bumped from high), with the verbatim FAIL report, test-first.
+
+#### T4: attempt 2, PASS (2026-12-01)
+
+- **Status:** PASS. Attempts: 2. Review rounds: 2.
+- **Attempt 2** (Implementer `sonnet`, effort xhigh, `tdd` test-first):
+  - Files: `prices.cjs` (+2/−1: early not-estimated keys end with `!<reason>`), `rules.cjs` (+7/−1: `rdsStorage` prices only an explicit `gp2`; absent → `missing: StorageType`; `Iops` without a type → `unsupported storage type: Iops set without StorageType`), `finops-prices.test.js` (+27/−1: 3 tests; the gp2 test now passes `storageType: "gp2"`).
+  - **Red before the fix:**
+    - `+ undefined - 'not estimated (missing: StorageType)'`.
+    - `+ undefined - '…(unsupported storage type: Iops set without StorageType)'`.
+    - Two differently-failing RDS needs: `1 !== 2`.
+  - **Falsifiers:**
+    - Key change reverted → only test 66 red (`1 !== 2`).
+    - Falsifier (3) as worded ("take `PriceList[0]`") → 29 red, including `not ok 9 - RDS: the InstanceUsage SKU wins over the UnusedBox SKU listed first`.
+  - **Implementer verification:** finops-prices 72/72; inventory/aws/cli 98/98; `npm test` 2535 / 2488 / 47 (0 finops); `git diff --check` clean.
+  - **Evidence re-run (Leader-inline): VERIFIED.** 72/72; 2535 / 2488 / 47; 0 finops failures; clean.
+  - **Reviewer (`opus`, resumed): PASS.** Quote: "Issue 1 is closed and nothing regressed." It re-ran all 30 needs against the 17 full saved responses: every need resolves to exactly one price, and RDS GP2 is 0.1150000000 with `duplicateSkus` 18. The storage-type advisory is closed.
+  - spawns: Implementer 15 calls, 99,274 tokens, ended complete; Reviewer (resumed) 3 calls, 132,534 tokens, ended complete.
+  - runtime events: none.
+- **Requirements covered:** FR-9 (record fields, closed coverage list, *Ambiguous match*, *Model not in the Price List*, *Old prices*), FR-10 body (published $0 tiers as published; per-resource `not estimated` with the missing input named), NFR-3.
+- **Decisions / spec edits:**
+  - `design.md` §5/DD-7 `duplicateSkus` definition (JC).
+  - `design.md` §11 P-21 marked verified, with the call-log reference and the corrections (commit below).
+  - **`coverage.md` draft deferred to T6.** tasks.md T4 said "record … in `rules.cjs` and in the `coverage.md` draft". The selectors live in `rules.cjs` only, and T6 writes `coverage.md` from them (its coverage-equality test enforces this). A T4 draft would have been a second copy, so the deviation is recorded here.
+  - `tdd` order: in spawns 1 and 2, the tests came after the code; attempt 2 was test-first.
+- **Hand-off to T5 (forward pointers; copy into the T5 brief):**
+  - (a) Look up each resource's price entry with `prices.prepare(need).priceKey`, never a rebuilt key: early keys end with `!<reason>`.
+  - (b) The attrs names `prices`/`rules` expect are `instanceClass`, `engine`, `multiAZ`, `storageType`, `iops`|`Iops`, `Architectures`, `FifoQueue` (boolean), `UserPoolTier`, `BillingMode`, `TableClass`, `priceListModel`, `modelId`, `scope`. T5 maps the inventory properties to these names.
+  - (c) Confirm the `declaredPrices[]` shape.
+  - (d) Wire `accounts.json` into `inventory` (from T3).
+- **ADVISORY (recorded, not tasks):**
+  - `candidatesOf` throws on any malformed element.
+  - A declared `scope` with the wrong case is ignored.
+  - Cached mode reads declared prices from `prices.json`, not from the current `assumptions.json`.
+  - A multi-term SKU would be double-counted in `duplicateSkus`.
+  - `Iops: 0` counts as set (wording only).
+  - `resolve()` makes one call per `priceKey`, not one per distinct filter set.
+- **Running totals:**
+  - Tasks: 4 / 12.
+  - LOC: **6,883** authored lines (non-spec insertions since `625002e`, excluding `test/fixtures/**`, per the JC count rule) against ≈ 5,500 planned and the ≈ 11,000 stop limit.
+  - Review rounds: 12 / 32 (T1 2, T2 4, T3 4, T4 2).
+  - Result: under the tripwire.

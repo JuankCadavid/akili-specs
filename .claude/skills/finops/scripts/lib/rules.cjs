@@ -206,9 +206,15 @@ const rdsAz = (a) => {
   return "Single-AZ";
 };
 // Only General Purpose (gp2) storage was fetched (call 4: volumeType "General Purpose", usage type RDS:GP2-Storage).
+// Only an explicit gp2 is priced (JC decision B): an absent type is never assumed gp2, and Iops without a type implies io1.
 const RDS_STORAGE = { gp2: { volumeType: "General Purpose", usage: "GP2-Storage" } };
 const rdsStorage = (a) => {
-  const t = typeof a.storageType === "string" && a.storageType !== "" ? a.storageType : "gp2";
+  const t = typeof a.storageType === "string" && a.storageType !== "" ? a.storageType : undefined;
+  if (t === undefined) {
+    const iops = a.iops !== undefined ? a.iops : a.Iops;
+    if (iops !== undefined && iops !== null && iops !== "") throw new Unpriceable("unsupported storage type: Iops set without StorageType");
+    throw new Unpriceable("missing: StorageType");
+  }
   if (!Object.prototype.hasOwnProperty.call(RDS_STORAGE, t)) throw new Unpriceable(`unsupported storage type: ${redact.scrub(t)}`);
   return RDS_STORAGE[t];
 };
