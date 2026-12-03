@@ -1,0 +1,819 @@
+{
+  "_provenance": "trimmed from get-products call 5, us-east-1, 2026-12-01. Standard storage plus the look-alike Files- and Annotation- storage SKUs.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-Files-TimedStorage-ByteHrs",
+          "operation": "Storage",
+          "volumeType": "Files"
+        },
+        "sku": "2N3NKSP5AF8HYTS2"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "2N3NKSP5AF8HYTS2.JRTCKXETXF": {
+            "priceDimensions": {
+              "2N3NKSP5AF8HYTS2.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.30 per GB-Mo of Storage in Files ",
+                "appliesTo": [],
+                "rateCode": "2N3NKSP5AF8HYTS2.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.3000000000"
+                }
+              }
+            },
+            "sku": "2N3NKSP5AF8HYTS2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-SIA-ByteHrs",
+          "operation": "",
+          "volumeType": "Standard - Infrequent Access"
+        },
+        "sku": "379GYJUQ5WFBUYGM"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "379GYJUQ5WFBUYGM.JRTCKXETXF": {
+            "priceDimensions": {
+              "379GYJUQ5WFBUYGM.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.0125 per GB-Month of storage used in Standard-Infrequent Access",
+                "appliesTo": [],
+                "rateCode": "379GYJUQ5WFBUYGM.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0125000000"
+                }
+              }
+            },
+            "sku": "379GYJUQ5WFBUYGM",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-INT-DAA-ByteHrs",
+          "operation": "",
+          "volumeType": "IntelligentTieringDeepArchiveAccess"
+        },
+        "sku": "82TFRVR9729PGTNP"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "82TFRVR9729PGTNP.JRTCKXETXF": {
+            "priceDimensions": {
+              "82TFRVR9729PGTNP.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.00099 per Gigabyte Month for TimedStorage-INT-DAA-ByteHrs:IntelligentTieringDAAStorage in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "82TFRVR9729PGTNP.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0009900000"
+                }
+              }
+            },
+            "sku": "82TFRVR9729PGTNP",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-XZ-ByteHrs",
+          "operation": "",
+          "volumeType": "Express One Zone"
+        },
+        "sku": "CFF4F5FZYKV2GKYD"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "CFF4F5FZYKV2GKYD.JRTCKXETXF": {
+            "priceDimensions": {
+              "CFF4F5FZYKV2GKYD.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.11 per GB-Mo of Storage in Express One Zone ",
+                "appliesTo": [],
+                "rateCode": "CFF4F5FZYKV2GKYD.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1100000000"
+                }
+              }
+            },
+            "sku": "CFF4F5FZYKV2GKYD",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-GDA-Staging",
+          "operation": "",
+          "volumeType": "Glacier Deep Archive"
+        },
+        "sku": "EXB3YJ6YV5CRH4JN"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "EXB3YJ6YV5CRH4JN.JRTCKXETXF": {
+            "priceDimensions": {
+              "EXB3YJ6YV5CRH4JN.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.021 per GB-Month of storage used in GlacierStagingStorage",
+                "appliesTo": [],
+                "rateCode": "EXB3YJ6YV5CRH4JN.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0210000000"
+                }
+              }
+            },
+            "sku": "EXB3YJ6YV5CRH4JN",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TagStorage-TagHrs",
+          "operation": "",
+          "volumeType": "Tags"
+        },
+        "sku": "G76SDFUV63NSS6N2"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "G76SDFUV63NSS6N2.JRTCKXETXF": {
+            "priceDimensions": {
+              "G76SDFUV63NSS6N2.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Tag-Mo",
+                "endRange": "Inf",
+                "description": "$0.0065 per 10,000 Tags per month ",
+                "appliesTo": [],
+                "rateCode": "G76SDFUV63NSS6N2.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000006500"
+                }
+              }
+            },
+            "sku": "G76SDFUV63NSS6N2",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-INT-AIA-ByteHrs",
+          "operation": "",
+          "volumeType": "Intelligent-Tiering Archive Instant Access"
+        },
+        "sku": "J5H5J7F2H2NJEZZN"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "J5H5J7F2H2NJEZZN.JRTCKXETXF": {
+            "priceDimensions": {
+              "J5H5J7F2H2NJEZZN.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.004 per GB-Month of storage used in Intelligent-Tiering, Archive Instant Access tier",
+                "appliesTo": [],
+                "rateCode": "J5H5J7F2H2NJEZZN.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0040000000"
+                }
+              }
+            },
+            "sku": "J5H5J7F2H2NJEZZN",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Annotation-TimedStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Annotations"
+        },
+        "sku": "KMKCKYYEKJBZ7B3F"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "KMKCKYYEKJBZ7B3F.JRTCKXETXF": {
+            "priceDimensions": {
+              "KMKCKYYEKJBZ7B3F.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.023 per GB-Mo of Storage in Annotations ",
+                "appliesTo": [],
+                "rateCode": "KMKCKYYEKJBZ7B3F.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0230000000"
+                }
+              }
+            },
+            "sku": "KMKCKYYEKJBZ7B3F",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-GlacierStaging",
+          "operation": "",
+          "volumeType": "Amazon Glacier Staging"
+        },
+        "sku": "KN2HN42HW8KW8MWS"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "KN2HN42HW8KW8MWS.JRTCKXETXF": {
+            "priceDimensions": {
+              "KN2HN42HW8KW8MWS.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.021 per GB-Month of storage used in GlacierStagingStorage",
+                "appliesTo": [],
+                "rateCode": "KN2HN42HW8KW8MWS.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0210000000"
+                }
+              }
+            },
+            "sku": "KN2HN42HW8KW8MWS",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-ZIA-ByteHrs",
+          "operation": "",
+          "volumeType": "One Zone - Infrequent Access"
+        },
+        "sku": "KRY2B57FKTA8GJW7"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "KRY2B57FKTA8GJW7.JRTCKXETXF": {
+            "priceDimensions": {
+              "KRY2B57FKTA8GJW7.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.01 per GB-Month of storage used in One Zone-Infrequent Access",
+                "appliesTo": [],
+                "rateCode": "KRY2B57FKTA8GJW7.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0100000000"
+                }
+              }
+            },
+            "sku": "KRY2B57FKTA8GJW7",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-INT-IA-ByteHrs",
+          "operation": "",
+          "volumeType": "Intelligent-Tiering Infrequent Access"
+        },
+        "sku": "M7WA952JTYFHTE64"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "M7WA952JTYFHTE64.JRTCKXETXF": {
+            "priceDimensions": {
+              "M7WA952JTYFHTE64.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.0125 per GB-Month of storage used in Intelligent-Tiering, Infrequent Access Tier",
+                "appliesTo": [],
+                "rateCode": "M7WA952JTYFHTE64.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0125000000"
+                }
+              }
+            },
+            "sku": "M7WA952JTYFHTE64",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-RRS-ByteHrs",
+          "operation": "",
+          "volumeType": "Reduced Redundancy"
+        },
+        "sku": "M9D34X8ZHECCKKRU"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "M9D34X8ZHECCKKRU.JRTCKXETXF": {
+            "priceDimensions": {
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.6YNURZBX9Y": {
+                "unit": "GB-Mo",
+                "endRange": "1024",
+                "description": "$0.0240 per GB - first 1 TB / month of storage used - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.6YNURZBX9Y",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0240000000"
+                }
+              },
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.QUZRP4P8Y4": {
+                "unit": "GB-Mo",
+                "endRange": "51200",
+                "description": "$0.0236 per GB - next 49 TB / month of storage used - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.QUZRP4P8Y4",
+                "beginRange": "1024",
+                "pricePerUnit": {
+                  "USD": "0.0236000000"
+                }
+              },
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.YJ98HAVVPP": {
+                "unit": "GB-Mo",
+                "endRange": "1024000",
+                "description": "$0.0228 per GB - next 500 TB / month of storage used - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.YJ98HAVVPP",
+                "beginRange": "512000",
+                "pricePerUnit": {
+                  "USD": "0.0228000000"
+                }
+              },
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.J25EHUHHDK": {
+                "unit": "GB-Mo",
+                "endRange": "5120000",
+                "description": "$0.0224 per GB - next 4000 TB / month of storage used - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.J25EHUHHDK",
+                "beginRange": "1024000",
+                "pricePerUnit": {
+                  "USD": "0.0224000000"
+                }
+              },
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.D42MF2PVJS": {
+                "unit": "GB-Mo",
+                "endRange": "512000",
+                "description": "$0.0232 per GB - next 450 TB / month of storage used - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.D42MF2PVJS",
+                "beginRange": "51200",
+                "pricePerUnit": {
+                  "USD": "0.0232000000"
+                }
+              },
+              "M9D34X8ZHECCKKRU.JRTCKXETXF.JR3K5QW8G3": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.0220 per GB - storage used /  month over 5000 TB - Reduced Redundancy Storage",
+                "appliesTo": [],
+                "rateCode": "M9D34X8ZHECCKKRU.JRTCKXETXF.JR3K5QW8G3",
+                "beginRange": "5120000",
+                "pricePerUnit": {
+                  "USD": "0.0220000000"
+                }
+              }
+            },
+            "sku": "M9D34X8ZHECCKKRU",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-GIR-ByteHrs",
+          "operation": "",
+          "volumeType": "Glacier Instant Retrieval"
+        },
+        "sku": "NMJQ7TNW84EMBGZM"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "NMJQ7TNW84EMBGZM.JRTCKXETXF": {
+            "priceDimensions": {
+              "NMJQ7TNW84EMBGZM.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.004 per GB-Month of storage used in Glacier Instant Retrieval",
+                "appliesTo": [],
+                "rateCode": "NMJQ7TNW84EMBGZM.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0040000000"
+                }
+              }
+            },
+            "sku": "NMJQ7TNW84EMBGZM",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-INT-FA-ByteHrs",
+          "operation": "",
+          "volumeType": "Intelligent-Tiering Frequent Access"
+        },
+        "sku": "T5CD4UDRVV44YE2T"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "T5CD4UDRVV44YE2T.JRTCKXETXF": {
+            "priceDimensions": {
+              "T5CD4UDRVV44YE2T.JRTCKXETXF.PGHJ3S3EYE": {
+                "unit": "GB-Mo",
+                "endRange": "51200",
+                "description": "$0.023 per GB - first 50 TB / month of storage used in Intelligent-Tiering, Frequent Access Tier",
+                "appliesTo": [],
+                "rateCode": "T5CD4UDRVV44YE2T.JRTCKXETXF.PGHJ3S3EYE",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0230000000"
+                }
+              },
+              "T5CD4UDRVV44YE2T.JRTCKXETXF.PXJDJ3YRG3": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.021 per GB - over 500 TB / month of storage used in Intelligent-Tiering, Frequent Access Tier",
+                "appliesTo": [],
+                "rateCode": "T5CD4UDRVV44YE2T.JRTCKXETXF.PXJDJ3YRG3",
+                "beginRange": "512000",
+                "pricePerUnit": {
+                  "USD": "0.0210000000"
+                }
+              },
+              "T5CD4UDRVV44YE2T.JRTCKXETXF.D42MF2PVJS": {
+                "unit": "GB-Mo",
+                "endRange": "512000",
+                "description": "$0.022 per GB - next 450 TB / month of storage used in Intelligent-Tiering, Frequent Access Tier",
+                "appliesTo": [],
+                "rateCode": "T5CD4UDRVV44YE2T.JRTCKXETXF.D42MF2PVJS",
+                "beginRange": "51200",
+                "pricePerUnit": {
+                  "USD": "0.0220000000"
+                }
+              }
+            },
+            "sku": "T5CD4UDRVV44YE2T",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-INT-AA-ByteHrs",
+          "operation": "",
+          "volumeType": "IntelligentTieringArchiveAccess"
+        },
+        "sku": "UDS7BPFBC39U3TCH"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "UDS7BPFBC39U3TCH.JRTCKXETXF": {
+            "priceDimensions": {
+              "UDS7BPFBC39U3TCH.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.0036 per Gigabyte Month for TimedStorage-INT-AA-ByteHrs:IntelligentTieringAAStorage in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "UDS7BPFBC39U3TCH.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0036000000"
+                }
+              }
+            },
+            "sku": "UDS7BPFBC39U3TCH",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-ByteHrs",
+          "operation": "",
+          "volumeType": "Standard"
+        },
+        "sku": "WP9ANXZGBYYSGJEA"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "WP9ANXZGBYYSGJEA.JRTCKXETXF": {
+            "priceDimensions": {
+              "WP9ANXZGBYYSGJEA.JRTCKXETXF.D42MF2PVJS": {
+                "unit": "GB-Mo",
+                "endRange": "512000",
+                "description": "$0.022 per GB - next 450 TB / month of storage used",
+                "appliesTo": [],
+                "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.D42MF2PVJS",
+                "beginRange": "51200",
+                "pricePerUnit": {
+                  "USD": "0.0220000000"
+                }
+              },
+              "WP9ANXZGBYYSGJEA.JRTCKXETXF.PXJDJ3YRG3": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.021 per GB - storage used / month over 500 TB",
+                "appliesTo": [],
+                "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.PXJDJ3YRG3",
+                "beginRange": "512000",
+                "pricePerUnit": {
+                  "USD": "0.0210000000"
+                }
+              },
+              "WP9ANXZGBYYSGJEA.JRTCKXETXF.PGHJ3S3EYE": {
+                "unit": "GB-Mo",
+                "endRange": "51200",
+                "description": "$0.023 per GB - first 50 TB / month of storage used",
+                "appliesTo": [],
+                "rateCode": "WP9ANXZGBYYSGJEA.JRTCKXETXF.PGHJ3S3EYE",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0230000000"
+                }
+              }
+            },
+            "sku": "WP9ANXZGBYYSGJEA",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    },
+    {
+      "product": {
+        "productFamily": "Storage",
+        "attributes": {
+          "servicecode": "AmazonS3",
+          "servicename": "Amazon Simple Storage Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "TimedStorage-GlacierByteHrs",
+          "operation": "",
+          "volumeType": "Amazon Glacier"
+        },
+        "sku": "ZGASJWMFVH7NM8RK"
+      },
+      "serviceCode": "AmazonS3",
+      "terms": {
+        "OnDemand": {
+          "ZGASJWMFVH7NM8RK.JRTCKXETXF": {
+            "priceDimensions": {
+              "ZGASJWMFVH7NM8RK.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.0036 per GB / month of storage used - Amazon Glacier",
+                "appliesTo": [],
+                "rateCode": "ZGASJWMFVH7NM8RK.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0036000000"
+                }
+              }
+            },
+            "sku": "ZGASJWMFVH7NM8RK",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261129213300",
+      "publicationDate": "2026-11-29T21:33:00Z"
+    }
+  ]
+}

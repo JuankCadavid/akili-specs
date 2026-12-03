@@ -1,0 +1,7 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "JobsQueue": { "Type": "AWS::SQS::Queue" },
+    "AlertsTopic": { "Type": "AWS::SNS::Topic" }
+  }
+}

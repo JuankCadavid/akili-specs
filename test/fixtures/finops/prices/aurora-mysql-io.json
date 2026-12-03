@@ -1,0 +1,96 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 2 (P-24), AmazonRDS, regionCode us-east-1, productFamily System Operation, databaseEngine Aurora MySQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: both SKUs the filter set returned; neither is Aurora:StorageIOUsage, so Aurora MySQL I/O requests are not estimated (no price match).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "System Operation",
+        "attributes": {
+          "engineCode": "16",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "groupDescription": "RDS Snapshot Size",
+          "usagetype": "Aurora:SnapshotExportToS3",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0016",
+          "databaseEngine": "Aurora MySQL",
+          "group": "RDS Snapshot Export"
+        },
+        "sku": "HZBJSVNAT9FZDW3D"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "HZBJSVNAT9FZDW3D.JRTCKXETXF": {
+            "priceDimensions": {
+              "HZBJSVNAT9FZDW3D.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB",
+                "endRange": "Inf",
+                "description": "USD 0.010 per GB for RDS Snapshot Export to S3 for Aurora MySQL ",
+                "appliesTo": [],
+                "rateCode": "HZBJSVNAT9FZDW3D.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0100000000"
+                }
+              }
+            },
+            "sku": "HZBJSVNAT9FZDW3D",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "System Operation",
+        "attributes": {
+          "engineCode": "16",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "groupDescription": "Aurora Backtrack Change Records",
+          "usagetype": "Aurora:BacktrackUsage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0016",
+          "databaseEngine": "Aurora MySQL",
+          "group": "Aurora Backtrack"
+        },
+        "sku": "XNP3U9GBA6B4NQRV"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "XNP3U9GBA6B4NQRV.JRTCKXETXF": {
+            "priceDimensions": {
+              "XNP3U9GBA6B4NQRV.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CR-Hr",
+                "endRange": "Inf",
+                "description": "$0.012 per million change records hour (Aurora)",
+                "appliesTo": [],
+                "rateCode": "XNP3U9GBA6B4NQRV.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000000120"
+                }
+              }
+            },
+            "sku": "XNP3U9GBA6B4NQRV",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

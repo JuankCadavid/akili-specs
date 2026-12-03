@@ -1,0 +1,39 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        { "address": "aws_lambda_function.api", "mode": "managed", "type": "aws_lambda_function", "name": "api",
+          "values": { "memory_size": 512, "architectures": ["arm64"], "timeout": 30, "function_name": "api", "role": "arn:aws:iam::XXXXXXXXXXXX:role/synthetic" } },
+        { "address": "aws_iam_role.lambda", "mode": "managed", "type": "aws_iam_role", "name": "lambda", "values": { "name": "lambda" } },
+        { "address": "aws_db_instance.main", "mode": "managed", "type": "aws_db_instance", "name": "main",
+          "values": { "instance_class": "db.t3.micro", "engine": "postgres", "allocated_storage": 20, "multi_az": false, "username": "synthetic-user" } },
+        { "address": "data.aws_caller_identity.current", "mode": "data", "type": "aws_caller_identity", "name": "current", "values": {} },
+        { "address": "aws_instance.bastion", "mode": "managed", "type": "aws_instance", "name": "bastion", "values": { "instance_type": "t3.nano" } }
+      ],
+      "child_modules": [
+        {
+          "address": "module.net",
+          "resources": [
+            { "address": "module.net.aws_vpc.main", "mode": "managed", "type": "aws_vpc", "name": "main", "values": { "cidr_block": "10.0.0.0/16" } },
+            { "address": "module.net.aws_nat_gateway.main[0]", "mode": "managed", "type": "aws_nat_gateway", "name": "main", "index": 0, "values": { "connectivity_type": "public" } },
+            { "address": "module.net.aws_nat_gateway.main[1]", "mode": "managed", "type": "aws_nat_gateway", "name": "main", "index": 1, "values": { "connectivity_type": "public" } }
+          ],
+          "child_modules": [
+            {
+              "address": "module.net.module.endpoints",
+              "resources": [
+                { "address": "module.net.module.endpoints.aws_vpc_endpoint.ssm", "mode": "managed", "type": "aws_vpc_endpoint", "name": "ssm",
+                  "values": { "vpc_endpoint_type": "Interface", "service_name": "com.amazonaws.us-east-1.ssm", "subnet_ids": ["subnet-aaaa1111", "subnet-bbbb2222"] } },
+                { "address": "module.net.module.endpoints.aws_vpc_endpoint.s3", "mode": "managed", "type": "aws_vpc_endpoint", "name": "s3",
+                  "values": { "vpc_endpoint_type": "Gateway", "service_name": "com.amazonaws.us-east-1.s3" } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "resource_changes": []
+}

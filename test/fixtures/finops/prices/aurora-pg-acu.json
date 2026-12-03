@@ -1,0 +1,93 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 5 (P-24), AmazonRDS, regionCode us-east-1, productFamily ServerlessV2, databaseEngine Aurora PostgreSQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: both SKUs (Standard and I/O-Optimized ACU-hours).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "engineCode": "21",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "usagetype": "Aurora:ServerlessV2Usage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "databaseEngine": "Aurora PostgreSQL"
+        },
+        "sku": "AVKW7ZJP8D72HNQC"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "AVKW7ZJP8D72HNQC.JRTCKXETXF": {
+            "priceDimensions": {
+              "AVKW7ZJP8D72HNQC.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "description": "USD 0.12 per Aurora Capacity Unit hour running Aurora PostgreSQL Serverless v2",
+                "appliesTo": [],
+                "rateCode": "AVKW7ZJP8D72HNQC.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1200000000"
+                }
+              }
+            },
+            "sku": "AVKW7ZJP8D72HNQC",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "ServerlessV2",
+        "attributes": {
+          "engineCode": "21",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "usagetype": "Aurora:ServerlessV2IOOptimizedUsage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "storage": "Aurora IO Optimization Mode",
+          "operation": "CreateDBInstance:0021",
+          "databaseEngine": "Aurora PostgreSQL"
+        },
+        "sku": "KG668U3YXJQ6YH9Y"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "KG668U3YXJQ6YH9Y.JRTCKXETXF": {
+            "priceDimensions": {
+              "KG668U3YXJQ6YH9Y.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "ACU-Hr",
+                "endRange": "Inf",
+                "description": "USD 0.16 per Aurora Capacity Unit hour running Aurora PostgreSQL Serverless v2 IO-Optimized",
+                "appliesTo": [],
+                "rateCode": "KG668U3YXJQ6YH9Y.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1600000000"
+                }
+              }
+            },
+            "sku": "KG668U3YXJQ6YH9Y",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: synthetic SAM application with implicit APIs
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 256
+
+Resources:
+  HelloFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.handler
+      Runtime: nodejs20.x
+      Events:
+        GetHello:
+          Type: Api
+          Properties:
+            Path: /hello
+            Method: get
+  WebhookFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: hook.handler
+      Runtime: nodejs20.x
+      MemorySize: 1024
+      Architectures: [arm64]
+      Events:
+        Hook:
+          Type: HttpApi
+  ExplicitFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: explicit.handler
+      Runtime: nodejs20.x
+      Events:
+        Get:
+          Type: Api
+          Properties:
+            RestApiId: !Ref MyApi
+            Path: /x
+            Method: get
+  MyApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+  Table:
+    Type: AWS::Serverless::SimpleTable

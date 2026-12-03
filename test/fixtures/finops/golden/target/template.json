@@ -1,0 +1,12 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Synthetic golden target for the finops estimate",
+  "Resources": {
+    "Fn": { "Type": "AWS::Lambda::Function", "Properties": { "MemorySize": 1024, "Timeout": 30, "Runtime": "nodejs22.x", "Handler": "index.handler" } },
+    "FnRole": { "Type": "AWS::IAM::Role", "Properties": { "AssumeRolePolicyDocument": {} } },
+    "Database": { "Type": "AWS::RDS::DBInstance", "Properties": { "DBInstanceClass": "db.t3.micro", "Engine": "postgres", "MultiAZ": false, "AllocatedStorage": "20", "StorageType": "gp2" } },
+    "JobsQueue": { "Type": "AWS::SQS::Queue", "Properties": {} },
+    "Nat": { "Type": "AWS::EC2::NatGateway", "Properties": {} },
+    "Cdn": { "Type": "AWS::CloudFront::Distribution", "Properties": { "DistributionConfig": { "PriceClass": "PriceClass_100" } } }
+  }
+}

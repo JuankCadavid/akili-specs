@@ -1,0 +1,20 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.9.0",
+  "values": {
+    "root_module": {
+      "resources": [
+        { "address": "aws_sqs_queue.jobs", "mode": "managed", "type": "aws_sqs_queue", "name": "jobs",
+          "values": { "id": "https://sqs.us-east-1.amazonaws.com/XXXXXXXXXXXX/jobs", "arn": "arn:aws:sqs:us-east-1:XXXXXXXXXXXX:jobs", "fifo_queue": false } },
+        { "address": "aws_s3_bucket.assets", "mode": "managed", "type": "aws_s3_bucket", "name": "assets", "values": { "bucket": "assets-synthetic" } }
+      ],
+      "child_modules": [
+        { "address": "module.net",
+          "resources": [
+            { "address": "module.net.aws_nat_gateway.main", "mode": "managed", "type": "aws_nat_gateway", "name": "main",
+              "values": { "id": "nat-0123456789abcdef0", "subnet_id": "subnet-ffff0000", "connectivity_type": "public" } }
+          ] }
+      ]
+    }
+  }
+}

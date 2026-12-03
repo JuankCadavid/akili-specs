@@ -1,0 +1,5 @@
+{
+  "_provenance": "synthetic — an empty PriceList, the shape get-products returns when no SKU matches the filters",
+  "FormatVersion": "aws_v1",
+  "PriceList": []
+}

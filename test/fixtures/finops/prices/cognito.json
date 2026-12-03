@@ -1,0 +1,444 @@
+{
+  "_provenance": "trimmed from get-products call 8, us-east-1, 2026-12-01. The MAU SKUs: Lite, Essentials, Plus, the legacy CognitoUserPoolsMAU, and the MRR, Enterprise and ASF look-alikes.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Amazon Cognito - MRR - Plus",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoPlusMRRMAU",
+          "operation": "CognitoMRROperation"
+        },
+        "sku": "9H73K5PWTDN7J2K8"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "9H73K5PWTDN7J2K8.JRTCKXETXF": {
+            "priceDimensions": {
+              "9H73K5PWTDN7J2K8.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito Plus multi-region-replication add-on us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "9H73K5PWTDN7J2K8.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0060000000"
+                }
+              }
+            },
+            "sku": "9H73K5PWTDN7J2K8",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Cognito - Plus",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoPlusMAU",
+          "operation": "CognitoPlusOperation"
+        },
+        "sku": "KHSYYUADDC9Q7REG"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "KHSYYUADDC9Q7REG.JRTCKXETXF": {
+            "priceDimensions": {
+              "KHSYYUADDC9Q7REG.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito Plus us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "KHSYYUADDC9Q7REG.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0200000000"
+                }
+              }
+            },
+            "sku": "KHSYYUADDC9Q7REG",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "User Pool Enterprise MAU",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoEnterpriseMAU",
+          "operation": "CognitoEnterpriseOperation"
+        },
+        "sku": "MJVKEDY4DD2B6Y58"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "MJVKEDY4DD2B6Y58.JRTCKXETXF": {
+            "priceDimensions": {
+              "MJVKEDY4DD2B6Y58.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito User Pools us-east-1 enterprise users tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "MJVKEDY4DD2B6Y58.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0150000000"
+                }
+              }
+            },
+            "sku": "MJVKEDY4DD2B6Y58",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Cognito - MRR - Essentials",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoEssentialsMRRMAU",
+          "operation": "CognitoMRROperation"
+        },
+        "sku": "PZVVAKPPSCZQWDQ5"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "PZVVAKPPSCZQWDQ5.JRTCKXETXF": {
+            "priceDimensions": {
+              "PZVVAKPPSCZQWDQ5.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito Essentials multi-region-replication add-on us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "PZVVAKPPSCZQWDQ5.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0045000000"
+                }
+              }
+            },
+            "sku": "PZVVAKPPSCZQWDQ5",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Cognito - Lite",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoLiteMAU",
+          "operation": "CognitoLiteOperation"
+        },
+        "sku": "QA55XHQT8NAY3D4U"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "QA55XHQT8NAY3D4U.JRTCKXETXF": {
+            "priceDimensions": {
+              "QA55XHQT8NAY3D4U.JRTCKXETXF.VV2AUKAVFP": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "90000",
+                "description": "Cognito Lite us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "QA55XHQT8NAY3D4U.JRTCKXETXF.VV2AUKAVFP",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0055000000"
+                }
+              },
+              "QA55XHQT8NAY3D4U.JRTCKXETXF.Q9R5NSMVGC": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "990000",
+                "description": "Cognito Lite us-east-1 tier 2 pricing",
+                "appliesTo": [],
+                "rateCode": "QA55XHQT8NAY3D4U.JRTCKXETXF.Q9R5NSMVGC",
+                "beginRange": "90000",
+                "pricePerUnit": {
+                  "USD": "0.0046000000"
+                }
+              },
+              "QA55XHQT8NAY3D4U.JRTCKXETXF.KQSJQ3YMHA": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "9990000",
+                "description": "Cognito Lite us-east-1 tier 3 pricing",
+                "appliesTo": [],
+                "rateCode": "QA55XHQT8NAY3D4U.JRTCKXETXF.KQSJQ3YMHA",
+                "beginRange": "990000",
+                "pricePerUnit": {
+                  "USD": "0.0032500000"
+                }
+              },
+              "QA55XHQT8NAY3D4U.JRTCKXETXF.75WZUA4FXN": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito Lite us-east-1 tier 4 pricing",
+                "appliesTo": [],
+                "rateCode": "QA55XHQT8NAY3D4U.JRTCKXETXF.75WZUA4FXN",
+                "beginRange": "9990000",
+                "pricePerUnit": {
+                  "USD": "0.0025000000"
+                }
+              }
+            },
+            "sku": "QA55XHQT8NAY3D4U",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "User Pool MAU",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoUserPoolsMAU",
+          "operation": "CognitoUserPoolsOperation"
+        },
+        "sku": "QJC3UE86XSTPJMMZ"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "QJC3UE86XSTPJMMZ.JRTCKXETXF": {
+            "priceDimensions": {
+              "QJC3UE86XSTPJMMZ.JRTCKXETXF.JVCK9G2KFH": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito User Pools us-east-1 tier 4 pricing",
+                "appliesTo": [],
+                "rateCode": "QJC3UE86XSTPJMMZ.JRTCKXETXF.JVCK9G2KFH",
+                "beginRange": "9950000",
+                "pricePerUnit": {
+                  "USD": "0.0025000000"
+                }
+              },
+              "QJC3UE86XSTPJMMZ.JRTCKXETXF.25RY46V5GS": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "950000",
+                "description": "Cognito User Pools us-east-1 tier 2 pricing",
+                "appliesTo": [],
+                "rateCode": "QJC3UE86XSTPJMMZ.JRTCKXETXF.25RY46V5GS",
+                "beginRange": "50000",
+                "pricePerUnit": {
+                  "USD": "0.0046000000"
+                }
+              },
+              "QJC3UE86XSTPJMMZ.JRTCKXETXF.HQHRVXU2H3": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "9950000",
+                "description": "Cognito User Pools us-east-1 tier 3 pricing",
+                "appliesTo": [],
+                "rateCode": "QJC3UE86XSTPJMMZ.JRTCKXETXF.HQHRVXU2H3",
+                "beginRange": "950000",
+                "pricePerUnit": {
+                  "USD": "0.0032500000"
+                }
+              },
+              "QJC3UE86XSTPJMMZ.JRTCKXETXF.ZM2XF3EGYR": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "50000",
+                "description": "Cognito User Pools us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "QJC3UE86XSTPJMMZ.JRTCKXETXF.ZM2XF3EGYR",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0055000000"
+                }
+              }
+            },
+            "sku": "QJC3UE86XSTPJMMZ",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "User Pool ASF MAU",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoASFMAU",
+          "operation": "CognitoASFOperation"
+        },
+        "sku": "UWNZ2YNG3P2Y4W4W"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "UWNZ2YNG3P2Y4W4W.JRTCKXETXF": {
+            "priceDimensions": {
+              "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.9H3PSG253F": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "1000000",
+                "description": "Cognito User Pools us-east-1 advanced security features users tier 3 pricing",
+                "appliesTo": [],
+                "rateCode": "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.9H3PSG253F",
+                "beginRange": "100000",
+                "pricePerUnit": {
+                  "USD": "0.0200000000"
+                }
+              },
+              "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.ZM2XF3EGYR": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "50000",
+                "description": "Cognito User Pools us-east-1 advanced security features users tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.ZM2XF3EGYR",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0500000000"
+                }
+              },
+              "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.H9V8AVEXGG": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "10000000",
+                "description": "Cognito User Pools us-east-1 advanced security features users tier 4 pricing",
+                "appliesTo": [],
+                "rateCode": "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.H9V8AVEXGG",
+                "beginRange": "1000000",
+                "pricePerUnit": {
+                  "USD": "0.0150000000"
+                }
+              },
+              "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.MY3WCTDBMM": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "100000",
+                "description": "Cognito User Pools us-east-1 advanced security features users tier 2 pricing",
+                "appliesTo": [],
+                "rateCode": "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.MY3WCTDBMM",
+                "beginRange": "50000",
+                "pricePerUnit": {
+                  "USD": "0.0350000000"
+                }
+              },
+              "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.EFRCQPS26J": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito User Pools us-east-1 advanced security features users tier 5 pricing",
+                "appliesTo": [],
+                "rateCode": "UWNZ2YNG3P2Y4W4W.JRTCKXETXF.EFRCQPS26J",
+                "beginRange": "10000000",
+                "pricePerUnit": {
+                  "USD": "0.0100000000"
+                }
+              }
+            },
+            "sku": "UWNZ2YNG3P2Y4W4W",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Cognito - Essentials",
+        "attributes": {
+          "servicecode": "AmazonCognito",
+          "servicename": "Amazon Cognito",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-CognitoEssentialsMAU",
+          "operation": "CognitoEssentialsOperation"
+        },
+        "sku": "XVYWD6TWRYVQWN85"
+      },
+      "serviceCode": "AmazonCognito",
+      "terms": {
+        "OnDemand": {
+          "XVYWD6TWRYVQWN85.JRTCKXETXF": {
+            "priceDimensions": {
+              "XVYWD6TWRYVQWN85.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "CognitoUserPoolsMAU",
+                "endRange": "Inf",
+                "description": "Cognito Essentials us-east-1 tier 1 pricing",
+                "appliesTo": [],
+                "rateCode": "XVYWD6TWRYVQWN85.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0150000000"
+                }
+              }
+            },
+            "sku": "XVYWD6TWRYVQWN85",
+            "effectiveDate": "2026-09-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261119183922",
+      "publicationDate": "2026-11-19T18:39:22Z"
+    }
+  ]
+}

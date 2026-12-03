@@ -55,7 +55,7 @@ After each change, it learns what to do better next time.
   <a href="https://raw.githubusercontent.com/JuankCadavid/akili-specs/master/assets/akili-flow.png">
     <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/JuankCadavid/akili-specs/master/assets/akili-flow.png">
-    <img alt="The AKILI flow: set up the project once, then each change is proposed, specified, built, tested, validated and archived; seven commands run any time, among them a security audit and a pull-request review that can also run in CI; two of them, SEO and marketing, form a growth track."
+    <img alt="The AKILI flow: set up the project once, then each change is proposed, specified, built, tested, validated and archived; eight commands run any time, among them a security audit and a pull-request review that can also run in CI; two of them, SEO and marketing, form a growth track."
          src="https://raw.githubusercontent.com/JuankCadavid/akili-specs/master/assets/akili-flow-animated.svg" width="900">
     </picture>
   </a>
@@ -128,6 +128,7 @@ A worked example with real names is in [docs/flow.md](docs/flow.md#practical-exa
 | [`/akili-seo <site-domain>`](docs/commands/akili-seo.md) | set up Google Search Console for a domain and audit its SEO |
 | [`/akili-security [<path>…]`](docs/commands/akili-security.md) | audit your repository for security vulnerabilities; confirmed findings are routed to bug proposals. Not supported on native Windows (use WSL, Linux or macOS) |
 | [`/akili-marketing <mode> [args]`](docs/commands/akili-marketing.md) | draft LinkedIn, Instagram and Facebook posts as Markdown files; it never publishes |
+| [`/akili-finops <inventory\|estimate> [--profile <name>]`](docs/commands/akili-finops.md) | inventory the IaC sources of a project and estimate its monthly AWS cost at list price; read-only, free, no paid AWS call |
 | [`/akili-review [<pr> \| <base>..<head> \| --staged]`](docs/commands/akili-review.md) | review a pull request or diff against its specs; posts one summary comment only when asked (`--comment`) or from CI; it never edits, approves or blocks |
 
 ### In your terminal
@@ -163,6 +164,12 @@ Every option and example: [docs/cli.md](docs/cli.md).
 | use AKILI from an MCP client with nothing installed (hosted AKILI MCP service, not live yet) | [akili.com.co](https://akili.com.co) |
 
 If AKILI helps you, please **[star the repo](https://github.com/JuankCadavid/akili-specs)** ⭐ — it helps others find it.
+
+## Used by
+
+The IBD team at the Alliance of Bioversity International and CIAT — 15–20 people in different roles — builds products with AKILI after training in the methodology.
+
+AKILI-SPECS was inspired by Kiro, which the author first saw at AWS Summit Bogotá.
 
 ## Contributing and license
 

@@ -1,0 +1,13 @@
+﻿AWSTemplateFormatVersion: "2010-09-09"
+Description: BOM and CRLF variant
+Resources:
+  JobsQueue:
+    Type: AWS::SQS::Queue
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      MemorySize: 256
+      Code:
+        ZipFile: |
+          exports.handler = async () => !name;
+          // done

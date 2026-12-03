@@ -640,6 +640,7 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'cognitive-doc-design', binding: 'core' },
   { name: 'diagram-design', binding: 'conditional' },
   { name: 'error-handling-patterns', binding: 'stack' },
+  { name: 'finops', binding: 'core' },
   { name: 'frontend-design', binding: 'conditional' },
   { name: 'golang-pro', binding: 'stack' },
   { name: 'gsap-animation', binding: 'conditional' },
