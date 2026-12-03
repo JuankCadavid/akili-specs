@@ -1,0 +1,51 @@
+{
+  "_provenance": "trimmed from Aurora get-products call B (T16, P-24), AmazonRDS, regionCode us-east-1, productFamily System Operation, usagetype Aurora:StorageIOUsage; fetched 2026-12-03, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: the databaseEngine Any SKU (the Aurora MySQL Standard price); the call also returned the Aurora PostgreSQL SKU, already in aurora-pg-*.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "System Operation",
+        "attributes": {
+          "engineCode": "0",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "groupDescription": "Input/Output Operation",
+          "usagetype": "Aurora:StorageIOUsage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance",
+          "databaseEngine": "Any",
+          "group": "Aurora I/O Operation"
+        },
+        "sku": "Z9GWDW2S5DY72YDV"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "Z9GWDW2S5DY72YDV.JRTCKXETXF": {
+            "priceDimensions": {
+              "Z9GWDW2S5DY72YDV.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "IOs",
+                "endRange": "Inf",
+                "description": "$0.20 per 1 million I/O requests (Aurora)",
+                "appliesTo": [],
+                "rateCode": "Z9GWDW2S5DY72YDV.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000002000"
+                }
+              }
+            },
+            "sku": "Z9GWDW2S5DY72YDV",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

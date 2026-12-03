@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01",
+  "sources": [
+    {
+      "path": "template.json",
+      "kind": "cfn-json",
+      "status": "read",
+      "counts": {
+        "byType": {
+          "AWS::CloudFront::Distribution": 1,
+          "AWS::EC2::NatGateway": 1,
+          "AWS::IAM::Role": 1,
+          "AWS::Lambda::Function": 1,
+          "AWS::RDS::DBInstance": 1,
+          "AWS::SQS::Queue": 1
+        },
+        "byCostClass": {
+          "free": 1,
+          "mixed": 2,
+          "variable": 3
+        }
+      },
+      "resources": [
+        {
+          "logicalId": "Cdn",
+          "ResourceType": "AWS::CloudFront::Distribution",
+          "ruleKey": "cloudfront.distribution",
+          "costClass": "variable",
+          "properties": {
+            "DistributionConfig.PriceClass": "PriceClass_100"
+          },
+          "parameterDeps": []
+        },
+        {
+          "logicalId": "Database",
+          "ResourceType": "AWS::RDS::DBInstance",
+          "ruleKey": "rds.instance",
+          "costClass": "mixed",
+          "properties": {
+            "DBInstanceClass": "db.t3.micro",
+            "Engine": "postgres",
+            "MultiAZ": false,
+            "AllocatedStorage": "20",
+            "StorageType": "gp2"
+          },
+          "parameterDeps": []
+        },
+        {
+          "logicalId": "Fn",
+          "ResourceType": "AWS::Lambda::Function",
+          "ruleKey": "lambda.function",
+          "costClass": "variable",
+          "properties": {
+            "MemorySize": 1024,
+            "Timeout": 30
+          },
+          "parameterDeps": []
+        },
+        {
+          "logicalId": "FnRole",
+          "ResourceType": "AWS::IAM::Role",
+          "ruleKey": "free.iam.role",
+          "costClass": "free",
+          "properties": {},
+          "parameterDeps": []
+        },
+        {
+          "logicalId": "JobsQueue",
+          "ResourceType": "AWS::SQS::Queue",
+          "ruleKey": "sqs.queue",
+          "costClass": "variable",
+          "properties": {},
+          "parameterDeps": []
+        },
+        {
+          "logicalId": "Nat",
+          "ResourceType": "AWS::EC2::NatGateway",
+          "ruleKey": "vpc.nat-gateway",
+          "costClass": "mixed",
+          "properties": {},
+          "parameterDeps": []
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

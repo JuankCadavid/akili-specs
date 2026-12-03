@@ -1,0 +1,18 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "The AWS CloudFormation template for this Serverless application",
+  "Resources": {
+    "ServerlessDeploymentBucket": { "Type": "AWS::S3::Bucket", "Properties": {} },
+    "HelloLogGroup": { "Type": "AWS::Logs::LogGroup", "Properties": { "LogGroupName": "/aws/lambda/hello" } },
+    "IamRoleLambdaExecution": { "Type": "AWS::IAM::Role", "Properties": {} },
+    "HelloLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": { "MemorySize": 1024, "Timeout": 6, "Runtime": "nodejs20.x" }
+    },
+    "HelloLambdaPermissionApiGateway": { "Type": "AWS::Lambda::Permission", "Properties": {} },
+    "ApiGatewayRestApi": { "Type": "AWS::ApiGateway::RestApi", "Properties": { "Name": "dev-hello" } },
+    "ApiGatewayResourceHello": { "Type": "AWS::ApiGateway::Resource", "Properties": {} },
+    "ApiGatewayMethodHelloGet": { "Type": "AWS::ApiGateway::Method", "Properties": {} },
+    "ApiGatewayDeployment1234567890": { "Type": "AWS::ApiGateway::Deployment", "Properties": {} }
+  }
+}

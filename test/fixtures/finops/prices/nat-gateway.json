@@ -1,0 +1,252 @@
+{
+  "_provenance": "trimmed from get-products call 12, us-east-1, 2026-12-01. The standard NatGateway-* SKUs, the NatGateway-Prvd-* look-alikes, the RegionalNatGateway-Hours SKU and one Transit Gateway USE1-RegionalNatGateway-Hours SKU.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "NatGateway-Prvd-Gbps",
+          "operation": "NatGateway"
+        },
+        "sku": "2QF2GD6XUCJHFMKF"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "2QF2GD6XUCJHFMKF.JRTCKXETXF": {
+            "priceDimensions": {
+              "2QF2GD6XUCJHFMKF.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Gbps-hrs",
+                "endRange": "Inf",
+                "description": "$1.076 per Gbps-hour of NAT Gateways with Provisioned Bandwidth",
+                "appliesTo": [],
+                "rateCode": "2QF2GD6XUCJHFMKF.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "1.0760000000"
+                }
+              }
+            },
+            "sku": "2QF2GD6XUCJHFMKF",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "NatGateway-Bytes",
+          "operation": "NatGateway"
+        },
+        "sku": "59S5R83GFPUAGVR5"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "59S5R83GFPUAGVR5.JRTCKXETXF": {
+            "priceDimensions": {
+              "59S5R83GFPUAGVR5.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB",
+                "endRange": "Inf",
+                "description": "$0.045 per GB Data Processed by NAT Gateways",
+                "appliesTo": [],
+                "rateCode": "59S5R83GFPUAGVR5.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "59S5R83GFPUAGVR5",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-RegionalNatGateway-Hours",
+          "operation": "TransitGatewayVPC"
+        },
+        "sku": "8N9XU5B545ZWESS9"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "8N9XU5B545ZWESS9.JRTCKXETXF": {
+            "priceDimensions": {
+              "8N9XU5B545ZWESS9.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "$0.045 per Regional NAT Gateway Hour (TransitGatewayVPC)",
+                "appliesTo": [],
+                "rateCode": "8N9XU5B545ZWESS9.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "8N9XU5B545ZWESS9",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "RegionalNatGateway-Hours",
+          "operation": "RegionalNatGateway"
+        },
+        "sku": "KVHMMSJX774M3XRN"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "KVHMMSJX774M3XRN.JRTCKXETXF": {
+            "priceDimensions": {
+              "KVHMMSJX774M3XRN.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "Hourly charge for Regional NAT Gateways",
+                "appliesTo": [],
+                "rateCode": "KVHMMSJX774M3XRN.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "KVHMMSJX774M3XRN",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "NatGateway-Hours",
+          "operation": "NatGateway"
+        },
+        "sku": "M2YSHUBETB3JX4M4"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "M2YSHUBETB3JX4M4.JRTCKXETXF": {
+            "priceDimensions": {
+              "M2YSHUBETB3JX4M4.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "$0.045 per NAT Gateway Hour",
+                "appliesTo": [],
+                "rateCode": "M2YSHUBETB3JX4M4.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0450000000"
+                }
+              }
+            },
+            "sku": "M2YSHUBETB3JX4M4",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "product": {
+        "productFamily": "NAT Gateway",
+        "attributes": {
+          "servicecode": "AmazonEC2",
+          "servicename": "Amazon Elastic Compute Cloud",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "NatGateway-Prvd-Bytes",
+          "operation": "NatGateway"
+        },
+        "sku": "PF95WR6DG26CSW2U"
+      },
+      "serviceCode": "AmazonEC2",
+      "terms": {
+        "OnDemand": {
+          "PF95WR6DG26CSW2U.JRTCKXETXF": {
+            "priceDimensions": {
+              "PF95WR6DG26CSW2U.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB",
+                "endRange": "Inf",
+                "description": "$0.00 per GB Data Processed by NAT Gateways with Provisioned Bandwidth",
+                "appliesTo": [],
+                "rateCode": "PF95WR6DG26CSW2U.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000000000"
+                }
+              }
+            },
+            "sku": "PF95WR6DG26CSW2U",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201195509",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    }
+  ]
+}

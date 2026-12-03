@@ -12,6 +12,7 @@ Commands:
   OK akili-audit.md
   OK akili-constitution.md
   OK akili-execute.md
+  OK akili-finops.md
   OK akili-marketing.md
   OK akili-propose.md
   OK akili-quick.md
@@ -33,6 +34,7 @@ Skills:
   OK cognitive-doc-design
   OK diagram-design
   OK error-handling-patterns
+  OK finops
   OK frontend-design
   OK golang-pro
   OK gsap-animation
@@ -86,7 +88,7 @@ Environment (recommended, not required):
 
 ────────────────────────────────────────────────────────
 Doctor Summary — akili-specs v<VERSION>
-  CODEX        HEALTHY  ok 60 | missing 0 | fixed 0
+  CODEX        HEALTHY  ok 62 | missing 0 | fixed 0
                → <HOME>/.codex
 
 All checks passed. Your installation is complete and healthy.

@@ -1,0 +1,132 @@
+{
+  "_provenance": "trimmed from get-products call 2, us-east-1, 2026-12-01. The HTTP API and REST API request SKUs.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "API Calls",
+        "attributes": {
+          "servicecode": "AmazonApiGateway",
+          "servicename": "Amazon API Gateway",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-ApiGatewayHttpRequest",
+          "operation": "ApiGatewayHttpApi"
+        },
+        "sku": "FC2TWT2UEPTBKVBX"
+      },
+      "serviceCode": "AmazonApiGateway",
+      "terms": {
+        "OnDemand": {
+          "FC2TWT2UEPTBKVBX.JRTCKXETXF": {
+            "priceDimensions": {
+              "FC2TWT2UEPTBKVBX.JRTCKXETXF.9NXBCPDZYR": {
+                "unit": "Requests",
+                "endRange": "300000000",
+                "description": "$1/million requests - API Gateway HTTP API (first 300 million)",
+                "appliesTo": [],
+                "rateCode": "FC2TWT2UEPTBKVBX.JRTCKXETXF.9NXBCPDZYR",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000010000"
+                }
+              },
+              "FC2TWT2UEPTBKVBX.JRTCKXETXF.Y5DREYKEMT": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.9/million requests - API Gateway HTTP API (more than 300 million)",
+                "appliesTo": [],
+                "rateCode": "FC2TWT2UEPTBKVBX.JRTCKXETXF.Y5DREYKEMT",
+                "beginRange": "300000000",
+                "pricePerUnit": {
+                  "USD": "0.0000009000"
+                }
+              }
+            },
+            "sku": "FC2TWT2UEPTBKVBX",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261123174559",
+      "publicationDate": "2026-11-23T17:45:59Z"
+    },
+    {
+      "product": {
+        "productFamily": "API Calls",
+        "attributes": {
+          "servicecode": "AmazonApiGateway",
+          "servicename": "Amazon API Gateway",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-ApiGatewayRequest",
+          "operation": "ApiGatewayRequest"
+        },
+        "sku": "KKDZ3TFSXUSMCZ3A"
+      },
+      "serviceCode": "AmazonApiGateway",
+      "terms": {
+        "OnDemand": {
+          "KKDZ3TFSXUSMCZ3A.JRTCKXETXF": {
+            "priceDimensions": {
+              "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.DRE2JBTXBV": {
+                "unit": "Requests",
+                "endRange": "1000000000",
+                "description": "$2.80/million requests - next 667 million requests/month",
+                "appliesTo": [],
+                "rateCode": "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.DRE2JBTXBV",
+                "beginRange": "333000000",
+                "pricePerUnit": {
+                  "USD": "0.0000028000"
+                }
+              },
+              "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.QS4VQ8N7FD": {
+                "unit": "Requests",
+                "endRange": "333000000",
+                "description": "$3.50/million requests - first 333 million requests/month",
+                "appliesTo": [],
+                "rateCode": "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.QS4VQ8N7FD",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000035000"
+                }
+              },
+              "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.J4SY3H5SUC": {
+                "unit": "Requests",
+                "endRange": "20000000000",
+                "description": "$2.38/million requests - next 19 billion requests/month",
+                "appliesTo": [],
+                "rateCode": "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.J4SY3H5SUC",
+                "beginRange": "1000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000023800"
+                }
+              },
+              "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.KVC36CKCEW": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$1.51/million requests - over 20 billion requests/month",
+                "appliesTo": [],
+                "rateCode": "KKDZ3TFSXUSMCZ3A.JRTCKXETXF.KVC36CKCEW",
+                "beginRange": "20000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000015100"
+                }
+              }
+            },
+            "sku": "KKDZ3TFSXUSMCZ3A",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261123174559",
+      "publicationDate": "2026-11-23T17:45:59Z"
+    }
+  ]
+}

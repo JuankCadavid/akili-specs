@@ -1,0 +1,80 @@
+{
+  "_provenance": "synthetic — two prompt-cache usage types (CacheReadInputTokenCount, CacheWriteInputTokenCount) shaped like the call 14 SKUs, with invented SKU ids and prices; the real responses (calls 14-17) hold no cache SKU, and the test needs a response whose only matches are cache types",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock Foundation Models",
+        "attributes": {
+          "servicecode": "AmazonBedrockFoundationModels",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-MP:USE1_CacheReadInputTokenCount-Units"
+        },
+        "sku": "SYNTHBED51"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "SYNTHBED51.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHBED51.JRTCKXETXF.D0": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHBED51.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.3000000000"
+                }
+              }
+            },
+            "sku": "SYNTHBED51",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-23T09:58:41Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock Foundation Models",
+        "attributes": {
+          "servicecode": "AmazonBedrockFoundationModels",
+          "regionCode": "us-east-1",
+          "usagetype": "USE1-MP:USE1_CacheWriteInputTokenCount-Units"
+        },
+        "sku": "SYNTHBED52"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "SYNTHBED52.JRTCKXETXF": {
+            "priceDimensions": {
+              "SYNTHBED52.JRTCKXETXF.D0": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "synthetic",
+                "appliesTo": [],
+                "rateCode": "SYNTHBED52.JRTCKXETXF.D0",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "3.7500000000"
+                }
+              }
+            },
+            "sku": "SYNTHBED52",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261127000000",
+      "publicationDate": "2026-11-23T09:58:41Z"
+    }
+  ]
+}

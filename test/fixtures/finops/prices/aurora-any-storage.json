@@ -1,0 +1,54 @@
+{
+  "_provenance": "trimmed from Aurora get-products call A (T16, P-24), AmazonRDS, regionCode us-east-1, productFamily Database Storage, usagetype Aurora:StorageUsage; fetched 2026-12-03, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: the databaseEngine Any SKU (the Aurora MySQL Standard price); the call also returned the Aurora PostgreSQL SKU, already in aurora-pg-*.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Storage",
+        "attributes": {
+          "volumeType": "General Purpose-Aurora",
+          "engineCode": "0",
+          "usagetype": "Aurora:StorageUsage",
+          "locationType": "AWS Region",
+          "maxVolumeSize": "64 TB",
+          "databaseEngine": "Any",
+          "storageMedia": "SSD",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "deploymentOption": "Single-AZ",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance",
+          "minVolumeSize": "10 GB"
+        },
+        "sku": "VCW4CP6PUZ5JN68T"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "VCW4CP6PUZ5JN68T.JRTCKXETXF": {
+            "priceDimensions": {
+              "VCW4CP6PUZ5JN68T.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "GB-Mo",
+                "endRange": "Inf",
+                "description": "$0.10 per GB-month of consumed storage (Aurora)",
+                "appliesTo": [],
+                "rateCode": "VCW4CP6PUZ5JN68T.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.1000000000"
+                }
+              }
+            },
+            "sku": "VCW4CP6PUZ5JN68T",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

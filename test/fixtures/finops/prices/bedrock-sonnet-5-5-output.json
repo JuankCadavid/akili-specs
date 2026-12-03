@@ -1,0 +1,92 @@
+{
+  "_provenance": "trimmed from get-products call 17, us-east-1, 2026-12-01.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock",
+        "attributes": {
+          "servicename": "Claude Sonnet 5.5 (Amazon Bedrock Edition)",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-MP:USE1_output_tokens_global_standard-Units",
+          "operation": "",
+          "model": "Claude Sonnet 5.5",
+          "feature": "On-demand Inference",
+          "inferenceType": "Output tokens"
+        },
+        "sku": "HP32J6RXJZ3XYFUM"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "HP32J6RXJZ3XYFUM.4799GE89SK": {
+            "priceDimensions": {
+              "HP32J6RXJZ3XYFUM.4799GE89SK.6YS6EN2CT7": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "AWS Marketplace software usage|us-east-1|Output Tokens - Standard, Global",
+                "appliesTo": [],
+                "rateCode": "HP32J6RXJZ3XYFUM.4799GE89SK.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "10.0000000000"
+                }
+              }
+            },
+            "sku": "HP32J6RXJZ3XYFUM",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "4799GE89SK",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201164130",
+      "publicationDate": "2026-12-01T16:41:30Z"
+    },
+    {
+      "product": {
+        "productFamily": "Amazon Bedrock",
+        "attributes": {
+          "servicename": "Claude Sonnet 5.5 (Amazon Bedrock Edition)",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "USE1-MP:USE1_output_tokens_standard-Units",
+          "operation": "",
+          "model": "Claude Sonnet 5.5",
+          "feature": "On-demand Inference",
+          "inferenceType": "Output tokens"
+        },
+        "sku": "ZNY2E4B6MTPHYXVH"
+      },
+      "serviceCode": "AmazonBedrockFoundationModels",
+      "terms": {
+        "OnDemand": {
+          "ZNY2E4B6MTPHYXVH.4799GE89SK": {
+            "priceDimensions": {
+              "ZNY2E4B6MTPHYXVH.4799GE89SK.6YS6EN2CT7": {
+                "unit": "1M tokens",
+                "endRange": "Inf",
+                "description": "AWS Marketplace software usage|us-east-1|Output Tokens - Standard",
+                "appliesTo": [],
+                "rateCode": "ZNY2E4B6MTPHYXVH.4799GE89SK.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "11.0000000000"
+                }
+              }
+            },
+            "sku": "ZNY2E4B6MTPHYXVH",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "4799GE89SK",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201164130",
+      "publicationDate": "2026-12-01T16:41:30Z"
+    }
+  ]
+}

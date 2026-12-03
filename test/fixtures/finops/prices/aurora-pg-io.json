@@ -1,0 +1,97 @@
+{
+  "_provenance": "trimmed from Aurora get-products call 6 (P-24), AmazonRDS, regionCode us-east-1, productFamily System Operation, databaseEngine Aurora PostgreSQL; fetched 2026-12-02, publicationDate 2026-12-02T14:22:57Z; OnDemand terms only. Kept: Aurora:StorageIOUsage and the $0.00 Aurora:StorageIOUsage-LimitlessPreview SKU the anchored selector must skip; Aurora:SnapshotExportToS3 dropped.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "System Operation",
+        "attributes": {
+          "engineCode": "21",
+          "limitlesspreview": "Yes",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "groupDescription": "Input/Output Operation",
+          "usagetype": "Aurora:StorageIOUsage-LimitlessPreview",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "databaseEngine": "Aurora PostgreSQL",
+          "group": "Aurora I/O Operation"
+        },
+        "sku": "5Z2UYT8WXMZGM6EY"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "5Z2UYT8WXMZGM6EY.JRTCKXETXF": {
+            "priceDimensions": {
+              "5Z2UYT8WXMZGM6EY.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "IOs",
+                "endRange": "Inf",
+                "description": "$0.00 per 1 million I/O requests (Aurora PostgreSQL Limitless Database Preview)",
+                "appliesTo": [],
+                "rateCode": "5Z2UYT8WXMZGM6EY.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000000000"
+                }
+              }
+            },
+            "sku": "5Z2UYT8WXMZGM6EY",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    },
+    {
+      "product": {
+        "productFamily": "System Operation",
+        "attributes": {
+          "engineCode": "21",
+          "regionCode": "us-east-1",
+          "servicecode": "AmazonRDS",
+          "groupDescription": "Input/Output Operation",
+          "usagetype": "Aurora:StorageIOUsage",
+          "locationType": "AWS Region",
+          "location": "US East (N. Virginia)",
+          "servicename": "Amazon Relational Database Service",
+          "operation": "CreateDBInstance:0021",
+          "databaseEngine": "Aurora PostgreSQL",
+          "group": "Aurora I/O Operation"
+        },
+        "sku": "7JDSZP38DMKT9B86"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "7JDSZP38DMKT9B86.JRTCKXETXF": {
+            "priceDimensions": {
+              "7JDSZP38DMKT9B86.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "IOs",
+                "endRange": "Inf",
+                "description": "$0.20 per 1 million I/O requests (Aurora PostgreSQL)",
+                "appliesTo": [],
+                "rateCode": "7JDSZP38DMKT9B86.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000002000"
+                }
+              }
+            },
+            "sku": "7JDSZP38DMKT9B86",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261202142257",
+      "publicationDate": "2026-12-02T14:22:57Z"
+    }
+  ]
+}

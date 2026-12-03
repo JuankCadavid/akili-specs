@@ -1,0 +1,173 @@
+{
+  "_provenance": "trimmed from get-products call 11, us-east-1, 2026-12-01. All three SQS request SKUs.",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "servicename": "Amazon Simple Queue Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Requests-FIFO-RBP",
+          "operation": ""
+        },
+        "sku": "624ZQ7K46KHFAD9Y"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "624ZQ7K46KHFAD9Y.JRTCKXETXF": {
+            "priceDimensions": {
+              "624ZQ7K46KHFAD9Y.JRTCKXETXF.27HCEGFCXT": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.35 per million Amazon SQS FIFO requests in Tier3 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "624ZQ7K46KHFAD9Y.JRTCKXETXF.27HCEGFCXT",
+                "beginRange": "200000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000003500"
+                }
+              },
+              "624ZQ7K46KHFAD9Y.JRTCKXETXF.VXGXCWQKTY": {
+                "unit": "Requests",
+                "endRange": "100000000000",
+                "description": "$0.50 per million Amazon SQS FIFO requests in Tier1 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "624ZQ7K46KHFAD9Y.JRTCKXETXF.VXGXCWQKTY",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000005000"
+                }
+              },
+              "624ZQ7K46KHFAD9Y.JRTCKXETXF.9JVYQWEJJY": {
+                "unit": "Requests",
+                "endRange": "200000000000",
+                "description": "$0.40 per million Amazon SQS FIFO requests in Tier2 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "624ZQ7K46KHFAD9Y.JRTCKXETXF.9JVYQWEJJY",
+                "beginRange": "100000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000004000"
+                }
+              }
+            },
+            "sku": "624ZQ7K46KHFAD9Y",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150123",
+      "publicationDate": "2026-11-25T15:01:23Z"
+    },
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "servicename": "Amazon Simple Queue Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Requests-RBP",
+          "operation": ""
+        },
+        "sku": "8RN6B8U4MERHRXP3"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "8RN6B8U4MERHRXP3.JRTCKXETXF": {
+            "priceDimensions": {
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.24 per million Amazon SQS standard requests in Tier3 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.27HCEGFCXT",
+                "beginRange": "200000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000002400"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY": {
+                "unit": "Requests",
+                "endRange": "100000000000",
+                "description": "$0.40 per million Amazon SQS standard requests in Tier1 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.VXGXCWQKTY",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000004000"
+                }
+              },
+              "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY": {
+                "unit": "Requests",
+                "endRange": "200000000000",
+                "description": "$0.30 per million Amazon SQS standard requests in Tier2 in US East (N Virginia)",
+                "appliesTo": [],
+                "rateCode": "8RN6B8U4MERHRXP3.JRTCKXETXF.9JVYQWEJJY",
+                "beginRange": "100000000000",
+                "pricePerUnit": {
+                  "USD": "0.0000003000"
+                }
+              }
+            },
+            "sku": "8RN6B8U4MERHRXP3",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150123",
+      "publicationDate": "2026-11-25T15:01:23Z"
+    },
+    {
+      "product": {
+        "productFamily": "API Request",
+        "attributes": {
+          "servicecode": "AWSQueueService",
+          "servicename": "Amazon Simple Queue Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "Requests-Fair-RBP",
+          "operation": ""
+        },
+        "sku": "VUY9G3EK3YXBUD92"
+      },
+      "serviceCode": "AWSQueueService",
+      "terms": {
+        "OnDemand": {
+          "VUY9G3EK3YXBUD92.JRTCKXETXF": {
+            "priceDimensions": {
+              "VUY9G3EK3YXBUD92.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Requests",
+                "endRange": "Inf",
+                "description": "$0.10 per million Amazon SQS fair queue requests in US East (N. Virginia)",
+                "appliesTo": [],
+                "rateCode": "VUY9G3EK3YXBUD92.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0000001000"
+                }
+              }
+            },
+            "sku": "VUY9G3EK3YXBUD92",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261125150123",
+      "publicationDate": "2026-11-25T15:01:23Z"
+    }
+  ]
+}

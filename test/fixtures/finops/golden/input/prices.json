@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-01",
+  "prices": [
+    {
+      "priceKey": "lambda.function|duration-gb-seconds|us-east-1|x86_64",
+      "ruleKey": "lambda.function",
+      "driver": "duration-gb-seconds",
+      "ServiceName": "AWSLambda",
+      "SkuId": "TG3M4CAGBA3NYQBH",
+      "duplicateSkus": 1,
+      "usageType": "Lambda-GB-Second",
+      "PricingUnit": "Lambda-GB-Second",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "6000000000.000",
+          "ListUnitPrice": "0.0000166667"
+        },
+        {
+          "beginRange": "6000000000.000",
+          "endRange": "15000000000.000",
+          "ListUnitPrice": "0.0000150000"
+        },
+        {
+          "beginRange": "15000000000.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0000133334"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "priceKey": "lambda.function|requests|us-east-1|x86_64",
+      "ruleKey": "lambda.function",
+      "driver": "requests",
+      "ServiceName": "AWSLambda",
+      "SkuId": "GU2ZS9HVP6QTQ7KE",
+      "duplicateSkus": 1,
+      "usageType": "Request",
+      "PricingUnit": "Requests",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0000002000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-11-25T20:57:55Z"
+    },
+    {
+      "priceKey": "rds.instance|instance-hours|us-east-1|db.t3.micro|PostgreSQL|Single-AZ",
+      "ruleKey": "rds.instance",
+      "driver": "instance-hours",
+      "ServiceName": "AmazonRDS",
+      "SkuId": "TGN7QDJF2AGFU9XA",
+      "duplicateSkus": 1,
+      "usageType": "InstanceUsage:db.t3.micro",
+      "PricingUnit": "Hrs",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0180000000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "instanceType",
+          "Value": "db.t3.micro"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "databaseEngine",
+          "Value": "PostgreSQL"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "deploymentOption",
+          "Value": "Single-AZ"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    },
+    {
+      "priceKey": "rds.instance|storage-gb-month|us-east-1|GP2-Storage|Single-AZ",
+      "ruleKey": "rds.instance",
+      "driver": "storage-gb-month",
+      "ServiceName": "AmazonRDS",
+      "SkuId": "JKPKB3K6CRPNEDB2",
+      "duplicateSkus": 3,
+      "usageType": "RDS:GP2-Storage",
+      "PricingUnit": "GB-Mo",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.1150000000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "productFamily",
+          "Value": "Database Storage"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "volumeType",
+          "Value": "General Purpose"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "deploymentOption",
+          "Value": "Single-AZ"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    },
+    {
+      "priceKey": "sqs.queue|requests|us-east-1|standard",
+      "ruleKey": "sqs.queue",
+      "driver": "requests",
+      "ServiceName": "AWSQueueService",
+      "SkuId": "8RN6B8U4MERHRXP3",
+      "duplicateSkus": 1,
+      "usageType": "Requests-RBP",
+      "PricingUnit": "Requests",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "100000000000.000",
+          "ListUnitPrice": "0.0000004000"
+        },
+        {
+          "beginRange": "100000000000.000",
+          "endRange": "200000000000.000",
+          "ListUnitPrice": "0.0000003000"
+        },
+        {
+          "beginRange": "200000000000.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0000002400"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-11-25T15:01:23Z"
+    },
+    {
+      "priceKey": "vpc.nat-gateway|data-processed-gb|us-east-1",
+      "ruleKey": "vpc.nat-gateway",
+      "driver": "data-processed-gb",
+      "ServiceName": "AmazonEC2",
+      "SkuId": "59S5R83GFPUAGVR5",
+      "duplicateSkus": 1,
+      "usageType": "NatGateway-Bytes",
+      "PricingUnit": "GB",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0450000000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "productFamily",
+          "Value": "NAT Gateway"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    },
+    {
+      "priceKey": "vpc.nat-gateway|hours|us-east-1",
+      "ruleKey": "vpc.nat-gateway",
+      "driver": "hours",
+      "ServiceName": "AmazonEC2",
+      "SkuId": "M2YSHUBETB3JX4M4",
+      "duplicateSkus": 1,
+      "usageType": "NatGateway-Hours",
+      "PricingUnit": "Hrs",
+      "tiers": [
+        {
+          "beginRange": "0.000",
+          "endRange": "Inf",
+          "ListUnitPrice": "0.0450000000"
+        }
+      ],
+      "RegionId": "us-east-1",
+      "filters": [
+        {
+          "Type": "TERM_MATCH",
+          "Field": "regionCode",
+          "Value": "us-east-1"
+        },
+        {
+          "Type": "TERM_MATCH",
+          "Field": "productFamily",
+          "Value": "NAT Gateway"
+        }
+      ],
+      "fetchedAt": "2026-12-01",
+      "publicationDate": "2026-12-01T19:55:09Z"
+    }
+  ],
+  "declared": []
+}

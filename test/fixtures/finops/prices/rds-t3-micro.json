@@ -1,0 +1,94 @@
+{
+  "_provenance": "trimmed from get-products call 3, us-east-1, 2026-12-01. Both SKUs the filter set returned (InstanceUsage and UnusedBox).",
+  "FormatVersion": "aws_v1",
+  "PriceList": [
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "servicename": "Amazon Relational Database Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "UnusedBox:db.t3.micro",
+          "operation": "CreateDBInstance:0014",
+          "instanceType": "db.t3.micro",
+          "databaseEngine": "PostgreSQL",
+          "deploymentOption": "Single-AZ"
+        },
+        "sku": "9FCH9D9SDWRHR65Z"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "9FCH9D9SDWRHR65Z.JRTCKXETXF": {
+            "priceDimensions": {
+              "9FCH9D9SDWRHR65Z.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "USD 0.018 per db.t3.micro Single-AZ unused capacity reservation hour (or partial hour) for PostgreSQL",
+                "appliesTo": [],
+                "rateCode": "9FCH9D9SDWRHR65Z.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0180000000"
+                }
+              }
+            },
+            "sku": "9FCH9D9SDWRHR65Z",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201210018",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    },
+    {
+      "product": {
+        "productFamily": "Database Instance",
+        "attributes": {
+          "servicecode": "AmazonRDS",
+          "servicename": "Amazon Relational Database Service",
+          "regionCode": "us-east-1",
+          "location": "US East (N. Virginia)",
+          "locationType": "AWS Region",
+          "usagetype": "InstanceUsage:db.t3.micro",
+          "operation": "CreateDBInstance:0014",
+          "instanceType": "db.t3.micro",
+          "databaseEngine": "PostgreSQL",
+          "deploymentOption": "Single-AZ"
+        },
+        "sku": "TGN7QDJF2AGFU9XA"
+      },
+      "serviceCode": "AmazonRDS",
+      "terms": {
+        "OnDemand": {
+          "TGN7QDJF2AGFU9XA.JRTCKXETXF": {
+            "priceDimensions": {
+              "TGN7QDJF2AGFU9XA.JRTCKXETXF.6YS6EN2CT7": {
+                "unit": "Hrs",
+                "endRange": "Inf",
+                "description": "USD 0.018 per db.t3.micro Single-AZ instance hour (or partial hour) running PostgreSQL",
+                "appliesTo": [],
+                "rateCode": "TGN7QDJF2AGFU9XA.JRTCKXETXF.6YS6EN2CT7",
+                "beginRange": "0",
+                "pricePerUnit": {
+                  "USD": "0.0180000000"
+                }
+              }
+            },
+            "sku": "TGN7QDJF2AGFU9XA",
+            "effectiveDate": "2026-11-01T00:00:00Z",
+            "offerTermCode": "JRTCKXETXF",
+            "termAttributes": {}
+          }
+        }
+      },
+      "version": "20261201210018",
+      "publicationDate": "2026-12-01T21:00:18Z"
+    }
+  ]
+}
