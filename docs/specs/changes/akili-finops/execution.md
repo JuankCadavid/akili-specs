@@ -1008,3 +1008,18 @@ The 8 calls ran exactly as listed in the T15 parked entry, once each, one per sh
   - ADVISORY (recorded only): (1) the Aurora MySQL Standard storage/I/O gap above; (2) traceability notes — addressed in this entry and `tasks.md`; (3) `cost-model.md` *Out of scope* does not repeat the MySQL gap (`coverage.md` has it).
 - **Running totals:** tasks 15 / 15; review rounds 33 / 38; LOC: see the commit entry below.
 - **LOC after the T15 continuation commit:** 11,167 / ≈ 12,000 (non-spec insertions since `625002e`, excluding `test/fixtures/**`). **Budget final:** tasks 15 / 15 · review rounds 33 / 38 · LOC 11,167 / ≈ 12,000 — no tripwire crossed. Next: the `/akili-archive` gate (JC).
+
+## Aurora MySQL gap: exact call list for JC (2026-12-03): STOP, not run
+
+- **JC (verbatim, widget t440s3653):** "Antes del archive, que Claude escriba las llamadas exactas para los precios que faltan de Aurora MySQL y me las traigas sin correrlas". No AWS call made; reasoning only from the 8 saved raw responses.
+- **What the raw responses prove:** the PostgreSQL SKUs are identified by usage type alone: `Aurora:StorageUsage` (call 7: `productFamily` Database Storage, `volumeType` General Purpose-Aurora, 0.10 /GB-Mo) and `Aurora:StorageIOUsage` (call 6: `productFamily` System Operation, `group` Aurora I/O Operation, 0.0000002 /IOs). Every SKU in calls 2 and 3 carries `databaseEngine` `Aurora MySQL` (engineCode 16, operation `CreateDBInstance:0016`) and neither usage type is among them.
+- **What they cannot prove (hypothesis):** that the Aurora MySQL SKUs exist under a different `databaseEngine` value (for example a shared value such as `Any`); the raw files carry no such value. Both calls therefore drop the `databaseEngine` filter and match on `usagetype`, so they return every engine's SKU for that usage type: the PostgreSQL SKU (known; serves as a control) plus any Aurora MySQL or shared SKU, whatever its engine value.
+- **Two calls, not one:** the two usage types sit in different product families and TERM_MATCH filters are ANDed, so one call cannot return both. All `--service-code AmazonRDS --format-version aws_v1 --output json --profile <profile> --region us-east-1`:
+
+  | # | Filters | Closes | Expected |
+  |---|---|---|---|
+  | A | `regionCode=us-east-1`, `productFamily=Database Storage`, `usagetype=Aurora:StorageUsage` | Aurora MySQL Standard cluster storage | the PG SKU (0.10) plus the MySQL/shared SKU, revealing its `databaseEngine` value |
+  | B | `regionCode=us-east-1`, `productFamily=System Operation`, `usagetype=Aurora:StorageIOUsage` | Aurora MySQL Standard I/O requests | the PG SKU (0.0000002) plus the MySQL/shared SKU |
+
+- **If a call returns only the PG SKU:** the hypothesis is refuted; the gap stays `not estimated (no price match)` and no further call is proposed without JC.
+- **After the calls (separate decision):** a selector change in `rules.cjs` (which `databaseEngine` value the Aurora MySQL storage/I/O filter uses), a real fixture, tests and a Reviewer pass. That is new work: the budget (15 / 15 tasks, 33 / 38 rounds, 11,167 / ≈ 12,000 LOC) would need JC to add a task.
