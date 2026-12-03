@@ -6,9 +6,10 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Added
 
-- No unreleased changes yet.
+- **`verification-anti-patterns` skill (`conditional`).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Derived from 8+ AKILI-driven specs on the MARLO project (CGIAR). Contributed by Kenji Tanaka.
+- `docs/skills/verification-anti-patterns.md`: documentation page for the new skill.
 
 ## [2.48.0] - 2026-12-03
 
