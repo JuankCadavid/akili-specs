@@ -89,7 +89,8 @@ test("the written files are byte-identical to the goldens (cached mode, no AWS c
 test("the output directory holds exactly the FR-12 file set (inputs + generated)", (t) => {
   const out = seeded(t);
   cli(ARGS(out));
-  assert.deepEqual(listFiles(out), [...FILES, "assumptions.json", "prices.json"].sort());
+  // readdir order is host-dependent (NTFS lists case-insensitively): compare as sets, code-unit sorted on both sides.
+  assert.deepEqual(listFiles(out).sort(), [...FILES, "assumptions.json", "prices.json"].sort());
 });
 
 test("stdout: the date line first, then one JSON document with the per-scenario summary", (t) => {

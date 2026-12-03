@@ -347,16 +347,20 @@ test("AKILI_AWS_BIN wins when absolute and a regular file; an invalid value is m
   assert.equal(aws.resolveAws({ env: { AKILI_AWS_BIN: path.join(dir, "absent"), PATH: path.dirname(onPath) }, platform: "linux" }), null);
 });
 
-test("PATH walk: first absolute, executable regular file wins; Windows tries only the .exe suffix (P-18)", (t) => {
+// A POSIX PATH is ":"-delimited, so it cannot carry a Windows host's drive-letter temp paths ("C:\..."): this
+// half runs on POSIX hosts only. The Windows half below runs on every host.
+test("PATH walk: first absolute, executable regular file wins (P-18)", { skip: process.platform === "win32" ? "a ':'-delimited POSIX PATH cannot hold drive-letter paths; the win32 walk is covered on every host" : false }, (t) => {
   const dir = tmp(t);
   const first = path.join(dir, "first");
   const second = path.join(dir, "second");
   plant(second, "aws");
   const hit = plant(first, "aws");
-  const sep = path.delimiter;
-  assert.equal(aws.resolveAws({ env: { PATH: [first, second].join(sep) }, platform: "linux" }), hit);
-  assert.equal(aws.resolveAws({ env: { PATH: [path.join(dir, "nowhere"), second].join(sep) }, platform: "linux" }), path.join(second, "aws"));
+  assert.equal(aws.resolveAws({ env: { PATH: [first, second].join(":") }, platform: "linux" }), hit);
+  assert.equal(aws.resolveAws({ env: { PATH: [path.join(dir, "nowhere"), second].join(":") }, platform: "linux" }), path.join(second, "aws"));
+});
 
+test("PATH walk: Windows tries only the .exe suffix (P-18)", (t) => {
+  const dir = tmp(t);
   const win = path.join(dir, "win");
   plant(win, "aws.cmd");
   plant(win, "aws.bat");

@@ -13,7 +13,8 @@ const path = require("path");
 
 const SKILL = path.join(__dirname, "..", ".claude", "skills", "finops");
 const rules = require(path.join(SKILL, "scripts", "lib", "rules.cjs"));
-const read = (rel) => (fs.existsSync(path.join(SKILL, rel)) ? fs.readFileSync(path.join(SKILL, rel), "utf8") : "");
+// CRLF-normalised: the skill text is not -text, so a Windows checkout (core.autocrlf=true) reads it with CRLF.
+const read = (rel) => (fs.existsSync(path.join(SKILL, rel)) ? fs.readFileSync(path.join(SKILL, rel), "utf8").replace(/\r\n/g, "\n") : "");
 const REFS = ["setup", "iam-readonly", "mcp", "iac-sources", "cost-model", "coverage", "focus-columns", "tagging"];
 
 // First-column keys of a Markdown table: `| \`<key>\` |` with a key of the given shape.
