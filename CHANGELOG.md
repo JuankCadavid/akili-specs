@@ -8,8 +8,11 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Added
 
-- **`verification-anti-patterns` skill (`conditional`).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Derived from 8+ AKILI-driven specs on the MARLO project (CGIAR). Contributed by Kenji Tanaka.
-- `docs/skills/verification-anti-patterns.md`: documentation page for the new skill.
+- **`verification-anti-patterns` skill (`conditional`), contributed by Kenji Tanaka (@kenjitm).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Drawn from the contributor's AKILI-driven work on the MARLO project (Alliance of Bioversity International and CIAT / CGIAR). Page: [docs/skills/verification-anti-patterns.md](docs/skills/verification-anti-patterns.md). The skill is not yet wired into command text; a follow-up maintainer spec will add the load lines. `akili install` now ships 40 skills.
+
+### Changed
+
+- **`akili-panel` is 1.1.5.** `SKILL_CATALOG` in `flow.mjs` gains `verification-anti-patterns` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.1.4` to `1.1.5` so marketplace installs pick up the change.
 
 ## [2.48.0] - 2026-12-03
 

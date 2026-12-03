@@ -24,7 +24,7 @@ The skill teaches agents **how to verify without self-deception** — a gap betw
 | AP-1 | Scoped Enumeration | Did I search repo-wide or only my known files? |
 | AP-2 | Correction Without Harvest | Did I grep the old text across siblings? |
 | AP-3 | Boundary Blindness | Does each PR work on its own after deploy? |
-| AP-4 | Ratio Budget | Did I count gate-map rows, not code lines? |
+| AP-4 | Ratio Budget | Did I count requirement scenarios, Disqualifiers and Falsifiers, not code lines? |
 | AP-5 | Shorthand Propagation | Does my restatement keep the condition? |
 | AP-6 | Keyword-vs-Artifact Gap | Did I grep the fixed text for the AC's keywords? |
 | AP-7 | Silence-as-Absence | Does my absence check cite the emitting source? |
@@ -32,7 +32,7 @@ The skill teaches agents **how to verify without self-deception** — a gap betw
 
 ## Recurrence Data
 
-The eight patterns were validated across 8+ specs over 6 months of AKILI-driven development on a ~300K LOC Java monolith. AP-1 and AP-2 each recurred in 5 specs; AP-4 recurred in all 6 specs that had gate maps (100% rate). Two patterns (AP-1, AP-2) each caused a full HALT.
+The contributor reports that the eight patterns were validated across 8+ specs over 6 months of AKILI-driven development on a ~300K LOC Java monolith. AP-1 and AP-2 each recurred in 5 specs; AP-4 recurred in all 6 specs that used a falsifier-backed case list (100% rate). Two patterns (AP-1, AP-2) each caused a full HALT.
 
 ## Best Paired Commands
 

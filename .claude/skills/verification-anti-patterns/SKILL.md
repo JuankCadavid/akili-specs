@@ -1,6 +1,6 @@
 ---
 name: verification-anti-patterns
-description: "Trigger: verify, check, confirm, prove absence, enumerate, review, evidence. A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, unchecked corrections, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations."
+description: "Trigger: prove absence, scoped enumeration, harvest a correction, PR shippability, test-budget estimate, shorthand restatement, AC keyword vs verbatim artifact, negative-path log assertion, or a citation into an append-only log. A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, unchecked corrections, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations."
 license: MIT
 metadata:
   author: "Kenji Tanaka — CGIAR (Alliance of Bioversity International and CIAT)"
@@ -15,7 +15,7 @@ metadata:
 
 An agent that says "I checked" is not the same as an agent whose check was structurally complete. This skill catalogs eight traps where an AI agent's verification looks correct but is structurally incomplete — the agent confirms what it already believes instead of discovering what it doesn't know.
 
-Every anti-pattern here was found independently in production use, recurred across multiple specs, and caused either a HALT, multiple FAIL rounds, or escaped defects. They are language-agnostic and project-agnostic.
+The contributor reports that every anti-pattern here was found independently in production use, recurred across multiple specs, and caused either a HALT, multiple FAIL rounds, or escaped defects. They are language-agnostic and project-agnostic.
 
 ## The One Rule
 
@@ -31,7 +31,7 @@ Before reporting a check as complete, ask: **"Did I discover anything I didn't a
 
 **Why it fails:** The agent's working set is a tiny fraction of the codebase. A grep scoped to known files cannot discover what nobody named yet.
 
-**The fix:** Every enumeration that proves absence must include an **independent source-discovery step**:
+**The fix:** This extends the Reviewer's KZ-004 enumeration check (enumerate a step's inputs × outcomes, fall-through included, rather than grepping only for already-known text). Every enumeration that proves absence must also include an **independent source-discovery step**:
 1. Run the grep **repo-wide** (or at least project-wide), not scoped to a file list.
 2. Subtract already-known hits from the results.
 3. If the remainder is non-empty, those are the discoveries the scoped search would have missed.
@@ -48,11 +48,11 @@ A scoped enumeration is acceptable only when the scope is **structurally closed*
 
 **Why it fails:** A correction note is a self-declared index of a defect class. The old text X is the defect's textual signature. If it appeared once, it may appear in every file that was written from the same source or copied from the same template.
 
-**The fix — the Harvest Sweep:**
+**The fix — the Harvest Sweep:** this extends `/akili-specify`'s Premise Ledger `consumer` trigger and the Step 3.2 *Consumer Sweep*, which already search sibling documents for removed or reworded phrases. The harvest adds a spec-family and repo-wide grep of the quoted former text.
 1. For every correction note that quotes its former text, extract the quoted text.
 2. Grep that text across the entire spec family (requirements, design, tasks, related specs) and the codebase.
 3. Every hit outside the correction note itself is a **surviving sibling** — the same defect in another location.
-4. Surviving siblings are findings, not suggestions.
+4. Report surviving siblings; do not leave them as optional suggestions.
 
 **Recurrence:** 5 specs. Caused 1 HALT (6 consecutive review rounds on the same defect class). The pattern is mechanical: the grep is instant, but nobody runs it.
 
@@ -72,7 +72,7 @@ At task-decomposition time (not at execution time), every PR boundary must pass 
 2. **Migration ordering:** a migration PR must not depend on code from a later PR to run. The inverse is equally broken.
 3. **Rollback independence:** reverting any single PR must not require reverting another to recover.
 
-If any boundary fails, restructure the tasks before approval.
+If any boundary fails, the recommended action is to restructure the tasks before approval.
 
 **Recurrence:** 2 specs. In one, a backend API shape change deployed without its frontend consumer broke the endpoint for all users between PRs.
 
@@ -82,15 +82,15 @@ If any boundary fails, restructure the tasks before approval.
 
 **Trap:** The budget for test LOC is estimated as a flat ratio of production code (e.g., "1:1 test-to-code ratio, so 300 LOC of code ≈ 300 LOC of tests"). This systematically underestimates falsifier-backed test suites.
 
-**Why it fails:** A falsifier-backed gate map produces N behavior cases. Each case costs ~25–30 LOC (setup, action, assertion, teardown, red-run proof). The test LOC scales with the **number of behavior cases**, not with the production LOC.
+**Why it fails:** Falsifier-backed suites produce N behavior cases (requirement scenarios, Disqualifiers and Falsifiers). Each case costs ~25–30 LOC (setup, action, assertion, teardown, red-run proof). The test LOC scales with the **number of behavior cases**, not with the production LOC. `/akili-specify` Step 2.4 budgets tasks, authored lines and review rounds; it does not use a test-to-code ratio.
 
-**The fix:** Estimate test LOC per gate-map row:
-1. Count the behavior cases the gate map requires (one per requirement clause, one per Disqualifier, one per boundary).
+**The fix:** Estimate test LOC from those behavior cases, not from a production-code ratio:
+1. Count the requirement scenarios, Disqualifiers and Falsifiers the spec requires (one per requirement clause, one per Disqualifier, one per boundary).
 2. Price each at 25–30 LOC.
 3. Add a 20% margin for shared fixtures and helpers.
-4. Use this as the budget, not a production-code ratio.
+4. Use this as the test-LOC budget. Keep it consistent with the Step 2.4 budget of tasks, authored lines and review rounds.
 
-A flat ratio is acceptable only when the spec has no gate map (a rare case under AKILI).
+A flat test-to-code ratio is not the AKILI default.
 
 **Recurrence:** 6 specs — **every single one overran the ratio-based estimate.** Overruns ranged from 2× to 7×. The budget tripwire fired as a false alarm in every case, desensitizing the team to real overruns.
 
@@ -142,7 +142,7 @@ Never restate a qualified rule without its qualifying clause. The summary is the
 assertThat(capturedLogs).noneMatch(e -> e.contains("Failed to save"));
 ```
 
-Without the source citation, the assertion is a **Disqualifier** — the Tester must fix it before reporting PASS.
+Without the source citation, treat the assertion as a **Disqualifier** — the Tester should fix it before reporting PASS.
 
 Common false-green causes:
 - The logger has no registered appender (the error happens but is discarded).
@@ -176,7 +176,7 @@ Common false-green causes:
 | AP-1 | Scoped Enumeration | Did I search repo-wide or only my known files? |
 | AP-2 | Correction Without Harvest | Did I grep the old text across siblings? |
 | AP-3 | Boundary Blindness | Does each PR work on its own after deploy? |
-| AP-4 | Ratio Budget | Did I count gate-map rows, not code lines? |
+| AP-4 | Ratio Budget | Did I count requirement scenarios, Disqualifiers and Falsifiers, not code lines? |
 | AP-5 | Shorthand Propagation | Does my restatement keep the condition? |
 | AP-6 | Keyword-vs-Artifact Gap | Did I grep the fixed text for the AC's keywords? |
 | AP-7 | Silence-as-Absence | Does my absence check cite the emitting source? |
@@ -187,7 +187,7 @@ Common false-green causes:
 | AKILI moment | Anti-patterns to check |
 |---|---|
 | `/akili-specify` Step 2.2 (Design decisions) | AP-5: every DD restatement keeps its condition |
-| `/akili-specify` Step 2.4 (Budget) | AP-4: price test LOC per gate-map row |
+| `/akili-specify` Step 2.4 (Budget) | AP-4: price test LOC from requirement scenarios, Disqualifiers and Falsifiers |
 | `/akili-specify` Step 3.3 (Task approval) | AP-3: PR boundaries pass the shippability predicate; AP-6: AC keywords match verbatim artifacts |
 | `/akili-execute` Step 2.3 (Reviewer) | AP-1: enumerations include repo-wide discovery; AP-2: correction notes trigger a harvest sweep |
 | `/akili-execute` Execution log | AP-8: cite by section/round, not line number |

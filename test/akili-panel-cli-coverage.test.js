@@ -505,7 +505,7 @@ test("FR-2 CHANGELOG: Unreleased (or the 2.43.0 section it was released into) te
 
 // ------------------------------------------------------------------- FR-3
 
-test("FR-3 list with several plugins: both under Plugins:, none under Skills:, the summary reads `39 skills | 2 plugins`", (t) => {
+test("FR-3 list with several plugins: both under Plugins:, none under Skills:, the summary reads `40 skills | 2 plugins`", (t) => {
   const copy = copyPackage(t);
   const second = path.join(copy, ".claude", "skills", "second-panel", ".claude-plugin");
   fs.mkdirSync(second, { recursive: true });
@@ -515,9 +515,9 @@ test("FR-3 list with several plugins: both under Plugins:, none under Skills:, t
   const run = ok(runAkili(home, ["list"], { bin }));
   assert.deepEqual(block(run.stdout, "Plugins"), [PLUGIN, "second-panel"]);
   const skills = block(run.stdout, "Skills");
-  assert.equal(skills.length, 39);
+  assert.equal(skills.length, 40);
   assert.equal(skills.includes("second-panel"), false);
-  assert.match(run.stdout, /\| 39 skills \| 2 plugins \|/);
+  assert.match(run.stdout, /\| 40 skills \| 2 plugins \|/);
 
   ok(runAkili(home, ["install", "--tool", "opencode"], { bin }));
   assert.deepEqual(findNamed(home, "second-panel"), [], "a second plugin stays away from other targets too");
@@ -534,13 +534,13 @@ test("FR-3 an entry with plugin.json and SKILL.md is a skill: counted under Skil
   const run = ok(runAkili(mkTmp(t, "cov-hybrid-"), ["list"], { bin: path.join(copy, "bin", "akili.js") }));
   assert.ok(block(run.stdout, "Skills").includes("hybrid"));
   assert.deepEqual(block(run.stdout, "Plugins"), [PLUGIN]);
-  assert.match(run.stdout, /\| 40 skills \| 1 plugin \|/);
+  assert.match(run.stdout, /\| 41 skills \| 1 plugin \|/);
 });
 
 // ------------------------------------------------------------------- FR-4
 
 for (const tool of NON_CLAUDE) {
-  test(`FR-4 doctor --tool ${tool}: the ok count is commands + 39 skills + resources, so the plugin is no skill, present or missing`, (t) => {
+  test(`FR-4 doctor --tool ${tool}: the ok count is commands + 40 skills + resources, so the plugin is no skill, present or missing`, (t) => {
     const home = mkTmp(t, `cov-count-${tool}-`);
     ok(runAkili(home, ["install", "--tool", tool]));
     const run = ok(runAkili(home, ["doctor", "--tool", tool]));
