@@ -189,7 +189,7 @@ for (const tool of [...NON_CLAUDE, "both", "all"]) {
     ok(runAkili(homeB, ["install", "--tool", tool], { bin: path.join(without, "bin", "akili.js") }), "without plugin");
     const a = snapshot(homeA);
     const b = snapshot(homeB);
-    assert.ok(Object.keys(b).length > COMMAND_COUNT + 39, "the baseline install wrote its files");
+    assert.ok(Object.keys(b).length > COMMAND_COUNT + 40, "the baseline install wrote its files");
     for (const rel of Object.keys(a)) {
       if (rel.startsWith(`.claude/skills/${PLUGIN}/`)) delete a[rel];
     }
@@ -544,7 +544,7 @@ for (const tool of NON_CLAUDE) {
     const home = mkTmp(t, `cov-count-${tool}-`);
     ok(runAkili(home, ["install", "--tool", tool]));
     const run = ok(runAkili(home, ["doctor", "--tool", tool]));
-    assert.match(run.stdout, new RegExp(`ok ${COMMAND_COUNT + 39 + RESOURCE_COUNT} \\| missing 0 \\| fixed 0`), run.stdout);
+    assert.match(run.stdout, new RegExp(`ok ${COMMAND_COUNT + 40 + RESOURCE_COUNT} \\| missing 0 \\| fixed 0`), run.stdout);
   });
 }
 
@@ -552,7 +552,7 @@ test("FR-4 doctor --tool claude: the plugin adds exactly one to the ok count", (
   const home = mkTmp(t, "cov-count-claude-");
   ok(runAkili(home, ["install", "--tool", "claude"]));
   const run = ok(runAkili(home, ["doctor", "--tool", "claude"]));
-  assert.match(run.stdout, new RegExp(`ok ${COMMAND_COUNT + 39 + RESOURCE_COUNT + 1} \\| missing 0 \\| fixed 0`), run.stdout);
+  assert.match(run.stdout, new RegExp(`ok ${COMMAND_COUNT + 40 + RESOURCE_COUNT + 1} \\| missing 0 \\| fixed 0`), run.stdout);
 });
 
 test("FR-4 Other tools: a stale record entry with no folder is not reported and counts no problem on Grok Bot", (t) => {
