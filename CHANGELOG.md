@@ -19,9 +19,13 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - README: a short "Used by" section before "Contributing and license" (a team that builds products with AKILI, and the project's inspiration). Copy only.
 - **The lifecycle figure draws `/akili-finops`; the animated figure is regenerated: `assets/akili-flow-animated.svg` (137894 bytes)** (was 136694). The new node sits in the Anytime lane; the animation is unchanged.
 
+- **`akili-panel` is 1.1.4.** `SKILL_CATALOG` in `flow.mjs` gains `finops` (core), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.1.3` to `1.1.4` so marketplace installs pick up the change.
+
 ### Notes
 
-- **The next release is a minor** (a new command and a new skill). It is not cut by this change.
+- Release type: **minor** (a new command and a new skill).
+- Impeccable stays pinned at skill 4.11.0 (commit `88cfafa`). Upstream's latest skill tag is `skill-v4.13.1`, published 2026-12-02; syncing it is deferred to its own change (`scripts/sync-impeccable.js`, counts tests), not this release.
+- The official NestJS skills stay pinned at v0.1.1 (commit `68e1d54`, npm 0.1.1). Upstream's latest is v0.1.4 (published 2026-11-25); syncing it is deferred to its own change (`scripts/sync-nestjs-skills.js`, counts tests), not this release.
 
 ## [2.47.0] - 2026-11-27
 
