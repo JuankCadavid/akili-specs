@@ -13,7 +13,7 @@
 | Status | **Approved** 2026-12-01 by JC (Phase 3 gate); final verification checklist run 2026-12-01 (§5) |
 | Date | 2026-12-01 |
 | Design | `design.md` — **Approved** 2026-12-01 by JC, with the `--prices cached\|refresh` and `accounts.json` amendments; `judgment.md` closed *fixed, not re-judged* |
-| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 11,000 LOC, or 32 rounds. **Tripwire raised by JC 2026-12-01 at the T3 gate** (was 13 tasks / ≈ 6,600 LOC / 24 rounds; T1–T3 ran ≈ 2.2× plan — see `execution.md` *Budget change: T3 gate*). The plan (≈ 5,500 LOC) is unchanged; only the stop limits moved. **Count rule (JC 2026-12-01, T4 tripwire):** LOC counts authored lines only — non-spec insertions since `625002e` excluding `test/fixtures/**` (verbatim Price List data). **Raised by JC 2026-12-02 (validation follow-up, T13–T15 added):** stop limits **15 tasks · ≈ 12,000 LOC · 38 review rounds**, same count rule (see `execution.md` *Budget change: validation follow-up*) |
+| Budget (design §13) | **12 tasks · ≈ 5,500 LOC · 24 review rounds** — `/akili-execute` stops and escalates past 13 tasks, ≈ 11,000 LOC, or 32 rounds. **Tripwire raised by JC 2026-12-01 at the T3 gate** (was 13 tasks / ≈ 6,600 LOC / 24 rounds; T1–T3 ran ≈ 2.2× plan — see `execution.md` *Budget change: T3 gate*). The plan (≈ 5,500 LOC) is unchanged; only the stop limits moved. **Count rule (JC 2026-12-01, T4 tripwire):** LOC counts authored lines only — non-spec insertions since `625002e` excluding `test/fixtures/**` (verbatim Price List data). **Raised by JC 2026-12-02 (validation follow-up, T13–T15 added):** stop limits **15 tasks · ≈ 12,000 LOC · 38 review rounds**, same count rule (see `execution.md` *Budget change: validation follow-up*). **Task cap raised by JC 2026-12-03 to 16** (T16 added; rounds 38 and ≈ 12,000 LOC unchanged; see `execution.md` *Budget change: T16*) |
 | Commit prefix | `[SPEC:changes/akili-finops]` — local commits only; **no push, PR, release, npm publish or `akili update`** |
 | Release note | Minor (new command + skill). Recorded in T11's CHANGELOG entry; `npm run release:minor` is **not** run in this cycle |
 | AWS rule for every task | Only read-only, free calls, always with an explicit `--profile`; tests never reach AWS (injected runner or stub binary). T12 is the only task that calls AWS, through the shipped scripts |
@@ -38,6 +38,7 @@ T1 (money, redact, write)
  │                       │                                             └─→ T13 (drift per stack, W-1)
  │                       │                                                   └─→ T14 (linear YAML flow collections, W-3)
  │                       │                                                         └─→ T15 (Aurora pricing, W-2; AWS calls after JC approves the list)
+ │                       │                                                               └─→ T16 (Aurora MySQL Standard storage + I/O, calls A/B)
 ```
 
 **Validation follow-up (JC 2026-12-02):** T13–T15 come from `validation-report.md` W-1, W-3, W-2 and run in that order on this branch, before PR 1 is pushed (T14's fix belongs in the history PR 1 ships). They touch PR 1's scripts and so travel with PR 1.
@@ -509,6 +510,33 @@ No cycles. The script chain is strictly serial because each module consumes the 
 
 ---
 
+### T16 — Aurora MySQL Standard storage and I/O (calls A/B)
+
+| Field | Value |
+|---|---|
+| Status | `[x]` — PASS 2026-12-03 (attempt 1): Aurora MySQL Standard storage and I/O priced from the `databaseEngine` `Any` SKUs (calls A/B) |
+| Size | S (~20 LOC scripts · ~60 LOC tests · fixtures excluded) |
+| Depends on | T15 |
+| Requirements | FR-9 (Aurora cluster storage and I/O requests per engine; exactly-one rule; `not estimated` visible, never zero) |
+| Design refs | §7 `rules`, DD-7, DD-30, P-24 (amended with calls A/B) |
+| Review | `checklist` |
+
+**Scope.** Calls A and B (JC-approved 2026-12-03, run once each) show the Aurora MySQL Standard prices listed under `databaseEngine` `Any` (engineCode 0, operation `CreateDBInstance`, described "(Aurora)"): `Aurora:StorageUsage` 0.10 /GB-Mo and `Aurora:StorageIOUsage` 0.0000002 /IOs, one SKU each. `rules.cjs`: for `aurora-mysql` on Aurora Standard, `rds.aurora-cluster:storage-gb-month` and `io-requests` request `databaseEngine` `Any` (same anchored usage types); I/O-Optimized MySQL storage stays on `Aurora MySQL` (call 3); Aurora PostgreSQL unchanged. Trimmed real fixtures from A/B (the `Any` SKU only; the PostgreSQL SKU is already in `aurora-pg-*`), tests, `coverage.md` rows. No further AWS call.
+
+**Verification.**
+
+| Field | Value |
+|---|---|
+| Command | `env -u AWS_PROFILE node --test test/finops-*.test.js` · `npm test` |
+| Red run | the T15 tests asserting Aurora MySQL Standard storage / I/O `no price match` turn into priced expectations (10 for 100 GB-month; 1.00 for 5,000,000 requests) and fail before the selector change — quoted |
+| Falsifier | (1) MySQL Standard storage back to `Aurora MySQL` → red. (2) I/O-Optimized MySQL storage moved to `Any` → red. (3) PostgreSQL moved to `Any` → red |
+| Disqualifier | an expected price not traceable to raw call A or B (T4 tautology rule) |
+| Consumers | `references/coverage.md`, `finops-skill` coverage equality test |
+
+**Done.** Aurora MySQL Standard storage and I/O priced from the `Any` SKUs; tests green; Reviewer PASS.
+
+---
+
 ## 3. Scenario and Clause Coverage
 
 | Requirement | Scenario / clause | Task(s) |
@@ -538,7 +566,7 @@ No cycles. The script chain is strictly serial because each module consumes the 
 | FR-9 | Ambiguous match — THEN; BUT not first, not average | T4 |
 | FR-9 | Model not in the Price List — THEN declared; AND otherwise not estimated | T4 |
 | FR-9 | Old prices — THEN warning with both dates | T4 |
-| FR-9 | Body: Aurora coverage (added 2026-12-02) | T15 |
+| FR-9 | Body: Aurora coverage (added 2026-12-02) | T15, T16 (Aurora MySQL Standard storage and I/O) |
 | FR-7 | Body: parse time linear in a flow collection's size (DD-29) | T14 |
 | FR-10 | Fixed cost independent of volume — THEN; AND fully-loaded differs by the fixed share (amended formula) | T5 |
 | FR-10 | Missing assumption — THEN; BUT no default volume | T5 |

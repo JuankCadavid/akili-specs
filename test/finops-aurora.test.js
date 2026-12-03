@@ -10,8 +10,8 @@
 // Fixtures test/fixtures/finops/prices/aurora-{pg,mysql}-{instance,storage,io,acu}.json are REAL, trimmed get-products
 // responses (P-24 verified 2026-12-02, us-east-1; each carries `_provenance`). Expected values are hand-computed literals:
 // instance 0.26 (standard) / 0.338 (I/O-Optimized) USD/Hrs x 730 h (both engines); storage 0.10 (PostgreSQL only) /
-// 0.225 USD/GB-Mo; I/O 0.0000002 USD/IO (PostgreSQL only); ACU 0.12 / 0.16 USD/ACU-Hr. Aurora MySQL has no Standard
-// storage SKU and no StorageIOUsage SKU in the Price List: those come out "no price match", never priced, never zero.
+// 0.225 USD/GB-Mo; I/O 0.0000002 USD/IO (PostgreSQL, and MySQL Standard via the
+// shared databaseEngine "Any" SKUs aurora-any-{storage,io}, T16 calls A/B 2026-12-03); ACU 0.12 / 0.16 USD/ACU-Hr.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -32,7 +32,8 @@ const REGION = "us-east-1";
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(FIX, `${name}.json`), "utf8"));
 const encode = (fx) => ({ FormatVersion: fx.FormatVersion, PriceList: fx.PriceList.map((e) => JSON.stringify(e)) });
 const FAMILY_SUFFIX = { "Database Instance": "instance", "Database Storage": "storage", "System Operation": "io", ServerlessV2: "acu" };
-const ENGINE_PREFIX = { "Aurora PostgreSQL": "pg", "Aurora MySQL": "mysql" };
+// "Any" = the shared Aurora SKUs (T16 calls A/B, 2026-12-03): Aurora MySQL Standard storage and I/O requests.
+const ENGINE_PREFIX = { "Aurora PostgreSQL": "pg", "Aurora MySQL": "mysql", Any: "any" };
 
 // A client answering each get-products call from the fixture for its (productFamily, databaseEngine); `calls` records every
 // filter set. `override(family, engine)` may return a replacement fixture object (or undefined to keep the real one).
@@ -211,21 +212,33 @@ test("two storage SKUs that differ after dedupe: ambiguous price: 2 matches, nev
 
 // ---------- the real Price List's shape (P-24, 2026-12-02) ----------
 
-test("Aurora MySQL Standard storage: the Price List has only the I/O-Optimized SKU, so not estimated (no price match), never priced or zero", () => {
-  const { sc } = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql" }) }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(1) } });
-  assert.equal(missing(sc, "Cluster", "storage-gb-month"), "no price match");
-  assert.equal(line(sc, "Cluster", "storage-gb-month"), undefined);
-  // the same MySQL fixture does price I/O-Optimized storage: the selector is not simply broken for MySQL
+test("Aurora MySQL Standard storage: priced from the shared databaseEngine Any SKU (0.10 /GB-Mo); I/O-Optimized stays on Aurora MySQL (0.225)", () => {
+  const { sc, calls } = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql" }) }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(1) } });
+  assert.equal(cost(sc, "Cluster", "storage-gb-month"), 10); // 100 GB-Mo x 0.10
+  const storage = calls.filter((c) => c.filters.some(([f, v]) => f === "productFamily" && v === "Database Storage"));
+  assert.deepEqual(storage.map((c) => c.filters.find(([f]) => f === "databaseEngine")[1]), ["Any"]);
   const iop = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql", StorageType: "aurora-iopt1" }) }), { Cluster: { "storage-gb-month": d(100) } });
-  assert.equal(cost(iop.sc, "Cluster", "storage-gb-month"), 22.5);
+  assert.equal(cost(iop.sc, "Cluster", "storage-gb-month"), 22.5); // 100 x 0.225, from "Aurora MySQL", not Any
+  const iopStorage = iop.calls.filter((c) => c.filters.some(([f, v]) => f === "productFamily" && v === "Database Storage"));
+  assert.deepEqual(iopStorage.map((c) => c.filters.find(([f]) => f === "databaseEngine")[1]), ["Aurora MySQL"]);
 });
 
-test("Aurora MySQL I/O requests: the System Operation response has no StorageIOUsage SKU, so not estimated (no price match)", () => {
+test("Aurora MySQL I/O requests: priced from the shared databaseEngine Any SKU (0.0000002 /IO), PostgreSQL still requested under Aurora PostgreSQL", () => {
   const { sc } = run(sourceOf({ Cluster: cluster({ Engine: "aurora-mysql" }) }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(5000000) } });
-  assert.equal(missing(sc, "Cluster", "io-requests"), "no price match");
-  assert.equal(line(sc, "Cluster", "io-requests"), undefined);
-  // storage on the same cluster is not poisoned by the I/O miss
-  assert.equal(missing(sc, "Cluster", "storage-gb-month"), "no price match");
+  assert.equal(cost(sc, "Cluster", "io-requests"), 1); // 5,000,000 x 0.0000002
+  const pg = run(sourceOf({ Cluster: cluster() }), { Cluster: { "storage-gb-month": d(100), "io-requests": d(5000000) } });
+  assert.equal(cost(pg.sc, "Cluster", "io-requests"), 1);
+  assert.equal(cost(pg.sc, "Cluster", "storage-gb-month"), 10);
+  const engines = pg.calls.map((c) => c.filters.find(([f]) => f === "databaseEngine")[1]);
+  assert.deepEqual([...new Set(engines)], ["Aurora PostgreSQL"]);
+});
+
+test("one source with PostgreSQL and MySQL Aurora clusters prices each under its own request (no shared cached price)", () => {
+  const { sc, calls } = run(sourceOf({ Pg: cluster(), My: cluster({ Engine: "aurora-mysql" }) }), { Pg: { "io-requests": d(5000000) }, My: { "io-requests": d(10000000) } });
+  assert.equal(cost(sc, "Pg", "io-requests"), 1);
+  assert.equal(cost(sc, "My", "io-requests"), 2);
+  const io = calls.filter((c) => c.filters.some(([f, v]) => f === "productFamily" && v === "System Operation")).map((c) => c.filters.find(([f]) => f === "databaseEngine")[1]);
+  assert.deepEqual([...new Set(io)].sort(), ["Any", "Aurora PostgreSQL"]);
 });
 
 test("Aurora PostgreSQL storage and I/O ignore the $0.00 LimitlessPreview SKUs: priced 0.10 and 0.0000002, never 0", () => {
@@ -273,7 +286,7 @@ test("prepare: the distinct (serviceCode, filters) sets for a us-east-1 inventor
   const byJson = (x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1);
   assert.deepEqual(seen.map((s) => JSON.parse(s)).sort(byJson), [
     { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "Database Instance"], ["instanceType", "db.r6g.large"], ["databaseEngine", "Aurora PostgreSQL"]] },
-    { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "Database Storage"], ["databaseEngine", "Aurora MySQL"]] },
+    { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "Database Storage"], ["databaseEngine", "Aurora MySQL"]] }, // MyCluster is I/O-Optimized
     { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "Database Storage"], ["databaseEngine", "Aurora PostgreSQL"]] },
     { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "ServerlessV2"], ["databaseEngine", "Aurora MySQL"]] },
     { serviceCode: "AmazonRDS", filters: [["regionCode", "us-east-1"], ["productFamily", "System Operation"], ["databaseEngine", "Aurora PostgreSQL"]] },

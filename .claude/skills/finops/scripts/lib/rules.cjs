@@ -221,6 +221,9 @@ const classifyAuroraStorage = (t) => {
   if (t === "aurora-iopt1") return { io: "iopt" };
   return { ioReason: typeof t === "string" ? `unsupported storage type: ${redact.scrub(t)}` : "unresolved: cluster storage type" };
 };
+// T16 calls A/B (2026-12-03, us-east-1): Aurora MySQL Standard storage (Aurora:StorageUsage) and I/O (Aurora:StorageIOUsage) are listed once each under
+// databaseEngine "Any" (the shared Aurora SKU), not "Aurora MySQL"; PostgreSQL has its own SKU and I/O-Optimized MySQL storage stays under "Aurora MySQL".
+const auroraStandardEngine = (a) => (auroraEngine(a) === "Aurora MySQL" ? "Any" : "Aurora PostgreSQL");
 const auroraIo = (a) => {
   if (a && (a.io === "standard" || a.io === "iopt")) return a.io;
   throw new Unpriceable((a && a.ioReason) || "unresolved: cluster storage type");
@@ -382,18 +385,20 @@ const PRICE = {
   },
   "rds.aurora-cluster": {
     // P-24 verified 2026-12-02 against the Price List — AmazonRDS, regionCode + productFamily "Database Storage" + databaseEngine,
-    // ^R?Aurora:StorageUsage$ (Standard) / ^R?Aurora:IO-OptimizedStorageUsage$ (I/O-Optimized); the $0.00 -LimitlessPreview SKUs do not match. Aurora MySQL has no Standard storage SKU, so it resolves to no price match.
+    // ^R?Aurora:StorageUsage$ (Standard) / ^R?Aurora:IO-OptimizedStorageUsage$ (I/O-Optimized); the $0.00 -LimitlessPreview SKUs do not match.
+    // T16 calls A/B 2026-12-03: Aurora MySQL Standard storage is the single "Any" SKU (an inference recorded in P-24: the Any SKU is read as Aurora MySQL Standard); I/O-Optimized MySQL stays under "Aurora MySQL".
     "storage-gb-month": mk(
       "AmazonRDS",
-      (r, a) => region(r, [["productFamily", "Database Storage"], ["databaseEngine", auroraEngine(a)]]),
+      (r, a) => region(r, [["productFamily", "Database Storage"], ["databaseEngine", auroraIo(a) === "iopt" ? auroraEngine(a) : auroraStandardEngine(a)]]),
       (a) => new RegExp(`^${R}?Aurora:${auroraIo(a) === "iopt" ? "IO-Optimized" : ""}StorageUsage$`),
       (a) => [auroraEngine(a), auroraIo(a)],
     ),
     // P-24 verified 2026-12-02 against the Price List — AmazonRDS, regionCode + productFamily "System Operation" + databaseEngine,
-    // ^R?Aurora:StorageIOUsage$ (Aurora Standard only; the driver does not apply to an I/O-Optimized cluster); the -LimitlessPreview SKU does not match. Aurora MySQL has no StorageIOUsage SKU under "System Operation", so it resolves to no price match.
+    // ^R?Aurora:StorageIOUsage$ (Aurora Standard only; the driver does not apply to an I/O-Optimized cluster); the -LimitlessPreview SKU does not match.
+    // T16 calls A/B 2026-12-03: Aurora MySQL I/O is the single "Any" SKU under "System Operation" (inference recorded in P-24).
     "io-requests": mk(
       "AmazonRDS",
-      (r, a) => region(r, [["productFamily", "System Operation"], ["databaseEngine", auroraEngine(a)]]),
+      (r, a) => region(r, [["productFamily", "System Operation"], ["databaseEngine", auroraStandardEngine(a)]]),
       () => new RegExp(`^${R}?Aurora:StorageIOUsage$`),
       (a) => [auroraEngine(a)],
     ),

@@ -1023,3 +1023,30 @@ The 8 calls ran exactly as listed in the T15 parked entry, once each, one per sh
 
 - **If a call returns only the PG SKU:** the hypothesis is refuted; the gap stays `not estimated (no price match)` and no further call is proposed without JC.
 - **After the calls (separate decision):** a selector change in `rules.cjs` (which `databaseEngine` value the Aurora MySQL storage/I/O filter uses), a real fixture, tests and a Reviewer pass. That is new work: the budget (15 / 15 tasks, 33 / 38 rounds, 11,167 / ≈ 12,000 LOC) would need JC to add a task.
+
+## Budget change: T16 (JC-approved, 2026-12-03)
+
+- **JC (verbatim, widget t440s3658):** "Apruebo las llamadas A y B con <profile>, solo lectura, y agrega T16 (tope de 16 tareas) para usar los resultados antes del archive" (profile name redacted).
+- **Limits:** tasks **16** (was 15); review rounds 38 and ≈ 12,000 LOC unchanged. Start: 15 tasks done, 33 rounds, 11,167 LOC.
+
+### T16 — AWS call log (calls A and B)
+
+Run exactly as listed in `call-list-mysql-gap.txt` (the entry above), once each, one per shell command, output redirected to a scratch file outside the repo. **Diff against the approved list: none.** Both succeeded, no `NextToken`, `publicationDate` `2026-12-02T14:22:57Z`, fetched 2026-12-03.
+
+| # | Filters | SKUs returned |
+|---|---|---|
+| A | `regionCode=us-east-1`, `productFamily=Database Storage`, `usagetype=Aurora:StorageUsage` | (1) `databaseEngine` `Aurora PostgreSQL` (engineCode 21) 0.10 /GB-Mo, the control; (2) **`databaseEngine` `Any`** (engineCode 0, operation `CreateDBInstance`, `volumeType` General Purpose-Aurora) 0.10 /GB-Mo, "per GB-month of consumed storage (Aurora)" |
+| B | `regionCode=us-east-1`, `productFamily=System Operation`, `usagetype=Aurora:StorageIOUsage` | (1) `Aurora PostgreSQL` 0.0000002 /IOs, the control; (2) **`databaseEngine` `Any`** (engineCode 0, operation `CreateDBInstance`, `group` Aurora I/O Operation) 0.0000002 /IOs, "$0.20 per 1 million I/O requests (Aurora)" |
+
+- **Hypothesis holds:** the Aurora MySQL Standard storage and I/O prices are the shared `Any` SKUs (the only non-PostgreSQL SKU of each usage type in us-east-1). Reading `Any` as the Aurora MySQL price is an inference from these two responses (no engine-specific SKU exists, the description says "Aurora"); it is recorded in P-24.
+- **Why the shipped request is safe:** the code will request `productFamily` + `databaseEngine=Any`, not A/B's `usagetype` filter. A/B list every `Aurora:StorageUsage` / `Aurora:StorageIOUsage` SKU in that family and Region, and exactly one has `Any`; so after the anchored usage-type selector, that request leaves exactly one SKU whatever else `Any` holds. No further call.
+
+### T16 — Aurora MySQL Standard storage and I/O — **PASS** (attempt 1) (2026-12-03)
+
+- **Implementer** (`sonnet`, `tdd`): fixtures `aurora-any-{storage,io}.json` (the `Any` SKU of calls A/B; OnDemand only; `_provenance` names the call). `rules.cjs`: `auroraStandardEngine` → `Any` for `aurora-mysql`; `rds.aurora-cluster:storage-gb-month` requests `Any` on Aurora Standard and `Aurora MySQL` on I/O-Optimized; `io-requests` requests `Any` for MySQL; PostgreSQL unchanged; price keys still carry the engine, so PostgreSQL and MySQL stay distinct. `coverage.md` Aurora rows say so. Tests: the two T15 `no price match` tests now expect 10 (100 GB-month × 0.10) and 1 (5,000,000 × 0.0000002); new mixed PostgreSQL + MySQL cluster test (1 and 2, two requests).
+- **Red run:** before the selector change the three tests fail with `TypeError: Cannot read properties of undefined (reading 'ListCost')` (no MySQL Standard line); reproduced by the Reviewer's falsifier 1.
+- **Falsifiers** (Implementer in place and restored; Reviewer in a scratch copy): MySQL Standard back to `Aurora MySQL` → 3 red (tests 17, 18, 19); I/O-Optimized MySQL to `Any` → 2 red (17, 22); PostgreSQL to `Any` → 3 red (18, 19, 22, caught by the filter assertions since both SKUs cost 0.10).
+- **Evidence re-run (Leader, non-author): VERIFIED** — finops 384/384.
+- **Reviewer** (`opus`, checklist): **PASS**. Fixtures deep-equal to A/B's `Any` SKUs; prices hand-traced; leak grep 0; `npm test` 2689/2689. ADVISORY: (1) the single-SKU proof covers us-east-1's unprefixed usage types only (added to P-24); (2) Regions other than us-east-1 unverified for `Any` (fails visibly; recorded in P-24); (3) P-24 fixture list missed `aurora-any-*` (fixed); (4) `Any` = Aurora MySQL is an inference (already recorded in P-24).
+- **Aurora MySQL prices now (us-east-1):** Standard storage 0.10 /GB-Mo and I/O 0.20 per million (`Any` SKUs); I/O-Optimized storage 0.225 /GB-Mo; `db.r6g.large` 0.26 / 0.338 per hour; Serverless v2 0.12 / 0.16 per ACU-hour. No Aurora driver remains `no price match` in us-east-1.
+- **Budget after T16:** tasks 16 / 16 · review rounds 34 / 38 · LOC 11,185 / ≈ 12,000 (non-spec insertions since `625002e`, excluding `test/fixtures/**`) — no tripwire crossed. Next: the `/akili-archive` gate (JC).
