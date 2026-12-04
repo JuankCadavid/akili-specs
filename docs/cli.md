@@ -324,7 +324,7 @@ Codex install layout (global; `--local` maps both roots under `./`):
 ```text
 ~/.agents/skills/                 (Agent Skills root, shared with other tools honoring the standard)
   akili-archive/SKILL.md … akili-validate/SKILL.md   (the 15 commands, installed as skills — never a commands/ dir)
-  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 40 packaged skills, with their references/ trees)
+  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 41 packaged skills, with their references/ trees)
 ~/.codex/akili/                   (resources root)
   scripts/
   templates/                      (leader, implementer, reviewer, tester personas)
@@ -336,7 +336,7 @@ Cursor install layout (global; `--local` maps both roots under `./`):
 ```text
 ~/.agents/skills/                 (Agent Skills root, shared with Codex and other tools honoring the standard)
   akili-archive/SKILL.md … akili-validate/SKILL.md   (the 15 commands, installed as skills — never a commands/ dir)
-  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 40 packaged skills, with their references/ trees)
+  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 41 packaged skills, with their references/ trees)
 $CURSOR_CONFIG_DIR/akili/ (or ~/.cursor/akili/)  (resources root)
   scripts/
   templates/                      (leader, implementer, reviewer, tester personas)

@@ -1488,7 +1488,7 @@ test('FR-2 Closed: Skills (<n>) ▸ after Next, behind its own rule, <n> countin
   assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (3) ▸');
   assert.deepEqual(ids(rows).slice(ids(rows).indexOf('next')), ['next', 'rule-skills', 'skills']);
   assert.deepEqual(rowOf(rows, 'rule-skills').parts, [{ text: '─'.repeat(200), tone: 'subtle' }]);
-  assert.equal(textOf(rowOf(await skillPane(), 'skills')), 'Skills (40) ▸');
+  assert.equal(textOf(rowOf(await skillPane(), 'skills')), 'Skills (41) ▸');
 });
 
 test('FR-2 Closed BUT no skill before the press: no group row, no skill row, no skill name', async () => {
@@ -1504,10 +1504,10 @@ test('FR-2 Closed even when a group was left set: the section closed shows nothi
 
 test('FR-2 Open and close: open reads ▾ with the group rows, each closed; closed reads ▸ again', async () => {
   const open = await skillPane({ skillsUi: OPEN() });
-  assert.equal(textOf(rowOf(open, 'skills')), 'Skills (40) ▾');
+  assert.equal(textOf(rowOf(open, 'skills')), 'Skills (41) ▾');
   assert.deepEqual(ids(open).filter((id) => id.startsWith('skills-group')), ['skills-group-core', 'skills-group-conditional', 'skills-group-stack']);
-  assert.deepEqual(['core', 'conditional', 'stack'].map((b) => textOf(rowOf(open, `skills-group-${b}`))), ['  core (13) ▸', '  conditional (11) ▸', '  stack (16) ▸']);
-  assert.equal(textOf(rowOf(await skillPane({ skillsUi: CLOSED }), 'skills')), 'Skills (40) ▸');
+  assert.deepEqual(['core', 'conditional', 'stack'].map((b) => textOf(rowOf(open, `skills-group-${b}`))), ['  core (13) ▸', '  conditional (12) ▸', '  stack (16) ▸']);
+  assert.equal(textOf(rowOf(await skillPane({ skillsUi: CLOSED }), 'skills')), 'Skills (41) ▸');
 });
 
 test('FR-2 Nothing listed: no Skills row and no rule when none is runnable or the list is unknown', async () => {
@@ -1747,7 +1747,7 @@ test('FR-8 omitting host and skillsUi (the 1.0.0 call) draws no Skills section a
 
 test('NFR-1 marks carry the state without colour: the glyph is in the text and the tones are theme keys only', async () => {
   const rows = await skillPane({ skillsUi: OPEN('core') });
-  assert.deepEqual(rowOf(rows, 'skills').parts, [{ text: 'Skills (40) ' }, { text: '▾', tone: 'inactive' }]);
+  assert.deepEqual(rowOf(rows, 'skills').parts, [{ text: 'Skills (41) ' }, { text: '▾', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skills-group-core').parts, [{ text: '  core (13) ' }, { text: '▾', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skills-group-stack').parts, [{ text: '  stack (16) ', tone: 'inactive' }, { text: '▸', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skill-caveman').parts, [{ text: '    caveman' }]);
