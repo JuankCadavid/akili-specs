@@ -649,6 +649,7 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'java-springboot', binding: 'stack' },
   { name: 'judgment-day', binding: 'core' },
   { name: 'kaizen', binding: 'core' },
+  { name: 'migration-safety', binding: 'conditional' },
   { name: 'nestjs', binding: 'stack' },
   { name: 'nestjs-auth', binding: 'stack' },
   { name: 'nestjs-data', binding: 'stack' },
