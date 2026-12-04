@@ -1528,9 +1528,9 @@ test('FR-2 Nothing listed AND no error line: the rest of the pane is unchanged',
 test('FR-3 Open a group: its skills follow its row, one per row, alphabetical, four spaces in', async () => {
   const rows = await skillPane({ skillsUi: OPEN('conditional') });
   const at = ids(rows).indexOf('skills-group-conditional');
-  assert.equal(textOf(rows[at]), '  conditional (11) ▾');
-  assert.deepEqual(rows.slice(at + 1, at + 12).map(textOf), SKILL_NAMES.conditional.map((n) => `    ${n}`));
-  assert.equal(ids(rows)[at + 12], 'skills-group-stack');
+  assert.equal(textOf(rows[at]), '  conditional (12) ▾');
+  assert.deepEqual(rows.slice(at + 1, at + 13).map(textOf), SKILL_NAMES.conditional.map((n) => `    ${n}`));
+  assert.equal(ids(rows)[at + 13], 'skills-group-stack');
 });
 
 test('FR-3 groups are in the order core, conditional, stack and skills are alphabetical inside each', async () => {
@@ -1599,7 +1599,7 @@ test('FR-4 press fields: Skills, a group and a skill carry what register maps to
 
 test('FR-5 Not installed here: kaizen missing from the list is not listed and not counted', async () => {
   const rows = await skillPane({ host: { model: OPUS, skills: ALL_NAMES.filter((n) => n !== 'kaizen') }, skillsUi: OPEN('core') });
-  assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (39) ▾');
+  assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (40) ▾');
   assert.equal(textOf(rowOf(rows, 'skills-group-core')), '  core (12) ▾');
   assert.equal(rowOf(rows, 'skill-kaizen'), undefined);
 });
