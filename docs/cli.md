@@ -357,7 +357,7 @@ install/update so running sessions load new commands and skills.
 
 ## Shared and compatibility skill roots (Codex, Cursor, Claude Code)
 
-Codex and Cursor write their 15 command skills and 40 packaged skills into one shared root,
+Codex and Cursor write their 15 command skills and 41 packaged skills into one shared root,
 `~/.agents/skills` (or `./.agents/skills` under `--local`) — `--tool all` writes it once; a second
 install from either tool sees it already populated and skips. Because both tenants write into the
 same root, detecting *which* of them is installed cannot key on that root alone — see design DD-2
@@ -374,7 +374,7 @@ root wins); the IDE picker was not observed.
 
 ## Grok Bot (`--tool grokbot`)
 
-**Run the CLI in a shell on the Grok Bot box.** `akili install --tool grokbot` writes the 15 commands and 40 packaged skills straight into the folder Grok Bot reads, and never touches a folder AKILI did not write. From another machine, open a shell on the box and run it there — the CLI prints and runs no `rsync`, `ssh` or copy step, and no copy or transfer step opens a network connection (the usual npm update check is unaffected).
+**Run the CLI in a shell on the Grok Bot box.** `akili install --tool grokbot` writes the 15 commands and 41 packaged skills straight into the folder Grok Bot reads, and never touches a folder AKILI did not write. From another machine, open a shell on the box and run it there — the CLI prints and runs no `rsync`, `ssh` or copy step, and no copy or transfer step opens a network connection (the usual npm update check is unaffected).
 
 ```bash
 akili install --tool grokbot            # on the box

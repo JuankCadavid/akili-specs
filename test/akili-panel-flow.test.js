@@ -1432,7 +1432,7 @@ const OPUS = 'claude-opus-5-5';
 const LONG_MODEL = 'claude-an-extraordinarily-long-model-identifier-for-the-narrow-pane-case-1';
 const SKILL_NAMES = {
   core: ['brainstorming', 'caveman', 'cognitive-doc-design', 'finops', 'judgment-day', 'kaizen', 'pr-review', 'product-manager-toolkit', 'security-audit', 'seo-audit', 'social-marketing', 'software-architect', 'systematic-debugging'],
-  conditional: ['ai-agent-development', 'diagram-design', 'frontend-design', 'gsap-animation', 'impeccable', 'impeccable-bridge', 'stitch-design', 'tdd', 'ui-ux-pro-max', 'verification-anti-patterns', 'video-production'],
+  conditional: ['ai-agent-development', 'diagram-design', 'frontend-design', 'gsap-animation', 'impeccable', 'impeccable-bridge', 'migration-safety', 'stitch-design', 'tdd', 'ui-ux-pro-max', 'verification-anti-patterns', 'video-production'],
   stack: ['angular-developer', 'api-design-principles', 'aws-serverless', 'error-handling-patterns', 'golang-pro', 'java-springboot', 'nestjs', 'nestjs-auth', 'nestjs-data', 'nestjs-feature', 'nestjs-production', 'nestjs-testing', 'react-doctor', 'shadcn-ui', 'tailwind-design-system', 'vercel-react-best-practices'],
 };
 const ALL_NAMES = [...SKILL_NAMES.core, ...SKILL_NAMES.conditional, ...SKILL_NAMES.stack];

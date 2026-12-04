@@ -43,6 +43,7 @@ Skills:
   OK java-springboot
   OK judgment-day
   OK kaizen
+  OK migration-safety
   OK nestjs
   OK nestjs-auth
   OK nestjs-data
@@ -89,7 +90,7 @@ Environment (recommended, not required):
 
 ────────────────────────────────────────────────────────
 Doctor Summary — akili-specs v<VERSION>
-  CODEX        HEALTHY  ok 63 | missing 0 | fixed 0
+  CODEX        HEALTHY  ok 64 | missing 0 | fixed 0
                → <HOME>/.codex
 
 All checks passed. Your installation is complete and healthy.
