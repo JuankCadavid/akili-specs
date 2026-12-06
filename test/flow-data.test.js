@@ -314,23 +314,7 @@ function layoutErrors(data) {
   errs.push(...boxErrors("L1", L1.nodes, L1));
   errs.push(...pathErrors("L1", L1.edges, L1, edgeIds));
 
-  // L2: one expansion per node that has details; each is an override map over L1.
-  const expandable = data.nodes.filter((n) => n.details && n.details.length).map((n) => n.id);
-  const exps = L[2].expansions;
-  for (const id of expandable) if (!exps[id]) errs.push(`L2: no expansion layout for node ${id}`);
-  for (const id of Object.keys(exps)) {
-    if (!expandable.includes(id)) { errs.push(`L2[${id}]: expansion for a node without details or that does not exist`); continue; }
-    const ex = exps[id];
-    const label = `L2[${id}]`;
-    const frame = ex.nodes[id];
-    if (!frame) { errs.push(`${label}: the expanded frame is missing from its own nodes`); continue; }
-    if (frame.w !== 320 || frame.h !== 220) errs.push(`${label}: expanded frame is ${frame.w}x${frame.h}, expected 320x220`);
-    if (!overlaps(frame, L1.nodes[id])) errs.push(`${label}: the frame does not grow from the node's level-1 box`);
-    for (const k of Object.keys(ex.nodes)) if (!L1.nodes[k]) errs.push(`${label}: moved box ${k} is not a node`);
-    for (const k of Object.keys(ex.edges)) if (!edgeIds.includes(k)) errs.push(`${label}: path override ${k} is not an edge`);
-    errs.push(...boxErrors(label, { ...L1.nodes, ...ex.nodes }, L[2]));
-    errs.push(...pathErrors(label, { ...L1.edges, ...ex.edges }, L[2], edgeIds));
-  }
+  // A-1 (DD-14): the L2 layout checks (one expansion per expandable node, the 320 x 220 frame, overlap inside an expansion) are removed; L2 has no authored coordinates, the renderer computes one overlay panel (test/flow-render.test.js, Legibility gate).
   return errs;
 }
 
@@ -403,7 +387,7 @@ test("FR-3 BUT: every box sits inside its level canvas, and no two boxes of one 
   expectClean(layoutErrors(DATA));
   const expandable = DATA.nodes.filter((n) => n.details && n.details.length).map((n) => n.id);
   assert.equal(expandable.length, 16, "15 commands and the kaizen milestone expand");
-  assert.deepEqual(Object.keys(DATA.layout[2].expansions).sort(), expandable.sort());
+  // A-1 (DD-14): the check that layout["2"].expansions lists exactly the expandable nodes is removed; L2 has no authored layout.
 });
 
 test("FR-3 the description is a complete alt text", () => {
@@ -470,24 +454,7 @@ test("falsifier (e): two overlapping boxes on one level are reported", () => {
   reports(layoutErrors(out), /L1: box finops .* is outside/);
 });
 
-test("falsifier: a missing expansion, an overlap inside one, a wrong frame size and an out-of-canvas move are reported", () => {
-  const missing = clone(DATA);
-  delete missing.layout[2].expansions.propose;
-  reports(layoutErrors(missing), /L2: no expansion layout for node propose/);
-  const pushed = Object.keys(DATA.layout[2].expansions.audit.nodes).find((k) => k !== "audit");
-  const overlap = clone(DATA);
-  overlap.layout[2].expansions.audit.nodes[pushed] = { ...overlap.layout[2].expansions.audit.nodes.audit };
-  reports(layoutErrors(overlap), new RegExp(`L2\\[audit\\]: boxes (audit and ${pushed}|${pushed} and audit) overlap`));
-  const size = clone(DATA);
-  size.layout[2].expansions.quick.nodes.quick.h = 64;
-  reports(layoutErrors(size), /L2\[quick\]: expanded frame is 320x64, expected 320x220/);
-  const out = clone(DATA);
-  out.layout[2].expansions.review.nodes.review.x = 1000;
-  reports(layoutErrors(out), /L2\[review\]: box review .* is outside/);
-  const extra = clone(DATA);
-  extra.layout[2].expansions.ci = { nodes: {}, edges: {} };
-  reports(layoutErrors(extra), /L2\[ci\]: expansion for a node without details/);
-});
+// A-1 (DD-14): the falsifier for the L2 expansion checks (missing expansion, overlap, 320 x 220 frame, out-of-canvas move) is removed with the checks it proved.
 
 test("falsifier (f): a command file without a node is reported", () => {
   reports(commandNodeErrors(DATA, [...COMMAND_FILES, "akili-zzz.md"]), /akili-zzz\.md/);
@@ -513,6 +480,10 @@ test("falsifier: the validator rejects unknown keys, bad enums and missing keys 
   const offGrid = clone(DATA);
   offGrid.layout[1].nodes.propose.x = 322;
   reports(schemaErrors(offGrid), /not a multiple of 8/);
+  // falsifier (h), A-1: the schema is closed against a layout["2"] key (L2 has no authored layout).
+  const l2 = clone(DATA);
+  l2.layout["2"] = { width: 1120, height: 760, expansions: {} };
+  reports(schemaErrors(l2), /unknown key "2"/);
   assert.throws(() => validate({ type: "object", oneOf: [] }, {}, {}), /not supported/);
   const open = clone(SCHEMA);
   delete open.$defs.node.additionalProperties;

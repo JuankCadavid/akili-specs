@@ -16,11 +16,10 @@
     "layout": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["0", "1", "2"],
+      "required": ["0", "1"],
       "properties": {
         "0": { "$ref": "#/$defs/layoutL0" },
-        "1": { "$ref": "#/$defs/layoutL1" },
-        "2": { "$ref": "#/$defs/layoutL2" }
+        "1": { "$ref": "#/$defs/layoutL1" }
       }
     }
   },
@@ -143,25 +142,6 @@
         "height": { "const": 760 },
         "nodes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/box" } },
         "edges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/path" } }
-      }
-    },
-    "expansion": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["nodes", "edges"],
-      "properties": {
-        "nodes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/box" } },
-        "edges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/path" } }
-      }
-    },
-    "layoutL2": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["width", "height", "expansions"],
-      "properties": {
-        "width": { "const": 1120 },
-        "height": { "const": 760 },
-        "expansions": { "type": "object", "additionalProperties": { "$ref": "#/$defs/expansion" } }
       }
     }
   }

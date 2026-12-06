@@ -85,7 +85,7 @@ One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) �
 
 | Field | Value |
 |---|---|
-| Status | `[~]` (HALT after 3 Reviewer FAILs, 2026-12-06; see execution.md). A-1 approved; attempt 4 FAILED (HALT); A-1 addendum approved and attempt 5 authorized by JC (last; a FAIL is a HALT, no attempt 6) |
+| Status | `[x]` (PASS on attempt 5, 2026-12-06, after two HALTs and the A-1 amendment and addendum; see execution.md) |
 | Size | M (~450 LOC, ~350 test LOC). A-1 actuals and delta: 548 code + 603 test lines so far; attempt 4 ≈ −150 / +165 (design §9) |
 | Depends on | T1 |
 | Requirements | FR-3 (THEN/AND), FR-4 (string-level parts), NFR-1, NFR-2, NFR-3 |

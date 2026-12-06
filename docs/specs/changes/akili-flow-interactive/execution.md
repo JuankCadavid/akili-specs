@@ -166,3 +166,17 @@
 | finops | top-right, top-left, bottom-left |
 
   Every view has at least two valid corners, so implementation proceeds and no fallback rule is introduced.
+
+### T2 attempt 5 (last, A-1 addendum) — 2026-12-06 — Reviewer PASS
+
+- **Files changed:** `assets/flow/akili-flow.mjs` (661, +66 vs attempt 4), `test/flow-render.test.js` (848, +72); unchanged since attempt 4: `test/flow-data.test.js` (518), `assets/flow/akili-flow-schema.json` (148), `assets/flow/akili-flow.json` (409 lines), `assets/flow/akili-flow-fonts.css` (107).
+- **Changes:** corner rule skips corners that overlap the expanded node or any lit station (box + 4 px ring), lit edge (polyline + 6 px) or lit edge label; no fallback (a view with no valid corner throws, naming the view; none does) · Kaizen leader starts on the drawn dot · L0 band test collects weight labels and frame texts · panel tests over all 16 views with an independent expected-corner computation and ≥ 2 valid corners asserted per view.
+- **Chosen corners:** constitution BR · propose BR · specify BL · execute BL · test TR · validate BR · archive BR · kaizen BR · resume BL · audit BL · quick BL · security BL · review BL · seo TR · marketing TR · finops TL. Each is in the Leader's pre-check valid set.
+- **Implementer verification:** flow-render + flow-data 43/43 on Node 22.23.4 and 18.20.8; `npm test` 2733/2733; `git diff --check` clean; 12-digit grep 0 on all six files.
+- **Evidence re-run (Leader inline): VERIFIED.** Same results.
+- **Falsifier reds (verbatim excerpts):** (j) "security: the panel is at top-left (16,16), the rule picks bottom-left (16,576); valid corners: top-right, bottom-left" and "security: the panel covers the lit station propose" (review red too) · (k) "kaizen: the leader starts 60.4 px from the drawn dot (centre 224,136, r 8)" · (l) "L0: weight label 2 reaches y 1179, into the band strip below y 560" (Reviewer re-ran with one label moved: "weight label 2 reaches y 577") · (a)–(i) still red.
+- **Design-route evidence:** playbook build; ENV-1; mode Experience; motion none; MWG not used; polish by eye on L0, L1, L1 dark, L2 execute dark and all 16 L2 light (contact sheets); detector not run.
+- **Reviewer (opus): STATUS: PASS.** Pixel probe of all 16 L2 views with dimmed layers, panel and grid hidden: 0 lit ink pixels inside every chosen panel rect (closest lit ink 11.5 px, propose view). Valid sets equal the Leader's pre-check; the chosen corner is the farthest valid one in all 16. Kaizen leader starts 8.000 px from the disc centre. Falsifiers (j), (k), (l) re-run by the Reviewer. No issues.
+- **ADVISORY (recorded, not tasks):** the module and the test size labels with the same 5.5 px/char rule (could drift together if fonts change; a raster check in T3 would be the independent check) · design §8.3 "farthest" leaves the distance measure implicit (both use the rectangle gap) · long leaders cross lit lines (e.g. the security leader over the lit bug edge) · the dim-group strip regex in the test would break on nested groups (fails loudly).
+- **spawns:** implementer 35 calls, ~157k tokens, ended complete · reviewer 22 calls, ~104k tokens, ended complete.
+- **Running totals vs budget:** tasks done 2 of 10 · authored code + tests 2,027 (T1 tests 518 after the A-1 removal; T2 code 661, tests 848) vs T1–T5 checkpoint 2,050 (plan 1,700) and whole-spec tripwire 3,800 · review rounds 7 (T1 2, T2 5) vs checkpoint 14 and tripwire 27 · T2 took 5 attempts (3 + 2 owner-authorized). No tripwire has tripped; the checkpoint is measured at the end of T5.
