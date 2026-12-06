@@ -57,7 +57,7 @@ One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) �
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M (~750 data/schema lines, ~300 test LOC) |
 | Depends on | none |
 | Requirements | FR-1 (all), FR-2 (all), FR-3 BUT (geometry), NFR-1, NFR-2, NFR-6 (JSON) |
@@ -67,7 +67,7 @@ One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) �
 | Skills | `tdd`, `diagram-design` |
 
 **Scope.**
-1. `assets/flow/akili-flow.schema.json` (draft 2020-12, conceptual fields of design §4).
+1. `assets/flow/akili-flow-schema.json` (draft 2020-12, conceptual fields of design §4).
 2. `assets/flow/akili-flow.json`: the 8 tracks, 21 nodes, 24 edges with 25 evidence entries **verbatim from design §5.3**, about 4 L2 items per command with quotes, `standalone` with a reason for seo and finops, `description` (alt text draft), and authored layouts for L0, L1, L2 on the 8 px grid per design §8.3.
 3. `test/flow-data.test.js` (header cites no spec folder): FR-1 and FR-2 assertions plus geometry (inside the canvas, no overlap per level), size ≤ 60 KB, and a small in-test schema validator.
 

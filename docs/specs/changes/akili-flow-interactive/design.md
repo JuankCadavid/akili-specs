@@ -19,7 +19,7 @@
 
 ```mermaid
 flowchart LR
-  J["assets/flow/akili-flow.json<br/>+ akili-flow.schema.json"] --> R["assets/flow/akili-flow.mjs<br/>render() · toMermaid() · pure"]
+  J["assets/flow/akili-flow.json<br/>+ akili-flow-schema.json"] --> R["assets/flow/akili-flow.mjs<br/>render() · toMermaid() · pure"]
   R --> G["scripts/build-flow.js<br/>(not shipped)"]
   G --> S["assets/akili-flow.svg"]
   G --> A["assets/akili-flow-animated.svg"]
@@ -36,7 +36,7 @@ flowchart LR
 | Path | Status | Shipped (npm) |
 |---|---|---|
 | `assets/flow/akili-flow.json` | new | yes |
-| `assets/flow/akili-flow.schema.json` | new | yes |
+| `assets/flow/akili-flow-schema.json` | new | yes |
 | `assets/flow/akili-flow.mjs` | new: renderer | yes |
 | `assets/flow/akili-flow-state.mjs` | new: interaction reducer | yes |
 | `assets/flow/akili-flow-element.mjs` | new: web component | yes |
@@ -220,7 +220,7 @@ The depth check: 10 tasks, ~4,150 lines, new code plus a shipped contract. That 
 
 ## 12. Premise Ledger
 
-Count: 9 verified · 1 UNVERIFIED (High 0, Low 1).
+Count: 10 verified · 1 UNVERIFIED (High 0, Low 1). P-11 added at execute (T1).
 Blast-radius triggers: `consumer` fires (the design changes the figure files, their DOM hooks, an exported script, and the lane labels pinned by tests), so P-3 and P-4 are consumer rows. `live-path` and `shared-state`: none apply — no user action dispatches through runtime code; the figure is a static asset and a self-contained new component.
 
 | # | Claim | Class | Citation (as run) | Verified at | If false | Settled by |
@@ -235,6 +235,7 @@ Blast-radius triggers: `consumer` fires (the design changes the figure files, th
 | P-8 | The README figure is a `<picture>` with the animated SVG as `<img>`, the PNG for reduced motion and as the click-through, on `master` raw URLs | location | `grep -n "akili-flow" README.md` → lines 55, 57, 59 | `9e935c8` | T5 scope changes (Low) | — |
 | P-9 | The impeccable skill is vendored at `.claude/skills/impeccable`, and the repo has no `docs/ux-ui/design.md` | existence | `ls -d .claude/skills/impeccable` → exists; `ls docs/ux-ui` → no such directory | `9e935c8` | The ENV class changes (Low) | — |
 | P-10 | Playwright with Chromium is available on the maintainer machine for T4 and T8 (global `@playwright/cli@0.1.17`; browsers `chromium-1255`, `webkit-2327`) | other | `npm ls -g --depth=0 \| grep playwright`; `ls ~/Library/Caches/ms-playwright` (2026-12-04). Whether `playwright-core` resolves from that global install for `render-flow-png.js`: `UNVERIFIED — confirm at source before relying on it` | — | T4/T8 need another resolution path (Low) | T4, first step |
+| P-11 | `test/diagram-design.test.js` pins the npm pack file list against an Archify-artifact denylist that includes any `*.schema.json` path, so a shipped schema must not use that suffix | consumer | `grep -n "archifyArtifact" test/diagram-design.test.js` → the regex `/archify\.mjs\|renderers\/\|\.schema\.json\|brand-marks\|THIRD_PARTY/i`; found at T1 when `npm test` went red on `assets/flow/akili-flow.schema.json` (execute-time amendment 2026-12-06) | `25c1b73` | The schema file is renamed `akili-flow-schema.json` (repo convention: `review-schema.json`, `report-schema.json`); the guard stays unchanged (Low) | — |
 
 ## 13. Risks
 

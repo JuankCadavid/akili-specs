@@ -25,7 +25,7 @@ The README figure has drifted. It has no route for quick's escalation, audit's r
 
 | Term | Meaning |
 |---|---|
-| Data model | `assets/flow/akili-flow.json` plus its JSON Schema `assets/flow/akili-flow.schema.json` |
+| Data model | `assets/flow/akili-flow.json` plus its JSON Schema `assets/flow/akili-flow-schema.json` |
 | Track | A named group of nodes with one semantic color: `foundation`, `loop`, `kaizen`, `operate`, `assurance`, `growth`, `cost`, `platform` |
 | Node | `command` (one per `.claude/commands/akili-*.md`), `milestone` (Kaizen), or `platform` (skills, model routing, akili-panel, CI review) |
 | Edge type | One of `sequence`, `feedback`, `bug`, `escalation`, `remediation`, `seed`, `resume`, `platform` |
@@ -79,7 +79,7 @@ The repository SHALL hold one data model (`schemaVersion` semver) of tracks, nod
 - GIVEN the data model
 - WHEN the tests run
 - THEN every node belongs to exactly one track, every edge endpoint is an existing node id or `track:<id>`, every edge type is one of the eight, and node, edge and track ids are unique
-- AND the file validates against `akili-flow.schema.json` with a validator written in the test (no dependency)
+- AND the file validates against `akili-flow-schema.json` with a validator written in the test (no dependency)
 - BUT it must NOT accept an edge to a missing node, a node in two tracks, or an unknown edge type: each is a red test on a mutated in-memory copy
 
 ### FR-2: Every edge and level-2 item carries an evidence quote
