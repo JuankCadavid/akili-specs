@@ -175,7 +175,7 @@ If AKILI helps you, please **[star the repo](https://github.com/JuankCadavid/aki
 
 ## Used by
 
-The IBD team at the Alliance of Bioversity International and CIAT — 15–20 people in different roles — builds products with AKILI after training in the methodology.
+The IBD team — 15–20 people in different roles — builds products with AKILI after training in the methodology.
 
 AKILI-SPECS was inspired by Kiro, which the author first saw at AWS Summit Bogotá.
 
