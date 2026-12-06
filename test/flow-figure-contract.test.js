@@ -6,7 +6,7 @@
 // Clauses the author tests in test/flow-figure.test.js do not prove:
 // no unpackaged command drawn, review beside security (one track, one colour,
 // a CI cue, both Bug Track edges), the growth track and its seed link, the
-// marketing sublabel, the font floor, size caps and PNG width, the FR-3
+// marketing sublabel, the font floor, size caps (PNG width: flow-png-sidecar), the FR-3
 // anytime sentence, FR-4 alt wording, FR-5 release notes.
 
 const test = require("node:test");
@@ -97,10 +97,9 @@ test("FR-1 AND IT MUST: font floor at 900 px in both SVGs (all text >= 5.5, node
   assert.ok(nodes.length >= COMMANDS.length);
 });
 
-test("FR-2 AND IT MUST: PNG is 1800 px wide and both SVGs fit the 153,600 B cap", () => {
+// The PNG width (1800 px) is pinned in test/flow-png-sidecar.test.js.
+test("FR-2 AND IT MUST: the PNG fits its size cap and both SVGs fit the 153,600 B cap", () => {
   const png = fs.readFileSync(path.join(ROOT, "assets/akili-flow.png"));
-  assert.equal(png.toString("latin1", 12, 16), "IHDR");
-  assert.equal(png.readUInt32BE(16), 1800);
   assert.ok(png.length <= 409600, `PNG ${png.length} B`);
   for (const f of ["assets/akili-flow.svg", "assets/akili-flow-animated.svg"]) assert.ok(fs.statSync(path.join(ROOT, f)).size <= 153600, `${f} over 153,600 B`);
 });

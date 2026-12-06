@@ -75,3 +75,11 @@ test/fixtures/finops/bom-crlf/** -text -whitespace
 # above already covers them; this line names the goldens so the rule survives
 # a narrowing of the blanket one.
 test/fixtures/finops/golden/** -text
+
+# changes/akili-flow-interactive T4, NFR-5 Cross-platform.
+#
+# test/flow-png-sidecar.test.js asserts the sidecar is LF with one trailing
+# newline; a Windows checkout (core.autocrlf=true) would turn it into CRLF.
+# The PNG is read as binary (IHDR) and never byte-compared; git already
+# detects it as binary, so it needs no line.
+assets/flow/akili-flow.png.json -text
