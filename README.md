@@ -68,6 +68,14 @@ After each change, it learns what to do better next time.
 
 ## Install
 
+<p align="center">
+  <a href="https://youtu.be/0ygbDuGF5n0">
+    <img alt="AKILI-SPECS guide for beginners: watch the step-by-step video on YouTube (Spanish, 7 min)" src="https://img.youtube.com/vi/0ygbDuGF5n0/maxresdefault.jpg" width="520">
+  </a>
+</p>
+
+New to AKILI? [Watch the beginner guide](https://youtu.be/0ygbDuGF5n0): a step-by-step walkthrough in Spanish (7 min).
+
 ### What you need
 
 - Node.js 18 or newer
