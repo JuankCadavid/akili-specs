@@ -100,6 +100,31 @@ test("desc: both SVGs equal the docs/flow.md figure alt text (T5 rewrites the al
   for (const f of FILES) assert.equal(textOf(raw(f), "desc"), m[1], f);
 });
 
+// @akili-spec changes/akili-flow-interactive (T5: README alt = data description)
+const readmeAlt = (md) => decode((/<img alt="([^"]*)"\s+src="[^"]*akili-flow-animated\.svg"/.exec(md) || assert.fail("README.md has no figure <img>"))[1]);
+
+function readmeAltErrors(md, desc) {
+  const alt = readmeAlt(md);
+  const errs = [];
+  if (alt !== desc) errs.push("README <img alt> differs from the SVG <desc>");
+  for (const w of ["Pivot", "resume", "escalat", "remediation", "Bug Track", "Kaizen"]) if (!alt.includes(w)) errs.push(`README alt does not mention "${w}"`);
+  return errs;
+}
+
+test("desc: the README <img alt> equals the SVG <desc> and names the Pivot, resume, escalation and remediation routes", () => {
+  const errs = readmeAltErrors(raw("README.md"), textOf(raw("assets/akili-flow-animated.svg"), "desc"));
+  assert.deepEqual(errs, []);
+});
+
+test("desc: falsifiers, the baseline README alt and a one-word change are both caught", () => {
+  const desc = data.description;
+  const base = '<img alt="The AKILI flow: set up the project once, then each change is proposed, specified, built, tested, validated and archived; eight commands run any time." src="x/akili-flow-animated.svg">';
+  assert.ok(readmeAltErrors(base, desc).some((e) => e.includes("Pivot")));
+  const word = raw("README.md").replace("a trivial change", "a trivia change");
+  assert.notEqual(word, raw("README.md"));
+  assert.deepEqual(readmeAltErrors(word, desc), ["README <img alt> differs from the SVG <desc>"]);
+});
+
 test("standalone and identity: no script, SMIL, external fetch, @import or colour-scheme rule; role, title, no brand mark", () => {
   for (const f of FILES) {
     const svg = raw(f);

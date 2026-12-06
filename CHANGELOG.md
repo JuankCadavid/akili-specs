@@ -17,7 +17,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Notes
 
-- **The lifecycle figure is regenerated from `assets/flow/akili-flow.json` by `scripts/build-flow.js` (replaces `scripts/animate-flow.js`): `assets/akili-flow-animated.svg` (80115 bytes)** (was 137894).
+- **The lifecycle figure is regenerated from `assets/flow/akili-flow.json` by `scripts/build-flow.js` (replaces `scripts/animate-flow.js`): `assets/akili-flow-animated.svg` (80172 bytes)** (was 137894).
 
 ## [2.48.0] - 2026-12-03
 

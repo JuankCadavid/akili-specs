@@ -370,6 +370,8 @@ test("(g) jargon: explained terms are glossed or linked; banned terms are absent
     if (glossary.includes(term.toLowerCase())) continue;
     const re = termRegex(term);
     for (let i = 0; i < raw.length; i++) {
+      // T5 (akili-flow-interactive FR-6): the figure <img alt> equals the figure description by contract, so it is not judged here.
+      if (/^\s*<img alt="/.test(raw[i])) continue;
       const prose = proseOf(raw[i], { stripInlineCode: true });
       const m = re.exec(prose);
       if (!m) continue;

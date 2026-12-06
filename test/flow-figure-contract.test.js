@@ -113,11 +113,11 @@ test("FR-3: the anytime sentence keeps its prefix and names both Bug Track sourc
   assert.match(alt, /\/akili-seo and \/akili-marketing form the growth track, linked to \/akili-constitution: the PRD seeds the brand voice and angles, and they return as cited defaults\./);
 });
 
-test("FR-4: the README figure alt says eight commands run any time, naming the security audit and the CI-capable PR review", () => {
+test("FR-4: the README figure alt is the figure description: seven-step loop, eight anytime commands, CI review, growth track", () => {
+  // T5: the old hand-written alt ("eight commands run any time", "security audit") is replaced by data.description.
   const img = read("README.md").match(/<img alt="([^"]*)"\s+src="[^"]*akili-flow-animated\.svg"/) || assert.fail("no figure img");
-  assert.match(img[1], /eight commands run any time/);
-  assert.match(img[1], /security audit/);
-  assert.match(img[1], /pull-request review that can also run in CI/);
+  for (const c of ["security", "review", "resume", "audit", "quick", "seo", "marketing", "finops"]) assert.ok(img[1].includes(`/akili-${c}`), `README alt lacks /akili-${c}`);
+  assert.match(img[1], /\/akili-review \(local or in CI\)/);
   assert.match(img[1], /growth track/);
 });
 

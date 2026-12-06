@@ -169,7 +169,7 @@ A-1: the PNG width stays 1800 px; its height follows the band (not pinned).
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` (PASS on attempt 1, 2026-12-06; checkpoint recorded in execution.md) |
 | Size | S (~40 doc lines, ~60 test LOC) |
 | Depends on | T3, T4 |
 | Requirements | FR-6 (all), FR-4 AND (desc = alt) |

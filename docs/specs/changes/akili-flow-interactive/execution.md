@@ -235,3 +235,38 @@
 - **ADVISORY (recorded):** `file://` URL built by string join breaks on Windows (`url.pathToFileURL` would fix it; maintainer hand step only) · `findPlaywright` swallows the error of a broken install as "not found" · design §6 could name the new variable at the next amendment.
 - **spawns:** implementer 18 calls, ~90k tokens, ended complete · reviewer 7 calls, ~79k tokens, ended complete.
 - **Running totals vs budget:** tasks done 4 of 10 · authored code + tests 2,286 (T1 518; T2 1,509; T3 160; T4 99: script 61, tests 39, −1) vs checkpoint 2,700 and tripwire 3,800 · review rounds 10 (T1 2, T2 5, T3 2, T4 1) vs checkpoint 14 and tripwire 27.
+
+### T5: GitHub embeds (README, flow.md, alt text)
+
+#### Attempt 1 — 2026-12-06 — Reviewer PASS
+
+- **Files changed:** `README.md` (the `<img alt>` line only), `assets/flow/akili-flow.json` (`description`: one sentence reworded so finops sits under the cost track), `docs/flow.md` (figure alt synced), `CHANGELOG.md` (`[Unreleased]` animated size 80115 → 80172), both SVGs (`<desc>`), `assets/flow/akili-flow.png.json` (hash; PNG re-rendered, bytes unchanged since `<desc>` is not drawn), `test/flow-figure.test.js` (+25), `test/flow-figure-contract.test.js` (FR-4 README-alt pins replaced, net 0), `test/docs-overview-contract.test.js` (net 0), `test/docs-overview.test.js` (+2).
+- **Pin changes (deliberate, consumer updates forced by FR-6):** docs-overview FR-4's rule that the alt must not contain "Kaizen" or "Bug Track" now requires both; the docs-overview jargon rule's explained-term loop skips the README `<img alt>` line (the alt equals the figure description by contract; the banned-term loop still checks it). This spec's FR-6 supersedes the archived docs-overview FR-4 "shorter alt" clause and its FR-10 alt clause.
+- **Evidence re-run (Leader inline): VERIFIED.** `npm test` 2741/2741 (Node 22.23.4) · six related files 73/73 (Node 18.20.8) · `build-flow --check` up to date · `git diff --check` clean.
+- **Falsifier reds (verbatim):** baseline `9e935c8` README → "not ok 1 - desc: the README <img alt> equals the SVG <desc> and names the Pivot, resume, escalation and remediation routes" with "README <img alt> differs from the SVG <desc>", "README alt does not mention "Pivot"", "… "resume"", "… "escalat"", "… "remediation"", "… "Bug Track"", "… "Kaizen"" · one-word change → the same test, single error "README <img alt> differs from the SVG <desc>".
+- **Reviewer (opus): STATUS: PASS.** KZ-002 quote-check: every route and qualifier traced to a design §5.3 row (or the dropped-candidates table) and to command text; the four surfaces (README alt, flow.md alt, both `<desc>`) equal byte for byte; README `<picture>` changed on the alt line only; no contradicted sentence in README, flow.md or overview.md; the pin changes are deliberate and no narrower fix existed. No issues.
+- **ADVISORY (recorded):** the jargon skip regex also matches the two README badge `<img>` lines (no listed term today; narrow it to the figure line) · "Growth exception:" also introduces finops (accurate, reads oddly; for the human check at T8).
+- **spawns:** implementer 23 calls, ~98k tokens, ended complete · reviewer 16 calls, ~98k tokens, ended complete.
+
+## Checkpoint after T5 (2026-12-06)
+
+| Measure | Actual | Limit | Status |
+|---|---|---|---|
+| Authored code + test lines (T1–T5) | **2,313** (T1 518 · T2 1,509: 661 code + 848 tests · T3 160 · T4 99 · T5 27) | 2,700 (owner decision; plan 1,700) | under (387 to spare) |
+| Review rounds (T1–T5) | **11** (T1 2 · T2 5 · T3 2 · T4 1 · T5 1) | 14 (plan 11) | under |
+| Tasks | 5 of 10 done; no task added | 12 | under |
+| FAILs per task | T2: 4 (two HALTs, owner-authorized attempts 4 and 5); others ≤ 1 | 3rd FAIL = stop | tripped twice at T2, both resolved by owner decision |
+
+**Reprojection T6–T10 (code + test lines; design §9 plan → projections):**
+
+| Task | Plan | × 1.36 (T1–T5 actual / plan) | High case (code × 1.5, tests × 2.4, as T2) |
+|---|---|---|---|
+| T6 state reducer | 520 | ≈ 710 | ≈ 1,050 |
+| T7 web component | 710 | ≈ 965 | ≈ 1,120 |
+| T8 rendered evidence fixes | 80 | ≈ 110 | ≈ 120 |
+| T9 contract test | 90 | ≈ 120 | ≈ 215 |
+| T10 | 0 | 0 | 0 |
+| **T6–T10** | **1,400** | **≈ 1,905** | **≈ 2,505** |
+| **Whole spec** | **≈ 3,713** | **≈ 4,220** | **≈ 4,820** |
+
+Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 used exactly their plan of 11). Tasks: 10 against 12. Only the 3,800-line limit is projected to trip (central case ≈ 4,220). The whole-spec line limit is JC's call at this checkpoint. T6 is not started.
