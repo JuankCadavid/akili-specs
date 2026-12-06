@@ -15,6 +15,10 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - **README links the beginner video guide.** A linked thumbnail and one line at the top of `## Install` point to a step-by-step walkthrough on YouTube, in Spanish (7 min); `docs/README.md` lists it under *Start Here*. `## Used by` now names only the IBD team. Copy only.
 - **`akili-panel` is 1.1.5.** `SKILL_CATALOG` in `flow.mjs` gains `verification-anti-patterns` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.1.4` to `1.1.5` so marketplace installs pick up the change.
 
+### Notes
+
+- **The lifecycle figure is regenerated from `assets/flow/akili-flow.json` by `scripts/build-flow.js` (replaces `scripts/animate-flow.js`): `assets/akili-flow-animated.svg` (80115 bytes)** (was 137894).
+
 ## [2.48.0] - 2026-12-03
 
 ### Added

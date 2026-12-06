@@ -4,7 +4,90 @@ AKILI keeps durable product, design, implementation, test, and validation contex
 
 The workflow is inspired by OpenSpec's artifact-guided pattern, but AKILI adds a project constitution step, Claude/OpenCode skills, and explicit validation evidence before archive.
 
-![AKILI-SPECS lifecycle: /akili-constitution sets the baseline once; each spec then runs /akili-propose, /akili-specify, /akili-execute, /akili-test, /akili-validate and /akili-archive, and a Kaizen retrospective feeds the next spec. Anytime commands: /akili-security, /akili-review (local or in CI), /akili-resume, /akili-audit, /akili-quick, /akili-seo, /akili-marketing and /akili-finops (monthly AWS cost estimate); confirmed /akili-security findings, and confirmed critical /akili-review findings from a local run, enter the Bug Track through /akili-propose. /akili-seo and /akili-marketing form the growth track, linked to /akili-constitution: the PRD seeds the brand voice and angles, and they return as cited defaults.](../assets/akili-flow-animated.svg)
+![AKILI-SPECS lifecycle: /akili-constitution sets the baseline once; each spec then runs /akili-propose, /akili-specify, /akili-execute, /akili-test, /akili-validate and /akili-archive, and a Kaizen retrospective feeds the next spec. Anytime commands: /akili-security, /akili-review (local or in CI), /akili-resume, /akili-audit, /akili-quick, /akili-seo, /akili-marketing and /akili-finops (monthly AWS cost estimate); confirmed /akili-security findings, and confirmed critical /akili-review findings from a local run, enter the Bug Track through /akili-propose. /akili-seo and /akili-marketing form the growth track, linked to /akili-constitution: the PRD seeds the brand voice and angles, and they return as cited defaults. Growth: /akili-seo stands alone, as does /akili-finops (cost). Other routes: /akili-quick escalates to /akili-specify or /akili-propose, and /akili-propose can send a trivial change to /akili-quick; /akili-review escalates to /akili-security; /akili-audit sends remediation to /akili-propose, /akili-quick or /akili-constitution; a Pivot in /akili-execute returns to /akili-specify; /akili-resume points back into the spec loop. Platform: CI review templates run /akili-review, model routing feeds /akili-execute and /akili-test, and akili-panel follows the spec loop.](../assets/akili-flow-animated.svg)
+
+<!-- akili-flow:mermaid:start -->
+```mermaid
+flowchart LR
+  subgraph t_foundation["Foundation"]
+    n_constitution["/akili-constitution<br/>Baseline docs and personas"]
+  end
+  subgraph t_loop["Spec loop"]
+    n_propose["/akili-propose<br/>Classify and propose"]
+    n_specify["/akili-specify<br/>Requirements, design, tasks"]
+    n_execute["/akili-execute<br/>Leader, Implementer, Reviewer"]
+    n_test["/akili-test<br/>Leader and Tester suites"]
+    n_validate["/akili-validate<br/>Spec conformance check"]
+    n_archive["/akili-archive<br/>Archive and retrospective"]
+  end
+  subgraph t_kaizen["Kaizen"]
+    n_kaizen["Kaizen<br/>Retrospective on archive"]
+  end
+  subgraph t_operate["Operate"]
+    n_resume["/akili-resume<br/>Dashboard and next step"]
+    n_audit["/akili-audit<br/>Drift and design audit"]
+    n_quick["/akili-quick<br/>Trivial fast-track"]
+  end
+  subgraph t_assurance["Assurance"]
+    n_security["/akili-security<br/>Repository security audit"]
+    n_review["/akili-review<br/>PR review, runs in CI"]
+  end
+  subgraph t_growth["Growth"]
+    n_seo["/akili-seo<br/>Search audit and fix prompt"]
+    n_marketing["/akili-marketing<br/>Social drafts, never published"]
+  end
+  subgraph t_cost["Cost"]
+    n_finops["/akili-finops<br/>IaC inventory and cost estimate"]
+  end
+  subgraph t_platform["Platform"]
+    n_skills["Skills<br/>Packaged methodology skills"]
+    n_routing["Model routing<br/>akili routing, model tiers"]
+    n_panel["akili-panel<br/>Claude Code side pane"]
+    n_ci["CI review<br/>GitHub Actions templates"]
+    n_harness["Agent personas<br/>.agents/ harness"]
+  end
+  n_constitution --> n_propose
+  n_propose --> n_specify
+  n_specify --> n_execute
+  n_execute --> n_test
+  n_test --> n_validate
+  n_validate --> n_archive
+  n_archive -.->|feedback| n_kaizen
+  n_kaizen -.->|next spec starts smarter| n_propose
+  n_security ==>|confirmed finding → Bug Track| n_propose
+  n_review ==>|bug| n_propose
+  n_review -.->|escalation| n_security
+  n_quick -.->|escalation| n_specify
+  n_quick -.->|escalation| n_propose
+  n_propose -.->|escalation| n_quick
+  n_audit -->|remediation| n_propose
+  n_audit -->|remediation| n_quick
+  n_audit -->|remediation| n_constitution
+  n_execute -->|Pivot| n_specify
+  n_resume -->|resume| t_loop
+  n_constitution <-.->|PRD ↔ brand voice · angles| n_marketing
+  n_ci ---|platform| n_review
+  n_routing ---|platform| n_execute
+  n_routing ---|platform| n_test
+  n_panel ---|platform| t_loop
+  classDef k_foundation stroke:#14161A,stroke-width:2px
+  classDef k_loop stroke:#1F5FAD,stroke-width:2px
+  classDef k_kaizen stroke:#93590C,stroke-width:2px
+  classDef k_operate stroke:#4B5D73,stroke-width:2px
+  classDef k_assurance stroke:#7A3E9D,stroke-width:2px
+  classDef k_growth stroke:#2F7D4F,stroke-width:2px
+  classDef k_cost stroke:#0F6F7C,stroke-width:2px
+  classDef k_platform stroke:#5F6673,stroke-width:2px
+  class n_constitution k_foundation
+  class n_propose,n_specify,n_execute,n_test,n_validate,n_archive k_loop
+  class n_kaizen k_kaizen
+  class n_resume,n_audit,n_quick k_operate
+  class n_security,n_review k_assurance
+  class n_seo,n_marketing k_growth
+  class n_finops k_cost
+  class n_skills,n_routing,n_panel,n_ci,n_harness k_platform
+```
+<!-- akili-flow:mermaid:end -->
 
 ## Start Here
 
