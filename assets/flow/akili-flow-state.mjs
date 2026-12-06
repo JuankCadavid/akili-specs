@@ -27,9 +27,22 @@ const hasTrack = (data, id) => data.tracks.some((t) => t.id === id);
 const clamp = (v) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v));
 const isSpace = (k) => k === " " || k === "Space";
 
-// playing is derived: the reader wants motion and nothing forbids it.
-const canPlay = (s) => !s.reducedMotion && s.inView && s.tabVisible;
+// playing is derived: the reader wants motion and nothing forbids it. Motion
+// pauses by itself at level 0 and while a panel is open (design 8.4, owner
+// decision), resuming on return to the full map unless the reader paused it.
+const canPlay = (s) => !s.reducedMotion && s.inView && s.tabVisible && s.level === 1 && s.expanded == null;
 const settle = (s) => ({ ...s, playing: s.wants && canPlay(s) });
+
+// Why motion is not running, for the button: 'reduced' (wins over everything),
+// 'paused' (the reader's own pause), 'zoomed-out', 'panel', 'hidden' (off-screen
+// or hidden tab), or null while it runs.
+export function motionReason(s) {
+  if (s.reducedMotion) return "reduced";
+  if (!s.wants) return "paused";
+  if (s.level === 0) return "zoomed-out";
+  if (s.expanded != null) return "panel";
+  return s.inView && s.tabVisible ? null : "hidden";
+}
 
 export function initialState(data, options = {}) {
   const o = { autoplay: false, reducedMotion: false, inView: true, tabVisible: true, level: 1, ...options };
@@ -40,9 +53,11 @@ export function initialState(data, options = {}) {
 }
 
 // Zoom sets the level; a panel only exists at level 1, so level 0 closes it.
+// Stations are not drawn at level 0, so a station focus moves to its track.
 function setZoom(s, scale) {
   const level = scale < ZOOM_L0_BELOW ? 0 : 1;
-  return { scale, level, expanded: level === 0 ? null : s.expanded };
+  const out = { scale, level, expanded: level === 0 ? null : s.expanded };
+  return level === 0 && s.focus && s.focus.kind === "node" ? { ...out, ...land({ kind: "track", id: nodeOf(s.data, s.focus.id).track }) } : out;
 }
 
 // Tab walks the tracks in order; before the first or past the last it leaves.
@@ -89,6 +104,10 @@ function arrow(s, k) {
 }
 
 export function reduce(state, action) {
+  return settle(step(state, action));
+}
+
+function step(state, action) {
   const s = { ...state, leave: false };
   const { data } = s;
   switch (action.type) {

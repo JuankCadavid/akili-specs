@@ -215,7 +215,7 @@ A-1: the PNG width stays 1800 px; its height follows the band (not pinned).
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` (PASS on attempt 2, 2026-12-06; see execution.md) |
 | Size | L (~650 LOC incl. CSS, ~60 test LOC) |
 | Depends on | T6, T3 |
 | Requirements | FR-7 (wiring: motion, events, themes, fallback, a11y DOM), NFR-1, NFR-6 |

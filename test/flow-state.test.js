@@ -84,8 +84,10 @@ add("expanded", key("ArrowDown"), { focus: null, expanded: "propose" });
 add("reduced-motion", key("ArrowUp"), { focus: null });
 // motion: play and Space toggle, except while reduced motion is on.
 for (const from of ["L1-idle", "focused", "expanded"]) {
-  add(from, { type: "play" }, { playing: true }, [ev.motion(true)]);
-  add(from, key(" "), { playing: true }, [ev.motion(true)]);
+  // A press with a panel open is kept as the reader's intent but does not run (auto-pause).
+  const runs = from !== "expanded";
+  add(from, { type: "play" }, { playing: runs, wants: true }, runs ? [ev.motion(true)] : []);
+  add(from, key(" "), { playing: runs, wants: true }, runs ? [ev.motion(true)] : []);
   add(from, { type: "reducedMotion", value: true }, { reducedMotion: true, playing: false });
   add(from, { type: "reducedMotion", value: false }, { reducedMotion: false, playing: false });
 }
@@ -322,4 +324,74 @@ test("highlight: same semantics as the renderer, including the track endpoint ru
   for (const n of DATA.nodes.filter((x) => x.track === "loop")) assert.ok(fromResume.nodes.has(n.id), n.id);
   assert.ok(fromResume.edges.has("resume-track-loop"));
   assert.equal(S.highlighted(run(S.initialState(DATA), { type: "hover", id: "propose" })).edges.has("resume-track-loop"), false);
+});
+
+test("zoom out: a station focus moves to its track; the next key is still received", () => {
+  const at = (id) => run(S.initialState(DATA), { type: "focus", id });
+  for (const [name, a] of [["zoom", { type: "zoom", scale: 0.5 }], ["-", key("-")], ["toggleTrack", { type: "toggleTrack", id: "loop" }]]) {
+    const z = name === "-" ? run(at("propose"), key("-"), key("-"), key("-")) : run(at("propose"), a);
+    assert.equal(z.level, 0, name);
+    assert.deepEqual(z.focus, track("loop"), name);
+    assert.deepEqual([z.anchor, z.rot], [null, null], `${name}: rotation ends`);
+    assert.equal(run(z, key("0")).level, 1, `${name}: 0 reaches level 1 from the track focus`);
+  }
+  // A track focus stays; no focus stays none; a rotated target maps to its own track.
+  assert.deepEqual(run(run(S.initialState(DATA), { type: "focus", id: "operate" }), { type: "zoom", scale: 0.5 }).focus, track("operate"));
+  assert.equal(run(S.initialState(DATA), { type: "zoom", scale: 0.5 }).focus, null);
+  assert.deepEqual(run(at("propose"), key("ArrowRight"), { type: "zoom", scale: 0.5 }).focus, track("loop"));
+  // Zooming within level 1 leaves the station focus alone.
+  assert.deepEqual(run(at("propose"), key("+")).focus, node("propose"));
+});
+
+test("Enter in the shell: activate opens the focused target, a rotated one included; a track gets no activate", () => {
+  // The element maps Enter to { type: "activate", id: focus.id } for a station
+  // (string-checked in flow-element.test.js); this checks what the reducer does with it.
+  const rotated = run(S.initialState(DATA), { type: "focus", id: "propose" }, key("ArrowRight"));
+  assert.equal(rotated.focus.kind, "node");
+  assert.notEqual(rotated.focus.id, "propose");
+  assert.equal(run(rotated, { type: "activate", id: rotated.focus.id }).expanded, rotated.focus.id);
+  const onTrack = run(S.initialState(DATA), { type: "focus", id: "operate" });
+  assert.equal(run(onTrack, { type: "activate", id: "operate" }).expanded, null, "an id that is not a station opens nothing");
+  // On a track Enter is toggleTrack: level 1 to 0 and back.
+  assert.equal(run(onTrack, { type: "toggleTrack", id: "operate" }).level, 0);
+  assert.equal(run(onTrack, { type: "toggleTrack", id: "operate" }, { type: "toggleTrack", id: "operate" }).level, 1);
+});
+
+test("motion auto-pause: level 0 and an open panel pause with a reason and an event; return resumes", () => {
+  const on = S.initialState(DATA, { autoplay: true });
+  assert.deepEqual([on.playing, S.motionReason(on)], [true, null]);
+  for (const [name, a, reason] of [["zoomed out", { type: "zoom", scale: 0.5 }, "zoomed-out"], ["panel", { type: "activate", id: "propose" }, "panel"]]) {
+    const off = S.reduce(on, a);
+    assert.deepEqual([off.playing, off.wants, S.motionReason(off)], [false, true, reason], name);
+    assert.deepEqual(S.events(on, off).filter((e) => e.type === "motion"), [ev.motion(false)], name);
+    const back = S.reduce(off, name === "panel" ? { type: "escape" } : key("0"));
+    assert.deepEqual([back.playing, S.motionReason(back)], [true, null], `${name}: resumes on return`);
+    assert.deepEqual(S.events(off, back).filter((e) => e.type === "motion"), [ev.motion(true)], `${name}: resume event`);
+  }
+  // Zoom out while a panel is open: the reason is the zoom.
+  assert.equal(S.motionReason(run(on, { type: "activate", id: "propose" }, { type: "zoom", scale: 0.5 })), "zoomed-out");
+  // The reader's own pause survives an L2 round trip and an L0 round trip.
+  const paused = run(on, { type: "pause" });
+  for (const there of [{ type: "activate", id: "propose" }, { type: "zoom", scale: 0.5 }]) {
+    const away = S.reduce(paused, there);
+    assert.deepEqual([away.playing, S.motionReason(away)], [false, "paused"]);
+    const back = run(away, { type: "escape" }, key("0"));
+    assert.deepEqual([back.playing, back.wants, S.motionReason(back)], [false, false, "paused"]);
+  }
+  // Pressing play while zoomed out keeps the intent and starts on return.
+  const wanted = run(S.initialState(DATA), { type: "zoom", scale: 0.5 }, { type: "play" });
+  assert.deepEqual([wanted.playing, wanted.wants], [false, true]);
+  assert.equal(run(wanted, key("0")).playing, true);
+  // Off-screen and hidden-tab keep their reason.
+  assert.equal(S.motionReason(run(on, { type: "visibility", inView: false, tabVisible: true })), "hidden");
+  assert.equal(S.motionReason(run(on, { type: "visibility", inView: true, tabVisible: false })), "hidden");
+});
+
+test("motion auto-pause: reduced motion wins at level 1, level 0 and with a panel open", () => {
+  const r = S.initialState(DATA, { autoplay: true, reducedMotion: true });
+  for (const s of [r, run(r, { type: "zoom", scale: 0.5 }), run(r, { type: "activate", id: "propose" })]) {
+    assert.deepEqual([s.playing, S.motionReason(s)], [false, "reduced"]);
+    assert.equal(run(s, { type: "play" }).playing, false);
+  }
+  assert.equal(S.motionReason(run(S.initialState(DATA, { autoplay: true }), { type: "reducedMotion", value: true }, { type: "zoom", scale: 0.5 })), "reduced");
 });
