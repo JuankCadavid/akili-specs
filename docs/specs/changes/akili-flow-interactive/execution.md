@@ -270,3 +270,60 @@
 | **Whole spec** | **≈ 3,713** | **≈ 4,220** | **≈ 4,820** |
 
 Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 used exactly their plan of 11). Tasks: 10 against 12. Only the 3,800-line limit is projected to trip (central case ≈ 4,220). The whole-spec line limit is JC's call at this checkpoint. T6 is not started.
+
+## Owner decision 2026-12-06: whole-spec line limit 4,500
+
+- **JC (relayed):** "Sube el límite total del spec a 4.500 líneas y arranca la T6". The whole-spec code + test line limit is now **4,500** (was 3,800). Unchanged: 27 review rounds, 12 tasks, a 3rd FAIL on any task. Recorded in design §9 (tripwire table) and the tasks.md header.
+- **Owner-approved advisory fixes (scope grows through approval):** narrow the docs-overview jargon-test skip so the README badge `<img>` lines are judged again (folded into T10, verification) and build the PNG script's file URL with `url.pathToFileURL` for Windows (folded into T8, which already runs the rendered-evidence tooling). Both small; their lines count against the budget.
+- T6 starts. Running totals at start: 2,313 lines, 11 rounds, 5 of 10 tasks.
+
+### T6: interaction state reducer
+
+#### Attempt 1 — 2026-12-06 — Reviewer FAIL (stopped for an owner decision)
+
+- **Files changed:** `assets/flow/akili-flow-state.mjs` (new, 133), `test/flow-state.test.js` (new, 250), `assets/flow/akili-flow.mjs` (`export` added to `highlightSet` only; the reducer imports it, so `highlighted()` and the L2 dimming share one function).
+- **Evidence re-run (Leader inline): VERIFIED.** flow-state 10/10 (Node 22.23.4 and 18.20.8) · `npm test` 2751/2751 · `build-flow --check` up to date · `git diff --check` clean.
+- **Falsifier reds (verbatim):** (a) Tab wraps → "+ { id: 'foundation', kind: 'track' }  - null" · (b) `play` over reduced motion → "+ [ { playing: false, type: 'motion' } ]  - []" · (c) arrow with no edge moves focus → "+ id: 'foundation', kind: 'track'  - id: 'seo', kind: 'node'".
+- **Reviewer (opus): STATUS: FAIL.** Keyboard BFS over Tab, Shift+Tab and the four arrows from the initial state on the real data reaches only 16 of 21 nodes: `quick`, `marketing`, `routing`, `panel` and `harness` can never get focus (a track enters only its first node; arrows follow only the first out-edge or in-edge; `harness` has no edges). Violates FR-7 *keyboard and screen readers*: "arrow keys move along the edges of the focused node, and every action above is reachable". Remediation: a key that walks a track's members, arrows that cycle through all of a node's out-edges or in-edges, a keyboard-only reachability test over every node, and the mapping recorded in design §8.5.
+- **OWNER DECISION NEEDED (Reviewer):** which keys reach nodes that edge-following cannot (edgeless platform nodes such as `harness`, and siblings within a track). FR-7 says only "arrow keys move along the edges" and "every action is reachable"; the key mapping is not in the spec and becomes part of the embed contract (T9).
+- **ADVISORY (recorded):** the zoom constants (0.75 / 1.25 / 0.25 / 4) and the global `toggleTrack` satisfy FR-7 and design §6 but should be written into design §6/§8.4 · a `play` blocked while off-screen or on a hidden tab is dropped rather than kept as intent (reduced motion keeps it) · the test's `inSource()` mirrors the module's first-edge rule · assumptions 2, 5, 6, 7, 9 are consistent with the spec; event order `collapse, level, expand, select, motion, leave` works for T7/T9.
+- **Leader adjudication:** the reachability failure is in scope and must be fixed; the key mapping is a real UX decision for the owner, so the run stops before attempt 2. Attempts used on T6: 1 of 3.
+- **spawns:** implementer 15 calls, ~103k tokens, ended complete · reviewer 7 calls, ~87k tokens, ended complete.
+- **Running totals:** 2,313 committed lines + T6 in tree (133 + 250 = 383) = 2,696 vs 4,500 · review rounds 12 vs 27 · tasks 5 of 10 done.
+
+## Owner decision 2026-12-06: keyboard mapping and zoom thresholds
+
+- **JC (relayed):** "Opción 1: arriba y abajo recorren el carril, izquierda y derecha siguen las conexiones rotando entre todas" and "Sí, escribe los umbrales del zoom en el diseño".
+- **Recorded in design §8.5:** `Up`/`Down` move between the stations of the focused track; `Right`/`Left` follow out-/in-edges, cycling through all of them; edgeless stations are reached by `Up`/`Down`; `Tab`/`Shift+Tab` unchanged (tracks, then leave). FR-7 said only that arrows follow edges, so this mapping is a design addition, and it is now part of the T9 embed contract.
+- **Recorded in design §6/§8.4:** below 0.75× = L0 (track-only), 1.25× per step, clamped 0.25×–4×, `0` resets, L2 only by activation.
+- T6 attempt 2 starts (attempt 2 of 3).
+
+#### Attempt 2 — 2026-12-06 — Reviewer FAIL (stopped for an owner decision before attempt 3)
+
+- **Files changed:** `assets/flow/akili-flow-state.mjs` (143), `test/flow-state.test.js` (297).
+- **Changes:** the design §8.5 mapping (Up/Down walk the track; Right/Left cycle through all out-/in-edges, position kept in `state.cycle` per station and direction, reset on focus/blur/Tab/Up/Down) · keyboard-walk test (BFS over Tab, Shift+Tab, Up, Down, Left, Right; all 21 stations, `harness` included) · a `play` blocked off-screen or on a hidden tab keeps the reader's intent (advisory folded in); reduced motion still refuses · Space toggles on intent.
+- **Evidence re-run (Leader inline): VERIFIED.** flow-state 13/13 (Node 22.23.4 and 18.20.8) · `npm test` 2754/2754 · `build-flow --check` up to date · `git diff --check` clean.
+- **Reds vs the attempt-1 reducer (verbatim):** walk "unreached stations … + 'quick', 'marketing', 'routing', 'panel', 'harness'" · Up/Down "+ id: 'skills'  - id: 'harness'" · cycling "+ id: 'specify'  - id: 'quick'". Falsifiers on the new code: (a), (b), (c), first-edge-only and no-Up/Down all red.
+- **Reviewer (opus): STATUS: FAIL.** All 21 stations reachable (own BFS); cycling reaches every target; Disqualifier table intact; zoom matches §8.4; pure. Issue (verbatim summary): `resume` and `panel` each have one out-edge, to `track:loop`, but `arrow()` drops non-station ends, so Right on them stays put, contrary to design §8.5 "Right follows the focused station's out-edges … cycling through all of them … a station with no edge in that direction stays put". A track is already a valid focus target. Remediation: map `track:X` ends to `{kind:'track', id:X}` in the cycle list; assert `resume`/`panel` + Right focus `track("loop")`.
+- **OWNER DECISION NEEDED (Reviewer):** "cycling on repeated presses" has two readings. Implemented: the first Right moves focus to the first target, a second Right follows **that** station's edges, and the origin's next target comes up only after returning with Left. Alternative (sibling cycling): repeated Right keeps rotating through the **origin's** targets.
+- **ADVISORY (recorded):** header comment still calls the zoom numbers an assumption and omits `cycle` from the state list · Space while blocked changes intent but emits no `akili-flow:motion`; T7's button should show intent.
+- **Leader adjudication:** issue 1 in scope for attempt 3 (the last before HALT). The cycling reading changes the reducer's core keyboard behavior and the T9 contract, so the run stops for JC before attempt 3 so it can do both in one pass. Effort xhigh (ceiling).
+- **spawns:** implementer (same worker, rework message) 21 calls, ended complete · reviewer 8 calls, ~86k tokens, ended complete.
+- **Running totals:** 2,313 committed + T6 in tree 440 (143 + 297) = 2,753 vs 4,500 · review rounds 13 vs 27 · tasks 5 of 10.
+
+## Owner decision 2026-12-06: rotate in place, step-on key
+
+- **JC (relayed), option 2:** "la derecha rota en el sitio entre todas las conexiones; Claude elige una tecla para avanzar que no choque con las demás y la deja escrita".
+- **Recorded in design §8.5:** `Right`/`Left` rotate in place through the anchor's out-edge targets / in-edge sources (data order, wrapping); `track:X` ends are targets (focus moves to the track); **step-on key `Shift+Enter`** (Leader's choice, per JC: no existing binding uses it; reads as "commit" next to `Enter`) makes the focused target the new anchor; `Up`/`Down`/`Tab`/`Shift+Tab`/pointer focus/blur also end the rotation. T7 lists every key in `aria-keyshortcuts` and the visible hint; T9 documents it in the embed contract.
+- **T6 attempt 3 is the last:** a FAIL is a HALT, no attempt 4. In scope: rotate-in-place, `Shift+Enter`, the `track:X` target fix, the keyboard walk over the new keys (all 21), rotation-order and step-on tests, and the small header-comment advisory. The "Space while blocked must show in the button" advisory goes to T7.
+
+#### Attempt 3 (last) — 2026-12-06 — Reviewer PASS
+
+- **Files changed:** `assets/flow/akili-flow-state.mjs` (156), `test/flow-state.test.js` (325), `assets/flow/akili-flow.mjs` (`export` on `highlightSet` only).
+- **Changes:** rotate in place (state `anchor` + `rot`; `cycle` removed) · `track:X` ends are targets · `Shift+Enter` step-on (never expands, no events) · Up/Down/Tab/Shift+Tab/focus/blur end rotation · header names the zoom numbers as the owner decision (design §8.4).
+- **Evidence re-run (Leader inline): VERIFIED.** flow-state 15/15 (Node 22.23.4 and 18.20.8) · `npm test` 2756/2756 · `build-flow --check` up to date · `git diff --check` clean.
+- **Reds vs the attempt-2 reducer (verbatim):** rotation "+ id: 'specify'  - id: 'quick'" · track end "+ id: 'resume', kind: 'node'  - id: 'loop', kind: 'track'" · step-on red. Falsifiers on the new code: (a) "not ok 6 - Tab visits the tracks in track order, then leaves: focus is never trapped", "+ {id:'foundation',kind:'track'}  - null" · (b) not ok 1 and 13 · (c) "not ok 7", "+ id: 'loop', kind: 'track'  - id: 'seo', kind: 'node'" · Right following the target's edges → not ok 9 ("+ id: 'specify'  - id: 'constitution'") and 10 · Shift+Enter ignored → not ok 10 · track ends dropped → not ok 11.
+- **Reviewer (opus): STATUS: PASS.** Own probe from the data's edge order: 42 station × direction cases, 0 mismatches, anchor stable; track targets; stays-put; Shift+Enter semantics; BFS over exactly the seven keys reaches 21/21 stations (76 states); Enter on a rotated target expands that target; zoom, motion and Tab unchanged; Disqualifier table intact; pure. No issues; no owner decision needed.
+- **ADVISORY (recorded):** T7 must map Enter → `activate(focus.id)` and test it on a rotated target and on a track · Up at a track's first station does not move, so it does not end rotation (one-line test would pin it) · Shift+Enter is a convenience, not needed for reachability (wording for T9).
+- **spawns:** implementer (same worker, rework message) 17 calls, ended complete · reviewer 10 calls, ~90k tokens, ended complete.
+- **Running totals vs budget:** tasks done 6 of 10 · authored code + tests 2,794 (T1–T5 2,313; T6 481) vs 4,500 · review rounds 14 (T6 3) vs 27.

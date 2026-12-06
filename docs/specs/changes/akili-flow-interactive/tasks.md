@@ -8,7 +8,7 @@
 | Depth | Standard |
 | Status | Approved 2026-12-06 (JC, option 2 Continue). **Amendment A-1: APPROVED 2026-12-06 (JC)** (T2 HALT, option 2; design DD-13, DD-14, §9 *Amendment A-1 accounting*) |
 | Budget (design §9) | **10 tasks · ~1,650 code + ~1,450 test + ~1,060 data/docs lines · 22 review rounds** |
-| Tripwire (design §9) | Stop and escalate if: more than 12 tasks · more than 3,800 authored code + test lines · more than 27 review rounds, or a 3rd FAIL on one task · **checkpoint after T5**: T1–T5 above 2,700 authored code + test lines (raised from 2,050 by owner decision 2026-12-06, no split; figure set by the coordinator, JC gave no number) or 14 rounds (plan 11) → stop and report before T6 |
+| Tripwire (design §9) | Stop and escalate if: more than 12 tasks · more than 4,500 authored code + test lines (raised from 3,800 by owner decision 2026-12-06) · more than 27 review rounds, or a 3rd FAIL on one task · **checkpoint after T5**: T1–T5 above 2,700 authored code + test lines (raised from 2,050 by owner decision 2026-12-06, no split; figure set by the coordinator, JC gave no number) or 14 rounds (plan 11) → stop and report before T6 |
 | A-1 effect on tasks | No task added or removed (10). T2 absorbs the change and gets one final attempt (attempt 4); a FAIL on it is a HALT. T3, T4, T6, T7 and T8 scopes gain A-1 notes below. Thresholds unchanged; the post-T5 checkpoint is projected to trip on lines (design §9) |
 | Commit prefix | `[SPEC:changes/akili-flow-interactive]`. Local commits only: no push, PR, merge, tag, release or publish. Each staged diff passes a leak-grep per the maintainer's pattern list (private project names and 12-digit numbers) before commit |
 | Baselines (as run at `9e935c8`) | `npm test` → 2690 pass, 0 fail (Node 22.23.4) · `ls assets/flow` → no such directory · `grep -c "akili-flow:mermaid" docs/flow.md` → 0 · README figure `alt` matching `Pivot\|resume` → 0 · `grep -c "render-flow-png\|akili-flow.png" docs/release-checklist.md` → 0 · edge quotes: 25 of 25 found (design P-1) |
@@ -192,7 +192,7 @@ A-1: the PNG width stays 1800 px; its height follows the band (not pinned).
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` (PASS on attempt 3, 2026-12-06, after two owner decisions on the keyboard mapping; see execution.md) |
 | Size | M (~220 LOC, ~300 test LOC) |
 | Depends on | T2 |
 | Requirements | FR-7 (rules for motion, grouping, highlighting, keyboard, focus non-trap) |

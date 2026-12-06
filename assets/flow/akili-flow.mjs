@@ -528,7 +528,7 @@ function panelSvg(node, box, hits, W, H, tokens) {
 
 // FR-7 highlight set of one node: the node, its edges, and the nodes at their
 // other ends (a track endpoint stands for every node of that track).
-function highlightSet(data, id) {
+export function highlightSet(data, id) {
   const nodes = new Set([id]);
   const edges = new Set();
   for (const e of data.edges) {
