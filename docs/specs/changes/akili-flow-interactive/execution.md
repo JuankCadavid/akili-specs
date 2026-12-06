@@ -44,3 +44,125 @@
 
 **T1 summary:** requirements FR-1, FR-2, FR-3 BUT, NFR-1, NFR-2, NFR-6 (JSON). Decisions: schema renamed (P-11). 2 attempts, 2 review rounds.
 **Running totals vs budget:** tasks 1/10 · code 0 + tests 547 = 547 authored lines (data 834 not counted) · review rounds 2 (T1 plan 2) · T1–T5 checkpoint so far: 547 / 2,050 lines, 2 / 14 rounds. No tripwire.
+
+### T2: pure renderer and Mermaid emitter (in progress)
+
+#### Attempt 1 — 2026-12-06 — Reviewer FAIL
+
+- **Files changed:** `assets/flow/akili-flow.mjs` (533), `assets/flow/akili-flow-fonts.css` (112 lines, 47,588 B, extracted), `test/flow-render.test.js` (390).
+- **Implementer verification:** flow-render 18/18 on Node 22.23.4 and 18.20.8; `npm test` 2726/2726; static L1 render with fonts 76,196 B.
+- **Evidence re-run (Leader inline): VERIFIED.** Same results.
+- **Falsifier reds (verbatim excerpts):** (a) "not ok 9 - each of the 8 edge types has a unique stroke pattern and width, as designed … bug dash '6 4' !== '2 4'" · (b) "light loop #9CA3AF on #F7F5F0 is 2.33:1, needs 4.4:1" · (c) "not ok 1 - L0 draws one frame per track and a weighted aggregate edge per connected pair" · (d) "not ok 11 - renders are deterministic, LF only, with no volatile ids".
+- **Design-route evidence (Implementer):** playbook build; ENV-1 (impeccable vendored); mode Experience; code-led against proposal §11.2; renders of L0, L1, L2 and dark checked in headless Chrome; polish (full) covered layer order, legend heads, outer margin, text-fit guard; finish review not run (AKILI execute); MWG not run.
+- **Execute-time spec correction (Leader, factual, Low):** P-5 refuted. `grep -c "@font-face" assets/akili-flow.svg` → 1; only the latin subset is embedded (the comment table lists six). DD-7, P-5, design §3 fonts row and tasks T2 scope now say "latin only". Forward sweep: `grep -rn "latin-ext\|latin + latin" design.md requirements.md tasks.md` → only the corrected P-5 row. `proposal.md` R-4 kept as history.
+- **Reviewer (opus): STATUS: FAIL.** Issues, verbatim summary:
+  1. `TOKENS` adds `panel` and `sub` colors that design §8.2 does not list, exported to the component and contract, and absent from the independent expected table (the disqualifier's tautology). Remediation: use `ground` for fills and `ink` for sublabels, or amend §8.2.
+  2. §8.2 says resume is a "thin solid fan", but it is drawn as one 1.25 px polyline with a ring, which the bug label halo hides in L1. Remediation: draw the fan, and assert each type's end mark.
+  3. The design-route evidence line is missing (the Leader's brief did not carry it). Remediation: record the playbook line.
+- **ADVISORY (verbatim summary):** the L2 4 px tolerance applies to every edge, and 8 of 16 expansions have a 4 px tuck, so prefer gap 0 · L1 data defects: `kaizen-propose` hidden under its own label (undoes §11.2 "Brand amber appears in only one place, the Kaizen return, so the eye lands on 'the next spec starts smarter'"); `constitution-propose` runs under the Kaizen pill; the "Pivot" label is covered by the bug label; `propose-quick` shares x=680 with the bug edge under specify/execute; platform hairlines cross; L0 `foundation~operate` strikes through "/akili-propose" · Kaizen is drawn as a 128×48 pill, but §11.2 says "a filled station marker … not a box" · the seed edge is drawn in ink, while §11.2 pairs Growth (seed) with forest · the globals scan misses `navigator`, `self`, `crypto`, `performance`, dynamic `import(` · no L1 track frames and CSS motion inside the reduced-motion gate: acceptable.
+- **Leader adjudication:**
+  - Issue 3 is resolved by recording the line above. The Implementer reported it, but the Leader's Reviewer brief omitted it.
+  - Issues 1 and 2 are in scope: rework.
+  - Three advisories state violations of approved design text (proposal §11.2, which design §8.1 adopts verbatim): the Kaizen return hidden, Kaizen drawn as a box, and seed not forest. Per KZ-changes--gate-falsifiability-2, a missing obligation is not an advisory, so they are promoted to conformance items.
+  - The fixes need T1 data corrections (label anchors; the `constitution-propose` and `propose-quick` routes; the "Pivot" label; snapping the 4 px L2 tucks so the test needs no tolerance). These correct T1's delivered output so it meets design §8.1/§8.3; no requirement changes and no new task is minted. T1's suite must stay green.
+  - The globals-scan widening is included as [advisory-grade].
+  - Platform hairline crossings and the L0 `foundation~operate` strike-through are recorded as advisory only.
+  - Effort raised high → xhigh.
+- **spawns:** implementer 39 calls, ~173k tokens, ended complete · reviewer 19 calls, ~135k tokens, ended complete.
+
+#### Attempt 2 — 2026-12-06 — Reviewer FAIL
+
+- **Files changed:** `assets/flow/akili-flow.mjs` (549), `test/flow-render.test.js` (516), `assets/flow/akili-flow.json` (+19/−19, waypoints and label anchors only; 47,379 B).
+- **Changes:** `panel`/`sub` removed (ground/ink), with an exact key-set test · resume drawn as a three-spoke fan, and the end mark asserted per type · the Kaizen return is the only amber edge, 88 px long, label above it · Kaizen drawn as a filled disc (r 8) with the label beside it · the seed edge in growth color · `constitution-propose` now runs along the top · bug label moved clear of "Pivot" · `propose-quick`/`quick-propose` moved to the x=760 corridor · 9 tucked edges re-routed onto side outlines (frames 320×220 put every bottom edge at 4 mod 8, off the 8 px waypoint grid), gap-0 test over all 16 expansions · globals scan widened [advisory-grade].
+- **Implementer verification:** flow-render + flow-data 42/42 on Node 22.23.4 and 18.20.8; `npm test` 2732/2732.
+- **Evidence re-run (Leader inline): VERIFIED.** Same results.
+- **Falsifier reds (verbatim excerpts):** (i) "light token keys" · (ii) "resume-track-loop (resume) end marks … expected 'fan' actual 'ring'" · (iii) "light seed expected '#2F7D4F' actual '#14161A'" · (iv) "the label sits on the return's segment 1" · (v) "kaizen: archive-kaizen ends at [168,328], not on the frame outline {x:160,y:112,w:320,h:220}" · (a)–(d) still red.
+- **Design-route evidence:** playbook build; ENV-1; mode Experience; motion none; MWG not invoked; craft floor via impeccable-bridge; polish by eye on L0, L1, L2 (execute in light and dark; specify, constitution, kaizen, propose, archive, audit, review, test in light); no engine or detector run.
+- **Reviewer (opus): STATUS: FAIL.** All attempt-1 items hold at L1, and the T1 data edits touch only `layout`. Issues, verbatim summary:
+  1. At L2 the Kaizen return is invisible or covered by its label in the `kaizen` expansion (`kaizen-propose` runs along propose's bottom outline, under the box, label centered on it) and in the `constitution` expansion (label on the return's vertical segment). Violates proposal §11.2 (binding via design §8.1). The beside-not-on test covers L1 only. Remediation: re-route, move labels, and extend the test to all 16 expansions.
+  2. In the `archive` expansion, the seed label "PRD ↔ brand voice · angles" covers the frame's fourth item "diagram-design". Violates FR-3 THEN ("L2 draws the expanded command's items inside its frame"). Remediation: an expansion override for `constitution-marketing`, and a test that no edge-label rectangle intersects any expanded frame's item rows, for every expansion.
+- **ADVISORY (recorded):** bug lines under specify/execute at x=680 · in the execute expansion, "Pivot" on specify's bottom edge and the bug label far from its edges · in the kaizen expansion, the security line appears to end at test and `archive-kaizen` runs under validate · in the constitution expansion, the seed route doubles back across the return · at L1, the Kaizen label touches propose's outer ring · the resume fan ends in empty space at [720,304] · `ci-review` hugs x=1120 · unused `level` parameter in `nodeSvg` · the Implementer's archive L2 render in `t2b/` was stale.
+- **Leader adjudication:** both issues are in scope (the same §11.2 and FR-3 obligations at L2). Attempt 3 is the last before HALT. Effort ceiling: held xhigh (T2 Implementer already at xhigh; no distinct stronger auditor configured beyond the current opus Reviewer) — fresh worker with the full Attempt History. The attempt-3 brief requires class-wide tests over all 16 expansions so no instance survives.
+- **spawns:** implementer 46 calls, ~247k tokens, ended complete · reviewer 16 calls, ~117k tokens, ended complete.
+
+#### Attempt 3 — 2026-12-06 — Reviewer FAIL (third)
+
+- **Files changed:** `assets/flow/akili-flow.mjs` (548), `test/flow-render.test.js` (603), `assets/flow/akili-flow.json` (layout overrides only, 47,426 B).
+- **Changes:** class-wide test A (Kaizen return on L1 and all 16 expansions: ≥ 24 px clear stretch, ends on propose's outline pointing in, label not on the line) and test B (no edge-label rect on an expanded frame's text rows, no edge through the frame interior; 16 expansions). Instances fixed in the kaizen, constitution, propose, specify, test, validate and archive expansions. `nodeSvg` lost its unused parameter.
+- **Implementer verification:** flow-render + flow-data 43/43 on Node 22.23.4 and 18.20.8; `npm test` 2733/2733; `git diff --check` clean.
+- **Evidence re-run (Leader inline): VERIFIED.** Same results.
+- **Falsifier reds (verbatim):** "kaizen: the Kaizen return has no visible stretch of 24 px (longest 7.5 px clear of every box)" · "constitution: the label of the Kaizen return sits on the line ({"id":"kaizen-propose","x0":252,"x1":388,"y0":280,"y1":295})" · "archive: label of constitution-marketing covers the frame's item diagram-design" · "archive: edge constitution-marketing runs through the frame's interior".
+- **Reviewer (opus): STATUS: FAIL.** The attempt-2 cases are fixed, and tests A/B are class-wide and not vacuous. Two defects remain that the tests do not catch, found by pixel-probing renders (`vis.mjs` in the session scratchpad `rv-t2c/`). Verbatim summary:
+  1. In the `constitution` and `propose` expansions, the Kaizen return does not visibly reach propose (arrowhead 0/110 px visible, 32/110 in the other 15 views). In `constitution` the route climbs along the constitution frame's right border (x=320, overpainted) and its last 24 px and arrowhead coincide with `constitution-propose`'s (identical polygon `319 141 328 136 319 131`, painted later). In `propose` it merges with `constitution-propose` from x=288. Violates proposal §11.2 (binding via design §8.1): "Kaizen is its return arc"; "Brand amber appears in only one place, the Kaizen return…". Remediation: own approach into propose, final segment ≥ 12 px, and test A extended (no sample within 1.5 px of any box outline; last 24 px share no point with another edge; arrowhead polygon unique).
+  2. In the `resume`, `audit` and `quick` expansions, the top-right legend (reaching y≈136 at L2) is painted over expanded frames and stations: `resume`'s own name, sublabel and items are unreadable, and the resume/audit station names are covered. Violates FR-3 ("L2 draws the expanded command's items inside its frame"; "L1 draws every node") and design §8.3 (legend as its own top-right region). Remediation: re-author those offsets or reserve a legend region, plus a test that the legend bbox intersects no node box or frame over L1 and all 16.
+- **ADVISORY (recorded):** in the kaizen expansion the bug label overlaps the frame border and blank interior (test B checks text rows only) · in the quick expansion the bug label floats away from its line · in the constitution expansion the seed start stub reads as pointing at propose · the propose expansion is crowded around specify · corridor hugging · the kaizen vertical at x=520 crosses the bug label halo.
+- **spawns:** implementer 54 calls, ~226k tokens, ended complete · reviewer 29 calls, ~131k tokens, ended complete.
+
+## HALT: T2
+
+- **Cause:** three Reviewer FAILs (rework ceiling). The run stops for the user (relay rule: "stop immediately if … a task gets a 3rd FAIL").
+- **FAIL reports:** attempt 1, 2 and 3 above (verbatim summaries; the full reports are in the session transcript).
+- **Implementer summaries:** attempt 1 built the renderer (18 tests); attempt 2 fixed tokens, resume fan, Kaizen marker, seed colour, L1 legibility and gap-0 (42 tests); attempt 3 added class-wide L2 tests A/B and fixed 10 instances (43 tests).
+- **Final verification output:** flow-render + flow-data 43/43 (Node 22.23.4 and 18.20.8); `npm test` 2733/2733, 0 fail. The code is green. The open defects are visual and were found only in rendered pixels.
+- **Leader hypothesis (root cause):** the FAILs are not renderer logic. They come from hand-authored layout data: 16 per-expansion layouts on an 8 px grid that cannot reach a 220 px frame's bottom edge. Each rendered-legibility rule (§11.2's Kaizen-return clause, the legend region) was encoded as a test only after a Reviewer found a pixel case, so every attempt closed the cited cases and the next probe found the next ones. Design §8.3's per-command L2 re-layout (16 authored expansions) is the scaling cause. Rendered-legibility evidence was planned for T8 (rendered measurement), but §11.2's binding text made it a T2 conformance gate. Spec-level tension: design §8.3 L2 (re-layout per expansion) vs §11.2 legibility at every level, with no rendered gate before T8.
+- **Rollback, by tree state:** **deferred, not run.** The tree holds the halted task's changes (new `assets/flow/akili-flow.mjs`, `assets/flow/akili-flow-fonts.css`, `test/flow-render.test.js`; modified committed `assets/flow/akili-flow.json`) plus the Leader's spec records (`execution.md`, `tasks.md`, and the P-5/DD-7 correction in `design.md`). Step 4's restore would delete three attempts of green code (≈1,150 lines). That is a destructive action, which always stops for the user, so the Leader leaves the tree untouched and asks. Backup copy and patch: session scratchpad `t2-halt-backup/` (not durable). No path is unattributed.
+- **Running totals vs budget:** tasks 1 done of 10 (T2 halted) · code + tests 547 (T1) + 548 + 603 (T2) = 1,698 authored lines (T1–T5 plan 1,700, checkpoint 2,050; whole-spec tripwire 3,800) · review rounds 5 (T1 2, T2 3) of the checkpoint's 14 · test lines run ahead of plan (T2 tests 603 vs ~350 planned). With T3–T5 still planned at ~600 code + test lines, the post-T5 checkpoint (2,050) would very likely trip.
+
+## Pivot: Amendment A-1, 2026-12-06 (drafted, then APPROVED by JC)
+
+- **Trigger:** HALT on T2 (above). JC chose option 2: "cambia el diseño con la leyenda aparte y el panel superpuesto, conserva el código de la T2 y haz un último intento".
+- **Tree:** the T2 attempt-3 code stays in the working tree, uncommitted (rollback not run, per JC). No rework has started.
+- **Amendment drafted (working tree only, not committed, not self-approved):**
+  - design: answer-first note; Document Control row; §4 (no `layout["2"]`), §6 (`expanded` = one id; band in every render), §8.2, §8.3 (legend band, overlay panel, legibility gate), §9 *Amendment A-1 accounting*, DD-13 (legend band), DD-14 (overlay panel; reversion of the L2 part of DD-3 and §8.3, with the challenge answered), P-12 (the 4 mod 8 frame-bottom finding), §13 two risks.
+  - requirements: Document Control row; glossary (L2, legend band); FR-3 AND (L2 overlay panel; legend band) and BUT (data coordinates for L0/L1, panel on the render output); §8 rendered-legibility row; §9 index row for FR-3.
+  - tasks: Document Control status and A-1 row; coverage rows for FR-3 and the legibility gate; T2 A-1 scope, falsifiers (e)–(i) and Done; A-1 notes in T3, T4, T6, T7, T8 (check 8 added, HITL verdict 1–8).
+- **Correction closure sweep:** `grep -n "320 × 220\|pushes neighbors\|top-right\|expansions\|inside its frame\|attached to the frame\|1–7" requirements.md design.md tasks.md` → only struck-through text, the A-1 rows themselves and P-12 (historical). T1's scope text (historical, `[x]`) is unchanged; its data and tests change under T2's A-1 scope.
+- **Budget:** actuals 1,698 code + test lines, 5 rounds, 1 task done. T2 attempt 4 ≈ −150 / +165 lines → ≈ 1,715, 6 rounds. Post-T5 checkpoint projected to trip on lines (≈ 2,315 > 2,050); rounds 12 ≤ 14 if no extra round. Whole spec: ≈ 3,715 at plan, ≈ 4,300 at the observed test rate (> 3,800); rounds 23 ≤ 27; tasks 10 ≤ 12. Thresholds unchanged.
+- **Attempt rule:** T2 attempt 4 is the single extra attempt JC authorized; a FAIL on it is a HALT.
+- **Status:** waiting for JC's approval of A-1 and answers to the open design questions. No commit.
+- **Approval (2026-12-06, JC, relayed):** A-1 APPROVED with attempt 4 of T2. Widget answers: legend band **below** the drawing; panel in the **corner farthest from the command**; **dim everything except the command, its edges and its neighbours** (the recommended option each). JC's words: "Apruebo el cambio de diseño y el último intento de la T2, con la tabla de fuentes recortada a latin". The DRAFT wording is removed from design, requirements and tasks. Attempt 4 is the last: a FAIL is a HALT, no attempt 5.
+- **Leak-grep false positive (decision):** the fonts CSS comment table is cut to the latin row only (the other five rows described subsets that are not embedded, DD-7), in T2 attempt 4. No guard or script changes.
+
+### T2 attempt 4 (final, A-1) — 2026-12-06 — Reviewer FAIL → HALT
+
+- **Files changed:** `assets/flow/akili-flow.mjs` (595), `test/flow-render.test.js` (776), `test/flow-data.test.js` (518, −29: L2 checks removed with reasons, `layout["2"]` falsifier added), `assets/flow/akili-flow-schema.json` (148, −20), `assets/flow/akili-flow.json` (31,038 B; `layout["2"]` removed, `kaizen-propose` label x 256 → 240), `assets/flow/akili-flow-fonts.css` (107; comment table cut to the latin row).
+- **Implementer verification:** flow-render + flow-data 43/43 on Node 22.23.4 and 18.20.8; `npm test` 2733/2733; `git diff --check` clean; 12-digit grep 0 on all changed files.
+- **Evidence re-run (Leader inline): VERIFIED.** Same results.
+- **Falsifier reds (verbatim excerpts):** (e) "L2 resume: legend sample sequence (110.8,20.8..113.3,23.3) is not inside its strip y 760..816, x 0..1120" · (f) "constitution: the panel is at top-left (16,16), the rule picks bottom-right (784,576)" · (g) "constitution: item row "software-architect" (806.0,919.0..944.8,932.8) is not inside the panel" · (h) "$.layout: unknown key "2"" · (i) "L1: the Kaizen arrowhead (395 95 400 104 405 95) is the same polygon as the arrowhead of constitution-propose" · (a)–(d) still red.
+- **Design-route evidence:** playbook build; ENV-1; mode Experience; polish by eye on L0, L1, L1 dark, L2 execute dark and all 16 L2 light (contact sheets); one label nudge.
+- **Reviewer (opus): STATUS: FAIL.** A-1 largely conforms: view counts asserted (18 band views, 16 panels, 16 dim sets), the corner rule and tie order are right, the dim set is exact, schema/data/fonts clean, 43/43 on both Nodes, renders byte-identical. Verbatim summary:
+  - **Spec gap (escalate, not counted against the Implementer):** in `security` and `review` the approved corner rule places the panel top-left, covering the left 16 px of **propose** (track tab, ring) — a lit neighbour, not dimmed context, contrary to design §8.3 "they are dimmed context at L2, not content" and requirements §8. No other lit node, edge or label covered in any of the 16 views.
+  - **Issue 1:** in `L2 kaizen` the leader starts on the invisible 128×48 authored box, ≈ 60 px from the drawn disc, so the panel looks tied to nothing. Violates FR-3 (A-1) "tied to the node's L1 box by a leader" read with §8.1/§11.2 "a filled station marker … not a box". Remediation: use the disc's bounding square for milestones; assert the leader starts on the circle.
+  - **Issue 2:** the L0 band test does not collect weight labels or frame texts, so "or label" is unasserted at L0 (the render itself complies). Remediation: add them to the L0 collection.
+- **ADVISORY (recorded):** L0 aggregate edges strike frame text · L1 `audit-*` lines along specify's bottom outline, hidden under bug lines; three arrowheads share (480,136) · long diagonal leaders · translucent dimmed boxes · `track:X` edges not lit when the expanded node is a member of X (settle in FR-7/T6) · `panelRect` fallback to top-right untested.
+- **Leader probe (box-only, edges not checked):** a corner that covers no lit node box exists in both views: `security` → top-right or bottom-left clear; `review` → top-right or bottom-left clear.
+- **spawns:** implementer 46 calls, ~211k tokens, ended complete · reviewer 22 calls, ~163k tokens, ended complete.
+
+## HALT: T2 (second), 2026-12-06
+
+- **Cause:** the single owner-authorized extra attempt failed review. Per the owner's rule, no attempt 5 is started.
+- **Tree:** unchanged and uncommitted (attempt-4 code, amended spec docs). Nothing committed: the amendment commit was conditional on a PASS.
+- **Root cause of the remaining failure:** one rule gap in the approved A-1 corner rule (it avoids only the expanded node, not its lit neighbours) plus two small, local defects (Kaizen leader anchor, an L0 test collection).
+- **Budget:** 1,889 authored code + test lines (T1 tests 518 after −29; T2 code 595, tests 776) · 6 review rounds · 1 task done. No tripwire has tripped. Post-T5 checkpoint projection: 1,889 + 600 = ≈ 2,489 > 2,050 lines (would trip); rounds 6 + 6 = 12 ≤ 14.
+
+## A-1 addendum and attempt 5 authorization, 2026-12-06
+
+- **JC decision (relayed):** option 1, attempt 5 explicitly authorized. Words: "Autorizo el intento 5 de la T2 con la regla del panel ajustada para no tapar vecinos encendidos" · "El panel debe evitar las estaciones, flechas y etiquetas encendidas".
+- **Addendum to DD-14 (recorded in design §8.3 and §9, requirements FR-3, tasks T2):** the panel skips any corner where it would overlap the expanded command or any lit station, lit edge or lit edge label. Also in scope: Kaizen leader on the drawn dot; L0 band test covers weight labels and frame texts; tests for the new rule across all 16 views.
+- **Attempt rule:** attempt 5 is the last. A FAIL is a HALT; no attempt 6.
+- **Read-only pre-check (Leader, before implementation):** probe `scratchpad/a1b/corners.js` over the L1 layout data (lit set = FR-7 highlight set, `track:` endpoints expanded to members; stations = authored boxes; edges = waypoint polylines inflated by 6 px for stroke and end marks; edge labels = 5.5 px per character + 4 px, 15 px tall). Valid corners per view:
+
+| View | Valid corners |
+|---|---|
+| constitution | top-right, bottom-right |
+| propose | top-right, bottom-right, bottom-left |
+| specify | top-right, bottom-right, bottom-left |
+| execute, test, validate | all four |
+| archive, kaizen, audit, quick, marketing | top-right, bottom-right, bottom-left |
+| resume | bottom-right, bottom-left |
+| security | top-right, bottom-left |
+| review | top-right, bottom-left |
+| seo | top-right, bottom-right, top-left |
+| finops | top-right, top-left, bottom-left |
+
+  Every view has at least two valid corners, so implementation proceeds and no fallback rule is introduced.

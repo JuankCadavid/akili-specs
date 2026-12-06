@@ -15,6 +15,7 @@
 | Proposal | `proposal.md` at `9e935c8`, approved as written 2026-12-04 (JC, relayed). Q-1: direction §11.2 approved, no sketch. Q-2: the PNG is regenerated **by hand with a headless browser at release time**: a documented maintainer step, not in CI, not a package dependency. The test pins only deterministic facts. Q-3: the contract supports both npm and copied files. Q-4: **one spec with an explicit tripwire**; split into two children (data + static figures, then the web component) only if the tripwire trips |
 | Gates | At the owner's request, Phases 1–3 are presented together at one spec approval gate (relay 2026-12-04: "Stop at the spec approval gate (before /akili-execute)"). No phase gate was auto-passed |
 | Format source | `docs/specs/general-setup/` does not exist (`ls docs/specs/general-setup` → no such directory). The format follows the archived `changes/flow-diagram-animated` spec |
+| Amendment A-1 | **APPROVED 2026-12-06 (JC: legend band below the drawing; panel in the corner farthest from the command; dim all except the command, its edges and its neighbours; "Apruebo el cambio de diseño y el último intento de la T2, con la tabla de fuentes recortada a latin")** (T2 HALT, option 2): FR-3 L2 becomes an overlay panel on the L1 drawing; the legend moves to a band outside the canvas; a rendered-legibility row is added to §8. See design DD-13, DD-14 |
 | Constraints | Local commits only: no push, PR, merge, tag, release or publish. Each diff is checked with a leak-grep per the maintainer's pattern list (private project names and 12-digit numbers). Do not touch the website or `~/.claude` |
 
 ## 2. Executive Summary
@@ -30,7 +31,8 @@ The README figure has drifted. It has no route for quick's escalation, audit's r
 | Node | `command` (one per `.claude/commands/akili-*.md`), `milestone` (Kaizen), or `platform` (skills, model routing, akili-panel, CI review) |
 | Edge type | One of `sequence`, `feedback`, `bug`, `escalation`, `remediation`, `seed`, `resume`, `platform` |
 | Evidence quote | A verbatim substring of a named repository file that proves an edge or a level-2 item |
-| L0 / L1 / L2 | Level 0 tracks · Level 1 commands (default, the static figure) · Level 2 inside a command (gates, artifacts, skills, roles) |
+| L0 / L1 / L2 | Level 0 tracks · Level 1 commands (default, the static figure) · Level 2 inside a command (gates, artifacts, skills, roles), drawn as an overlay panel on the L1 drawing (A-1) |
+| Legend band | A-1: the strip below the diagram canvas that holds the legend at every level |
 | Renderer | `assets/flow/akili-flow.mjs`: data → SVG string or Mermaid text, with no DOM and no dependencies |
 | Component | `<akili-flow>`, defined in `assets/flow/akili-flow-element.mjs` |
 | Generator | `scripts/build-flow.js` (not shipped): writes every generated output |
@@ -112,8 +114,10 @@ The data model and the renderer SHALL support L0, L1 and L2.
 - WHEN `render(data, { level })` runs for 0, 1 and 2 (L2 with one command expanded)
 - THEN L0 draws one frame per track, with an aggregate edge per connected track pair whose stroke width grows with the number of edges it stands for
 - AND L1 draws every node and every edge
-- AND L2 draws the expanded command's items inside its frame, while its L1 edges stay attached to the frame
-- BUT it must NOT draw any node outside the authored layout box of its level, and no two node boxes of one level may overlap (asserted on the data's coordinates)
+- ~~AND L2 draws the expanded command's items inside its frame, while its L1 edges stay attached to the frame~~
+- AND (A-1) L2 draws the L1 drawing unchanged plus one overlay panel that lists the expanded command's items, every item row fully inside the panel; the panel is tied to the node's L1 box (for Kaizen, its drawn dot) by a leader, does not cover that box or any lit station, lit edge or lit edge label (A-1 addendum, JC 2026-12-06), stays inside the canvas, and the node's edges stay at their L1 geometry
+- AND (A-1) every level draws its legend in a band outside the diagram canvas, and the band intersects no node box, frame, edge or label
+- BUT it must NOT draw any node outside the authored layout box of its level, and no two node boxes of one level may overlap (asserted on the data's coordinates for L0 and L1; the L2 panel is asserted on the render output)
 
 ### FR-4: Static figures are generated, standalone and fresh
 
@@ -229,6 +233,7 @@ The component SHALL render the data with the same renderer and add interaction.
 | Data drift (command, edge, quote, skill) | FR-1/FR-2 tests | yes |
 | Stale or hand-edited output | FR-4 staleness tests | yes |
 | Layout overlap / out of frame (authored coordinates) | FR-3 geometry test on the data | yes |
+| Rendered legibility (A-1): Kaizen return hidden or under its label, a label on another label or name, the legend or the panel covering content | Geometry tests on the render output (design §8.3 *Legibility gate*): L1 for the drawing, every level for the band, all 16 panels for L2 | yes (T2); confirmed by eye at T8 |
 | Layout as rendered (text overflow, clipping in a browser) | T8 rendered measurement: Chromium, 2 viewports (1280 × 800 and 390 × 844), fonts loaded, bounding rects | substitute: Playwright run recorded at the HITL pause |
 | Contrast | NFR-3 test from tokens; focus ring checked in T8 | yes / T8 |
 | Motion a11y (reduced motion, pause, off-screen) | SVG media-rule test; state-reducer tests; T8 browser run with `--force-prefers-reduced-motion` | partly; browser part at T8 |
@@ -246,7 +251,7 @@ The component SHALL render the data with the same renderer and add interaction.
 |---|---|---|
 | FR-1 | One data model tied to commands | T1 |
 | FR-2 | Evidence quotes | T1 |
-| FR-3 | Three levels | T1 (geometry), T2 (render) |
+| FR-3 | Three levels | T1 (L0/L1 geometry), T2 (render, L2 panel, legend band; A-1) |
 | FR-4 | Static figures | T3 |
 | FR-5 | PNG maintainer step | T4 |
 | FR-6 | GitHub embeds | T5 |

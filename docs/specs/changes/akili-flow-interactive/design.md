@@ -2,6 +2,8 @@
 
 > **Answer first.** The design has five layers: data → pure renderer → (Node generator | browser component) → outputs. `assets/flow/akili-flow.json` holds 8 tracks, 21 nodes (15 commands, Kaizen, 5 platform) and 24 typed edges. Each edge carries one or more evidence quotes from the text that proves it (25 quotes, all resolved at `9e935c8`). Layout coordinates are authored per level on an 8 px grid, transit-map style. `akili-flow.mjs` turns data into an SVG string or Mermaid text and touches no DOM. `scripts/build-flow.js` writes the static SVG, the animated SVG (CSS overlay, ported from `animate-flow.js`) and the Mermaid block. A pure state module (`akili-flow-state.mjs`) owns the interaction rules. The `<akili-flow>` element is a thin Shadow-DOM shell over the state module and the renderer, with CSS and Web Animations motion. The PNG is a hand step with a SHA sidecar. **Budget: 10 tasks · ~4,150 authored lines (~1,650 code, ~1,450 tests, ~1,060 data/docs) · ~22 review rounds. Tripwire in §9.**
 
+> **Amendment A-1 (APPROVED by JC 2026-12-06; T2 HALT, option 2).** Two layout rules change. (1) The legend leaves the diagram canvas and gets its own **legend band** below it (DD-13). (2) An expanded command is drawn as an **overlay panel** on top of the unchanged L1 layout, not as 16 hand-laid L2 views (DD-14). `layout["2"]` is removed from the data model, so L2 has no authored coordinates: the panel is placed by a rule in the renderer. Sections changed: §4, §6, §8.2, §8.3, §9, §10 (DD-13, DD-14), §12 (P-12), §13.
+
 ## 1. Document Control
 
 | Field | Value |
@@ -13,7 +15,8 @@
 | Skills | `diagram-design` (figure conventions, Mermaid fallback), `impeccable-bridge` → `impeccable` (direction already approved; critique and `polish` at T8), `cognitive-doc-design` (embed contract), `tdd` (renderer, state module). `gsap-animation`: not loaded. The motion is CSS/WAAPI (*Motion* route), and the project does not use GSAP |
 | Stack | `none — project conventions` (Node.js `package.json`, no framework key; `software-architect` → `stack-detection.md`) |
 | Design route | ENV-1 (impeccable vendored at `.claude/skills/impeccable`; no `docs/ux-ui/design.md`, no token layer or component library in the repo → *Environment classification* row 4). Page mode **Experience** (the interaction is the content) → polish `full`. Motion `animate → CSS/WAAPI`. Platform `mwg, pin default` |
-| Status | Draft for the spec approval gate. judgment-day not run (offered at the gate) |
+| Status | Approved 2026-12-06 (JC, option 2 Continue, at `25c1b73`). judgment-day not run (offered at the gate) |
+| Amendment A-1 | **APPROVED 2026-12-06 (JC: legend band below the drawing; panel in the corner farthest from the command; dim all except the command, its edges and its neighbours; "Apruebo el cambio de diseño y el último intento de la T2, con la tabla de fuentes recortada a latin").** Raised by the T2 HALT (three Reviewer FAILs, all rendered-legibility defects in the per-expansion L2 layouts and the in-canvas legend). JC chose option 2: "cambia el diseño con la leyenda aparte y el panel superpuesto, conserva el código de la T2 y haz un último intento". JC's three widget answers took the recommended option each |
 
 ## 2. Architecture Overview
 
@@ -40,7 +43,7 @@ flowchart LR
 | `assets/flow/akili-flow.mjs` | new: renderer | yes |
 | `assets/flow/akili-flow-state.mjs` | new: interaction reducer | yes |
 | `assets/flow/akili-flow-element.mjs` | new: web component | yes |
-| `assets/flow/akili-flow-fonts.css` | new: JetBrains Mono latin + latin-ext WOFF2 subsets with the OFL notice, extracted once from the current SVG | yes |
+| `assets/flow/akili-flow-fonts.css` | new: the JetBrains Mono latin WOFF2 subset with the OFL notice, extracted once from the current SVG | yes |
 | `assets/flow/demo.html` | new: a minimal embed example (also the T8 harness page) | yes |
 | `assets/flow/akili-flow.png.json` | new: PNG sidecar | yes |
 | `assets/akili-flow.svg`, `assets/akili-flow-animated.svg` | regenerated | yes |
@@ -62,9 +65,9 @@ Conceptual fields. The schema file is the normative form.
 | node | `id`, `kind` (`command`/`milestone`/`platform`), `label` (e.g. `/akili-propose`), `command` (file stem, command nodes only), `sublabel`, `track`, `doc` (reference page), `interchange` (bool), `standalone` (bool + `standaloneReason`, for a command with no route), `details[]` |
 | detail (L2) | `type` (`gate`/`artifact`/`skill`/`role`), `label`, `evidence` (one `{source, quote}`) |
 | edge | `id`, `from`, `to` (node id or `track:<id>`), `type`, `label` (optional), `bidirectional` (optional), `evidence[]` (≥ 1 `{source, quote}`; a bidirectional edge carries one per direction) |
-| layout | per level `0`/`1`/`2`: canvas `width`/`height`, node boxes `{x,y,w,h}`, edge waypoints (octilinear polyline points, 8 px grid), label anchors |
+| layout | per level `0`/`1` only: canvas `width`/`height`, node boxes `{x,y,w,h}`, edge waypoints (octilinear polyline points, 8 px grid), label anchors. **A-1:** no `2` key. L2 has no authored coordinates: the overlay panel's size and place come from a rule in the renderer (§8.3), computed from the L1 box of the expanded node and its `details[]` count |
 
-Rules the tests enforce: FR-1, FR-2, FR-3 (unique ids, single track, endpoint existence, the type enum, quotes, no line numbers, no overlap, inside canvas).
+Rules the tests enforce: FR-1, FR-2, FR-3 (unique ids, single track, endpoint existence, the type enum, quotes, no line numbers, no overlap, inside canvas). **A-1:** geometry rules on the data cover L0 and L1. The L2 panel and the legend band are checked on the render output (§8.3, *Legibility gate*).
 
 ## 5. Content
 
@@ -132,7 +135,7 @@ About 4 per command (~60 in total), each a `gate`, `artifact`, `skill` or `role`
 
 | Module | Surface |
 |---|---|
-| `akili-flow.mjs` | `render(data, { level, expanded, theme, motion: 'none'\|'css', fonts })` → SVG string · `toMermaid(data)` → Mermaid text (L1) · `validate(data)` → list of errors (used by tests and the element) · `aggregate(data)` → L0 edges with weights · `TOKENS` (theme palettes) |
+| `akili-flow.mjs` | `render(data, { level, expanded, theme, motion: 'none'\|'css', fonts })` → SVG string (**A-1:** `expanded` is one node id; at level 2 the output is the L1 drawing plus one overlay panel, and every render adds the legend band below the canvas) · `toMermaid(data)` → Mermaid text (L1) · `validate(data)` → list of errors (used by tests and the element) · `aggregate(data)` → L0 edges with weights · `TOKENS` (theme palettes) |
 | `akili-flow-state.mjs` | `initialState(data, options)` · `reduce(state, action)` → state. Actions: `hover`, `focus`, `blur`, `activate`, `escape`, `key` (Tab/arrows/+/−/0/Space), `zoom(scale)`, `toggleTrack`, `visibility(inView, tabVisible)`, `reducedMotion(bool)`, `play`, `pause` · `highlighted(state)` → sets of lit node/edge ids · `events(prev, next)` → events to dispatch |
 | `akili-flow-element.mjs` | Custom element `akili-flow`. Attributes `src`, `level`, `theme`, `autoplay`, `expanded`, `focus-node`. Properties `data`. Methods `play()`, `pause()`, `expand(id)`, `collapse(id)`, `focusNode(id)`. Events `akili-flow:select`, `:expand`, `:collapse`, `:level`, `:motion`. CSS custom properties per proposal §11.3 |
 | `scripts/build-flow.js` | `node scripts/build-flow.js` writes all generated outputs; `--check` exits 1 and names the stale file without writing |
@@ -150,15 +153,28 @@ Proposal §11.2, approved 2026-12-04, unchanged: a transit map of the method; oc
 
 ### 8.2 Tokens
 
-The §5.1 track colors, plus: ground `#F7F5F0` / `#0E1116`, ink `#14161A` / `#ECE8DF`, dots `#E4E0D6` / `#1C2129`, dim opacity 0.25, focus ring 2 px ink with a 2 px ground gap, bug `#C23B22` / `#FF7A5C`. Edge styles: sequence solid 2.5 px · feedback dashed 6/4 · bug dashed 2/4 with a round cap · escalation dotted 1/4 · remediation solid 1.5 px with an open arrowhead · seed dashed 8/4 · resume thin solid fan · platform 1 px hairline. Each style is unique, so color is never the only cue (legend in every render).
+The §5.1 track colors, plus: ground `#F7F5F0` / `#0E1116`, ink `#14161A` / `#ECE8DF`, dots `#E4E0D6` / `#1C2129`, dim opacity 0.25, focus ring 2 px ink with a 2 px ground gap, bug `#C23B22` / `#FF7A5C`. Edge styles: sequence solid 2.5 px · feedback dashed 6/4 · bug dashed 2/4 with a round cap · escalation dotted 1/4 · remediation solid 1.5 px with an open arrowhead · seed dashed 8/4 · resume thin solid fan · platform 1 px hairline. Each style is unique, so color is never the only cue (legend in every render, in the legend band, §8.3).
 
 ### 8.3 Layout per level (authored)
 
 | Level | Canvas | Composition |
 |---|---|---|
-| L1 | 1120 × 760 | The circle line (loop) sits center-left, with propose at 12 o'clock as the interchange. Kaizen sits on the return arc between archive and propose. Foundation is top-left, feeding propose. Operate and Assurance form a column on the right, their escalation and bug lines entering propose from the right. Growth is bottom-left, under foundation, with its seed line. Cost sits alone bottom-right. The Platform band runs along the bottom with hairlines up. The legend is top-right |
+| L1 | 1120 × 760 | The circle line (loop) sits center-left, with propose at 12 o'clock as the interchange. Kaizen sits on the return arc between archive and propose. Foundation is top-left, feeding propose. Operate and Assurance form a column on the right, their escalation and bug lines entering propose from the right. Growth is bottom-left, under foundation, with its seed line. Cost sits alone bottom-right. The Platform band runs along the bottom with hairlines up. ~~The legend is top-right~~ **A-1:** the legend is in the legend band, outside the canvas |
 | L0 | 1120 × 560 | One frame per track in the same relative positions; aggregate edges with width 1.5 + 1 px per edge, capped at 6 px |
-| L2 | L1 canvas; the expanded command's frame grows to 320 × 220 and pushes neighbors along authored offsets | Items listed by type (role, gate, artifact, skill) with type glyphs |
+| L2 | **A-1:** the L1 canvas and the L1 geometry, unchanged, plus one overlay panel | ~~the expanded command's frame grows to 320 × 220 and pushes neighbors along authored offsets~~. The panel lists the node's items by type (role, gate, artifact, skill) with type glyphs, under the node's name. It is an opaque card on the ground color with a 1 px ink border, tied to the node's L1 box by a 1 px ink leader line. The rest of the drawing dims to the §8.2 dim opacity, except the expanded node, its edges and its neighbors (the FR-7 highlight set) |
+
+**Legend band (A-1, DD-13).** A strip of its own below the canvas of every level, full canvas width, separated from the canvas by a 1 px dots-color rule. The SVG `viewBox` grows by the band height; the canvas coordinates of L0 and L1 do not change. It holds the 8 edge types (sample + name, in one or two rows) and, at L2, the 4 item-type glyphs. Nothing of the diagram is drawn inside the band, and the band draws nothing inside the canvas.
+
+**Overlay panel (A-1, DD-14).** One panel at a time. Size: fixed width 320 px, height from the item count (header + one row per item). Place, by a rule in the renderer (no data): of the four canvas corners (inset by 16 px), the one whose panel rect does not intersect the expanded node's L1 box and is farthest from it (**A-1 addendum, approved by JC 2026-12-06:** a corner is valid only if the panel also overlaps no **lit** station, lit edge or lit edge label, the FR-7 highlight set of the expanded node; checked read-only before attempt 5: every one of the 16 views has at least two valid corners, so no fallback rule exists or is needed); ties break in the order top-right, bottom-right, top-left, bottom-left. The leader runs from the nearest point of the node's box to the nearest point of the panel; for a milestone (Kaizen) the node's box is the drawn disc, so the leader starts on the dot (A-1 addendum). The panel may cover other nodes and edges only when they are dimmed; it never covers a lit one (A-1 addendum; see FR-3 as amended).
+
+**Legibility gate (A-1).** The rendered-legibility rules are tested on the render output, not on hand-laid data:
+
+| Rule | Where it is checked |
+|---|---|
+| Kaizen return visible (≥ 24 px clear of every box outline and interior), ends into propose, its label not on its line, its arrowhead not shared with another edge's | L1 (the L2 base is the same geometry, so L1 covers it) |
+| No edge label on another edge label, or on a node's name or sublabel | L1 |
+| Legend band: inside its strip, below the canvas; intersects no node box, frame, edge or label | every level (L0, L1, L2 for all 16 expandable nodes) |
+| Panel: inside the canvas; does not intersect the expanded node's box or any lit station, lit edge or lit edge label (A-1 addendum); every item row fully inside the panel; the leader touches both the node box (the disc, for a milestone) and the panel | L2 for all 16 expandable nodes |
 
 ### 8.4 Motion
 
@@ -197,6 +213,18 @@ The data/docs column includes JSON data and the docs, and excludes the extracted
 
 The depth check: 10 tasks, ~4,150 lines, new code plus a shipped contract. That is Standard at its upper edge, matching JC's one-spec-with-tripwire decision. No change of depth.
 
+**Amendment A-1 accounting (approved 2026-12-06).** The thresholds above are unchanged; changing them is JC's call, not the amendment's.
+
+| Item | Value |
+|---|---|
+| Actuals so far | 1,698 authored code + test lines (T1 tests 547; T2 code 548, tests 603) · 5 review rounds (T1 2, T2 3) · 1 task done |
+| T2 final attempt removes | ≈ 150 lines: the expansion-override code in the renderer (≈ 40), the L2 per-expansion tests in `flow-render.test.js` (gap-0, test B, the expansion loop of test A: ≈ 60), the L2 layout checks and their falsifier in `flow-data.test.js` (≈ 50). Also `layout["2"]` in the data (≈ 13 KB, not counted: data) and its schema definition |
+| T2 final attempt adds | ≈ 165 lines: panel placement and drawing (≈ 70), legend band (≈ 15), panel and band legibility tests over L0, L1 and all 16 panels (≈ 80) |
+| Projected after T2 | ≈ 1,715 lines (± 50) · 6 rounds |
+| Post-T5 checkpoint (2,050 lines / 14 rounds) | **Lines: projected to trip.** T3–T5 plan 600 lines → ≈ 2,315. Rounds: 6 + 3 + 1 + 2 = 12, so it holds only if T3–T5 take no extra round. A trip means the already-approved response: child 1 closes at T5, T6–T9 move to child 2 |
+| Whole spec (3,800 lines / 27 rounds / 12 tasks) | Lines: ≈ 2,315 + T6–T10 plan 1,400 = ≈ 3,715 at plan, but tests have run ≈ 1.75 × plan so far (T1 547 vs 300, T2 603 vs 350); at that rate ≈ 4,300, which trips. Rounds: 12 + 11 = 23, holds. Tasks: 10, holds (A-1 adds no task; it folds into T2) |
+| Attempt rule for T2 | Attempts 1–3 are spent. JC authorized **one** more attempt (attempt 4) under A-1; it failed review (HALT). **A-1 addendum:** JC explicitly authorized attempt 5 ("Autorizo el intento 5 de la T2 con la regla del panel ajustada para no tapar vecinos encendidos" · "El panel debe evitar las estaciones, flechas y etiquetas encendidas"). Attempt 5 is the last: a FAIL is a HALT, and there is no attempt 6 |
+
 ## 10. Design Decisions
 
 | DD | Decision | Why / rejected | Shaped by |
@@ -207,12 +235,14 @@ The depth check: 10 tasks, ~4,150 lines, new code plus a shipped contract. That 
 | DD-4 | Renderer is pure (string out) and shared by Node and browser | One code path for GitHub and the website, with byte-exact staleness | — |
 | DD-5 | Interaction logic lives in a pure reducer; the element is a shell | `node:test` has no DOM, and a reducer is fully testable without jsdom (precedent: the routing keyboard-select reducer). The DOM shell is checked in a real browser at T8 | KZ-004 (enumerate every state/action pair in tests) |
 | DD-6 | ESM `.mjs` modules, loaded from CommonJS tests by dynamic `import()` | Browsers need ESM. Node 18 and 22 both load it (P-7) | NFR-2 |
-| DD-7 | Static SVGs embed JetBrains Mono latin + latin-ext only (from the current OFL subsets) | GitHub `<img>` cannot fetch fonts. Dropping cyrillic, greek and vietnamese saves about 17 KB; the labels are ASCII | R-4 |
+| DD-7 | Static SVGs embed the JetBrains Mono **latin** subset, the only `@font-face` the current SVG carries (corrected at T2, see P-5) | GitHub `<img>` cannot fetch fonts. The labels set in it are ASCII command names; anything outside latin falls back to the system stack | R-4, P-5 |
 | DD-8 | **Reversion:** `scripts/animate-flow.js` is deleted and its overlay rules move into `build-flow.js`, which reads the data and not Archify hooks | *Challenge ("what does removing this break?"):* the animated-figure tests require `animate-flow.js` (hook-failure, CLI-exit, staleness tests) and `flow-figure-animated-contract` NFR-2 asserts the generator is not shipped. **Answer:** those tests are rewritten in T3 to target `build-flow.js` with equivalent clauses (staleness, overlay isolation, 3 cycles, flash bound, reduced-motion, hook failure becomes data-validation failure). Nothing outside tests imports it (`grep -rn animate-flow --include=*.js --include=*.json --include=*.md .` → `scripts/`, tests, CHANGELOG history only) | P-4 |
 | DD-9 | **Reversion:** the three-lane pin ("01 / Once per project", "02 / Per-spec loop", "03 / Anytime") and the Archify `data-node-kind` colour-family pins are retired; the replacement asserts the track model | *Challenge:* what intent did they hold? FR-1 BUT of `flow-diagram-review` (no unpackaged command drawn; review beside security in one colour family with a CI cue). **Answer:** both intents are kept and rewritten against the data (no node for a non-existent command; review and security share the `assurance` track; review's sublabel keeps "CI"). Growth FR-8 (the group holds exactly seo + marketing; the constitution ↔ marketing link is dashed and labelled) is kept as is on the new track | P-3 |
 | DD-10 | The PNG freshness pin is a SHA-256 sidecar, not pixels | Rasterizing is not deterministic across machines; the sidecar proves which SVG the PNG was made from | Q-2 |
 | DD-11 | The Mermaid block sits between `<!-- akili-flow:mermaid:start -->` and `:end` markers in `docs/flow.md` | The generator replaces only that span; the staleness test reads only that span | — |
 | DD-12 | The component ships in `assets/flow/` inside the npm package, and the contract also covers copied files | Q-3 left open for the website agent. Both work from the same files | Q-3 |
+| DD-13 | **A-1 (approved).** The legend sits in its own band below the canvas at every level | At L2 the in-canvas legend covered the `resume`, `audit` and `quick` stations (T2 attempt 3 FAIL, issue 2). A band below keeps the canvas width, so the 900 px font floor (FR-4) keeps its scale; only the height grows. Rejected: a band on the right (widens the `viewBox`, shrinks text at 900 px); keeping it in the canvas and reserving a corner (every layout must then keep that corner free) | T2 HALT |
+| DD-14 | **A-1 (approved), reversion of the L2 part of DD-3 and §8.3.** An expanded command is an overlay panel on the unchanged L1 drawing; `layout["2"]` is removed | *Challenge ("what does removing this break?"):* the 16 hand-laid expansions (`layout["2"].expansions`, T1) and their tests in `flow-data.test.js` and `flow-render.test.js`; FR-3's "L2 … its L1 edges stay attached to the frame". **Answer:** the expansion data and its tests are deleted in T2 with a one-line reason each; FR-3 is amended so L1 edges stay at their L1 geometry, attached to the node box, and the panel is tied by a leader. Cause: each expansion is a new layout that needs its own legibility proof, the 320 × 220 frame put every frame bottom at 4 mod 8 (off the waypoint grid, P-12), and three attempts each closed the cited views while the next probe found new ones. One computed panel has one rule to test. Rejected: an auto-layout engine (NFR-1, DD-3); keeping 16 layouts with stricter tests (attempt 3's approach) | T2 HALT, P-12 |
 
 ## 11. Shared Contracts or Package Extensions
 
@@ -220,7 +250,7 @@ The depth check: 10 tasks, ~4,150 lines, new code plus a shipped contract. That 
 
 ## 12. Premise Ledger
 
-Count: 10 verified · 1 UNVERIFIED (High 0, Low 1). P-11 added at execute (T1).
+Count: 11 verified · 1 UNVERIFIED (High 0, Low 1). P-11 added at execute (T1). P-12 added by amendment A-1 (draft).
 Blast-radius triggers: `consumer` fires (the design changes the figure files, their DOM hooks, an exported script, and the lane labels pinned by tests), so P-3 and P-4 are consumer rows. `live-path` and `shared-state`: none apply — no user action dispatches through runtime code; the figure is a static asset and a self-contained new component.
 
 | # | Claim | Class | Citation (as run) | Verified at | If false | Settled by |
@@ -229,13 +259,14 @@ Blast-radius triggers: `consumer` fires (the design changes the figure files, th
 | P-2 | The dropped candidates in §5.3 are mentions, not routes | existence | `grep -n "/akili-specify\|/akili-archive\|/akili-audit\|/akili-constitution" .claude/commands/akili-validate.md` → lines 37, 96, 172, 178, 206, 219 (no route back); `grep -n "/akili-execute\|/akili-validate" …/akili-test.md` → 57, 71, 72, 199; `grep -n "akili-audit" …/akili-archive.md` → 141; `grep -n "constitution\|/akili-\|trd" …/akili-finops.md` → line 18 only (usage) | `9e935c8` | Extra edges in T1 (Low) | — |
 | P-3 | The figure is pinned by exactly six test files: `flow-figure.test.js`, `flow-figure-contract.test.js`, `flow-figure-animated.test.js`, `flow-figure-animated-contract.test.js`, `docs-overview.test.js`, `docs-overview-contract.test.js` | consumer | `grep -ln "akili-flow\|flow\.svg\|flow-animated" test/*.js` → those 6; member-name and removed-phrase keys: `grep -rln "akili-flow\|animate-flow\|Once per project\|Per-spec loop" test scripts bin .claude docs/*.md docs/commands docs/skills docs/ci docs/plugins README.md CHANGELOG.md .gitattributes package.json .github` → the 6 tests, `scripts/animate-flow.js`, `docs/flow.md`, `README.md`, `.gitattributes`, `CHANGELOG.md` | `9e935c8` | An unlisted pin breaks at T3/T5 (Low) | T3/T5 copy the list into `Consumers` |
 | P-4 | Nothing outside `scripts/` and tests uses `animate-flow.js`; the hand-written catalog in `akili-panel/hooks/flow.mjs` lists phases and skills, not figure nodes, so it does not change | consumer | Same grep as P-3 (no `bin/`, `.claude/`, `package.json` hit for `animate-flow`); `grep -n "PHASES\|SKILL_CATALOG" .claude/skills/akili-panel/hooks/flow.mjs` → PHASES at line 14 (read as edge #24's quote, never edited) | `9e935c8` | DD-8 breaks a consumer (Low) | — |
-| P-5 | The current static SVG embeds JetBrains Mono as six WOFF2 subsets under the OFL, including latin and latin-ext | data-env | `head -c 3000 assets/akili-flow.svg` → subset table (cyrillic-ext 1664 B … latin 31340 B) and the OFL text | `9e935c8` | DD-7 changes; fonts need another source (Low) | — |
+| P-5 | The current static SVG embeds JetBrains Mono as **one** WOFF2 `@font-face` (latin, 31,340 B) under the OFL. Its comment table lists six subsets, but only latin is embedded | data-env | `grep -c "@font-face" assets/akili-flow.svg` → 1 (re-run at T2, 2026-12-06). Specify-time row read the comment table (`head -c 3000`) as six embedded subsets: **refuted at T2**, corrected in place (factual correction, single answer, Low impact) | `8a4eee2` | DD-7 ships latin only (Low) | — |
 | P-6 | `package.json` `files` ships `assets` and `docs`, and excludes `scripts/` except two files | data-env | `grep -n '"files"' -A15 package.json` → `assets`, `docs`, `!docs/specs`, `scripts/gsc_verify.py`, `scripts/parse_tests.js` | `9e935c8` | DD-12 needs a `files` edit (Low) | — |
 | P-7 | Node 18 and 22 load an `.mjs` module from a CommonJS `node:test` file with `await import()` | data-env | Probe `a.test.js` importing `r.mjs`: Node 18.20.8 → "# pass 1 / # fail 0"; Node 22.23.4 → same (scratchpad, 2026-12-04). CI matrix `node: [18, 22]` (`.github/workflows/ci.yml:31`) | `9e935c8` | DD-6 changes (High) | — |
 | P-8 | The README figure is a `<picture>` with the animated SVG as `<img>`, the PNG for reduced motion and as the click-through, on `master` raw URLs | location | `grep -n "akili-flow" README.md` → lines 55, 57, 59 | `9e935c8` | T5 scope changes (Low) | — |
 | P-9 | The impeccable skill is vendored at `.claude/skills/impeccable`, and the repo has no `docs/ux-ui/design.md` | existence | `ls -d .claude/skills/impeccable` → exists; `ls docs/ux-ui` → no such directory | `9e935c8` | The ENV class changes (Low) | — |
 | P-10 | Playwright with Chromium is available on the maintainer machine for T4 and T8 (global `@playwright/cli@0.1.17`; browsers `chromium-1255`, `webkit-2327`) | other | `npm ls -g --depth=0 \| grep playwright`; `ls ~/Library/Caches/ms-playwright` (2026-12-04). Whether `playwright-core` resolves from that global install for `render-flow-png.js`: `UNVERIFIED — confirm at source before relying on it` | — | T4/T8 need another resolution path (Low) | T4, first step |
 | P-11 | `test/diagram-design.test.js` pins the npm pack file list against an Archify-artifact denylist that includes any `*.schema.json` path, so a shipped schema must not use that suffix | consumer | `grep -n "archifyArtifact" test/diagram-design.test.js` → the regex `/archify\.mjs\|renderers\/\|\.schema\.json\|brand-marks\|THIRD_PARTY/i`; found at T1 when `npm test` went red on `assets/flow/akili-flow.schema.json` (execute-time amendment 2026-12-06) | `25c1b73` | The schema file is renamed `akili-flow-schema.json` (repo convention: `review-schema.json`, `report-schema.json`); the guard stays unchanged (Low) | — |
+| P-12 | With 320 × 220 L2 frames on an 8 px waypoint grid, no waypoint can end on a frame's bottom edge (frame `y` is a multiple of 8, so `y + 220` is 4 mod 8) | other | Arithmetic: 220 mod 8 = 4; found by the T2 attempt-2 Implementer re-routing the 9 tucked edges onto side outlines (execution.md, T2 attempt 2) | `8a4eee2` | Moot under DD-14: no L2 frames remain (Low) | — |
 
 ## 13. Risks
 
@@ -245,3 +276,5 @@ Blast-radius triggers: `consumer` fires (the design changes the figure files, th
 | Summary text goes stale (alt text, CHANGELOG counts) | Alt text equals the SVG `<desc>` by test; CHANGELOG figures quote-checked after `/akili-test` (KZ-002) |
 | A requirement clause is dropped in shipping | Reviewers walk FR term by term; first briefs carry the per-token sweep (KZ-changes--gate-falsifiability-2) |
 | Browser-only behavior passes unit tests but fails live | T8 is a real-browser gate with a HITL pause, not optional |
+| A-1: the overlay panel hides stations a reader wants to see while it is open | The panel never covers the expanded node; the covered area is dimmed context; `Esc` closes it (FR-7). T8 looks at all 16 panels rendered |
+| A-1: the legend band makes the static figure taller, so the README image is taller at 900 px | Width and the font floor are unchanged; T3 re-checks the size cap and T4 the PNG width (height follows) |
