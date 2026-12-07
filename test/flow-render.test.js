@@ -112,6 +112,22 @@ test("L0 draws one frame per track and a weighted aggregate edge per connected p
   assert.equal(tagsOf(svg, "g").filter((t) => t["data-node"]).length, 0, "L0 draws no node station");
 });
 
+test("L0 route lines never cross a track card's text: routes are drawn under opaque frames", () => {
+  const svg = render({ level: 0 });
+  const at = (re) => [...svg.matchAll(re)].map((m) => m.index);
+  const routes = at(/<path data-edge=/g);
+  const frames = at(/<rect data-frame=/g);
+  const texts = at(/<g data-track-text=/g);
+  assert.ok(routes.length > 0 && frames.length === TRACK_IDS.length && texts.length === TRACK_IDS.length);
+  assert.ok(Math.max(...routes) < Math.min(...frames), "a route is drawn after a track frame, so it would cross the card's text");
+  for (const f of tagsOf(svg, "rect").filter((t) => t["data-frame"])) assert.notEqual(f.fill, "none", `${f["data-frame"]} frame is see-through`);
+  assert.ok(Math.max(...frames) < Math.min(...texts), "frame text must sit above every frame");
+  const boxes = Object.values(DATA.layout[0].tracks);
+  const labels = tagsOf(svg, "text").filter((t) => t["data-weight-label"]);
+  assert.equal(labels.length, Object.keys(EXPECTED_WEIGHTS).length);
+  for (const t of labels) assert.ok(!boxes.some((b) => +t.x > b.x && +t.x < b.x + b.w && +t.y - 4 > b.y && +t.y - 4 < b.y + b.h), `weight label at ${t.x},${t.y} floats inside a track card`);
+});
+
 test("aggregate returns every connected track pair with its route count", () => {
   const agg = M.aggregate(DATA);
   assert.deepEqual(Object.fromEntries(agg.map((a) => [a.key, a.weight])), EXPECTED_WEIGHTS);
@@ -457,7 +473,8 @@ test("legend band: at L0, L1 and all 16 L2 renders it lies inside its strip belo
   for (const v of views) {
     const name = v.level === 2 ? `L2 ${v.expanded}` : `L${v.level}`;
     const svg = render(v);
-    const H = DATA.layout[v.level === 2 ? 1 : v.level].height;
+    const canvasH = DATA.layout[v.level === 2 ? 1 : v.level].height;
+    const H = canvasH + (v.level === 2 ? BAND_H : 0); // the legend rule: below the panel band at L2
     const W = DATA.layout[v.level === 2 ? 1 : v.level].width;
     const [vx, vy, vw, vh] = viewBox(svg);
     if (vh !== H + BAND + 2 * 16 || vw !== W + 2 * 16) bad.push(`${name}: viewBox ${vw}x${vh}, expected ${W + 32}x${H + BAND + 32} (the canvas plus a ${BAND} px band)`);
@@ -494,132 +511,64 @@ test("legend band: at L0, L1 and all 16 L2 renders it lies inside its strip belo
   assert.deepEqual(bad, []);
 });
 
-// ------------------------------------------------------------ overlay panel (L2)
+// ------------------------------------------------------------ panel band (L2)
 
-// The corner rule, written from design 8.3 (A-1 addendum) independently of the renderer, from the data alone: the lit set is the node, the edges that touch it and the nodes at their other ends (a track: endpoint stands for every member). A corner is valid only if its panel meets neither the node's drawn box (the disc, for a milestone) nor any lit station (authored box, plus the 4 px interchange ring), lit edge (polyline widened by 6 px) or lit edge label (5.5 px a character plus 4, from 8 px above the label point to 7 below). Of the valid corners the farthest from the node wins; ties go top-right, bottom-right, top-left, bottom-left.
-const litSetOf = (id) => {
-  const nodes = new Set([id]);
-  const edges = new Set();
-  for (const e of DATA.edges) {
-    if (e.from !== id && e.to !== id) continue;
-    edges.add(e.id);
-    const other = e.from === id ? e.to : e.from;
-    if (String(other).startsWith("track:")) DATA.nodes.filter((n) => n.track === String(other).slice(6)).forEach((n) => nodes.add(n.id));
-    else nodes.add(other);
-  }
-  return { nodes, edges };
-};
-const discBox = (b) => ({ x: b.x + b.w / 2 - 8, y: b.y + b.h / 2 - 8, w: 16, h: 16 });
-const strictlyInside = (p, r) => p[0] > r.x0 && p[0] < r.x1 && p[1] > r.y0 && p[1] < r.y1;
-const grow = (r, g) => ({ x0: r.x0 - g, y0: r.y0 - g, x1: r.x1 + g, y1: r.y1 + g });
-const corners = (count, W, H) => {
-  const h = 74 + 20 * (count - 1) + 14;
-  return [
-    ["top-right", W - INSET - PANEL_W, INSET], ["bottom-right", W - INSET - PANEL_W, H - INSET - h],
-    ["top-left", INSET, INSET], ["bottom-left", INSET, H - INSET - h],
-  ].map(([name, x, y]) => ({ name, x, y, w: PANEL_W, h }));
-};
-// Everything a panel must clear for one view, as rectangles and polylines.
-const litObstacles = (id) => {
-  const L1 = DATA.layout[1];
-  const lit = litSetOf(id);
-  const rects = [];
-  const lines = [];
-  for (const n of DATA.nodes) {
-    if (!lit.nodes.has(n.id)) continue;
-    const b = L1.nodes[n.id];
-    rects.push(grow(asRect(b), n.interchange ? 4 : 0));
-  }
-  for (const e of DATA.edges) {
-    if (!lit.edges.has(e.id)) continue;
-    lines.push(L1.edges[e.id].points);
-    const lb = L1.edges[e.id].label;
-    if (e.label && lb) { const half = (e.label.length * 5.5 + 4) / 2; rects.push({ x0: lb.x - half, x1: lb.x + half, y0: lb.y - 8, y1: lb.y + 7 }); }
-  }
-  return { rects, lines, nodeCount: lit.nodes.size, edgeCount: lit.edges.size };
-};
-const meetsLit = (r, obs) => obs.rects.some((q) => rectsMeet(r, q)) ||
-  obs.lines.some((pts) => { let hit = false; walk(pts, (p) => { if (strictlyInside(p, grow(r, 6))) hit = true; }); return hit; });
-const expectedCorner = (id, count) => {
-  const L1 = DATA.layout[1];
-  const node = DATA.nodes.find((n) => n.id === id);
-  const box = node.kind === "milestone" ? discBox(L1.nodes[id]) : L1.nodes[id];
-  const obs = litObstacles(id);
-  const valid = [];
-  for (const c of corners(count, L1.width, L1.height)) {
-    const r = asRect(c);
-    if (rectsMeet(r, asRect(box)) || meetsLit(r, obs)) continue;
-    const gapX = Math.max(0, box.x - (c.x + PANEL_W), c.x - (box.x + box.w));
-    const gapY = Math.max(0, box.y - (c.y + c.h), c.y - (box.y + box.h));
-    valid.push({ ...c, gap: Math.hypot(gapX, gapY) });
-  }
-  let best = null;
-  for (const c of valid) if (!best || c.gap > best.gap) best = c;
-  return { best, valid, box, obs };
-};
-const onClosedBoundary = (p, r) => p[0] >= r.x - 1e-6 && p[0] <= r.x + r.w + 1e-6 && p[1] >= r.y - 1e-6 && p[1] <= r.y + r.h + 1e-6 &&
-  Math.min(p[0] - r.x, r.x + r.w - p[0], p[1] - r.y, r.y + r.h - p[1]) <= 1e-6;
+// Written from design 8.3 (Panel band) and from the data alone: the band lies below the canvas and above the legend band, is as tall as the tallest panel plus 16 px above and below, and holds one panel, 16 px under its top rule, centered under the node and 16 px inside the canvas width. An 8 px pointer on the rule sits under the node's center x. No leader exists.
+const panelH = (count) => 74 + 20 * (count - 1) + 14;
+const BAND_H = 2 * INSET + Math.max(...DATA.nodes.map((n) => panelH((n.details || []).length || 1)));
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
-test("overlay panel: for all 16 expandable nodes it sits in the canvas, off the node's box, holds every item row, is tied by a leader, in the corner the rule picks", () => {
+test("panel band: for all 16 expandable nodes the panel lies wholly in its band below the canvas, 0 px of the canvas is covered, the band height is equal, the pointer sits under the node, no leader exists", () => {
   assert.equal(EXPANDABLE.length, 16);
   const L1 = DATA.layout[1];
   const bad = [];
-  let views = 0;
-  let withEdges = 0;
+  const heights = new Set();
   for (const id of EXPANDABLE) {
     const node = DATA.nodes.find((n) => n.id === id);
     const svg = render({ level: 2, expanded: id });
     const panels = tagsOf(svg, "g").filter((t) => t["data-panel"] !== undefined);
     if (panels.length !== 1) { bad.push(`${id}: ${panels.length} panels drawn, expected one`); continue; }
+    if (/data-leader|data-corner/.test(svg)) bad.push(`${id}: a leader or corner attribute is still drawn`);
+    const [, , vw, vh] = viewBox(svg);
+    heights.add(vh);
+    if (vh !== L1.height + BAND_H + BAND + 32 || vw !== L1.width + 32) bad.push(`${id}: viewBox ${vw}x${vh}, expected ${L1.width + 32}x${L1.height + BAND_H + BAND + 32}`);
     const group = groupOf(svg, `<g data-panel="${id}"`);
     const pb = tagsOf(group, "rect").find((t) => t["data-panel-box"]);
     const P = { x: +pb.x, y: +pb.y, w: +pb.width, h: +pb.height };
-    const { best: want, valid, box, obs } = expectedCorner(id, node.details.length);
-    if (valid.length < 2) bad.push(`${id}: only ${valid.length} valid corner(s), the leader's check found at least 2`);
-    if (obs.nodeCount < 1) bad.push(`${id}: the lit set holds no station`);
-    if (obs.edgeCount) withEdges += 1;
-    views += 1;
-    if (P.x < 0 || P.y < 0 || P.x + P.w > L1.width || P.y + P.h > L1.height) bad.push(`${id}: the panel ${JSON.stringify(P)} leaves the ${L1.width}x${L1.height} canvas`);
-    if (P.w !== PANEL_W || P.h !== want.h) bad.push(`${id}: the panel is ${P.w}x${P.h}, expected ${PANEL_W}x${want.h} for ${node.details.length} items`);
-    if (rectsMeet(asRect(P), asRect(box))) bad.push(`${id}: the panel ${JSON.stringify(P)} meets the node's drawn box ${JSON.stringify(box)}`);
-    if (panels[0]["data-corner"] !== want.name || P.x !== want.x || P.y !== want.y) bad.push(`${id}: the panel is at ${panels[0]["data-corner"]} (${P.x},${P.y}), the rule picks ${want.name} (${want.x},${want.y}); valid corners: ${valid.map((c) => c.name).join(", ")}`);
-    // Measured from the render: the panel clears every lit station, lit edge and lit edge label that the render drew undimmed.
-    const undimmed = svg.replace(/<g data-dim="edge"[^>]*>[\s\S]*?<\/g>/g, "").replace(/<g data-dim="node"[\s\S]*?<\/g>/g, "");
-    const drawn = geometryOf(undimmed);
-    const litLabels = textsOf(undimmed).filter((t) => t["data-edge-label"] && t.opacity === undefined).map((t) => ({ id: t["data-edge-label"], ...labelRect(t) }));
-    if (Object.keys(drawn.boxes).length !== obs.nodeCount || Object.keys(drawn.edges).length !== obs.edgeCount) bad.push(`${id}: the render drew ${Object.keys(drawn.boxes).length} lit stations and ${Object.keys(drawn.edges).length} lit edges, the data lights ${obs.nodeCount} and ${obs.edgeCount}`);
-    const pr = asRect(P);
-    for (const o of drawn.outlines) if (rectsMeet(pr, asRect(o))) bad.push(`${id}: the panel covers the lit station ${o.id}`);
-    for (const t of drawn.nodeTexts) if (rectsMeet(pr, t)) bad.push(`${id}: the panel covers the text of the lit station ${t.id}`);
-    for (const l of litLabels) if (rectsMeet(pr, l)) bad.push(`${id}: the panel covers the lit edge label ${l.id}`);
-    for (const [eid, pts] of Object.entries(drawn.edges)) walk(pts, (p) => { if (strictlyInside(p, grow(pr, 6))) bad.push(`${id}: the panel covers the lit edge ${eid} at ${p}`); });
+    const cx = L1.nodes[id].x + L1.nodes[id].w / 2;
+    const want = { x: clamp(cx - PANEL_W / 2, INSET, L1.width - INSET - PANEL_W), y: L1.height + INSET, w: PANEL_W, h: panelH(node.details.length) };
+    if (JSON.stringify(P) !== JSON.stringify(want)) bad.push(`${id}: the panel is ${JSON.stringify(P)}, expected ${JSON.stringify(want)}`);
+    // The band: its rule, the panel inside it, the legend band under it.
+    const rule = tagsOf(svg, "path").find((t) => t["data-band-rule"] !== undefined);
+    if (!rule || rule.stroke !== EXPECTED_TOKENS.light.dots || +rule["stroke-width"] !== 1 || !rule.d.startsWith(`M0 ${L1.height}`)) bad.push(`${id}: no 1 px dots-color rule at the canvas bottom`);
+    if (P.y < L1.height + INSET || P.y + P.h > L1.height + BAND_H - INSET) bad.push(`${id}: the panel ${JSON.stringify(P)} is not inside its band y ${L1.height}..${L1.height + BAND_H}`);
+    const legendRule = tagsOf(svg, "path").find((t) => t["data-legend-rule"] !== undefined);
+    if (!legendRule || !legendRule.d.startsWith(`M0 ${L1.height + BAND_H}`)) bad.push(`${id}: the legend rule is not at the band bottom (y ${L1.height + BAND_H})`);
+    for (const b of bboxOfLegend(svg)) if (b.y0 <= L1.height + BAND_H) bad.push(`${id}: legend ${b.what} reaches y ${b.y0}, into the panel band`);
+    // 0 px of the canvas covered: nothing of the map reaches the band, so the panel touches no station, name, edge, label or Kaizen return.
+    const g = geometryOf(svg);
+    for (const [bid, b] of Object.entries(g.boxes)) if (b.y + b.h > L1.height) bad.push(`${id}: node ${bid} reaches y ${b.y + b.h}, into the band`);
+    for (const [eid, pts] of Object.entries(g.edges)) if (pts.some((q) => q[1] > L1.height)) bad.push(`${id}: edge ${eid} reaches into the band`);
+    for (const l of g.labels) if (l.y1 > L1.height) bad.push(`${id}: label ${l.id} reaches into the band`);
+    for (const t of g.nodeTexts) if (t.y1 > L1.height) bad.push(`${id}: text of ${t.id} reaches into the band`);
+    if (P.y <= L1.height) bad.push(`${id}: the panel overlaps the canvas by ${L1.height - P.y} px`);
+    // Pointer: an 8 px filled mark on the band's top rule, under the node's center x clamped to the panel.
+    const ptr = tagsOf(group, "path").find((t) => t["data-pointer"] !== undefined);
+    const pn = ptr ? numbers(ptr.d) : [];
+    if (!ptr || ptr.fill !== EXPECTED_TOKENS.light.ink) bad.push(`${id}: no filled ink pointer mark`);
+    else if (pn[0] !== clamp(cx, P.x + 4, P.x + P.w - 4) || pn[1] !== L1.height || Math.max(...pn.filter((_, i) => i % 2 === 0)) - Math.min(...pn.filter((_, i) => i % 2 === 0)) !== 8 || Math.max(...pn.filter((_, i) => i % 2 === 1)) !== L1.height + 8) bad.push(`${id}: the pointer ${ptr.d} is not an 8 px mark on the rule under x ${clamp(cx, P.x + 4, P.x + P.w - 4)}`);
     if (pb.fill !== EXPECTED_TOKENS.light.ground || pb.stroke !== EXPECTED_TOKENS.light.ink || +pb["stroke-width"] !== 1) bad.push(`${id}: the panel is not an opaque ground card with a 1 px ink border`);
-    // Item rows: every detail once, in type order, each row (glyph to text end, baseline-11 to baseline+3) inside the panel.
+    // Item rows: every detail once, in type order, each row inside the panel.
     const items = textsOf(group).filter((t) => t["data-item"]);
-    const order = ["role", "gate", "artifact", "skill"];
-    const expectItems = order.flatMap((type) => node.details.filter((d) => d.type === type));
+    const expectItems = ["role", "gate", "artifact", "skill"].flatMap((type) => node.details.filter((d) => d.type === type));
     if (JSON.stringify(items.map((t) => t.text)) !== JSON.stringify(expectItems.map((d) => d.label))) bad.push(`${id}: the panel rows ${JSON.stringify(items.map((t) => t.text))} are not the details in type order`);
     for (const t of items) {
       const r = textRect(t);
       const row = { x0: Math.min(r.x0, +t.x - 20), x1: r.x1, y0: r.y0, y1: r.y1 };
-      if (row.x0 < P.x || row.x1 > P.x + P.w || row.y0 < P.y || row.y1 > P.y + P.h) bad.push(`${id}: item row "${t.text}" (${row.x0.toFixed(1)},${row.y0.toFixed(1)}..${row.x1.toFixed(1)},${row.y1.toFixed(1)}) is not inside the panel ${JSON.stringify(P)}`);
-    }
-    // Leader: a 1 px ink line touching the node box and the panel.
-    const leader = tagsOf(group, "path").find((t) => t["data-leader"]);
-    const lp = pairs(leader.d);
-    if (leader.stroke !== EXPECTED_TOKENS.light.ink || +leader["stroke-width"] !== 1 || lp.length !== 2) bad.push(`${id}: the leader is not a 1 px ink line`);
-    else {
-      if (node.kind !== "milestone" && !onClosedBoundary(lp[0], box)) bad.push(`${id}: the leader starts at ${JSON.stringify(lp[0])}, not on the node's drawn box ${JSON.stringify(box)}`);
-      if (node.kind === "milestone") {
-        const disc = tagsOf(svg, "circle").find((t) => t["data-marker"] === id);
-        const off = Math.abs(Math.hypot(lp[0][0] - +disc.cx, lp[0][1] - +disc.cy) - +disc.r);
-        if (off > 0.5) bad.push(`${id}: the leader starts ${off.toFixed(1)} px from the drawn dot (centre ${disc.cx},${disc.cy}, r ${disc.r})`);
-      }
-      if (!onClosedBoundary(lp[1], P)) bad.push(`${id}: the leader ends at ${JSON.stringify(lp[1])}, not on the panel ${JSON.stringify(P)}`);
+      if (row.x0 < P.x || row.x1 > P.x + P.w || row.y0 < P.y || row.y1 > P.y + P.h) bad.push(`${id}: item row "${t.text}" is not inside the panel ${JSON.stringify(P)}`);
     }
   }
-  assert.equal(views, 16, "every expandable view was checked");
-  assert.ok(withEdges >= 12, `${withEdges} of the 16 views light at least one edge`);
+  assert.equal(heights.size, 1, `the figure height is the same for all 16 panels, got ${[...heights]}`);
   assert.deepEqual(bad, []);
 });
 
@@ -800,9 +749,9 @@ test("a render keeps an outer margin so strokes at the canvas edge are not clipp
     const L = DATA.layout[level === 2 ? 1 : level];
     assert.ok(vx <= -8 && vy <= -8, `L${level} origin ${vx},${vy}`);
     assert.ok(vx + vw >= L.width + 8 && vy + vh >= L.height + BAND + 8, `L${level} far edge`);
-    assert.equal(vh, L.height + BAND + 32, `L${level} the viewBox grows by the band height only`);
+    assert.equal(vh, L.height + (level === 2 ? BAND_H : 0) + BAND + 32, `L${level} the viewBox grows by the legend band, and at L2 by the panel band`);
     const boxes = level === 0 ? Object.values(L.tracks) : Object.values(L.nodes);
-    for (const b of boxes) assert.ok(b.x - vx >= 8 && b.y - vy >= 8 && vx + vw - (b.x + b.w) >= 8 && vy + vh - BAND - (b.y + b.h) >= 8);
+    for (const b of boxes) assert.ok(b.x - vx >= 8 && b.y - vy >= 8 && vx + vw - (b.x + b.w) >= 8 && vy + vh - BAND - (level === 2 ? BAND_H : 0) - (b.y + b.h) >= 8);
   }
 });
 

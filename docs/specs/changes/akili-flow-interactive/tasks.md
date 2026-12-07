@@ -32,7 +32,7 @@ One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) �
 | FR-1 *graph integrity*: THEN one track, endpoints, type enum, unique ids · AND schema validates with an in-test validator · BUT the three mutations are red | T1 |
 | FR-2 *quotes resolve*: THEN found · AND allowed source roots, no spec folder · BUT one-character mutation red · AND IT MUST no line numbers | T1 |
 | FR-2 *confirmed route set*: THEN exactly design §5.3 · AND skill items name existing folders | T1 |
-| FR-3 THEN L0 frames + weighted aggregates · AND L1 everything · AND (A-1) L2 overlay panel: items inside, leader, node box uncovered, in canvas · AND (A-1) legend band clear of the drawing | T2 |
+| FR-3 THEN L0 frames + weighted aggregates · AND L1 everything · AND (A-1, amended 2026-12-06) L2 panel in its own band below the map, items inside, a pointer mark under the node, nothing of the map covered (T8 attempt 2 changes the renderer) · AND (A-1) legend band clear of the drawing | T2 |
 | FR-3 BUT inside the canvas, no overlap (data coordinates) | T1 (L0 and L1 authored boxes); T2 (A-1: L2 panel on the render output, and removal of `layout["2"]` and its T1 checks) |
 | Rendered-legibility gate (A-1, requirements §8) | T2 (geometry on the render output), T8 (by eye, in a browser) |
 | FR-4 *staleness* THEN + BUT | T3 |
@@ -240,7 +240,7 @@ Design route: load impeccable-bridge → design-routing.md; playbook build; ENV-
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[~]` (attempt 2 Reviewer PASS 2026-12-06; awaiting JC per-check verdicts) |
 | Size | M (~80 LOC of fixes; harness in the session scratchpad, not committed) |
 | Depends on | T7, T5 |
 | Requirements | FR-7 live clauses, FR-3 rendered, NFR-3 (focus ring), the rendered defect classes in requirements §8 |
@@ -249,7 +249,7 @@ Design route: load impeccable-bridge → design-routing.md; playbook build; ENV-
 | Review | `full` plus a **HITL pause** (JC) and a T6 multimodal look at the screenshots |
 | Skills | `impeccable-bridge` (critique, `polish`), `impeccable` |
 
-**Scope.** In Chromium (and WebKit when it launches) via Playwright, on `demo.html` at 1280 × 800 and 390 × 844 with fonts confirmed loaded: (1) no text box overflows its station and no label clips (bounding rects); (2) the static SVG at 900 px meets the font floor; (3) the keyboard walk covers Tab to every track, arrows along edges, Enter/Esc, +/−/0 and Space, and Tab leaves the component; (4) the focus ring measures ≥ 3:1 against the ground; (5) `--force-prefers-reduced-motion` gives zero running animations (`document.getAnimations()` inside the shadow root) and so does scrolling out of view; (6) the pause button toggles and emits events; (7) dark and light screenshots of L0, L1 and L2; (8) A-1: the legend band and every one of the 16 panels cover no station name, item row or the Kaizen return, at both viewports (bounding rects). Then Impeccable critique and a full `polish` pass, with fixes. Then the **HITL pause**: JC sees the screenshots and a GIF, and gives a verdict per numbered check, 1–8 plus "the direction matches §11.2" (KZ-changes--akili-panel-polish-1: only checks the verbatim answer names are closed).
+**Scope.** In Chromium (and WebKit when it launches) via Playwright, on `demo.html` at 1280 × 800 and 390 × 844 with fonts confirmed loaded: (1) no text box overflows its station and no label clips (bounding rects); (2) the static SVG at 900 px meets the font floor; (3) the keyboard walk covers Tab to every track, arrows along edges, Enter/Esc, +/−/0 and Space, and Tab leaves the component; (4) the focus ring measures ≥ 3:1 against the ground; (5) `--force-prefers-reduced-motion` gives zero running animations (`document.getAnimations()` inside the shadow root) and so does scrolling out of view; (6) the pause button toggles and emits events; (7) dark and light screenshots of L0, L1 and L2; (8) A-1: the legend band and every one of the 16 panels cover no station name, **lit or dimmed** (owner decision 2026-12-06), no item row and never the Kaizen return, lit or dimmed; with the panel band (owner decision 2026-12-06) this means: each panel lies wholly in its band below the canvas and above the legend (0 px of the canvas covered), the band height is equal across the 16 views, the pointer mark sits under the expanded node's center x, and no leader line exists, at both viewports (bounding rects). Then Impeccable critique and a full `polish` pass, with fixes. Then the **HITL pause**: JC sees the screenshots and a GIF, and gives a verdict per numbered check, 1–8 plus "the direction matches §11.2" (KZ-changes--akili-panel-polish-1: only checks the verbatim answer names are closed).
 
 **Verification.** The scratchpad harness run log quoted in `execution.md`.
 - **Falsifier:** remove the reduced-motion listener in a local copy → check 5 red (animations > 0); set the focus ring to `#D6D3CC` → check 4 red.

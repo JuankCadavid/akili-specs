@@ -15,6 +15,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -48,7 +49,7 @@ async function main() {
   const browser = await pw.chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {});
   try {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: WIDTH / w });
-    await page.goto("file://" + SVG.split(path.sep).join("/"));
+    await page.goto(pathToFileURL(SVG).href);
     fs.writeFileSync(PNG, await page.screenshot({ type: "png" }));
   } finally {
     await browser.close();

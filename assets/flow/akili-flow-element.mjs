@@ -26,7 +26,7 @@ const MOTION_SAY = {
 };
 
 const NS = "http://www.w3.org/2000/svg";
-const MS = 220; // panel fade/scale, ms (design 8.4)
+const MS = 220; // panel fade, ms (design 8.3 transition)
 const EASE = "cubic-bezier(0.2,0,0,1)";
 const RELAY = 90; // ms between loop edges
 const SPEED = 48; // px/s when --akili-flow-speed is unset
@@ -81,12 +81,11 @@ const CSS = `
 background:var(--_bg);color:var(--_ink);font:13px/1.45 var(--_sans);border-radius:8px}
 .root.dark{${scheme(TOKENS.dark)}}
 .stage{overflow:auto}
-.stage svg{display:block;width:100%;height:auto;max-width:none}
+.stage svg{display:block;width:100%;min-width:900px;height:auto;max-width:none}/* 900 px keeps text at the static figure's floor; a narrower host scrolls the stage */
 text{font-family:var(--_sans)}text[font-family^="'JetBrains"]{font-family:var(--_mono)}
 ${recolor}
 [data-node]{cursor:pointer;outline:none}[data-proxy]{outline:none}
 .dim{opacity:var(--_dim)}
-[data-panel]{transform-box:fill-box;transform-origin:center}
 .ring rect{fill:none;pointer-events:none}.ring .g{stroke:var(--_bg);stroke-width:6}.ring .i{stroke:var(--_ink);stroke-width:2}
 .flow,.pulse{fill:none;stroke-linecap:round;pointer-events:none}
 .flow{stroke:var(--_ink);stroke-width:3;opacity:.55}.pulse{stroke:var(--_bug);stroke-width:6;opacity:.75}
@@ -360,10 +359,12 @@ class AkiliFlow extends HTMLElement {
       this.#decorate();
       if (had) this.#refocus();
       const p = this.#stage.querySelector("[data-panel]");
-      if (p && !this.#mqR.matches) p.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "scale(1)" }], { duration: MS, easing: EASE });
+      if (p && !this.#mqR.matches) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MS, easing: EASE });
+      // The panel lies in its band below the map; bring it into view (nearest edge, instant under reduced motion).
+      p?.querySelector("[data-panel-box]")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: this.#mqR.matches ? "instant" : "smooth" });
     };
     // A closing panel fades out first; nothing else moves (design A-1).
-    if (panel && !this.#mqR.matches) panel.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.96)" }], { duration: MS, easing: EASE, fill: "forwards" }).finished.then(go, go);
+    if (panel && !this.#mqR.matches) panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MS, easing: EASE, fill: "forwards" }).finished.then(go, go);
     else go();
   }
 
@@ -397,11 +398,13 @@ class AkiliFlow extends HTMLElement {
     const s = this.#s, svg = this.#svg;
     if (!svg) return;
     const cur = s.focus && s.focus.kind + ":" + s.focus.id, first = this.#data.tracks.slice().sort((a, b) => a.order - b.order)[0].id;
+    // While Tab is leaving, the roving tabindex stays put: WebKit starts its default Tab
+    // move from the focused element's slot, and a reset to the first track would send it back there.
     for (const g of svg.querySelectorAll("[data-node]")) {
-      g.setAttribute("tabindex", cur === "node:" + g.dataset.node ? 0 : -1);
+      if (!s.leave) g.setAttribute("tabindex", cur === "node:" + g.dataset.node ? 0 : -1);
       g.setAttribute("aria-expanded", s.expanded === g.dataset.node);
     }
-    for (const p of svg.querySelectorAll("[data-proxy]")) {
+    if (!s.leave) for (const p of svg.querySelectorAll("[data-proxy]")) {
       p.setAttribute("tabindex", cur === "track:" + p.dataset.proxy || (!cur && p.dataset.proxy === first) ? 0 : -1);
     }
     const h = highlighted(s), on = !s.expanded && h.nodes.size > 0; // the open panel dims through render()

@@ -69,8 +69,8 @@ const PAD = 16; // outer margin around the canvas, in px
 const JOINT = 12; // radius of rounded octilinear joints
 const MARKER = 8; // radius of a milestone's filled station marker
 const BAND = 56; // height of the legend band below the canvas, in px
-const PANEL_W = 320; // width of the L2 overlay panel
-const PANEL_INSET = 16; // distance of the panel from the canvas corner
+const PANEL_W = 320; // width of the L2 panel
+const PANEL_INSET = 16; // panel inset from the canvas edge and from the band's rules
 const PANEL_HEAD = 74; // panel top to the first item baseline
 const PANEL_ROW = 20; // one item row
 const MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -366,6 +366,7 @@ function nodeSvg(node, box, tokens, expanded) {
 // The legend lives in a band of its own below the canvas (DD-13): a 1 px rule
 // at the canvas bottom, then the samples. Nothing of the diagram is drawn in it.
 function legendSvg(level, tokens, W, H) {
+  // H is the legend rule's y: the canvas bottom, or the panel band's bottom at L2.
   const y0 = H + 22;
   let out = `<g data-legend="">`;
   out += `<path data-legend-rule="" d="M0 ${H}H${W}" fill="none" stroke="${tokens.dots}" stroke-width="1"/>`;
@@ -405,114 +406,25 @@ const detailItems = (node) => {
   return items;
 };
 
-// Nearest points of two disjoint rectangles (the leader's two ends).
-function nearest(a, b) {
-  const pick = (a0, a1, b0, b1) => {
-    if (a1 < b0) return [a1, b0];
-    if (b1 < a0) return [a0, b1];
-    const m = (Math.max(a0, b0) + Math.min(a1, b1)) / 2;
-    return [m, m];
-  };
-  const [ax, bx] = pick(a.x, a.x + a.w, b.x, b.x + b.w);
-  const [ay, by] = pick(a.y, a.y + a.h, b.y, b.y + b.h);
-  return { a: [ax, ay], b: [bx, by], dist: Math.hypot(ax - bx, ay - by) };
+// The panel band (A-1, amended): one fixed height at every L2 view, the tallest
+// panel of the data plus 16 px above and below, so switching panels never
+// changes the figure's height.
+const panelHeight = (count) => PANEL_HEAD + PANEL_ROW * (count - 1) + 14;
+function bandHeight(data) {
+  return 2 * PANEL_INSET + Math.max(...data.nodes.map((n) => panelHeight(detailItems(n).length || 1)));
 }
 
-// The drawn box of a node: a milestone is its disc, not the authored box.
-function drawnBox(node, box) {
-  if (node.kind !== "milestone") return box;
-  const cx = box.x + box.w / 2;
-  const cy = box.y + box.h / 2;
-  return { x: cx - MARKER, y: cy - MARKER, w: 2 * MARKER, h: 2 * MARKER };
-}
-
-// Does the segment a-b cross the open interior of rect r (x0,y0,x1,y1)?
-function segmentCrosses(a, b, r) {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  let t0 = 0;
-  let t1 = 1;
-  for (const [p, q] of [[-dx, a[0] - r.x0], [dx, r.x1 - a[0]], [-dy, a[1] - r.y0], [dy, r.y1 - a[1]]]) {
-    if (p === 0) {
-      if (q <= 0) return false;
-    } else if (p < 0) {
-      t0 = Math.max(t0, q / p);
-    } else {
-      t1 = Math.min(t1, q / p);
-    }
-  }
-  return t0 < t1;
-}
-
-// What the panel must not cover: every lit station (authored box, plus the
-// interchange ring), lit edge (its polyline widened by 6 px for stroke and end
-// mark) and lit edge label (its rendered text rectangle).
-function litBlockers(data, L, lit) {
-  const rects = [];
-  const lines = [];
-  for (const node of data.nodes) {
-    const b = L.nodes[node.id];
-    if (!b || !lit.nodes.has(node.id)) continue;
-    const g = node.interchange ? 4 : 0;
-    rects.push({ x0: b.x - g, y0: b.y - g, x1: b.x + b.w + g, y1: b.y + b.h + g });
-  }
-  for (const e of data.edges) {
-    const route = L.edges[e.id];
-    if (!route || !lit.edges.has(e.id)) continue;
-    lines.push(route.points);
-    if (e.label && route.label) {
-      const half = (String(e.label).length * 5.5 + 4) / 2;
-      rects.push({ x0: route.label.x - half, y0: route.label.y - 8, x1: route.label.x + half, y1: route.label.y + 7 });
-    }
-  }
-  return (r) =>
-    rects.some((q) => r.x0 < q.x1 && q.x0 < r.x1 && r.y0 < q.y1 && q.y0 < r.y1) ||
-    lines.some((pts) => {
-      const grown = { x0: r.x0 - 6, y0: r.y0 - 6, x1: r.x1 + 6, y1: r.y1 + 6 };
-      return pts.some((p, i) => i > 0 && segmentCrosses(pts[i - 1], p, grown));
-    });
-}
-
-// The overlay panel's rectangle: of the four canvas corners (inset 16 px), the
-// valid ones are those whose panel meets neither the node nor anything lit; the
-// valid corner farthest from the node wins, ties top-right, bottom-right,
-// top-left, bottom-left. No valid corner is an error, never a fallback.
-function panelRect(id, box, hits, count, W, H) {
-  const h = PANEL_HEAD + PANEL_ROW * (count - 1) + 14;
-  const corners = [
-    { corner: "top-right", x: W - PANEL_INSET - PANEL_W, y: PANEL_INSET },
-    { corner: "bottom-right", x: W - PANEL_INSET - PANEL_W, y: H - PANEL_INSET - h },
-    { corner: "top-left", x: PANEL_INSET, y: PANEL_INSET },
-    { corner: "bottom-left", x: PANEL_INSET, y: H - PANEL_INSET - h },
-  ].map((c) => ({ ...c, w: PANEL_W, h }));
-  let best = null;
-  for (const c of corners) {
-    const meets = c.x < box.x + box.w && box.x < c.x + c.w && c.y < box.y + box.h && box.y < c.y + c.h;
-    if (meets || hits({ x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h })) continue;
-    const dist = nearest(box, c).dist;
-    if (!best || dist > best.dist) best = { ...c, dist };
-  }
-  if (!best) throw new Error(`panel: no corner of view "${id}" clears the node and everything lit`);
-  return best;
-}
-
-function panelSvg(node, box, hits, W, H, tokens) {
+// The panel lies in the band below the canvas (y = H .. H + band): centered
+// under its node, kept 16 px inside the canvas width, 16 px below the band's
+// top rule. No leader crosses the map; an 8 px pointer on the rule marks the node.
+function panelSvg(node, box, W, H, tokens) {
   const color = tokens.track[node.track];
   const items = detailItems(node);
-  const nb = drawnBox(node, box);
-  const p = panelRect(node.id, nb, hits, items.length, W, H);
-  let n = nearest(nb, p);
-  if (node.kind === "milestone") {
-    // The leader leaves the drawn dot itself, along the line to the panel's nearest point.
-    const cx = nb.x + MARKER;
-    const cy = nb.y + MARKER;
-    const tx = Math.min(Math.max(cx, p.x), p.x + p.w);
-    const ty = Math.min(Math.max(cy, p.y), p.y + p.h);
-    const len = Math.hypot(tx - cx, ty - cy);
-    n = { a: [cx + ((tx - cx) / len) * MARKER, cy + ((ty - cy) / len) * MARKER], b: [tx, ty] };
-  }
-  let out = `<g data-panel="${esc(node.id)}" data-corner="${p.corner}">`;
-  out += `<path data-leader="${esc(node.id)}" d="M${num(n.a[0])} ${num(n.a[1])}L${num(n.b[0])} ${num(n.b[1])}" fill="none" stroke="${tokens.ink}" stroke-width="1"/>`;
+  const cx = box.x + box.w / 2;
+  const p = { x: Math.min(Math.max(cx - PANEL_W / 2, PANEL_INSET), W - PANEL_INSET - PANEL_W), y: H + PANEL_INSET, w: PANEL_W, h: panelHeight(items.length) };
+  const px = Math.min(Math.max(cx, p.x + 4), p.x + p.w - 4);
+  let out = `<g data-panel="${esc(node.id)}">`;
+  out += `<path data-pointer="${esc(node.id)}" d="M${num(px)} ${num(H)}L${num(px + 4)} ${num(H + 8)}H${num(px - 4)}Z" fill="${tokens.ink}"/>`;
   out += `<rect data-panel-box="${esc(node.id)}" x="${num(p.x)}" y="${num(p.y)}" width="${num(p.w)}" height="${num(p.h)}" rx="6" fill="${tokens.ground}" stroke="${tokens.ink}" stroke-width="1"/>`;
   out += `<path d="${tabPath(p.x, p.y, p.h, 6, 8)}" fill="${color}"/>`;
   out += textEl(p.x + 20, p.y + 26, 13, MONO, tokens.ink, 700, node.label);
@@ -554,6 +466,25 @@ function motionCss() {
   return css + "}";
 }
 
+// A route passes behind opaque track cards, so its weight sits at the middle of
+// the longest stretch left in the open; the authored point is the fallback.
+function openLabelAt(points, boxes, fallback) {
+  let best = null;
+  let run = null;
+  const flush = () => { if (run && (!best || run.length > best.length)) best = run; run = null; };
+  for (let i = 1; i < points.length; i++) {
+    const [ax, ay] = points[i - 1], [bx, by] = points[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+    for (let k = 0; k <= n; k++) {
+      const x = ax + ((bx - ax) * k) / n, y = ay + ((by - ay) * k) / n;
+      if (boxes.some((b) => x > b.x - 2 && x < b.x + b.w + 2 && y > b.y - 2 && y < b.y + b.h + 2)) flush();
+      else (run = run || []).push({ x, y });
+    }
+  }
+  flush();
+  return best ? best[best.length >> 1] : fallback;
+}
+
 export function render(data, options) {
   const opts = options || {};
   const level = opts.level === 0 || opts.level === 2 ? opts.level : 1;
@@ -568,6 +499,7 @@ export function render(data, options) {
   const H = L.height;
   const trackColor = (id) => tokens.track[id];
   const lit = expandedNode ? highlightSet(data, expandedNode.id) : null;
+  const extra = expandedNode ? bandHeight(data) : 0; // the panel band, L2 only
   const dimAttr = ` opacity="${num(tokens.dim)}"`;
 
   let body = "";
@@ -575,19 +507,22 @@ export function render(data, options) {
   // The dots stop at the canvas bottom: the legend band below has none.
   let rows = "";
   for (let y = -24; y <= H; y += 24) rows += `M-24 ${y}H${W + 24}`;
-  body += `<rect x="${-PAD}" y="${-PAD}" width="${W + 2 * PAD}" height="${H + BAND + 2 * PAD}" fill="${tokens.ground}"/>`;
+  body += `<rect x="${-PAD}" y="${-PAD}" width="${W + 2 * PAD}" height="${H + extra + BAND + 2 * PAD}" fill="${tokens.ground}"/>`;
   body += `<path d="${rows}" fill="none" stroke="${tokens.dots}" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 24"/>`;
 
   if (level === 0) {
+    // Routes go down first: a track card is opaque, so a line that crosses one
+    // passes behind it and never over its station names.
     let frameText = "";
+    let frames = "";
     for (const t of data.tracks.slice().sort((a, b) => a.order - b.order)) {
       const b = L.tracks[t.id];
       const color = trackColor(t.id);
       const members = data.nodes.filter((n) => n.track === t.id);
-      body += `<g data-track="${esc(t.id)}">`;
-      body += `<rect data-frame="${esc(t.id)}" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="8" fill="${tokens.ground}" stroke="${color}" stroke-width="2"/>`;
-      body += `<path d="${tabPath(b.x, b.y, b.h, 8, 10)}" fill="${color}"/>`;
-      body += "</g>";
+      frames += `<g data-track="${esc(t.id)}">`;
+      frames += `<rect data-frame="${esc(t.id)}" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="8" fill="${tokens.ground}" stroke="${color}" stroke-width="2"/>`;
+      frames += `<path d="${tabPath(b.x, b.y, b.h, 8, 10)}" fill="${color}"/>`;
+      frames += "</g>";
       frameText += `<g data-track-text="${esc(t.id)}">`;
       frameText += textEl(b.x + 24, b.y + 26, 14, SANS, tokens.ink, 700, t.label);
       const vertical = 40 + members.length * 16 <= b.h;
@@ -606,15 +541,17 @@ export function render(data, options) {
     }
     const edges = aggregate(data);
     let labels = "";
+    let routes = "";
     for (const a of edges) {
       const route = L.edges && L.edges[a.key];
       if (!route) continue;
       const width = Math.min(6, 1.5 + a.weight);
       const { d } = routePath(route.points);
-      body += `<path data-edge="${esc(a.key)}" data-weight="${a.weight}" d="${d}" fill="none" stroke="${tokens.ink}" stroke-width="${num(width)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-      if (route.label) labels += haloText(route.label.x, route.label.y + 4, 10.5, tokens, String(a.weight), ' data-weight-label="true"');
+      routes += `<path data-edge="${esc(a.key)}" data-weight="${a.weight}" d="${d}" fill="none" stroke="${tokens.ink}" stroke-width="${num(width)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const at = route.label && openLabelAt(route.points, Object.values(L.tracks), route.label);
+      if (route.label) labels += haloText(at.x, at.y + 4, 10.5, tokens, String(a.weight), ' data-weight-label="true"');
     }
-    body += frameText + labels;
+    body += routes + frames + frameText + labels;
   } else {
     // L2 is the L1 drawing, dimmed except the expanded node's highlight set,
     // plus the overlay panel (DD-14); no coordinate is authored for it.
@@ -641,14 +578,17 @@ export function render(data, options) {
       body += dim ? g.replace("<g ", `<g data-dim="node"${dimAttr} `) : g;
     }
     body += labels;
-    if (expandedNode) body += panelSvg(expandedNode, L.nodes[expandedNode.id], litBlockers(data, L, lit), W, H, tokens);
+    if (expandedNode) {
+      body += `<path data-band-rule="" d="M0 ${H}H${W}" fill="none" stroke="${tokens.dots}" stroke-width="1"/>`;
+      body += panelSvg(expandedNode, L.nodes[expandedNode.id], W, H, tokens);
+    }
   }
-  body += legendSvg(level, tokens, W, H);
+  body += legendSvg(level, tokens, W, H + extra);
 
   const style = (opts.fonts ? String(opts.fonts) + "\n" : "") +
     (motion === "css" ? motionCss() : "");
   const vw = W + 2 * PAD;
-  const vh = H + BAND + 2 * PAD;
+  const vh = H + extra + BAND + 2 * PAD;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-PAD} ${-PAD} ${vw} ${vh}" width="${vw}" height="${vh}" ` +
     `role="img" lang="en" aria-labelledby="akili-flow-title akili-flow-desc" data-level="${level}" data-theme="${theme}">` +
