@@ -454,3 +454,32 @@ Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 us
 - **Advisories folded in by the Leader (one-line doc wording, owner-approved scope):** attributes lead line ("Initial values are read when the data first renders; later changes are observed") · "not when the reader has reduced motion set" after "motion playing" · `schemaVersion` is a semver string starting at `1.0.0` (verified in the data file) · the `/vendor/akili-flow/` folder also holds a copy of `assets/akili-flow.svg` for the `<noscript>` image. `npm test` re-run after: 2779/2779. Recorded, not changed: `=`/`_` also zoom; the payload test checks the first field (every payload has one).
 - **spawns:** implementer 20 calls, ~110k tokens, ended complete · reviewer 8 calls, ~95k tokens, ended complete.
 - **Running totals vs budget:** authored code + tests 3,450 + T9 test 77 = 3,527 vs 4,500 (the ~155 doc lines are documentation, outside the code + test count) · review rounds 22 vs 27 · tasks 9 of 10 done.
+
+### T10: CHANGELOG and full verification
+
+#### Attempt 1 — 2026-12-06 — Reviewer FAIL
+
+- **Files changed:** `CHANGELOG.md` `[Unreleased]` (new `### Added` and `### Changed`; the pinned 80172-byte `### Notes` bullet untouched, `wc -c assets/akili-flow-animated.svg` = 80172), `test/docs-overview.test.js` (+2 −1: test (g) skips only a line starting `<img alt="` with an `akili-flow` src on it or the next line, owner-approved advisory).
+- **Test (g) evidence:** a temporary "Kaizen npm version" badge alt → "unexplained term "Kaizen" at README.md:19" (badges judged again; README restored) · falsifier, skip nothing → red on the figure alt "unexplained term "Kaizen" at README.md:58" (restored).
+- **Verification (Implementer, re-run by the Leader where marked):** `npm test` 2779/2779 (Leader) · `npm run verify:cli` ok (15 commands, 39 skills, 1 plugin, 8 resources) · `npm run pack:dry-run`: 8 files under `assets/flow/`, no `build-flow` or `render-flow` script, 520 files · `git diff --check` clean (Leader) · `git diff 9e935c8 -- package.json` empty (Leader) · `build-flow --check` up to date (Leader) · docs-overview test 13/13 on Node 18.20.8.
+- **NFR-4 grep** (`grep -rn "changes/akili-flow-interactive" assets test docs/*.md README.md`): 6 hits, all `@akili-spec changes/akili-flow-interactive` traceability tags in test files. **Leader adjudication, confirmed by the Reviewer:** NFR-4 forbids citing `docs/specs/changes/akili-flow-interactive/`; the tags name the spec ID, not the folder path, so archiving breaks nothing (precedent `docs/specs/kaizen/changes--akili-review.md`, cf. KZ-changes--archify-diagrams-1; 85 test files use the convention). The full-path grep over assets, test, docs, README, scripts and bin: 0 hits.
+- **Reviewer (opus): STATUS: FAIL** (quote-check, KZ-002): (1) the PRD/brand-voice seed constitution ↔ marketing was listed as a new route, but the old figure (`9e935c8`) already drew it · (2) "the README figure and `docs/flow.md` show the new figure only after dev merges to master" is false for `docs/flow.md` (relative SVG and inline Mermaid render on any branch) · (3) "Tests: 2779 pass." stated before `/akili-test`, against T10 Scope "Re-count tests after `/akili-test` before stating any number".
+
+#### Attempt 2 — 2026-12-06 — Reviewer PASS
+
+- **Fixes:** seed removed from the route list; the branch sentence limited to the README figure, plus "`docs/flow.md` shows it on any branch"; the count line removed. **T10 actual: `npm test` 2779/2779** (recorded here, not in the CHANGELOG; the final count goes into the CHANGELOG after `/akili-test` and a fresh `npm test`).
+- **Evidence re-run (Leader inline): VERIFIED.** `npm test` 2779/2779 · `git diff --check` clean · no count left in the CHANGELOG.
+- **Reviewer (opus): STATUS: PASS.** The old figure had exactly 11 edges; every route still named is new; README loads from `master`, `docs/flow.md` by relative path; every named path exists; packaging claim matches `package.json` `files`; no dependency; the CHANGELOG tests still read the 80172-byte Notes bullet. No issues.
+- **spawns:** implementer 12 + 2 calls, ~80k + ~82k tokens, ended complete · reviewers 9 + 7 calls, ~86k + ~69k tokens, ended complete.
+
+#### Tripwire actuals vs design §9 (end of `/akili-execute`)
+
+| Tripwire | Limit | Actual |
+|---|---|---|
+| Authored code + test lines (excluding data JSON, fonts and generated outputs) | 4,500 (raised from 3,800 by owner decision 2026-12-06) | ≈ 3,528 (T1–T5 2,313 · T6 481 · T7 657 · T8 −107 net · T8 polish 106 · T9 test 77 · T10 test +1); docs (`docs/flow-embed.md` ~155, CHANGELOG) outside the count |
+| Review rounds | 27 | 24 |
+| Tasks | 12 | 10 (plus the owner-approved T8 polish commit) |
+| 3rd FAIL on one task | HALT | none (T2 used owner-authorized attempts 4–5 earlier; T6 passed on attempt 3; T7, T8, T8 polish and T10 on attempt 2; T9 on attempt 1) |
+
+- **Open questions for JC (non-blocking, recorded in the T8 polish entry):** the Kaizen open arc as "its own visible ring"; Chromium Shift+Tab entry skipping the pause button.
+- **Next:** `/akili-test`, `/akili-validate`, then `/akili-archive` (not run here, per the owner's instruction).

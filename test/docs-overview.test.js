@@ -371,7 +371,8 @@ test("(g) jargon: explained terms are glossed or linked; banned terms are absent
     const re = termRegex(term);
     for (let i = 0; i < raw.length; i++) {
       // T5 (akili-flow-interactive FR-6): the figure <img alt> equals the figure description by contract, so it is not judged here.
-      if (/^\s*<img alt="/.test(raw[i])) continue;
+      // Only that tag is skipped: it starts with `<img alt="` and its `src` (on this line or the next) names akili-flow. Badge alts stay judged.
+      if (/^\s*<img alt="/.test(raw[i]) && /akili-flow/.test(`${raw[i]}\n${raw[i + 1] || ''}`.replace(/^[^\n]*alt="[^"]*"/, ''))) continue;
       const prose = proseOf(raw[i], { stripInlineCode: true });
       const m = re.exec(prose);
       if (!m) continue;
