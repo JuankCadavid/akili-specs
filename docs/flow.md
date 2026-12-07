@@ -89,6 +89,8 @@ flowchart LR
 ```
 <!-- akili-flow:mermaid:end -->
 
+To embed the interactive diagram on another site, see [Embedding the AKILI flow diagram](flow-embed.md).
+
 ## Start Here
 
 Use this flow for normal feature work:
