@@ -107,6 +107,12 @@ class AkiliFlow extends HTMLElement {
   #mqR = matchMedia("(prefers-reduced-motion: reduce)");
   #mqD = matchMedia("(prefers-color-scheme: dark)");
   #io = null;
+  // Which way the last Tab went, so a focus that enters from outside lands on the first
+  // track (Tab) or the last (Shift+Tab, owner decision 2026-12-06).
+  #back = false;
+  #onK = (e) => { this.#back = e.key === "Tab" && e.shiftKey; };
+  #onP = () => { this.#back = false; };
+  #onU = () => { this.#back = false; }; // the focus move of a Tab happens before its keyup, so nothing lingers
   #onR = () => this.#send({ type: "reducedMotion", value: this.#mqR.matches });
   #onD = () => this.#theme();
   #onV = () => { this.#tabVisible = !document.hidden; this.#vis(); };
@@ -145,6 +151,9 @@ class AkiliFlow extends HTMLElement {
     this.#mqR.addEventListener("change", this.#onR);
     this.#mqD.addEventListener("change", this.#onD);
     document.addEventListener("visibilitychange", this.#onV);
+    window.addEventListener("keydown", this.#onK, true);
+    window.addEventListener("pointerdown", this.#onP, true);
+    window.addEventListener("keyup", this.#onU, true);
     this.#tabVisible = !document.hidden;
     if (typeof IntersectionObserver === "function") {
       this.#io = new IntersectionObserver((en) => { this.#inView = en[en.length - 1].isIntersecting; this.#vis(); });
@@ -158,6 +167,9 @@ class AkiliFlow extends HTMLElement {
     this.#mqR.removeEventListener("change", this.#onR);
     this.#mqD.removeEventListener("change", this.#onD);
     document.removeEventListener("visibilitychange", this.#onV);
+    window.removeEventListener("keydown", this.#onK, true);
+    window.removeEventListener("pointerdown", this.#onP, true);
+    window.removeEventListener("keyup", this.#onU, true);
     this.#io?.disconnect();
     this.#stopMotion();
   }
@@ -276,6 +288,13 @@ class AkiliFlow extends HTMLElement {
   // ------------------------------------------------------------------ input
 
   #keydown(e) {
+    if (this.#s && e.key === "Tab" && e.shiftKey && e.composedPath()[0].localName === "button") {
+      // The pause button sits below the tracks: Shift+Tab from it walks them backward from the last.
+      this.#send({ type: "blur" });
+      this.#send({ type: "key", key: "Shift+Tab" });
+      e.preventDefault();
+      return this.#refocus();
+    }
     if (!this.#s || e.altKey || e.ctrlKey || e.metaKey || e.composedPath()[0].localName === "button") return;
     const f = this.#s.focus, k = e.key;
     let a = null;
@@ -300,6 +319,12 @@ class AkiliFlow extends HTMLElement {
   }
 
   #focusin(e) {
+    const back = this.#back;
+    this.#back = false; // consumed by the first focus move
+    if (this.#s && back && !this.#s.focus && !this.#root.contains(e.relatedTarget)) {
+      this.#send({ type: "key", key: "Shift+Tab" }); // entering backward: the reducer lands on the last track
+      return this.#refocus();
+    }
     const el = e.target.closest?.("[data-node],[data-proxy]");
     if (!el || !this.#s) return;
     const kind = el.dataset.node ? "node" : "track", id = el.dataset.node || el.dataset.proxy, f = this.#s.focus;
@@ -352,10 +377,17 @@ class AkiliFlow extends HTMLElement {
     this.#key = key;
     const tok = ++this.#tok;
     const panel = prev && prev.expanded && this.#stage.querySelector("[data-panel]");
-    const go = () => {
+    const go = (outgoing) => {
       if (tok !== this.#tok) return;
       const had = !!this.#root.activeElement;
+      const old = outgoing && outgoing.cloneNode(true);
       this.#rebuild();
+      if (old && s.expanded) { // switching panels: the old one fades out over the new one
+        old.setAttribute("aria-hidden", "true");
+        old.setAttribute("pointer-events", "none");
+        this.#svg.appendChild(old);
+        old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MS, easing: EASE, fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
+      }
       this.#decorate();
       if (had) this.#refocus();
       const p = this.#stage.querySelector("[data-panel]");
@@ -363,9 +395,10 @@ class AkiliFlow extends HTMLElement {
       // The panel lies in its band below the map; bring it into view (nearest edge, instant under reduced motion).
       p?.querySelector("[data-panel-box]")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: this.#mqR.matches ? "instant" : "smooth" });
     };
-    // A closing panel fades out first; nothing else moves (design A-1).
-    if (panel && !this.#mqR.matches) panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MS, easing: EASE, fill: "forwards" }).finished.then(go, go);
-    else go();
+    // Closing: the panel fades out first, then the band goes. Switching: the outgoing panel is
+    // kept under the incoming one and both fade over the same 220 ms (a cross-fade, no empty band).
+    if (panel && !this.#mqR.matches && !s.expanded) panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MS, easing: EASE, fill: "forwards" }).finished.then(() => go(), () => go());
+    else go(panel && !this.#mqR.matches ? panel : null);
   }
 
   #rebuild() {

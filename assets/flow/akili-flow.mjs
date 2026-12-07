@@ -579,6 +579,21 @@ export function render(data, options) {
     }
     body += labels;
     if (expandedNode) {
+      // The open station carries its own ring in the focus-ring style (2 px ink, a gap off the box), so it
+      // reads as open among its lit neighbours; a milestone is ringed at its dot.
+      const eb = L.nodes[expandedNode.id];
+      if (expandedNode.kind === "milestone") {
+        // The Kaizen label sits 1 px above the dot, so a full ring cannot clear it: ring the dot with an open arc
+        // (radius MARKER + 3, from 20 degrees above the horizontal on each side, through the bottom).
+        const cx = eb.x + eb.w / 2;
+        const cy = eb.y + eb.h / 2;
+        const r = MARKER + 3;
+        const dx = r * Math.cos(Math.PI / 9);
+        const dy = r * Math.sin(Math.PI / 9);
+        body += `<path data-expanded-ring="${esc(expandedNode.id)}" d="M${num(cx - dx)} ${num(cy - dy)}A${r} ${r} 0 1 0 ${num(cx + dx)} ${num(cy - dy)}" fill="none" stroke="${tokens.ink}" stroke-width="2" stroke-linecap="round"/>`;
+      } else {
+        body += `<rect data-expanded-ring="${esc(expandedNode.id)}" x="${num(eb.x - 5)}" y="${num(eb.y - 5)}" width="${num(eb.w + 10)}" height="${num(eb.h + 10)}" rx="7" fill="none" stroke="${tokens.ink}" stroke-width="2"/>`;
+      }
       body += `<path data-band-rule="" d="M0 ${H}H${W}" fill="none" stroke="${tokens.dots}" stroke-width="1"/>`;
       body += panelSvg(expandedNode, L.nodes[expandedNode.id], W, H, tokens);
     }

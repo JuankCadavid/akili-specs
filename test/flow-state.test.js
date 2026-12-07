@@ -172,6 +172,11 @@ test("Tab visits the tracks in track order, then leaves: focus is never trapped"
   const last = S.reduce(S.initialState(DATA), key("Shift+Tab"));
   assert.deepEqual(last.focus, track(TRACKS[TRACKS.length - 1]));
   assert.equal(run(S.initialState(DATA), key("Tab"), key("Shift+Tab")).leave, true);
+  // Entry (focus none, e.g. after leaving or from outside): Tab lands on the first track, Shift+Tab on the last.
+  const outside = run(S.initialState(DATA), { type: "focus", id: "foundation" }, { type: "blur" });
+  assert.deepEqual(S.reduce(outside, key("Tab")).focus, track(TRACKS[0]));
+  assert.deepEqual(S.reduce(outside, key("Shift+Tab")).focus, track("platform"));
+  assert.equal(TRACKS[TRACKS.length - 1], "platform");
 });
 
 test("arrows: a track enters its first node; a node with no matching edge stays put", () => {

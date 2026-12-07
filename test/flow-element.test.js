@@ -67,3 +67,15 @@ test("Enter on a station is activate, on a track toggleTrack; the ring is redraw
   assert.match(src, /f\.kind === "node" \? \{ type: "activate", id: f\.id \} : \{ type: "toggleTrack", id: f\.id \}/);
   assert.match(src, /#refocus\(\) \{[^}]*?this\.#ring\(\);/);
 });
+
+test("switching panels cross-fades (the outgoing panel is kept and faded alongside the incoming one); closing fades first; Shift+Tab enters on the last track; Tab leaving keeps the roving tabindex", () => {
+  assert.match(src, /else go\(panel && !this\.#mqR\.matches \? panel : null\)/, "a switch rebuilds at once with the outgoing panel");
+  assert.match(src, /\.finished\.then\(\(\) => go\(\), \(\) => go\(\)\)/, "only a close waits for its fade-out");
+  assert.equal((src.match(/animate\(\[\{ opacity: [01] \}, \{ opacity: [01] \}\], \{ duration: MS, easing: EASE/g) || []).length, 3, "fade-in, fade-out on close, fade-out on switch share MS and EASE");
+  assert.match(src, /!this\.#s\.focus && !this\.#root\.contains\(e\.relatedTarget\)[\s\S]*?key: "Shift\+Tab"/, "entry from outside after Shift+Tab goes through the reducer");
+  assert.match(src, /if \(!s\.leave\) for \(const p of svg\.querySelectorAll\("\[data-proxy\]"\)\)/, "no tabindex reset while Tab is leaving (WebKit)");
+});
+
+test("Shift+Tab from the pause button lands on the last track (the button sits below the tracks)", () => {
+  assert.match(src, /e\.key === "Tab" && e\.shiftKey && e\.composedPath\(\)\[0\]\.localName === "button"[\s\S]*?type: "blur"[\s\S]*?key: "Shift\+Tab"/);
+});

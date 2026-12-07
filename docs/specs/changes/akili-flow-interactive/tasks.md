@@ -240,7 +240,7 @@ Design route: load impeccable-bridge → design-routing.md; playbook build; ENV-
 
 | Field | Value |
 |---|---|
-| Status | `[~]` (attempt 2 Reviewer PASS 2026-12-06; awaiting JC per-check verdicts) |
+| Status | `[x]` (attempt 2 Reviewer PASS 2026-12-06; HITL closed 2026-12-06, JC verbatim: checks 1–8 "Apruebo las revisiones 1, 2, 3, 4, 5, 6, 7 y 8 de la T8"; direction "Sí, el estilo coincide con la dirección del diseño (§11.2)"; follow-ups approved: "Dale a la estación abierta su propio anillo visible" and "Sí, arregla el parpadeo al cambiar de panel y la entrada con Shift+Tab", done as a T8 polish commit) |
 | Size | M (~80 LOC of fixes; harness in the session scratchpad, not committed) |
 | Depends on | T7, T5 |
 | Requirements | FR-7 live clauses, FR-3 rendered, NFR-3 (focus ring), the rendered defect classes in requirements §8 |

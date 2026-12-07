@@ -572,6 +572,47 @@ test("panel band: for all 16 expandable nodes the panel lies wholly in its band 
   assert.deepEqual(bad, []);
 });
 
+test("open station ring: each of the 16 L2 views draws exactly one ring around the expanded node's box, none at L0 or L1, 3:1 or better against the ground in both themes, clear of every other station", () => {
+  const L1 = DATA.layout[1];
+  const lin = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  const lum = (h) => { const [r, g, b] = lin(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const level of [0, 1]) assert.ok(!/data-expanded-ring/.test(render({ level })), `L${level} draws no ring`);
+  const bad = [];
+  for (const theme of ["light", "dark"]) {
+    for (const id of EXPANDABLE) {
+      const svg = render({ level: 2, expanded: id, theme });
+      const rings = [...tagsOf(svg, "rect"), ...tagsOf(svg, "path")].filter((t) => t["data-expanded-ring"] !== undefined);
+      if (rings.length !== 1 || rings[0]["data-expanded-ring"] !== id) { bad.push(`${theme} ${id}: ${rings.length} rings`); continue; }
+      const r = rings[0];
+      const node = DATA.nodes.find((n) => n.id === id);
+      const b = L1.nodes[id];
+      const box = node.kind === "milestone" ? { x: b.x + b.w / 2 - 8, y: b.y + b.h / 2 - 8, w: 16, h: 16 } : b;
+      let [rx, ry, rw, rh] = [+r.x, +r.y, +r.width, +r.height];
+      if (node.kind === "milestone") {
+        // A dot's ring is an open arc (a full ring cannot clear the label that sits 1 px above the dot): a circle of radius R
+        // around the dot's centre, from just above the horizontal on one side, through the bottom, to the other side.
+        const [sx, sy, R1, R2, , large, sweep, ex, ey] = numbers(r.d);
+        const cx = box.x + 8, cy = box.y + 8;
+        if (r.d[0] !== "M" || R1 !== R2 || R1 < 10 || R1 > 12 || large !== 1 || sweep !== 0 || Math.abs(Math.hypot(sx - cx, sy - cy) - R1) > 0.05 || Math.abs(Math.hypot(ex - cx, ey - cy) - R1) > 0.05 || sy !== ey || sy >= cy || sy < cy - 6) bad.push(`${theme} ${id}: the dot's ring ${r.d} is not an open arc through the bottom around (${cx},${cy})`);
+        [rx, ry, rw, rh] = [cx - R1, Math.min(sy, ey), 2 * R1, cy + R1 - Math.min(sy, ey)];
+      } else if (!(rx < box.x && ry < box.y && rx + rw > box.x + box.w && ry + rh > box.y + box.h) || box.x - rx > 8 || box.y - ry > 8) bad.push(`${theme} ${id}: the ring ${[rx, ry, rw, rh]} does not wrap the box ${JSON.stringify(box)} closely`);
+      const tk = EXPECTED_TOKENS[theme];
+      if (r.stroke !== tk.ink || +r["stroke-width"] !== 2 || r.fill !== "none" || (node.kind === "milestone" && r["stroke-linecap"] !== "round")) bad.push(`${theme} ${id}: the ring is not a 2 px ink outline`);
+      if (ratio(r.stroke, tk.ground) < 3) bad.push(`${theme} ${id}: ring contrast ${ratio(r.stroke, tk.ground).toFixed(2)}:1 < 3:1`);
+      const ringBox = { x0: rx - 1, y0: ry - 1, x1: rx + rw + 1, y1: ry + rh + 1 };
+      for (const n of DATA.nodes) if (n.id !== id && rectsMeet(ringBox, asRect(L1.nodes[n.id]))) bad.push(`${theme} ${id}: the ring touches the station ${n.id}`);
+      // The ring's outer edge (stroke included) stays 2 px clear of every edge label and every station name or sublabel
+      // (the expanded box's own text sits inside the ring; a milestone's name stands beside its dot, so it counts).
+      const outer = { x0: rx - 1 - 2, y0: ry - 1 - 2, x1: rx + rw + 1 + 2, y1: ry + rh + 1 + 2 };
+      const geo = geometryOf(svg);
+      for (const l of geo.labels) if (rectsMeet(outer, l)) bad.push(`${theme} ${id}: the ring is within 2 px of the edge label ${l.id}`);
+      for (const t of geo.nodeTexts) if ((t.id !== id || node.kind === "milestone") && rectsMeet(outer, t)) bad.push(`${theme} ${id}: the ring is within 2 px of the text of ${t.id}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test("L2 dims everything except the expanded node, its edges and its neighbours; the L1 drawing is otherwise unchanged", () => {
   const dim = 0.25; // design 8.2
   const l1 = render({ level: 1 });
