@@ -115,7 +115,7 @@ Inside the component the map is exposed as `role="group"`, not the static figure
 
 | Key | Does |
 |---|---|
-| `Tab` | Next track; past the last track it leaves the component. Entering from before the component lands on the first track |
+| `Tab` | Next track; past the last track it moves to the motion button, then leaves the component (WebKit skips the button). Entering from before the component lands on the first track |
 | `Shift+Tab` | Previous track; entering backward from after the component lands on the motion button first, then on the last track, so the tracks can be walked backward (WebKit skips buttons: there it lands on the last track). From the motion button it returns to the last track |
 | `ArrowUp` / `ArrowDown` | Previous / next station in the focused track (Down on a track enters its first station) |
 | `ArrowRight` / `ArrowLeft` | Follow routes out of / into the anchor station, one target per press, rotating in place and wrapping |
