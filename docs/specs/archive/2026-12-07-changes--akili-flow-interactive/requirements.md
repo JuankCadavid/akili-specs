@@ -257,4 +257,4 @@ The component SHALL render the data with the same renderer and add interaction.
 | FR-6 | GitHub embeds | T5 |
 | FR-7 | Component | T6, T7, T8 |
 | FR-8 | Embed contract | T9 |
-| NFR-1..7 | Cross-cutting | T1–T10 (see `tasks.md` §3) |
+| NFR-1..7 | Cross-cutting | T1–T11 (see `tasks.md` §3) |

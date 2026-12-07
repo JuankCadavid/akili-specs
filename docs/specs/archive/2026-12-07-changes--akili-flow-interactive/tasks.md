@@ -7,7 +7,7 @@
 | Spec Path | `changes/akili-flow-interactive` |
 | Depth | Standard |
 | Status | Approved 2026-12-06 (JC, option 2 Continue). **Amendment A-1: APPROVED 2026-12-06 (JC)** (T2 HALT, option 2; design DD-13, DD-14, §9 *Amendment A-1 accounting*) |
-| Budget (design §9) | **10 tasks · ~1,650 code + ~1,450 test + ~1,060 data/docs lines · 22 review rounds** |
+| Budget (design §9) | **10 tasks · ~1,650 code + ~1,450 test + ~1,060 data/docs lines · 22 review rounds** (planned). Actual: **11 tasks** (T11 added by owner decision 2026-12-07), ≈ 3,614 code + test lines, 25 review rounds |
 | Tripwire (design §9) | Stop and escalate if: more than 12 tasks · more than 4,500 authored code + test lines (raised from 3,800 by owner decision 2026-12-06) · more than 27 review rounds, or a 3rd FAIL on one task · **checkpoint after T5**: T1–T5 above 2,700 authored code + test lines (raised from 2,050 by owner decision 2026-12-06, no split; figure set by the coordinator, JC gave no number) or 14 rounds (plan 11) → stop and report before T6 |
 | A-1 effect on tasks | No task added or removed (10). T2 absorbs the change and gets one final attempt (attempt 4); a FAIL on it is a HALT. T3, T4, T6, T7 and T8 scopes gain A-1 notes below. Thresholds unchanged; the post-T5 checkpoint is projected to trip on lines (design §9) |
 | Commit prefix | `[SPEC:changes/akili-flow-interactive]`. Local commits only: no push, PR, merge, tag, release or publish. Each staged diff passes a leak-grep per the maintainer's pattern list (private project names and 12-digit numbers) before commit |
@@ -22,7 +22,7 @@ T1 data ──► T2 renderer ──► T3 generator + static outputs ──► 
                                                                                        T5 ───────────────────────────────────┘
 ```
 
-One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) → T6 → T7 → T8 → T9 → T10.
+One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) → T6 → T7 → T8 → T9 → T10 → T11 (owner decision 2026-12-07, after T8 polish and T9).
 
 ## 3. Coverage (clause level)
 
@@ -42,7 +42,7 @@ One AKILI session, sequential: T1 → T2 → T3 → T4 → T5 → (checkpoint) �
 | FR-6 THEN picture kept · AND alt contents · AND Mermaid block · BUT no contradicted sentence | T5 (Mermaid generation in T3) |
 | FR-7 *motion* THEN speed, relay, one pulse · AND pause/play + Space + event · BUT reduced motion, off-screen, hidden tab · AND IT MUST no third-party runtime | T6 (rules), T7 (wiring), T8 (live) |
 | FR-7 *grouping/highlighting* (four WHEN/THEN pairs) | T6 (rules), T7 (wiring), T8 (live) |
-| FR-7 *keyboard/SR* THEN Tab/arrows/all actions · AND focus ≥ 3:1 · AND hidden list + live region · BUT no focus trap | T6, T7, T8 |
+| FR-7 *keyboard/SR* THEN Tab/arrows/all actions · AND focus ≥ 3:1 · AND hidden list + live region · BUT no focus trap | T6, T7, T8, T11 (Shift+Tab entry through the motion button) |
 | FR-7 *themes/fallback* THEN theme + CSS custom properties · AND no-script fallback | T7, T8 |
 | FR-8 THEN doc contents · scenario THEN both directions · BUT no website path | T9 |
 | NFR-1 | T1–T9 (each task greps `package.json` diff), T10 |
@@ -312,7 +312,7 @@ Design route: load impeccable-bridge → design-routing.md; playbook build; ENV-
 | Status | `[x]` (PASS on attempt 1, 2026-12-07; see execution.md) |
 | Size | S (~40 lines) |
 | Depends on | T8 polish, T9 |
-| Requirements | FR-4 (keyboard), NFR-2 (accessibility) |
+| Requirements | FR-7 (keyboard and screen readers: Tab order, no focus trap) |
 | Design refs | §8.5 |
 | Consumers | `assets/flow/akili-flow-element.mjs`, `docs/flow-embed.md`, `test/flow-element.test.js`, `test/flow-state.test.js`, `test/flow-embed-contract.test.js` |
 | Review | `full` |

@@ -6,12 +6,12 @@
 |---|---|
 | Spec Path | `changes/akili-flow-interactive` |
 | Approved | Spec approval gate passed 2026-12-06 (JC, relayed: "option 2, Continue … work through T1..T5") at `25c1b73` |
-| Scope of this run | T1–T5, then STOP at the post-T5 split checkpoint (design §9) |
+| Scope of this run | T1–T5, then STOP at the post-T5 split checkpoint (design §9). Widened by owner decisions: T6–T10 (2026-12-06), T8 polish (2026-12-06), T11, `/akili-test`, `/akili-validate` and `/akili-archive` (2026-12-07) |
 | Approval Mode | gated (the relay authorizes T1→T5 continuation; any HALT, Pivot, tripwire, 3rd FAIL or real product/design decision stops the run) |
 | Personas | `.agents/` copied from the main checkout (gitignored), `node bin/akili.js doctor --agents --fix --allow-branch` → "No persona drift blocking CI." (2026-12-06) |
 | Spawning | No Step 8E wrappers (`.claude/agents/` absent): persona-seeded subagents. Implementer `sonnet` (T2), Reviewer `opus` (different model: author ≠ auditor) |
 | Commit guard | `! git diff --cached \| grep -qiE '<maintainer pattern list>' && git commit …`. The pattern list is not written in committed files |
-| Budget (design §9) | 10 tasks · ~1,650 code + ~1,450 test lines · 22 review rounds. Checkpoint after T5: T1–T5 ≤ 2,050 code + test lines and ≤ 14 rounds |
+| Budget (design §9) | 10 tasks · ~1,650 code + ~1,450 test lines · 22 review rounds (planned; tripwire 12 tasks, 4,500 lines, 27 rounds). Checkpoint after T5: T1–T5 ≤ 2,700 code + test lines (raised from 2,050 by owner decision 2026-12-06) and ≤ 14 rounds. Actual: 11 tasks, ≈ 3,614 lines, 25 rounds |
 
 ## Task Execution History
 
@@ -45,7 +45,7 @@
 **T1 summary:** requirements FR-1, FR-2, FR-3 BUT, NFR-1, NFR-2, NFR-6 (JSON). Decisions: schema renamed (P-11). 2 attempts, 2 review rounds.
 **Running totals vs budget:** tasks 1/10 · code 0 + tests 547 = 547 authored lines (data 834 not counted) · review rounds 2 (T1 plan 2) · T1–T5 checkpoint so far: 547 / 2,050 lines, 2 / 14 rounds. No tripwire.
 
-### T2: pure renderer and Mermaid emitter (in progress)
+### T2: pure renderer and Mermaid emitter — PASS (attempt 5, after HALTs and Amendment A-1)
 
 #### Attempt 1 — 2026-12-06 — Reviewer FAIL
 
@@ -525,3 +525,8 @@ Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 us
 | W-3 | "Escribe en el diseño §8.4 que la rueda sola desplaza la página a propósito" | design.md §8.4: one line added (plain wheel scrolls the page on purpose, no scroll hijack; zoom is Ctrl+wheel or pinch) |
 | W-4 | "Ajusta el requisito a una capa oculta con dos grupos" | requirements.md FR-4: "one hidden (`aria-hidden`) CSS overlay layer with two groups" |
 | W-6 | "Sí, corrige las referencias y conteos del spec durante /akili-archive" | Deferred to `/akili-archive`; no change now |
+
+## Archive authorization 2026-12-07, JC (verbatim)
+
+- "Sí, corre /akili-archive changes/akili-flow-interactive y para antes del push" (8:13 AM).
+- W-6, per JC's earlier "Sí, corrige las referencias y conteos del spec durante /akili-archive": T11 now cites FR-7; `tasks.md` Budget row, task graph and coverage table name 11 tasks and T11; `requirements.md` NFR index row reads T1–T11; this file's Document Control scope and checkpoint values updated (2,700, raised from 2,050). Historical log lines (for example "5 of 10 tasks" at T6 start, and the A-1 row "No task added or removed (10)") stay as they were true when written.
