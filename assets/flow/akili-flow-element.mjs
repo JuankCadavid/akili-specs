@@ -108,7 +108,8 @@ class AkiliFlow extends HTMLElement {
   #mqD = matchMedia("(prefers-color-scheme: dark)");
   #io = null;
   // Which way the last Tab went, so a focus that enters from outside lands on the first
-  // track (Tab) or the last (Shift+Tab, owner decision 2026-12-06).
+  // track (Tab); Shift+Tab lands on the motion button first, then the last track (owner decision
+  // 2026-12-07; WebKit skips buttons, so there it lands on the last track).
   #back = false;
   #onK = (e) => { this.#back = e.key === "Tab" && e.shiftKey; };
   #onP = () => { this.#back = false; };
@@ -321,8 +322,10 @@ class AkiliFlow extends HTMLElement {
   #focusin(e) {
     const back = this.#back;
     this.#back = false; // consumed by the first focus move
-    if (this.#s && back && !this.#s.focus && !this.#root.contains(e.relatedTarget)) {
-      this.#send({ type: "key", key: "Shift+Tab" }); // entering backward: the reducer lands on the last track
+    // Entering backward lands on the pause button first (Chromium: it is the last tab stop), so the
+    // redirect is for the browsers that skip buttons (WebKit): there the entry goes straight to the last track.
+    if (this.#s && back && !this.#s.focus && !this.#root.contains(e.relatedTarget) && e.composedPath()[0] !== this.#btn) {
+      this.#send({ type: "key", key: "Shift+Tab" }); // entering backward past the button: the reducer lands on the last track
       return this.#refocus();
     }
     const el = e.target.closest?.("[data-node],[data-proxy]");

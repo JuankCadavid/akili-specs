@@ -483,3 +483,26 @@ Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 us
 
 - **Open questions for JC (non-blocking, recorded in the T8 polish entry):** the Kaizen open arc as "its own visible ring"; Chromium Shift+Tab entry skipping the pause button.
 - **Next:** `/akili-test`, `/akili-validate`, then `/akili-archive` (not run here, per the owner's instruction).
+
+## HITL verdict 2026-12-07 JC (verbatim)
+
+| Item | JC's words |
+|---|---|
+| Kaizen open arc as the open station's ring | "Sí, el arco abierto de Kaizen vale como anillo propio" |
+| Shift+Tab entry (option B) | "Cambia Shift+Tab para que pase primero por el botón de pausa" |
+| Next steps | "Sí, corre /akili-test y /akili-validate y para antes de /akili-archive" |
+
+- Open question (1) closed: the Kaizen arc stands, no L1 change.
+- Open question (2) closed as option B: one small fix task, T11 (owner-approved, recorded in `tasks.md`), through the Leader → Implementer → Reviewer loop. Then `/akili-test`, `/akili-validate`, a fresh `npm test`, and the final count in the CHANGELOG. Stop before `/akili-archive`.
+
+### T11: Shift+Tab entry passes the pause button first
+
+#### Attempt 1 — 2026-12-07 — Reviewer PASS
+
+- **Files changed:** `assets/flow/akili-flow-element.mjs` (+5 −2: the `#focusin` backward-entry redirect skips a target that is the motion button), `test/flow-element.test.js` (+8 −1: pin updated, new test), `docs/flow-embed.md` (Shift+Tab row and Accessibility section), design §8.5 (JC verbatim, 2026-12-07). `test/flow-state.test.js` unchanged (reducer untouched).
+- **Evidence re-run (Leader inline): VERIFIED.** `npm test` 2780/2780 · `git diff --check` clean.
+- **Harness (`.flow-shots/t11-harness.log`, Node 22: Playwright refuses Node 18):** (13) Chromium 1280 and 390: forward foundation … platform > button > OUT, backward button > platform > … > foundation > OUT => PASS · WebKit 1280 and 390: Tab from before → foundation, Shift+Tab from after → platform, no trap => PASS.
+- **Falsifier reds (verbatim):** old redirect restored → "not ok 11 - backward entry stops on the pause button first: the focusin redirect to the last track skips a button target (owner decision 2026-12-07)" and "[chromium] (13) 1280: … backward track:platform > track:cost > … > track:foundation > OUT … => FAIL".
+- **Reviewer (opus): STATUS: PASS.** Own probe (Chromium and WebKit, 1280 and 390, reduced motion off and on): backward order is the exact reverse of forward in Chromium; WebKit lands on platform, no trap; no stale direction flag after scripted focus or pointer click; under reduced motion the disabled button is skipped and entry lands on platform. The new test is red against `HEAD`. No issues.
+- **spawns:** implementer 18 calls, ~84k tokens, ended complete · reviewer 11 calls, ~88k tokens, ended complete.
+- **Running totals vs budget:** code + tests ≈ 3,528 + 10 net = ≈ 3,538 vs 4,500 · review rounds 25 vs 27 · tasks 11 of 12.

@@ -72,8 +72,15 @@ test("switching panels cross-fades (the outgoing panel is kept and faded alongsi
   assert.match(src, /else go\(panel && !this\.#mqR\.matches \? panel : null\)/, "a switch rebuilds at once with the outgoing panel");
   assert.match(src, /\.finished\.then\(\(\) => go\(\), \(\) => go\(\)\)/, "only a close waits for its fade-out");
   assert.equal((src.match(/animate\(\[\{ opacity: [01] \}, \{ opacity: [01] \}\], \{ duration: MS, easing: EASE/g) || []).length, 3, "fade-in, fade-out on close, fade-out on switch share MS and EASE");
-  assert.match(src, /!this\.#s\.focus && !this\.#root\.contains\(e\.relatedTarget\)[\s\S]*?key: "Shift\+Tab"/, "entry from outside after Shift+Tab goes through the reducer");
+  assert.match(src, /!this\.#s\.focus && !this\.#root\.contains\(e\.relatedTarget\) && e\.composedPath\(\)\[0\] !== this\.#btn\) \{[\s\S]*?key: "Shift\+Tab"/, "entry from outside after Shift+Tab goes through the reducer, but never when it landed on the pause button");
   assert.match(src, /if \(!s\.leave\) for \(const p of svg\.querySelectorAll\("\[data-proxy\]"\)\)/, "no tabindex reset while Tab is leaving (WebKit)");
+});
+
+test("backward entry stops on the pause button first: the focusin redirect to the last track skips a button target (owner decision 2026-12-07)", () => {
+  const m = src.match(/#focusin\(e\) \{[\s\S]*?\n  \}/)[0];
+  const guard = m.match(/if \(([^\n]*)\) \{\n\s*this\.#send\(\{ type: "key", key: "Shift\+Tab" \}\)/);
+  assert.ok(guard, "the entry redirect exists");
+  assert.match(guard[1], /!== this\.#btn/, "the redirect must not fire when the entry landed on the motion button");
 });
 
 test("Shift+Tab from the pause button lands on the last track (the button sits below the tracks)", () => {

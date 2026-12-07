@@ -305,6 +305,30 @@ Design route: load impeccable-bridge → design-routing.md; playbook build; ENV-
 
 **Done.** All green; tripwire actuals recorded against design §9.
 
+### T11: Shift+Tab entry passes the pause button first (owner decision 2026-12-07)
+
+| Field | Value |
+|---|---|
+| Status | `[x]` (PASS on attempt 1, 2026-12-07; see execution.md) |
+| Size | S (~40 lines) |
+| Depends on | T8 polish, T9 |
+| Requirements | FR-4 (keyboard), NFR-2 (accessibility) |
+| Design refs | §8.5 |
+| Consumers | `assets/flow/akili-flow-element.mjs`, `docs/flow-embed.md`, `test/flow-element.test.js`, `test/flow-state.test.js`, `test/flow-embed-contract.test.js` |
+| Review | `full` |
+| Skills | `systematic-debugging`, `tdd` |
+
+**Owner decision (JC, verbatim, 2026-12-07):** "Cambia Shift+Tab para que pase primero por el botón de pausa". Scope added by owner approval, not from an advisory.
+
+**Scope.** Entering the component backward with `Shift+Tab` from below lands on the motion (pause) button first, then the next `Shift+Tab` lands on the last track, so in Chromium the backward order is the exact reverse of the forward order. In WebKit, which skips buttons when tabbing, backward entry still lands on a sensible stop (the last track) and nothing traps focus. Update design §8.5 and `docs/flow-embed.md` (key table and Accessibility section); the T9 contract test stays green.
+
+**Verification.** `npm test`; harness at 1280 and 390 in Chromium and WebKit (shots git-ignored).
+- **Falsifier:** the old entry (backward entry straight to the last track) → a red test or harness check.
+- **Disqualifier:** a source-pin test with no behavioural evidence.
+- **Consumers:** as listed.
+
+**Done.** Reviewer PASS; backward order equals reversed forward order in Chromium; WebKit leaves and re-enters without a trap.
+
 ## 5. Skip-eligible tasks
 
 None. Every task is `full` or `checklist`.

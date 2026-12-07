@@ -111,12 +111,12 @@ Put a static image in `<noscript>` inside the element (see the quick path). With
 
 ## Accessibility and keyboard
 
-Inside the component the map is exposed as `role="group"`, not the static figure's `role="img"`, so the stations stay reachable. Each station is a `role="button"` with a label, `aria-expanded` and `aria-keyshortcuts`; those use the names `Plus` and `Minus` for the zoom keys. A visually hidden list mirrors the map (tracks, stations, routes), and a polite live region announces panel and motion changes. A keyboard hint line sits under the map.
+Inside the component the map is exposed as `role="group"`, not the static figure's `role="img"`, so the stations stay reachable. Each station is a `role="button"` with a label, `aria-expanded` and `aria-keyshortcuts`; those use the names `Plus` and `Minus` for the zoom keys. A visually hidden list mirrors the map (tracks, stations, routes), and a polite live region announces panel and motion changes. A keyboard hint line sits under the map. Tab order is the tracks, then the motion button; Shift+Tab is its exact reverse, so entering from below stops on the motion button before the last track (WebKit skips buttons and lands on the last track).
 
 | Key | Does |
 |---|---|
 | `Tab` | Next track; past the last track it leaves the component. Entering from before the component lands on the first track |
-| `Shift+Tab` | Previous track; entering backward from after the component lands on the last track, so the tracks can be walked backward. From the motion button it returns to the last track |
+| `Shift+Tab` | Previous track; entering backward from after the component lands on the motion button first, then on the last track, so the tracks can be walked backward (WebKit skips buttons: there it lands on the last track). From the motion button it returns to the last track |
 | `ArrowUp` / `ArrowDown` | Previous / next station in the focused track (Down on a track enters its first station) |
 | `ArrowRight` / `ArrowLeft` | Follow routes out of / into the anchor station, one target per press, rotating in place and wrapping |
 | `Shift+Enter` | Step on: make the rotated-to station the new anchor. A convenience only: every station is reachable without it, through Up and Down |
