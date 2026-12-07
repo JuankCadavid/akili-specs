@@ -141,7 +141,7 @@ The data model and the renderer SHALL support L0, L1 and L2.
 #### Scenario: animated figure
 
 - GIVEN the animated SVG
-- THEN it is the static SVG plus one `aria-hidden` CSS overlay: the loop relay, the Kaizen return, and one Bug Track pulse per cycle
+- THEN it is the static SVG plus one hidden (`aria-hidden`) CSS overlay layer with two groups: the loop relay, the Kaizen return, and one Bug Track pulse per cycle
 - AND the overlay runs 3 cycles then rests, and a `prefers-reduced-motion: reduce` rule sets `animation: none` on it
 - BUT it must NOT animate anything outside the loop, Kaizen and Bug Track edges, and it must NOT flash more than 3 times per second
 

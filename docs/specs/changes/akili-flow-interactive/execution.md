@@ -515,3 +515,13 @@ Rounds: 11 + plan 11 (T6 2, T7 3, T8 2, T9 2, T10 2) = 22 against 27 (T1–T5 us
 - **CHANGELOG final count (T10 scope):** fresh `npm test` after `/akili-validate` → 2786 tests, 2786 pass, 0 fail; the `[Unreleased]` line states 2786. Leader quote-check: the count equals the fresh run; the route claim matches the data and the old figure.
 - **Open for JC (not fixed here):** W-1 design gate WARN (Impeccable engine not run; JC's T8 verdict covers the look) · W-2 the human check for misleading alt text and contradicting sentences is not named in JC's T8 verdict · W-3 plain wheel scrolls, only Ctrl+wheel zooms (documented in the embed contract, not in FR-7/§8.4) · W-4 FR-4 says one animation overlay, the SVG has two groups · W-6 `tasks.md`/`execution.md` header bookkeeping (T11 cites FR-4/NFR-2, should be FR-7; task counts), for `/akili-archive`.
 - **Running totals vs budget:** code + tests ≈ 3,538 + 76 = ≈ 3,614 vs 4,500 · review rounds 25 vs 27 · tasks 11 of 12.
+
+## HITL verdict 2026-12-07 validate warnings, JC (verbatim)
+
+| W-id | JC's words | Action |
+|---|---|---|
+| W-1 | "Acepto la advertencia W-1, ya aprobé el estilo en la T8" | Accepted; no change |
+| W-2 | "Sí, el texto alternativo y las frases de alrededor son correctos y no contradicen la figura" | Closed. JC was shown the full alt text from `README.md` line 58 and `docs/flow.md` line 7 |
+| W-3 | "Escribe en el diseño §8.4 que la rueda sola desplaza la página a propósito" | design.md §8.4: one line added (plain wheel scrolls the page on purpose, no scroll hijack; zoom is Ctrl+wheel or pinch) |
+| W-4 | "Ajusta el requisito a una capa oculta con dos grupos" | requirements.md FR-4: "one hidden (`aria-hidden`) CSS overlay layer with two groups" |
+| W-6 | "Sí, corrige las referencias y conteos del spec durante /akili-archive" | Deferred to `/akili-archive`; no change now |

@@ -186,6 +186,8 @@ Proposal §11.2's table is the spec. In the static animated SVG: the loop relay 
 
 **Zoom thresholds (owner decision 2026-12-06, JC: "Sí, escribe los umbrales del zoom en el diseño").** Below 0.75× the component shows the track-only view (L0); at 0.75× and above, L1. Each zoom step (`+`, `-`, wheel or pinch step) multiplies or divides the scale by 1.25, clamped to 0.25×–4×. L2 is reached only by activating a station, never by zoom. `0` resets to 1×. `toggleTrack` switches the whole diagram between L0 and L1 (the renderer's level is global, §6).
 
+**Wheel (owner decision 2026-12-07, JC: "Escribe en el diseño §8.4 que la rueda sola desplaza la página a propósito").** A plain mouse wheel scrolls the page on purpose (no scroll hijack); zoom is `Ctrl`+wheel or a pinch.
+
 **Motion auto-pause (owner decision 2026-12-06, JC: "pausa sola con zoom lejano y con panel abierto, avísalo en el botón y reanuda al volver al mapa").** Motion pauses by itself at the track-only view (L0, below 0.75×) and while a station panel is open (L2). It is a pause, not a hidden stop: `playing` becomes false, an `akili-flow:motion` event fires, and the button says why ("Paused while zoomed out", "Paused while a panel is open"). On return to the full map (L1, panel closed) motion resumes, unless the reader paused it themselves; the reader's own pause is kept. Reduced motion still wins over everything: no motion, whatever the level. Off-screen and hidden-tab pauses are unchanged. The embed contract (T9) documents this.
 
 ### 8.5 Accessibility
