@@ -13,6 +13,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **README links the beginner video guide.** A linked thumbnail and one line at the top of `## Install` point to a step-by-step walkthrough on YouTube, in Spanish (7 min); `docs/README.md` lists it under *Start Here*. `## Used by` now names only the IBD team. Copy only.
 - **`akili-panel` is 1.1.5.** `SKILL_CATALOG` in `flow.mjs` gains `verification-anti-patterns` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.1.4` to `1.1.5` so marketplace installs pick up the change.
 
 ## [2.48.0] - 2026-12-03

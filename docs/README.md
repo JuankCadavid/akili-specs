@@ -7,6 +7,7 @@ Use this documentation when you want the human-facing reference. The installable
 ## Start Here
 
 - [Overview](overview.md) - the full capability map: commands, skills by purpose, mechanisms, install targets, optional tools, glossary
+- [Beginner video guide](https://youtu.be/0ygbDuGF5n0) - a step-by-step walkthrough on YouTube, in Spanish (7 min)
 - [Flow](flow.md) - end-to-end methodology lifecycle from constitution to archive
 - [Model Routing](model-routing.md) - capability-tier model selection per AKILI-SPECS phase for Claude Code, OpenCode, Antigravity, Codex, and Cursor
 - [CLI](cli.md) - `akili` terminal reference for install, update, list, and doctor

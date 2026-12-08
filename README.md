@@ -68,6 +68,14 @@ After each change, it learns what to do better next time.
 
 ## Install
 
+<p align="center">
+  <a href="https://youtu.be/0ygbDuGF5n0">
+    <img alt="AKILI-SPECS guide for beginners: watch the step-by-step video on YouTube (Spanish, 7 min)" src="https://img.youtube.com/vi/0ygbDuGF5n0/maxresdefault.jpg" width="520">
+  </a>
+</p>
+
+New to AKILI? [Watch the beginner guide](https://youtu.be/0ygbDuGF5n0): a step-by-step walkthrough in Spanish (7 min).
+
 ### What you need
 
 - Node.js 18 or newer
@@ -167,7 +175,7 @@ If AKILI helps you, please **[star the repo](https://github.com/JuankCadavid/aki
 
 ## Used by
 
-The IBD team at the Alliance of Bioversity International and CIAT — 15–20 people in different roles — builds products with AKILI after training in the methodology.
+The IBD team — 15–20 people in different roles — builds products with AKILI after training in the methodology.
 
 AKILI-SPECS was inspired by Kiro, which the author first saw at AWS Summit Bogotá.
 
