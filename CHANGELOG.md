@@ -9,11 +9,23 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 ### Added
 
 - **`verification-anti-patterns` skill (`conditional`), contributed by Kenji Tanaka (@kenjitm).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Drawn from the contributor's AKILI-driven work on the MARLO project (Alliance of Bioversity International and CIAT / CGIAR). Page: [docs/skills/verification-anti-patterns.md](docs/skills/verification-anti-patterns.md). The skill is not yet wired into command text; a follow-up maintainer spec will add the load lines. `akili install` now ships 40 skills.
+- **The lifecycle figure is now data-driven (minor).** `assets/flow/akili-flow.json` is the single source; `scripts/build-flow.js` generates from it the static and animated SVGs, the Mermaid block in `docs/flow.md`, and (with the PNG hand step below) the PNG. `node scripts/build-flow.js --check` fails when any output drifts. The figure now draws the routes the commands describe: quick to propose and specify, propose to quick (trivial), audit to propose, quick and constitution (remediation), the Pivot from execute back to specify, resume to the spec loop, review to security, and the platform band (CI review, model routing, akili-panel). `/akili-seo` and `/akili-finops` stay standalone, as no command routes to or from them. Colors are per track, with a legend.
+- **`<akili-flow>`, a dependency-free web component, draws the same data interactively.** Keyboard movement, zoom levels (tracks, then the full map), a panel band per station, motion that pauses itself (reduced motion, zoomed out, panel open) and light, dark and auto themes. Embedding sites follow the contract in [docs/flow-embed.md](docs/flow-embed.md); a demo page ships at `assets/flow/demo.html`. No dependency is added to `package.json`.
+- **Maintainer step: the PNG is re-rendered by hand.** `node scripts/render-flow-png.js` (Playwright, Chromium found on the machine) writes `assets/akili-flow.png` and its SHA-256 sidecar `assets/flow/akili-flow.png.json`; `npm test` fails while the sidecar differs from the SVG. It is a step in `docs/release-checklist.md`. `scripts/build-flow.js` and `scripts/render-flow-png.js` are repository scripts and are not in the npm package; the `assets/flow/*` files are.
 
 ### Changed
 
 - **README links the beginner video guide.** A linked thumbnail and one line at the top of `## Install` point to a step-by-step walkthrough on YouTube, in Spanish (7 min); `docs/README.md` lists it under *Start Here*. `## Used by` now names only the IBD team. Copy only.
 - **`akili-panel` is 1.1.5.** `SKILL_CATALOG` in `flow.mjs` gains `verification-anti-patterns` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.1.4` to `1.1.5` so marketplace installs pick up the change.
+- `scripts/animate-flow.js` is replaced by `scripts/build-flow.js`.
+- The README figure shows the new figure only after `dev` merges to `master`, because the README loads it from the `master` branch. `docs/flow.md` shows it on any branch.
+- Test (g) in `test/docs-overview.test.js` skips only the lifecycle figure's `<img alt>`; the README badge alts are judged again.
+- Release type: **minor** (a new component and an embed contract).
+- **Tests.** The whole suite is 2786 tests, all passing.
+
+### Notes
+
+- **The lifecycle figure is regenerated from `assets/flow/akili-flow.json` by `scripts/build-flow.js` (replaces `scripts/animate-flow.js`): `assets/akili-flow-animated.svg` (80172 bytes)** (was 137894).
 
 ## [2.48.0] - 2026-12-03
 
