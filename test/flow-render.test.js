@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, "..");
 const MODULE_PATH = path.join(ROOT, "assets/flow/akili-flow.mjs");
 const FONTS_PATH = path.join(ROOT, "assets/flow/akili-flow-fonts.css");
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/flow/akili-flow.json"), "utf8"));
-const FONTS = fs.readFileSync(FONTS_PATH, "utf8");
+const FONTS = fs.readFileSync(FONTS_PATH, "utf8").replace(/\r\n/g, "\n"); // as scripts/build-flow.js reads it
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 let M;

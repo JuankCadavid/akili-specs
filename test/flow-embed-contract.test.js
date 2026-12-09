@@ -10,6 +10,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 
 const ROOT = path.join(__dirname, "..");
 const DOC = fs.readFileSync(path.join(ROOT, "docs", "flow-embed.md"), "utf8").replace(/\r\n/g, "\n");
@@ -61,7 +62,7 @@ test("CSS custom property names equal the element's --akili-flow-* names, both w
 });
 
 test("track ids and defaults in the doc equal TOKENS", async () => {
-  const { TOKENS } = await import(path.join(ROOT, "assets", "flow", "akili-flow.mjs"));
+  const { TOKENS } = await import(pathToFileURL(path.join(ROOT, "assets", "flow", "akili-flow.mjs")).href);
   const section = DOC.match(/^## CSS custom properties\n([\s\S]*?)^## /m)[1];
   for (const theme of ["light", "dark"]) {
     for (const [id, hex] of Object.entries(TOKENS[theme].track)) {

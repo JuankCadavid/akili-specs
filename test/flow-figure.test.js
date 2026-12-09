@@ -24,7 +24,7 @@ const built = build();
 
 const decode = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 const textOf = (s, tag) => decode((new RegExp("<" + tag + "\\b[^>]*>([\\s\\S]*?)</" + tag + ">").exec(s) || [, ""])[1].replace(/<[^>]*>/g, "")).trim();
-const span = (md) => md.replace(/\r\n/g, "\n").slice(md.indexOf(START), md.indexOf(END) + END.length);
+const span = (md) => { const t = md.replace(/\r\n/g, "\n"); return t.slice(t.indexOf(START), t.indexOf(END) + END.length); };
 
 // A copy of the inputs the generator reads, so a falsifier never touches the working tree.
 function tmpRoot(edit) {

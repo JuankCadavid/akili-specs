@@ -83,3 +83,10 @@ test/fixtures/finops/golden/** -text
 # The PNG is read as binary (IHDR) and never byte-compared; git already
 # detects it as binary, so it needs no line.
 assets/flow/akili-flow.png.json -text
+
+# changes/akili-flow-interactive (CI fix on PR #171), NFR-5 Cross-platform.
+#
+# test/flow-render.test.js asserts the shipped renderer module source holds
+# no CR; a Windows checkout (core.autocrlf=true) would turn its LF into CRLF.
+# Declaring it byte-exact keeps the committed LF on every platform.
+assets/flow/akili-flow.mjs -text

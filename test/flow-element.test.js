@@ -14,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 
 const FILE = path.join(__dirname, "..", "assets", "flow", "akili-flow-element.mjs");
-const src = fs.readFileSync(FILE, "utf8");
+const src = fs.readFileSync(FILE, "utf8").replace(/\r\n/g, "\n");
 
 test("module is at most 40 KB unminified", () => {
   assert.ok(Buffer.byteLength(src) <= 40 * 1024, `module is ${Buffer.byteLength(src)} bytes`);
