@@ -67,7 +67,8 @@ test("@akili-spec changes/flow-diagram-animated FR-4 falsifier: an extra line ou
 
 test("@akili-spec changes/flow-diagram-animated FR-5 BUT: docs/flow.md has exactly one figure line, line 7, and no static-SVG embed remains", () => {
   const lines = read("docs/flow.md").split("\n");
-  const figs = lines.map((l, i) => [i + 1, l]).filter(([, l]) => /akili-flow/.test(l));
+  // The generated Mermaid markers name akili-flow; they are not figure embeds.
+  const figs = lines.map((l, i) => [i + 1, l]).filter(([, l]) => /akili-flow/.test(l) && !l.startsWith("<!-- akili-flow:mermaid:"));
   assert.deepEqual(figs.map(([n]) => n), [7]);
   assert.match(figs[0][1], /^!\[[^\]]+\]\(\.\.\/assets\/akili-flow-animated\.svg\)$/);
   assert.equal(lines.filter((l) => /^!\[/.test(l)).length, 1);
@@ -75,13 +76,15 @@ test("@akili-spec changes/flow-diagram-animated FR-5 BUT: docs/flow.md has exact
 
 // ---------------------------------------------------------------------- FR-6
 
-test("@akili-spec changes/flow-diagram-animated FR-6 AND IT MUST: the generator requires only Node built-ins", () => {
-  const src = read("scripts/animate-flow.js");
+// The generator moved from scripts/animate-flow.js to scripts/build-flow.js (design DD-8).
+test("@akili-spec changes/akili-flow-interactive FR-6 AND IT MUST: the generator requires only Node built-ins, loads only the packaged renderer by import(), and animate-flow.js is gone", () => {
+  const src = read("scripts/build-flow.js");
   const reqs = [...src.matchAll(/\brequire\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
   assert.ok(reqs.length > 0, "no require() found");
-  const bad = reqs.filter((r) => !builtinModules.includes(r.replace(/^node:/, "")));
-  assert.deepEqual(bad, []);
-  assert.doesNotMatch(src, /\bimport\s*\(|^\s*import\s/m, "ESM import in generator");
+  assert.deepEqual(reqs.filter((r) => !builtinModules.includes(r.replace(/^node:/, ""))), []);
+  assert.doesNotMatch(src, /^\s*import\s/m, "static ESM import in generator");
+  assert.deepEqual([...src.matchAll(/\bimport\(([^)]*)\)/g)].map((m) => m[1].includes("assets/flow/akili-flow.mjs")), [true]);
+  assert.equal(fs.existsSync(path.join(ROOT, "scripts/animate-flow.js")), false);
 });
 
 // ---------------------------------------------------------------------- FR-7
