@@ -76,11 +76,13 @@ async function states(F) {
   return out;
 }
 const draw = (F, s, over) => F.paneRows({ view: s.view, usage: USAGE, sums: SUMS, host: HOST, skillsUi: { open: false, group: null }, ...over });
-// n: the rows down to Next drawn with no title at that width (a height of 1 never holds one).
+// n: the rows down to Next drawn with no title at that width. A height of 1 never holds a title but joins the spec and the branch
+// into one line (Amendment 4, changes/usage-guard-panel), so a view's n is that count plus the one row the join saves.
 const nAt = (F, s, cols, ui) => {
   const rows = draw(F, s, { cols, rows: 1, ...(ui ? { skillsUi: ui } : {}) });
   const next = rows.findIndex((r) => r.id === 'next');
-  return next >= 0 ? next + 1 : rows.findIndex((r) => r.id === 'rule-skills') >= 0 ? rows.findIndex((r) => r.id === 'rule-skills') : rows.length;
+  const joined = s.view ? 1 : 0;
+  return joined + (next >= 0 ? next + 1 : rows.findIndex((r) => r.id === 'rule-skills') >= 0 ? rows.findIndex((r) => r.id === 'rule-skills') : rows.length);
 };
 // The size FR-10 states, as literal boundaries: width 15+ → 2, 5..14 → 1, under 5 → 0; height n+2 → 2, n+1 → 1, n or less → 0.
 const expectedSize = (cols, rows, n) => {
@@ -148,8 +150,8 @@ test('TP FR-10 / FR-8 with no title the header rows are byte-identical to the un
   for (const s of await states(F)) {
     if (!s.view) continue;
     for (let cols = 1; cols <= 60; cols++) {
-      const base = draw(F, s, { cols, rows: 1 }).filter((r) => r.id === 'title' || r.id === 'branch');
       const n = nAt(F, s, cols);
+      const base = draw(F, s, { cols, rows: n }).filter((r) => r.id === 'title' || r.id === 'branch'); // the body's own height: no title, two header lines
       // width under 5, or rows = n: no title — header as 1.0.0 draws it at that width.
       for (const rows of cols < 5 ? [undefined, n + 2, n] : [n]) {
         const head = draw(F, s, { cols, rows }).filter((r) => r.id === 'title' || r.id === 'branch');

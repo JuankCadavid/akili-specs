@@ -13,7 +13,13 @@ export type AkiliPanelView = {
   refreshedAt: number
 }
 export type AkiliPanelTokens = { in: number; out: number }
-export type AkiliPanelUsage = { ctxPercent?: number; ctxTokens?: number; ctxWindow?: number; usd?: number }
+// changes/usage-guard-panel: `limits` holds the 5h and week readings (`resetsAt` in ms); `alerts` is per window, session only.
+export type AkiliPanelLimit = { percent: number; resetsAt?: number }
+export type AkiliPanelUsage = {
+  ctxPercent?: number; ctxTokens?: number; ctxWindow?: number; usd?: number
+  limits?: { '5h'?: AkiliPanelLimit; week?: AkiliPanelLimit }
+}
+export type AkiliPanelAlerts = { '5h'?: { fired: boolean; threshold?: number; resetsAt?: number }; week?: { fired: boolean; threshold?: number; resetsAt?: number } }
 export type AkiliPanelPending = { since: number; command: string }
 export type AkiliPanelHost = { model: string | null; skills: string[] | null }
 export type AkiliPanelSkillsUi = { open: boolean; group: 'core' | 'conditional' | 'stack' | null }
@@ -28,6 +34,7 @@ declare module 'claude-code' {
       pending: AkiliPanelPending | null
       host: Shaped<AkiliPanelHost>
       skillsUi: AkiliPanelSkillsUi
+      alerts: Shaped<AkiliPanelAlerts>
     }
   }
 }

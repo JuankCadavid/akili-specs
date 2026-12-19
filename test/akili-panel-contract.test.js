@@ -131,11 +131,13 @@ test('NFR-1: every tone, color and backgroundColor literal under hooks/ is a the
   assert.ok(seen > 10, 'the literals were found');
 });
 
-test('FR-5: no new call: no $.ui.status, no $.audio, one $.ui.toast( (the refused run) in the whole module', () => {
+test('FR-5: no new call: no $.ui.status, no $.audio, two $.ui.toast( (the refused run, the usage alert) in the whole module', () => {
   assert.doesNotMatch(src, /\$\.ui\.status\b/);
   assert.doesNotMatch(src, /\$\.audio\b/);
-  assert.equal((src.match(/\$\.ui\.toast\(/g) || []).length, 1);
+  // @akili-spec changes/usage-guard-panel FR-8 (amended): exactly two toasts, each in its own function's body.
+  assert.equal((src.match(/\$\.ui\.toast\(/g) || []).length, 2);
   assert.ok(bodyOf(/async function press\(/).includes('$.ui.toast('));
+  assert.ok(bodyOf(/async function checkAlerts\(/).includes('$.ui.toast('));
 });
 
 test('FR-1: the one $.ui.open asks for backgroundColor transparent and the rows of the full layout (DD-P1, DD-P12)', () => {
@@ -145,8 +147,23 @@ test('FR-1: the one $.ui.open asks for backgroundColor transparent and the rows 
   assert.match(calls[0], /\brows: \w+/);
 });
 
-test('FR-9: no new atom beyond the seven the pane reads (view, tokens, usage, opened, pending, host, skillsUi)', () => {
-  assert.deepEqual([...src.matchAll(/atom\(\{ plugin: 'akili-panel', key: '(\w+)' \}/g)].map((m) => m[1]), ['view', 'tokens', 'usage', 'opened', 'pending', 'host', 'skillsUi']);
+test('FR-9: no new atom beyond the seven the pane reads (view, tokens, usage, opened, pending, host, skillsUi) and the alerts atom', () => {
+  // @akili-spec changes/usage-guard-panel FR-8 (amended): the seven in their order, then `alerts`.
+  assert.deepEqual([...src.matchAll(/atom\(\{ plugin: 'akili-panel', key: '(\w+)' \}/g)].map((m) => m[1]), ['view', 'tokens', 'usage', 'opened', 'pending', 'host', 'skillsUi', 'alerts']);
+});
+
+// @akili-spec changes/usage-guard-panel FR-8 (amended, R-6): the alert check is called only from the two usage
+// functions that are already restricted to `later()`. The scan skips the definition line.
+test('FR-8: checkAlerts( is called only in the bodies of copyUsage and resetSums', () => {
+  const allowed = new Set([bodyOf(/async function copyUsage\(/), bodyOf(/async function resetSums\(/)]);
+  let total = 0;
+  for (const m of src.matchAll(/\bcheckAlerts\(/g)) {
+    if (src.slice(src.lastIndexOf('\n', m.index) + 1).startsWith('async function checkAlerts(')) continue;
+    total++;
+    const inside = [...allowed].some((body) => { const at = src.indexOf(body); return m.index >= at && m.index < at + body.length; });
+    assert.ok(inside, `checkAlerts( at offset ${m.index} is outside copyUsage and resetSums`);
+  }
+  assert.equal(total, 2, 'one call in each of copyUsage and resetSums');
 });
 
 // ---- changes/akili-panel-polish /akili-test (literals from requirements.md at fbcc995; never reads docs/specs/)
