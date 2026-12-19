@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Notes
+
+- No unreleased changes yet.
+
+## [2.49.0] - 2026-12-19
+
 ### Added
 
 - **`verification-anti-patterns` skill (`conditional`), contributed by Kenji Tanaka (@kenjitm).** A catalog of eight structural traps that make AI agents believe they verified a claim when the verification was incomplete — scoped enumerations, correction-without-harvest, boundary blindness, ratio budgets, shorthand propagation, keyword-vs-artifact gaps, silence-as-absence, and moving-target citations. Drawn from the contributor's AKILI-driven work on the MARLO project (Alliance of Bioversity International and CIAT / CGIAR). Page: [docs/skills/verification-anti-patterns.md](docs/skills/verification-anti-patterns.md). The skill is not yet wired into command text; a follow-up maintainer spec will add the load lines. `akili install` now ships 40 skills.
@@ -27,7 +33,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 ### Notes
 
 - **The lifecycle figure is regenerated from `assets/flow/akili-flow.json` by `scripts/build-flow.js` (replaces `scripts/animate-flow.js`): `assets/akili-flow-animated.svg` (80172 bytes)** (was 137894).
+- Impeccable stays pinned at skill `4.11.0` (commit `88cfafa`). Upstream's latest skill tag is `skill-v4.13.19`, published 2026-12-16; syncing it is deferred to its own change (`scripts/sync-impeccable.js`, counts tests), not this release.
+- The official NestJS skills stay pinned at `v0.1.1` (commit `68e1d54`, npm 0.1.1). Upstream's latest is `v0.1.4` (published 2026-11-25); syncing it is deferred to its own change (`scripts/sync-nestjs-skills.js`, counts tests), not this release.
 
+### Contributors
+
+- **Kenji Tanaka (@kenjitm)**, our first external contributor, contributed the `verification-anti-patterns` skill ([#163](https://github.com/JuankCadavid/akili-specs/pull/163), integrated in [#168](https://github.com/JuankCadavid/akili-specs/pull/168)). Kenji's original commit `151f832` is included unchanged, with authorship preserved. Thank you, Kenji!
 ## [2.48.0] - 2026-12-03
 
 ### Added
