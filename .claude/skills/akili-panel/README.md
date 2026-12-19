@@ -1,8 +1,8 @@
 # akili-panel
 
-A Claude Code side pane that shows where the active AKILI-SPECS spec stands, with a button for the next step, the session's model and the skills AKILI ships. It only reads: it never writes, moves or deletes a project file, and it starts no process.
+A Claude Code side pane that shows where the active AKILI-SPECS spec stands, with a button for the next step, the session's model and the skills AKILI ships. It only reads: it never writes, moves or deletes a project file, and it starts no process. It keeps its own settings (the spec it last showed per project and the usage alert thresholds) in Claude Code's plugin store, outside the project.
 
-Version `1.1.5`. Requires Claude Code 2.1.318 or later.
+Version `1.2.0`. Requires Claude Code 2.1.318 or later.
 
 ## Install
 
@@ -36,17 +36,23 @@ If Claude Code cannot place the pane, `/akili-panel` answers `Akili pane not sho
 | `Could not read <path>: <reason>` | A file could not be read, shown in the error colour. The rest of the pane still draws; at most three such lines show |
 | `No docs/specs/ folder yet.` / `No active spec.` | Replaces the cycle and phase rows when there is nothing to show |
 | `ctx` | A bar, `<p>%` and `<used>/<window>`, under a second `─` rule. The bar turns to the warning colour from 80% and the error colour from 95%. `—` before the first response |
+| `usage` | Two lines under `ctx`. The first: `week ━━──── 31% · 5h ━━━─── 42%`, the share of the account's weekly and 5-hour allowance used, as Claude Code last reported it, each a 6-cell bar and a percent in `ctx`'s colours; `week —` or `5h —` with no current reading, never `0%`. The second, always drawn: `resets <t>` under each window (`3d`, `2h`, `40m`, `<1m`), or `—` with no reading or no reset time |
 | `session` | Tokens summed from every finished turn (subagents included), `<in> in / <out> out`, then ` · $<cost>`, the session cost |
 | `model` | The session's model id, or `model —` when Claude Code gives none. Cut in the middle with `…` when long |
 | `Next: /<command> <spec>` | The next step, the same one `/akili-resume` reads, keyed on the first phase not done. On the terminal it is a filled chip; on other surfaces it is the surface's primary button |
 | `Skills (<n>) ▸` | Below the `Next` button, behind its own rule. Closed at open: the row shows the count of the skills AKILI ships that this session can run. Press it to open `▾` the groups `core`, `conditional` and `stack`, each with its own count. Press a group to open its skill names; one group is open at a time. Press a skill name to run that skill. Nothing is drawn when none is listed |
 
-A narrow pane drops parts in a fixed order: `$`, the `session` row, `<used>/<window>`, half of the bar, then `01 Constitution` is cut to `01 Constit…` and the label column narrows, then the bars go. Colours are the Claude Code theme's, and the pane asks for a transparent background; a surface may keep its own.
+A narrow pane drops parts in a fixed order: `$`, the `session` row, `<used>/<window>`, half of the bar, then `01 Constitution` is cut to `01 Constit…` and the label column narrows, then the bars go. The two `usage` lines are the exception: they keep their bars at every width, the reset line is always drawn, and each line is cut with `…` on its own. When the pane is too short for every row down to `Next`, the spec and the branch share one line, `Akili  <spec>  ⎇ <branch>`. Colours are the Claude Code theme's, and the pane asks for a transparent background; a surface may keep its own.
 
 Which spec is shown: the one named by the last `/akili-*` command or Skill-tool run in this project (kept across sessions), else the spec matching the branch name, else the most recently edited.
 
+## Usage alerts
+
+Off by default. `/akili-panel alert week|5h <1-100|off>` sets or clears one window's threshold, `/akili-panel alert off` turns both off, and `/akili-panel alert` shows them; the answer is the command's text and never opens the pane. When a current reading reaches a threshold, one toast shows for 10 seconds, pane open or not, and it does not repeat until the reading drops below it, the threshold changes, or the window resets. Any other form is rejected and the setting stays. The full list of forms and answers is in `docs/plugins/akili-panel.md` (*Usage alerts*) of the AKILI-SPECS repository.
+
 ## Limits
 
+- Usage readings come from Claude Code's last response, so they lag; they cover the whole account, and they are informational. Nothing is paused or stopped.
 - Pressing `Next` twice queues one run. A skill press shares that single-run guard: while one run is pending, another press of `Next` or of a skill does nothing. If Claude Code refuses the run, a message reads `Could not run /<command>: <reason>` and the pane is unchanged.
 - The skill list is the catalog of skills AKILI ships, kept in the plugin, intersected with the commands this session can run. A skill the session cannot run is not listed.
 - Session token figures restart after `/clear` or a resume. The `$` figure is Claude Code's own: it restarts after `/clear` and, after a resume, counts from the first launch.

@@ -21,7 +21,15 @@ test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 let counter = 0;
 
 // paneRows by row id, as text; a view is completed with the fields a pane needs.
-const textRows = (F, over) => Object.fromEntries(F.paneRows({ rows: 1, usage: {}, sums: { in: 0, out: 0 }, cols: 200, ...over })
+// At the body's own height: no title, and the header keeps its two lines (a shorter pane joins them, Amendment 4 of changes/usage-guard-panel).
+function bodyRows(F, input) {
+  for (let rows = 1; rows < 100; rows++) {
+    const drawn = F.paneRows({ ...input, rows });
+    if ((!input.view || drawn.some((r) => r.id === 'branch')) && !drawn.some((r) => r.id.startsWith('brand-'))) return drawn;
+  }
+  throw new Error('no body height found');
+}
+const textRows = (F, over) => Object.fromEntries(bodyRows(F, { usage: {}, sums: { in: 0, out: 0 }, cols: 200, ...over })
   .map((r) => [r.id, r.parts.map((q) => q.text).join('')]));
 const whole = (view) => ({ constitution: { present: 13, total: 13 }, phases: [], errors: [], ...view });
 const flat = (text) => text.replace(/[━─]/g, '').replace(/\s+/g, ' ').trim();

@@ -6,9 +6,9 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Added
 
-- No unreleased changes yet.
+- **`akili-panel` 1.2.0: a `usage` row and an opt-in usage alert (minor).** A `usage` row under `ctx` shows the share of the account's weekly and 5-hour allowance used, as Claude Code last reported it: `week` and `5h`, each a 6-cell bar and a percent in `ctx`'s colours (`—` when there is no current reading). A second line under it, always drawn, gives `resets <t>` under each window (`—` when there is no reading or no reset time). On a short pane the spec and branch share one header line, so `Next` stays visible. `/akili-panel alert week|5h <1-100|off>` sets a threshold per window, and `/akili-panel alert off` turns both off (off by default, kept in the plugin store for the machine); one toast shows per crossing. Readings lag, cover the whole account and are informational: nothing is paused or stopped. The plugin version moves from `1.1.5` to `1.2.0`. Page: [docs/plugins/akili-panel.md](docs/plugins/akili-panel.md).
 
 ## [2.49.0] - 2026-12-19
 
