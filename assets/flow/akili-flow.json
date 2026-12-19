@@ -1,0 +1,409 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "AKILI-SPECS methodology lifecycle",
+  "description": "AKILI-SPECS lifecycle: /akili-constitution sets the baseline once; each spec then runs /akili-propose, /akili-specify, /akili-execute, /akili-test, /akili-validate and /akili-archive, and a Kaizen retrospective feeds the next spec. Anytime commands: /akili-security, /akili-review (local or in CI), /akili-resume, /akili-audit, /akili-quick, /akili-seo, /akili-marketing and /akili-finops (monthly AWS cost estimate); confirmed /akili-security findings, and confirmed critical /akili-review findings from a local run, enter the Bug Track through /akili-propose. /akili-seo and /akili-marketing form the growth track, linked to /akili-constitution: the PRD seeds the brand voice and angles, and they return as cited defaults. Growth exception: /akili-seo stands alone, and so does /akili-finops (cost track); no command routes to or from either. Other routes: /akili-quick escalates to /akili-specify or /akili-propose, and /akili-propose can send a trivial change to /akili-quick; /akili-review escalates to /akili-security; /akili-audit sends remediation to /akili-propose, /akili-quick or /akili-constitution; a Pivot in /akili-execute returns to /akili-specify; /akili-resume points back into the spec loop. Platform: CI review templates run /akili-review, model routing feeds /akili-execute and /akili-test, and akili-panel follows the spec loop.",
+  "tracks": [
+    {"id":"foundation","label":"Foundation","order":0,"color":"track-foundation","level0":{"x":32,"y":24,"w":200,"h":88}},
+    {"id":"loop","label":"Spec loop","order":1,"color":"track-loop","level0":{"x":280,"y":24,"w":472,"h":432}},
+    {"id":"kaizen","label":"Kaizen","order":2,"color":"track-kaizen","level0":{"x":32,"y":136,"w":200,"h":88}},
+    {"id":"operate","label":"Operate","order":3,"color":"track-operate","level0":{"x":816,"y":136,"w":256,"h":96}},
+    {"id":"assurance","label":"Assurance","order":4,"color":"track-assurance","level0":{"x":816,"y":248,"w":256,"h":96}},
+    {"id":"growth","label":"Growth","order":5,"color":"track-growth","level0":{"x":32,"y":320,"w":200,"h":96}},
+    {"id":"cost","label":"Cost","order":6,"color":"track-cost","level0":{"x":816,"y":360,"w":256,"h":88}},
+    {"id":"platform","label":"Platform","order":7,"color":"track-platform","level0":{"x":32,"y":480,"w":1040,"h":64}}
+  ],
+  "nodes": [
+    {
+      "id": "constitution",
+      "kind": "command",
+      "label": "/akili-constitution",
+      "command": "akili-constitution",
+      "sublabel": "Baseline docs and personas",
+      "track": "foundation",
+      "doc": "docs/commands/akili-constitution.md",
+      "interchange": false,
+      "details": [
+        {"type":"artifact","label":"General PRD","evidence":{"source":".claude/commands/akili-constitution.md","quote":"### Step 3: Create or Enhance the General PRD"}},
+        {"type":"artifact","label":"TRD","evidence":{"source":".claude/commands/akili-constitution.md","quote":"### Step 5: Create or Enhance the TRD (Technical Requirements Document)"}},
+        {"type":"role","label":".agents/ personas","evidence":{"source":".claude/commands/akili-constitution.md","quote":"### Step 8B: Scaffold the `.agents/` Personas"}},
+        {"type":"skill","label":"software-architect","evidence":{"source":".claude/commands/akili-constitution.md","quote":"**Required skill:** load `software-architect` before drafting the TRD"}},
+        {"type":"gate","label":"Present and confirm","evidence":{"source":".claude/commands/akili-constitution.md","quote":"### Step 9: Present and Confirm"}}
+      ]
+    },
+    {
+      "id": "propose",
+      "kind": "command",
+      "label": "/akili-propose",
+      "command": "akili-propose",
+      "sublabel": "Classify and propose",
+      "track": "loop",
+      "doc": "docs/commands/akili-propose.md",
+      "interchange": true,
+      "details": [
+        {"type":"gate","label":"Classify: Bug, Change or Trivial","evidence":{"source":".claude/commands/akili-propose.md","quote":"### Step 1: Classify Request Type & Route"}},
+        {"type":"artifact","label":"proposal.md","evidence":{"source":".claude/commands/akili-propose.md","quote":"### Step 2: Write `proposal.md`"}},
+        {"type":"artifact","label":"Bug Diagnosis","evidence":{"source":".claude/commands/akili-propose.md","quote":"### Bug Diagnosis (Bug track only)"}},
+        {"type":"skill","label":"systematic-debugging","evidence":{"source":".claude/commands/akili-propose.md","quote":"- Load the `systematic-debugging` skill."}}
+      ]
+    },
+    {
+      "id": "specify",
+      "kind": "command",
+      "label": "/akili-specify",
+      "command": "akili-specify",
+      "sublabel": "Requirements, design, tasks",
+      "track": "loop",
+      "doc": "docs/commands/akili-specify.md",
+      "interchange": false,
+      "details": [
+        {"type":"artifact","label":"requirements.md","evidence":{"source":".claude/commands/akili-specify.md","quote":"### Phase 1: Requirements (`requirements.md`)"}},
+        {"type":"artifact","label":"design.md","evidence":{"source":".claude/commands/akili-specify.md","quote":"### Phase 2: Design (`design.md`)"}},
+        {"type":"artifact","label":"tasks.md","evidence":{"source":".claude/commands/akili-specify.md","quote":"### Phase 3: Tasks (`tasks.md`)"}},
+        {"type":"skill","label":"software-architect","evidence":{"source":".claude/commands/akili-specify.md","quote":"If the feature is architecturally significant (a new module or service, a new integration or data flow, a persistence or communication-topology change, or any stated NFR impact), load `software-architect`"}},
+        {"type":"gate","label":"Correction Closure","evidence":{"source":".claude/commands/akili-specify.md","quote":"## Correction Closure (every Adjust round)"}}
+      ]
+    },
+    {
+      "id": "execute",
+      "kind": "command",
+      "label": "/akili-execute",
+      "command": "akili-execute",
+      "sublabel": "Leader, Implementer, Reviewer",
+      "track": "loop",
+      "doc": "docs/commands/akili-execute.md",
+      "interchange": false,
+      "details": [
+        {"type":"role","label":"Leader","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/leader.md` — orchestration rules and audit conventions (your own playbook)."}},
+        {"type":"role","label":"Implementer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` — the persona used when delegating implementation."}},
+        {"type":"role","label":"Reviewer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/reviewer.md` — the persona used when delegating spec-conformance audit."}},
+        {"type":"gate","label":"3 rework attempts, then HALT","evidence":{"source":".claude/commands/akili-execute.md","quote":"### Step 4: HALT on Rework Limit\n\nIf 3 attempts fail in a row"}},
+        {"type":"artifact","label":"execution.md","evidence":{"source":".claude/commands/akili-execute.md","quote":"## Execution Log Format (`execution.md`)"}},
+        {"type":"skill","label":"caveman","evidence":{"source":".claude/commands/akili-execute.md","quote":"load the `caveman` skill and apply its Scope Contract to all transient output"}}
+      ]
+    },
+    {
+      "id": "test",
+      "kind": "command",
+      "label": "/akili-test",
+      "command": "akili-test",
+      "sublabel": "Leader and Tester suites",
+      "track": "loop",
+      "doc": "docs/commands/akili-test.md",
+      "interchange": false,
+      "details": [
+        {"type":"role","label":"Tester","evidence":{"source":".claude/commands/akili-test.md","quote":"- `.agents/tester.md` — the persona used when delegating a single test suite"}},
+        {"type":"artifact","label":"test-report.md","evidence":{"source":".claude/commands/akili-test.md","quote":"Create or update `docs/specs/$SPEC_PATH/test-report.md` with:"}},
+        {"type":"gate","label":"Tester model rule","evidence":{"source":".claude/commands/akili-test.md","quote":"**Tester model rule (MUST, every host, every spawn):**"}},
+        {"type":"skill","label":"caveman","evidence":{"source":".claude/commands/akili-test.md","quote":"Load the `caveman` skill and apply its Scope Contract: Leader→Tester context slices"}}
+      ]
+    },
+    {
+      "id": "validate",
+      "kind": "command",
+      "label": "/akili-validate",
+      "command": "akili-validate",
+      "sublabel": "Spec conformance check",
+      "track": "loop",
+      "doc": "docs/commands/akili-validate.md",
+      "interchange": false,
+      "details": [
+        {"type":"gate","label":"Build integrity","evidence":{"source":".claude/commands/akili-validate.md","quote":"### Phase 3: Build Integrity"}},
+        {"type":"artifact","label":"Validation report","evidence":{"source":".claude/commands/akili-validate.md","quote":"### Phase 7: Generate Validation Report"}},
+        {"type":"gate","label":"Archive readiness","evidence":{"source":".claude/commands/akili-validate.md","quote":"## Archive Readiness Guidance"}},
+        {"type":"skill","label":"impeccable-bridge","evidence":{"source":".claude/commands/akili-validate.md","quote":"**UI design review (UI-heavy specs).** Load `impeccable-bridge`"}}
+      ]
+    },
+    {
+      "id": "archive",
+      "kind": "command",
+      "label": "/akili-archive",
+      "command": "akili-archive",
+      "sublabel": "Archive and retrospective",
+      "track": "loop",
+      "doc": "docs/commands/akili-archive.md",
+      "interchange": false,
+      "details": [
+        {"type":"gate","label":"Archive readiness check","evidence":{"source":".claude/commands/akili-archive.md","quote":"### Step 1: Check Archive Readiness"}},
+        {"type":"artifact","label":"Archive summary","evidence":{"source":".claude/commands/akili-archive.md","quote":"### Step 2: Create Archive Summary"}},
+        {"type":"skill","label":"kaizen","evidence":{"source":".claude/commands/akili-archive.md","quote":"**load the `kaizen` skill and follow its loop contract**"}},
+        {"type":"skill","label":"diagram-design","evidence":{"source":".claude/commands/akili-archive.md","quote":"(load `diagram-design` only when the spec has a `diagrams/` folder or slot)"}}
+      ]
+    },
+    {
+      "id": "kaizen",
+      "kind": "milestone",
+      "label": "Kaizen",
+      "sublabel": "Retrospective on archive",
+      "track": "kaizen",
+      "doc": "docs/skills/kaizen.md",
+      "interchange": false,
+      "details": [
+        {"type":"skill","label":"kaizen","evidence":{"source":".claude/commands/akili-archive.md","quote":"**load the `kaizen` skill and follow its loop contract**"}},
+        {"type":"gate","label":"Branch gate","evidence":{"source":".claude/commands/akili-archive.md","quote":"**Branch gate — items 2, 3, and 4 only.**"}},
+        {"type":"artifact","label":"Kaizen entry file","evidence":{"source":".claude/commands/akili-archive.md","quote":"produces at most 3 lessons and one entry file"}},
+        {"type":"artifact","label":"Active Lessons digest","evidence":{"source":".claude/commands/akili-propose.md","quote":"Also read `docs/specs/kaizen-log.md` if it exists — ONLY the `## Active Lessons` table (skip `## Entries`)."}}
+      ]
+    },
+    {
+      "id": "resume",
+      "kind": "command",
+      "label": "/akili-resume",
+      "command": "akili-resume",
+      "sublabel": "Dashboard and next step",
+      "track": "operate",
+      "doc": "docs/commands/akili-resume.md",
+      "interchange": false,
+      "details": [
+        {"type":"artifact","label":"Multi-spec dashboard","evidence":{"source":".claude/commands/akili-resume.md","quote":"### Step 2: Present Dashboard"}},
+        {"type":"gate","label":"Recommend next command","evidence":{"source":".claude/commands/akili-resume.md","quote":"### Step 4: Recommend Next Command"}},
+        {"type":"artifact","label":"Pending kaizen backlog footer","evidence":{"source":".claude/commands/akili-resume.md","quote":"append a second footer line for the pending backlog"}},
+        {"type":"gate","label":"No specs: suggests constitution","evidence":{"source":".claude/commands/akili-resume.md","quote":"If `docs/specs/` does not exist, report that the project has no active specs and suggest running `/akili-constitution` or `/akili-propose`."}}
+      ]
+    },
+    {
+      "id": "audit",
+      "kind": "command",
+      "label": "/akili-audit",
+      "command": "akili-audit",
+      "sublabel": "Drift and design audit",
+      "track": "operate",
+      "doc": "docs/commands/akili-audit.md",
+      "interchange": false,
+      "details": [
+        {"type":"artifact","label":"Drift report","evidence":{"source":".claude/commands/akili-audit.md","quote":"### Step 3: Write Drift Report"}},
+        {"type":"artifact","label":"Conformance matrix","evidence":{"source":".claude/commands/akili-audit.md","quote":"## Conformance Matrix"}},
+        {"type":"skill","label":"impeccable-bridge","evidence":{"source":".claude/commands/akili-audit.md","quote":"Load `impeccable-bridge` and follow `references/design-evaluation.md`"}},
+        {"type":"gate","label":"Modern web mode is opt-in","evidence":{"source":".claude/commands/akili-audit.md","quote":"It is report-only and runs only when the user types the mode."}}
+      ]
+    },
+    {
+      "id": "quick",
+      "kind": "command",
+      "label": "/akili-quick",
+      "command": "akili-quick",
+      "sublabel": "Trivial fast-track",
+      "track": "operate",
+      "doc": "docs/commands/akili-quick.md",
+      "interchange": false,
+      "details": [
+        {"type":"gate","label":"Triviality gate","evidence":{"source":".claude/commands/akili-quick.md","quote":"## Triviality Gate (run FIRST)"}},
+        {"type":"gate","label":"Automatic escalation","evidence":{"source":".claude/commands/akili-quick.md","quote":"### Automatic Escalation"}},
+        {"type":"gate","label":"Verify","evidence":{"source":".claude/commands/akili-quick.md","quote":"### Step 2: Verify"}},
+        {"type":"artifact","label":"quick-log entry","evidence":{"source":".claude/commands/akili-quick.md","quote":"Append a **one-line entry** to `docs/specs/quick/quick-log.md`"}}
+      ]
+    },
+    {
+      "id": "security",
+      "kind": "command",
+      "label": "/akili-security",
+      "command": "akili-security",
+      "sublabel": "Repository security audit",
+      "track": "assurance",
+      "doc": "docs/commands/akili-security.md",
+      "interchange": false,
+      "details": [
+        {"type":"skill","label":"security-audit","evidence":{"source":".claude/commands/akili-security.md","quote":"1. **Load the `security-audit` skill.**"}},
+        {"type":"gate","label":"Plan gate (always stops)","evidence":{"source":".claude/commands/akili-security.md","quote":"### Step 1: Plan Gate (always stops)"}},
+        {"type":"gate","label":"Validator gate","evidence":{"source":".claude/commands/akili-security.md","quote":"### Step 3: Validator Gate"}},
+        {"type":"artifact","label":"Redacted index","evidence":{"source":".claude/commands/akili-security.md","quote":"### Step 4: Write the Redacted Index"}},
+        {"type":"gate","label":"Routing gate","evidence":{"source":".claude/commands/akili-security.md","quote":"### Step 5: Routing Gate (stops whenever reached)"}}
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "command",
+      "label": "/akili-review",
+      "command": "akili-review",
+      "sublabel": "PR review, runs in CI",
+      "track": "assurance",
+      "doc": "docs/commands/akili-review.md",
+      "interchange": false,
+      "details": [
+        {"type":"skill","label":"pr-review","evidence":{"source":".claude/commands/akili-review.md","quote":"1. **Load the `pr-review` skill.**"}},
+        {"type":"role","label":"Lens reviewers","evidence":{"source":".claude/commands/akili-review.md","quote":"### Step 2: Lenses"}},
+        {"type":"gate","label":"Merge and verify","evidence":{"source":".claude/commands/akili-review.md","quote":"### Step 3: Merge and Verify"}},
+        {"type":"artifact","label":"Summary comment","evidence":{"source":".claude/commands/akili-review.md","quote":"The script creates or updates one summary comment and never a second one"}}
+      ]
+    },
+    {
+      "id": "seo",
+      "kind": "command",
+      "label": "/akili-seo",
+      "command": "akili-seo",
+      "sublabel": "Search audit and fix prompt",
+      "track": "growth",
+      "doc": "docs/commands/akili-seo.md",
+      "interchange": false,
+      "standalone": true,
+      "standaloneReason": "No command routes to or from /akili-seo; it is run by hand.",
+      "details": [
+        {"type":"skill","label":"seo-audit","evidence":{"source":".claude/commands/akili-seo.md","quote":"**Required skill:** load `seo-audit` before starting this phase and apply it throughout:"}},
+        {"type":"artifact","label":"seo-audit-report.md","evidence":{"source":".claude/commands/akili-seo.md","quote":"### Phase 3: Write `seo-audit-report.md`"}},
+        {"type":"artifact","label":"Fix prompt","evidence":{"source":".claude/commands/akili-seo.md","quote":"### Phase 4: Generate a Fix Prompt"}},
+        {"type":"gate","label":"Present and approve","evidence":{"source":".claude/commands/akili-seo.md","quote":"### Phase 5: Present & Approve"}}
+      ]
+    },
+    {
+      "id": "marketing",
+      "kind": "command",
+      "label": "/akili-marketing",
+      "command": "akili-marketing",
+      "sublabel": "Social drafts, never published",
+      "track": "growth",
+      "doc": "docs/commands/akili-marketing.md",
+      "interchange": false,
+      "details": [
+        {"type":"gate","label":"Never publish","evidence":{"source":".claude/commands/akili-marketing.md","quote":"### Never publish"}},
+        {"type":"gate","label":"Approval gate","evidence":{"source":".claude/commands/akili-marketing.md","quote":"### Approval gate"}},
+        {"type":"skill","label":"social-marketing","evidence":{"source":".claude/commands/akili-marketing.md","quote":"**Load the `social-marketing` skill**"}},
+        {"type":"artifact","label":"Content calendar","evidence":{"source":".claude/commands/akili-marketing.md","quote":"### `calendar [<slug> | <YYYY-MM>]`"}}
+      ]
+    },
+    {
+      "id": "finops",
+      "kind": "command",
+      "label": "/akili-finops",
+      "command": "akili-finops",
+      "sublabel": "IaC inventory and cost estimate",
+      "track": "cost",
+      "doc": "docs/commands/akili-finops.md",
+      "interchange": false,
+      "standalone": true,
+      "standaloneReason": "No command routes to or from /akili-finops; it is run by hand.",
+      "details": [
+        {"type":"gate","label":"Profile confirmation","evidence":{"source":".claude/commands/akili-finops.md","quote":"### Step 2: Profile confirmation"}},
+        {"type":"gate","label":"Never-run list","evidence":{"source":".claude/commands/akili-finops.md","quote":"## Never run"}},
+        {"type":"artifact","label":"docs/finops/ outputs","evidence":{"source":".claude/commands/akili-finops.md","quote":"to `docs/finops/` in the target or to `--out`"}},
+        {"type":"skill","label":"finops","evidence":{"source":".claude/commands/akili-finops.md","quote":"(the directory of the loaded `finops` `SKILL.md`; load the skill first)"}}
+      ]
+    },
+    {"id":"skills","kind":"platform","label":"Skills","sublabel":"Packaged methodology skills","track":"platform","doc":"docs/skills/README.md","interchange":false},
+    {"id":"routing","kind":"platform","label":"Model routing","sublabel":"akili routing, model tiers","track":"platform","doc":"docs/model-routing.md","interchange":false},
+    {"id":"panel","kind":"platform","label":"akili-panel","sublabel":"Claude Code side pane","track":"platform","doc":"docs/plugins/akili-panel.md","interchange":false},
+    {"id":"ci","kind":"platform","label":"CI review","sublabel":"GitHub Actions templates","track":"platform","doc":"docs/ci/README.md","interchange":false},
+    {"id":"harness","kind":"platform","label":"Agent personas","sublabel":".agents/ harness","track":"platform","doc":"docs/flow.md","interchange":false}
+  ],
+  "edges": [
+    {"id":"constitution-propose","from":"constitution","to":"propose","type":"sequence","evidence":[{"source":"docs/flow.md","quote":"For a new repository, stale documentation, or a major product pivot, start at `/akili-constitution`."}]},
+    {"id":"propose-specify","from":"propose","to":"specify","type":"sequence","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- PROPOSE → `/akili-specify <spec-path>`"}]},
+    {"id":"specify-execute","from":"specify","to":"execute","type":"sequence","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- SPECIFY → `/akili-execute <spec-path>`"}]},
+    {"id":"execute-test","from":"execute","to":"test","type":"sequence","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- TEST → `/akili-test <spec-path>`"}]},
+    {"id":"test-validate","from":"test","to":"validate","type":"sequence","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- VALIDATE → `/akili-validate <spec-path>` or `/akili-archive <spec-path>`"}]},
+    {"id":"validate-archive","from":"validate","to":"archive","type":"sequence","evidence":[{"source":".claude/commands/akili-validate.md","quote":"Validation should produce a clear recommendation for whether the spec can be archived with `/akili-archive $SPEC_PATH`."}]},
+    {"id":"archive-kaizen","from":"archive","to":"kaizen","type":"feedback","evidence":[{"source":".claude/commands/akili-archive.md","quote":"### Step 4: Kaizen Retrospective"}]},
+    {
+      "id": "kaizen-propose",
+      "from": "kaizen",
+      "to": "propose",
+      "type": "feedback",
+      "label": "next spec starts smarter",
+      "evidence": [{"source":".claude/commands/akili-propose.md","quote":"Also read `docs/specs/kaizen-log.md` if it exists — ONLY the `## Active Lessons` table (skip `## Entries`)."}]
+    },
+    {"id":"security-propose","from":"security","to":"propose","type":"bug","label":"confirmed finding → Bug Track","evidence":[{"source":".claude/commands/akili-security.md","quote":"/akili-propose bugfix/security-<YYYY-MM-DD>-r<N>-s<n> <pointer>"}]},
+    {"id":"review-propose","from":"review","to":"propose","type":"bug","evidence":[{"source":".claude/commands/akili-review.md","quote":"/akili-propose bugfix/review-<pr-<n>|<short-sha>>-<k> <run-dir>#<finding-id>"}]},
+    {"id":"review-security","from":"review","to":"security","type":"escalation","evidence":[{"source":".claude/commands/akili-review.md","quote":"the summary recommends `/akili-security <paths> --profile quick`"}]},
+    {"id":"quick-specify","from":"quick","to":"specify","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"- Small but with logic, or a real bugfix → `/akili-specify <spec-path>` in **Lite** depth."}]},
+    {"id":"quick-propose","from":"quick","to":"propose","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"- Non-trivial, risky, cross-cutting, or uncertain scope → `/akili-propose <change-name>` first."}]},
+    {"id":"propose-quick","from":"propose","to":"quick","type":"escalation","evidence":[{"source":".claude/commands/akili-propose.md","quote":"Recommend `/akili-quick <name>` instead of a full proposal."}]},
+    {"id":"audit-propose","from":"audit","to":"propose","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"anything larger, or a group of related P1/P2 findings → `/akili-propose`, which accepts the report as its requirement source."}]},
+    {"id":"audit-quick","from":"audit","to":"quick","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"a small, low-risk fix → `/akili-quick`"}]},
+    {"id":"audit-constitution","from":"audit","to":"constitution","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"Run `/akili-constitution` to enhance baseline"}]},
+    {"id":"execute-specify","from":"execute","to":"specify","type":"remediation","label":"Pivot","evidence":[{"source":".claude/commands/akili-execute.md","quote":"Modify the spec's `requirements.md`, `design.md`, and/or `tasks.md` to map out the updated plan"}]},
+    {"id":"resume-track-loop","from":"resume","to":"track:loop","type":"resume","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- EXECUTE → `/akili-execute <spec-path>` (continue next task)"}]},
+    {
+      "id": "constitution-marketing",
+      "from": "constitution",
+      "to": "marketing",
+      "type": "seed",
+      "bidirectional": true,
+      "label": "PRD ↔ brand voice · angles",
+      "evidence": [
+        {"source":".claude/commands/akili-marketing.md","quote":"**PRD read.** When `docs/prd.md` exists, read its *Target Personas*, *Problem Statement* and, if present, *Customer Objections & Beliefs* sections before asking."},
+        {"source":".claude/commands/akili-constitution.md","quote":"**Marketing seeds (optional):** when `docs/marketing/brand-voice.md` reads `filled: yes`, offer its foundations (customer, offer, positioning)"}
+      ]
+    },
+    {"id":"ci-review","from":"ci","to":"review","type":"platform","evidence":[{"source":"docs/ci/README.md","quote":"Run `/akili-review` on every pull request and get one summary plus at most 10 inline comments."}]},
+    {"id":"routing-execute","from":"routing","to":"execute","type":"platform","evidence":[{"source":".claude/commands/akili-execute.md","quote":"if the project has tool-native AKILI agent wrappers (scaffolded by `/akili-constitution` Step 8E"}]},
+    {"id":"routing-test","from":"routing","to":"test","type":"platform","evidence":[{"source":".claude/commands/akili-test.md","quote":"if the project has a tool-native `akili-tester` agent wrapper (scaffolded by `/akili-constitution` Step 8E"}]},
+    {"id":"panel-track-loop","from":"panel","to":"track:loop","type":"platform","evidence":[{"source":".claude/skills/akili-panel/hooks/flow.mjs","quote":"export const PHASES = Object.freeze(['propose', 'specify', 'execute', 'test', 'validate', 'archive'])"}]}
+  ],
+  "layout": {
+    "0": {
+      "width": 1120,
+      "height": 560,
+      "tracks": {
+        "foundation": {"x":32,"y":24,"w":200,"h":88},
+        "loop": {"x":280,"y":24,"w":472,"h":432},
+        "kaizen": {"x":32,"y":136,"w":200,"h":88},
+        "operate": {"x":816,"y":136,"w":256,"h":96},
+        "assurance": {"x":816,"y":248,"w":256,"h":96},
+        "growth": {"x":32,"y":320,"w":200,"h":96},
+        "cost": {"x":816,"y":360,"w":256,"h":88},
+        "platform": {"x":32,"y":480,"w":1040,"h":64}
+      },
+      "edges": {
+        "assurance~loop": {"points":[[816,296],[784,296],[784,240],[752,240]],"label":{"x":784,"y":272}},
+        "assurance~platform": {"points":[[816,296],[944,296],[944,512],[1072,512]],"label":{"x":944,"y":408}},
+        "foundation~growth": {"points":[[136,112],[136,320]],"label":{"x":136,"y":216}},
+        "foundation~loop": {"points":[[232,72],[256,72],[256,240],[280,240]],"label":{"x":256,"y":160}},
+        "foundation~operate": {"points":[[232,72],[528,72],[528,184],[816,184]],"label":{"x":528,"y":128}},
+        "kaizen~loop": {"points":[[232,184],[256,184],[256,240],[280,240]],"label":{"x":256,"y":216}},
+        "loop~operate": {"points":[[752,240],[784,240],[784,184],[816,184]],"label":{"x":784,"y":216}},
+        "loop~platform": {"points":[[520,456],[520,472],[552,472],[552,480]],"label":{"x":536,"y":472}}
+      }
+    },
+    "1": {
+      "width": 1120,
+      "height": 760,
+      "nodes": {
+        "constitution": {"x":32,"y":24,"w":160,"h":64},
+        "propose": {"x":320,"y":104,"w":160,"h":64},
+        "specify": {"x":560,"y":200,"w":160,"h":64},
+        "execute": {"x":560,"y":344,"w":160,"h":64},
+        "test": {"x":320,"y":432,"w":160,"h":64},
+        "validate": {"x":80,"y":344,"w":160,"h":64},
+        "archive": {"x":80,"y":200,"w":160,"h":64},
+        "kaizen": {"x":160,"y":112,"w":128,"h":48},
+        "resume": {"x":880,"y":144,"w":160,"h":64},
+        "audit": {"x":880,"y":232,"w":160,"h":64},
+        "quick": {"x":880,"y":320,"w":160,"h":64},
+        "security": {"x":880,"y":432,"w":160,"h":64},
+        "review": {"x":880,"y":520,"w":160,"h":64},
+        "marketing": {"x":32,"y":528,"w":160,"h":64},
+        "seo": {"x":32,"y":608,"w":160,"h":64},
+        "finops": {"x":880,"y":608,"w":160,"h":64},
+        "skills": {"x":32,"y":704,"w":176,"h":48},
+        "harness": {"x":248,"y":704,"w":176,"h":48},
+        "routing": {"x":464,"y":704,"w":176,"h":48},
+        "panel": {"x":680,"y":704,"w":176,"h":48},
+        "ci": {"x":896,"y":704,"w":176,"h":48}
+      },
+      "edges": {
+        "constitution-propose": {"points":[[192,40],[400,40],[400,104]],"label":{"x":296,"y":40}},
+        "propose-specify": {"points":[[480,136],[520,136],[520,232],[560,232]],"label":{"x":520,"y":184}},
+        "specify-execute": {"points":[[640,264],[640,344]],"label":{"x":640,"y":304}},
+        "execute-test": {"points":[[560,376],[520,376],[520,464],[480,464]],"label":{"x":520,"y":424}},
+        "test-validate": {"points":[[320,464],[280,464],[280,376],[240,376]],"label":{"x":280,"y":424}},
+        "validate-archive": {"points":[[160,344],[160,264]],"label":{"x":160,"y":304}},
+        "archive-kaizen": {"points":[[224,200],[224,144]],"label":{"x":224,"y":176}},
+        "kaizen-propose": {"points":[[232,136],[320,136]],"label":{"x":240,"y":120}},
+        "security-propose": {"points":[[880,464],[680,464],[680,136],[480,136]],"label":{"x":776,"y":464}},
+        "review-propose": {"points":[[880,552],[680,552],[680,136],[480,136]],"label":{"x":680,"y":344}},
+        "review-security": {"points":[[960,520],[960,496]],"label":{"x":960,"y":512}},
+        "quick-specify": {"points":[[880,352],[800,352],[800,232],[720,232]],"label":{"x":800,"y":296}},
+        "quick-propose": {"points":[[880,352],[760,352],[760,120],[480,120]],"label":{"x":760,"y":248}},
+        "propose-quick": {"points":[[480,120],[760,120],[760,352],[880,352]],"label":{"x":760,"y":248}},
+        "audit-propose": {"points":[[880,264],[680,264],[680,136],[480,136]],"label":{"x":680,"y":200}},
+        "audit-quick": {"points":[[960,296],[960,320]],"label":{"x":960,"y":312}},
+        "audit-constitution": {"points":[[880,264],[536,264],[536,56],[192,56]],"label":{"x":536,"y":160}},
+        "execute-specify": {"points":[[640,344],[640,264]],"label":{"x":640,"y":304}},
+        "resume-track-loop": {"points":[[880,176],[800,176],[800,304],[720,304]],"label":{"x":800,"y":240}},
+        "constitution-marketing": {"points":[[112,88],[112,528]],"label":{"x":112,"y":312}},
+        "ci-review": {"points":[[984,704],[984,648],[960,648],[960,584]],"label":{"x":976,"y":648}},
+        "routing-execute": {"points":[[552,704],[552,560],[640,560],[640,408]],"label":{"x":600,"y":560}},
+        "routing-test": {"points":[[552,704],[552,600],[400,600],[400,496]],"label":{"x":480,"y":600}},
+        "panel-track-loop": {"points":[[768,704],[768,600],[400,600],[400,496]],"label":{"x":584,"y":600}}
+      }
+    }
+  }
+}

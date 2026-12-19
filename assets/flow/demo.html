@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKILI flow: embed demo</title>
+<!-- The bundled font; without it the component falls back to the system monospace stack. -->
+<link rel="stylesheet" href="akili-flow-fonts.css">
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #ECE8DF; color: #14161A; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 32px 0 8px; }
+  p { margin: 0 0 8px; }
+  .dark { background: #0E1116; padding: 16px; border-radius: 12px; }
+  /* Any --akili-flow-* custom property can be set here; this one slows the flow. */
+  .dark akili-flow { --akili-flow-speed: 36; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The AKILI flow, as a web component</h1>
+  <p>One module, no build step. Without script, the page shows the static figure.</p>
+
+  <h2>Light</h2>
+  <akili-flow src="akili-flow.json" theme="light" autoplay></akili-flow>
+  <noscript><img src="../akili-flow.svg" alt="The AKILI flow: eight tracks, from the foundation through the spec loop to the Kaizen return." width="1120"></noscript>
+
+  <h2>Dark</h2>
+  <div class="dark">
+    <akili-flow src="akili-flow.json" theme="dark"></akili-flow>
+    <noscript><img src="../akili-flow.svg" alt="The AKILI flow, static figure." width="1120"></noscript>
+  </div>
+</main>
+<script type="module" src="akili-flow-element.mjs"></script>
+</body>
+</html>

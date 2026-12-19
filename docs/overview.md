@@ -55,6 +55,7 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 | [`pr-review`](skills/pr-review.md) | core | The read-only multi-lens pull-request review method that `/akili-review` loads: scripts filter, chunk, validate and post; lens reviewers judge; findings are verified before any summary comment is posted. It reviews only |
 | [`systematic-debugging`](skills/systematic-debugging.md) | core | Root-cause investigation for bugs, test failures and unexpected behavior |
 | [`tdd`](skills/tdd.md) | conditional | A red, then green loop with tests worth keeping, assigned per logic-heavy task |
+| [`verification-anti-patterns`](skills/verification-anti-patterns.md) | conditional | Catalog of verification anti-patterns for Reviewers, Testers, and Leaders |
 
 ### Frontend and design
 

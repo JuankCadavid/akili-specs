@@ -164,8 +164,8 @@ test("FR-4 How it works keeps the linked flow figure with a new, present alt tex
   assert.ok(width && width[1] === "900", `README.md FR-4: <img> width is ${width && width[1]}, expected 900`);
   const alt = img[0].match(/\balt="([^"]*)"/);
   assert.ok(alt && alt[1].trim().length > 0, "README.md FR-4: figure <img> has no alt text");
-  for (const old of ["Kaizen", "Bug Track"])
-    assert.ok(!alt[1].includes(old), `README.md FR-4: alt text still carries the old wording "${old}"`);
+  // T5 (akili-flow-interactive FR-6): the alt now equals the figure description, which names Kaizen and the Bug Track; the old "must not carry" pin is retired.
+  assert.ok(/Bug Track/.test(alt[1]) && /Kaizen/.test(alt[1]), "README.md FR-4: alt text lacks the Bug Track or Kaizen wording of the figure description");
   assert.ok(linkTargets(s).includes("docs/flow.md"), "README.md FR-4: ## How it works does not link docs/flow.md");
 });
 

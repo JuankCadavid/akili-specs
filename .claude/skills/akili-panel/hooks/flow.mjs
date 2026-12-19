@@ -669,6 +669,7 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'tdd', binding: 'conditional' },
   { name: 'ui-ux-pro-max', binding: 'conditional' },
   { name: 'vercel-react-best-practices', binding: 'stack' },
+  { name: 'verification-anti-patterns', binding: 'conditional' },
   { name: 'video-production', binding: 'conditional' },
 ].map((e) => Object.freeze(e)))
 
