@@ -241,3 +241,19 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-5 (all four), FR-6 No QA skill, FR-8 (Generic examples, Project profile, pixel-format note), NFR-1, NFR-2, NFR-3
 - **Running totals:** tasks 8/11 · LOC ~950 (budget ≈ 1,000 re-baselined) · review rounds 15/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T9 — /akili-propose pointer · PASS · 2026-12-20
+
+- **Attempts:** 1 (ran in parallel with T10)
+- **Attempt 1** (effort medium):
+  - **Files changed:** `.claude/commands/akili-propose.md` (+2/−0: one paragraph after the Deliverable Outline template) and `docs/commands/akili-propose.md` (+2/−0: one mirror line after the Proposal Sections list; the page has no Deliverable Outline section).
+  - **Verification:** `node --test test/video-production.test.js` → 85/85, with #84 now green. `node --test $(grep -ln "akili-propose" test/*.js)` (16 suites: akili-panel-flow-coverage, akili-panel-flow, akili-review-command, akili-review-contract-coverage, akili-security-command, command-contracts, design-eval-contract, design-skill-routing-coverage, design-skill-routing, docs-overview-contract, flow-figure-contract, impeccable-bridge, install-grokbot-edge, modern-web-guidance, stack-detection, video-production) → 854/854.
+  - **Falsifier:** "triggers no availability gate" → "triggers nothing" → `not ok 84 - FR-10 Propose pointer …`; reverted.
+  - **Red precondition:** re-run by the Leader: `git show a1cddc3:.claude/commands/akili-propose.md | grep -c reference-teardown` → 0.
+  - **Evidence re-run** (Leader inline, quiet tree): VERIFIED, 85/85 and 854/854.
+  - **Reviewer: PASS**: "The diff adds one paragraph … and edits no existing line … the pointer does not load the skill or its gate." The amended §7.4 rows (carried from T8) were checked against the shipped files and conform.
+- **runtime events:** none
+- **spawns:** Implementer 13 calls, 81,811 tokens, ended complete; Reviewer (shared with T10) 9 calls, 85,231 tokens, ended complete (T9 PASS / T10 FAIL)
+- **Requirements covered:** FR-10 propose pointer, FR-14 mirror, NFR-7
+- **Running totals:** tasks 9/11 · LOC ~955 (budget ≈ 1,000) · review rounds 16/22
+- **Gate:** auto-approved (pre-approved mode)

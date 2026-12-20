@@ -264,7 +264,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T9 — `/akili-propose` pointer
 
-- **Status:** [ ] · **Size:** XS · **Depends on:** T2
+- **Status:** [x] · **Size:** XS · **Depends on:** T2
 - **Requirements:** FR-10 (the propose pointer); FR-14 (mirror)
 - **Design:** §7.5 row `akili-propose.md`; DD-2; P-18, P-25
 - **Scope:** one new paragraph in `.claude/commands/akili-propose.md`, after the `### Deliverable Outline` template block (`:251`), plus a one-line mirror in `docs/commands/akili-propose.md`.
