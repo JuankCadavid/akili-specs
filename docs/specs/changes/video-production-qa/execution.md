@@ -168,3 +168,16 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-1 Optional skills AND IT MUST, FR-2 First render, FR-3 Render recorded, FR-4 (all three), FR-12 Credits, FR-14, NFR-1, NFR-3
 - **Running totals:** tasks 6/11 · LOC ~1,000 (T4 +6/−4, T7 and T8 new files ~230 lines, not yet closed) · review rounds 11/22
 - **Gate:** auto-approved (pre-approved mode)
+
+## Budget tripwire — after T4 · 2026-12-20 · STOP (not auto-approved)
+
+| Measure | Budget (design §12) | Actual so far | Projected at T11 |
+|---|---|---|---|
+| Tasks | 11 | 6 closed (T1–T6); T7 and T8 under review | 11 |
+| LOC | ~830 (≈ 485 tests + ~300 skill + ~45 docs) | **~938**: tests +691/−24 = 715; skill +37/−13 tracked plus 173 new lines in T7/T8 files = 223 | **~985** (+~19 %) |
+| Review rounds | 22 | 11 (T4 and T6 two each, T7 and T8 pending) | ~17–19 |
+
+- **Cause:** test LOC. T1/T2 wrote 52 clause tests plus guards at ~13 lines each, not the ~8 the budget assumed (715 lines against ~476). Skill text is under its estimate (223 against ~300), and the skill bytes hold at 37,202 / 40,000.
+- **Not a quality or scope signal:** no task was widened and no advisory became work.
+- **Quoted rule:** "No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions) still stop, and the stop message quotes this sentence."
+- **Decision owed by:** Juan Carlos. The options are to continue with T7–T11 (re-baseline LOC to ~1,000), or to stop here.
