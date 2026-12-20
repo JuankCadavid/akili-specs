@@ -29,3 +29,83 @@
 - **Forward pointer → T3/T4:** the draft fails the existing test `FR-2 Output flag` (every `snapshot` and `render` line passes `--output` under the evidence folder); shipped text must satisfy it.
 - **Running totals:** tasks 1/11 · LOC ~66 (diff 42+/24−) · review rounds 2/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T2 — New clause assertions · PASS · 2026-12-20
+
+- **Attempts:** 2
+- **Attempt 1:** `test/video-production.test.js` gained 52 new tests (33 → 85; +637 lines). Baseline: 85 tests / 28 pass / 57 fail (52 new + 5 T1-intended reds), every red an `ERR_ASSERTION`. Scratch draft repo (`/private/tmp/claude-501/s/862396462970/scratchpad/scratch`, draft skill plus the two §7.5 pointer paragraphs, via `VIDEO_PRODUCTION_TEST_ROOT`): 84/85, with only `FR-2 Output flag` failing (the forward pointer to T3/T4). Falsifiers: marker stripped from the 0.10.52 line → `not ok 36 - FR-1 Local CLI route: AND IT MUST …` and `not ok 80 - DD-4 …`; `#2D6BFF` in a profiles example → `not ok 63 - FR-8 Generic examples …` and `not ok 81 - DD-8 …`. Evidence re-run (Leader inline): VERIFIED. Reviewer: **FAIL**, 5 issues, verbatim in the Implementer relay (FR-6 THEN not scoped to the Fallback cells; FR-9 AND IT MUST, FR-11 THEN and FR-8 BUT keyed on draft-only sentences; FR-1 THEN missing "video folder"). Remediations: Fallback-column row checks, obligation regexes, `/video folder/i`.
+- **Attempt 2** (effort xhigh): the five fixes. Baseline: 0 of 52 new green (85/28/57). Draft: 84/85. Falsifiers: empty row-12 Fallback cell → `not ok 54 - FR-6 No QA skill: THEN …`; "home folder" → `not ok 34 - FR-1 Local CLI route: THEN …`; the design's wording for Rule 2 and row 11 stays green. Evidence re-run: VERIFIED. Reviewer: **PASS**, "All 5 issues from attempt 1 are fixed and re-verified … The execute-time spec edits conform".
+- **runtime events:** none
+- **spawns:** Implementer 23 calls, 174,290 tokens, ended complete; Implementer (resumed) 2 calls, 179,798 tokens, ended complete; Reviewer 16 calls, 137,837 tokens, ended complete (FAIL); Reviewer (resumed) 3 calls, 146,475 tokens, ended complete (PASS)
+- **ADVISORY (recorded, not tasks):** FR-4 "or stops and asks" branch not pinned; the Pass-cap row finder depends on line order; `privacyItem` duplicates `privacyRule`; DD-13 does not check the BT.709 tag; FR-1 BUT scans only `npm install … hyperframes@` lines; FR-8 BUT's `/not .*default/` is loose.
+- **Decisions (execute-time spec edits, factual):**
+  - The count is 52 new tests, not 53: 46 T2-owned clause rows plus 6 design guards, with the no-re-encode guard inside DD-13. Edited: `tasks.md` T2 Scope, Verification and Done, and the T11 Disqualifier (45 + 52); `design.md` DD-14 and the §12 LOC row.
+  - The Coverage owner for FR-5 *Evidence, not approval* is now T6, T7, because the tests read the `qa-gate.md` **Use** line, which T7 writes.
+- **Requirements covered:** every T2-owned Coverage row (mapping below), NFR-2, NFR-3, NFR-8
+- **Running totals:** tasks 2/11 · LOC ~730 (T1 66 + T2 ~660) · review rounds 4/22
+
+#### T2 mapping: Coverage row → test title
+
+# T2 mapping: Coverage row -> test title (test/video-production.test.js)
+
+| Coverage row | Test title |
+|---|---|
+| FR-1 Local CLI route THEN | FR-1 Local CLI route: THEN one route installs HyperFrames locally at an exact pin and runs `doctor` with telemetry off |
+| FR-1 Local CLI route BUT | FR-1 Local CLI route: BUT the local route carries no `-g` or global flag |
+| FR-1 Local CLI route AND | FR-1 Local CLI route: AND IT MUST mark 0.10.52 as an example with the UNVERIFIED marker, never as the required version |
+| FR-1 Optional skills THEN | FR-1 Optional skills: THEN the four required skills are unchanged and `reverse-any-video` and `style-sampling` are optional, installed by name |
+| FR-1 Optional skills BUT | FR-1 Optional skills: BUT the gate never depends on an optional skill |
+| FR-1 Optional skills AND | FR-1 Optional skills: AND IT MUST note the reverse workflow is an outward action |
+| FR-3 THEN | FR-3 Render recorded: THEN execution.md records the HyperFrames version, the FFmpeg version and the QA skill version plus clone commit, or `not used` |
+| FR-3 BUT | FR-3 Render recorded: BUT no version is recorded from memory; each comes from a command run in that session |
+| FR-4 Hosted THEN | FR-4 Hosted transcription: THEN the consent rule makes hosted transcription need a spend cap and local transcription the default |
+| FR-4 Hosted BUT | FR-4 Hosted transcription: BUT hosted transcription sits under the each-time rule, so earlier consent never carries over |
+| FR-4 Voice THEN | FR-4 Approved voice: THEN the voice the owner approved stays |
+| FR-4 Voice BUT | FR-4 Approved voice: BUT no voice is substituted without the owner's decision |
+| FR-5 Off-profile THEN | FR-5 Installed, off-profile master: THEN the stream-summary and compliance checks fail, quoting the measured pixel format and colour values |
+| FR-5 Off-profile AND | FR-5 Installed, off-profile master: AND the task reports FAIL with those values |
+| FR-5 Read-only THEN | FR-5 Read-only: THEN checksums of the master are recorded before and after and are equal |
+| FR-5 Read-only BUT | FR-5 Read-only: BUT differing checksums fail the gate itself |
+| FR-5 Evidence THEN | FR-5 Evidence, not approval: THEN the final-look approval is still required after a QA pass |
+| FR-5 Evidence BUT | FR-5 Evidence, not approval: BUT a QA pass is never treated as approval |
+| FR-5 Gotchas THEN | FR-5 Tool gotchas: THEN each tool fact is marked UNVERIFIED and names the safe alternative |
+| FR-5 Gotchas BUT | FR-5 Tool gotchas: BUT the tool's safe-zone overlay is never stated as the project's safe zone |
+| FR-6 THEN | FR-6 No QA skill: THEN rows 1-3 and 12 are measured by the fallback (ffprobe, ffmpeg loudness filter) and the skip is recorded |
+| FR-6 BUT | FR-6 No QA skill: BUT the QA skill is never installed to fill the gap |
+| FR-6 AND | FR-6 No QA skill: AND IT MUST record row 11 (safe zone) as checked by stills and the final look |
+| FR-7 Unverified THEN | FR-7 Unverified item: THEN an item without a frame, waveform or measurement reads `not verified`, reported as `<code> x t=<seconds>: <finding>` |
+| FR-7 Unverified BUT | FR-7 Unverified item: BUT a `not verified` item is never reported as passed |
+| FR-7 Pass cap THEN | FR-7 Pass cap: THEN after 3 fix-render-review passes the author stops and reports what is left |
+| FR-7 Pass cap BUT | FR-7 Pass cap: BUT no fourth pass starts without the owner |
+| FR-7 Licensed THEN | FR-7 Licensed sound only: THEN a library sound is CC0 or CC BY with credit, and its link, author and licence are recorded |
+| FR-7 Licensed BUT | FR-7 Licensed sound only: BUT a non-commercial or unknown licence is rejected |
+| FR-8 Generic THEN | FR-8 Generic examples: THEN exactly one 9:16 and one 16:9 example ship, with no brand colour and no brand safe-zone or cover-crop figure |
+| FR-8 Generic BUT | FR-8 Generic examples: BUT no Akili value ships as a default |
+| FR-8 Project profile THEN | FR-8 Project profile: THEN the profile values come from the project, or the project adopts an example by name and says so |
+| FR-9 Resume THEN | FR-9 Resume: THEN the latest session is read first and its *Left open* lines are reported |
+| FR-9 Resume BUT | FR-9 Resume: BUT task entries are never replaced or reordered; sessions only append |
+| FR-9 Resume AND | FR-9 Resume: AND IT MUST keep /akili-resume's Last Action on the most recent task entry, skipping session sections |
+| FR-9 Spend THEN | FR-9 Spend: THEN a session section records the amount used against the approved cap |
+| FR-9 Spend BUT | FR-9 Spend: BUT an estimate is never recorded as a figure |
+| FR-10 THEN | FR-10 Study, not copy: THEN the template starts from a verdict card and covers the story thread, needs and doubts, a full timeline, and pacing, packaging and sound |
+| FR-10 BUT | FR-10 Study, not copy: BUT the teardown imports no footage, audio, text or templates from the reference |
+| FR-10 AND | FR-10 Study, not copy: AND IT MUST NOT install a teardown tool, rea-video included, without consent |
+| FR-11 THEN | FR-11 Check ok, safe zone warned: THEN the safe-zone warning is recorded against row 11 |
+| FR-11 BUT | FR-11 Check ok, safe zone warned: BUT the warning is not dropped because `check` exited 0 |
+| FR-12 THEN | FR-12 Credits: THEN frontmatter and Attribution name each inspiring source with its licence, and the independent projects with theirs |
+| FR-12 AND | FR-12 Credits: AND IT MUST keep the HyperFrames, HeyGen and Apache-2.0 credit on the single `inspired-by` line, ahead of the new credits |
+| FR-13 THEN | FR-13 Excluded tools: THEN HyperFrames is named the only engine and at most one line names Remotion, OpenMontage or lemo-opuscar, only as excluded |
+| FR-13 BUT | FR-13 Excluded tools: BUT no excluded tool is a route, option or fallback, and ffmpeg tools never compose or render a deliverable |
+
+Design guards (not Coverage rows):
+
+| Source | Test title |
+|---|---|
+| DD-4 | DD-4: every line holding a listed tool fact carries the UNVERIFIED marker, and each kind of fact is present |
+| DD-8 | DD-8: no brand data in any skill file (6-digit hex colours, 120/250/384 px, 1440, 3:4), and the two generic profiles exist |
+| DD-13 (no re-encode) | DD-13: the pixel-format note names the re-render remedy and the skill ships no re-encode command |
+| DD-6 | DD-6: privacy item 4 follows item 3 (still the sanitize rule), covers the approved voice and the spend cap, and names no outward phrase |
+| §7.5 propose pointer | FR-10 Propose pointer (design §7.5): after the Deliverable Outline block, names references/reference-teardown.md, no availability gate, study input cited by link |
+| §7.5 resume pointer | FR-9 Resume pointer (design §7.5): reads the Deliverable row of requirements.md Document Control, reports Left open lines, names references/session-memory.md |
+
+- **Gate:** auto-approved (pre-approved mode)

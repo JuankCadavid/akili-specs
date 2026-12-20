@@ -550,3 +550,652 @@ test("NFR-4 / NFR-8: the skill stays 8 files under the cap; this test file reads
   const forbidden = new RegExp(["join\\([^)]*['\"]", "specs['\"]"].join(""));
   assert.doesNotMatch(self, forbidden, "a test joins a path into docs/specs");
 });
+
+// ---------------------------------------------------------------------------
+// @akili-spec changes/video-production-qa — clause assertions (T2). One test per
+// scenario clause (THEN / BUT / AND IT MUST), named `FR-n <scenario>: <clause>`,
+// plus design guards (`DD-n`). Each test asserts the OBLIGATION its clause states
+// inside the row / section / line that owns it; the reference files may be absent
+// at baseline, so they are read through `refText` and the assertion (not an
+// ENOENT) is what fails.
+
+const MARKER = "UNVERIFIED — confirm at source before relying on it";
+const refText = (name) => {
+  const file = path.join(SKILL_DIR, "references", name);
+  return fs.existsSync(file) ? read(file) : "";
+};
+const needRef = (name) => {
+  const text = refText(name);
+  assert.ok(text.length > 0, `expected references/${name}`);
+  return text;
+};
+const gateText = () => section(skillText(), "## Step 0 — Availability gate (before any video work)");
+const consentLine = () => {
+  const line = section(skillText(), "## Privacy and outward actions").split("\n").find((l) => /\*\*Consent rule\.\*\*/.test(l));
+  assert.ok(line, "expected the consent rule line");
+  return line;
+};
+const norm = (s) => s.replace(/\s+/g, " ");
+// A heading found by pattern (any level); content up to the next heading of the same or higher level.
+function sectionLike(text, re) {
+  const lines = text.split("\n");
+  const start = lines.findIndex((l) => /^#+\s/.test(l) && re.test(l));
+  assert.ok(start >= 0, `expected a heading matching ${re}`);
+  const level = lines[start].match(/^#+/)[0].length;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    const h = lines[i].match(/^(#+)\s/);
+    if (h && h[1].length <= level) {
+      end = i;
+      break;
+    }
+  }
+  return lines.slice(start + 1, end).join("\n");
+}
+// Table body rows as cell arrays (header and separator dropped).
+function tableRows(text) {
+  const rows = text.split("\n").filter((l) => l.startsWith("|"));
+  return rows.slice(1).filter((r) => !/^\|[\s:|-]+\|?$/.test(r)).map(cells);
+}
+// "- " bullets with their continuation lines, each joined into one string.
+function bullets(text) {
+  const out = [];
+  for (const line of text.split("\n")) {
+    if (/^- /.test(line)) out.push(line);
+    else if (out.length && /^\s+\S/.test(line)) out[out.length - 1] += " " + line.trim();
+  }
+  return out;
+}
+const linesMatching = (text, re) => text.split("\n").filter((l) => re.test(l));
+const allSkillLines = () => {
+  const out = [];
+  for (const [rel, text] of skillFiles()) text.split("\n").forEach((line, i) => out.push({ rel, n: i + 1, line }));
+  return out;
+};
+// The numbered rule of the skill's own Privacy section.
+const privacyItem = (n) => numberedItem(section(skillText(), "## Privacy and outward actions"), n);
+
+// ---- FR-1 -----------------------------------------------------------------
+
+test("FR-1 Local CLI route: THEN one route installs HyperFrames locally at an exact pin and runs `doctor` with telemetry off", () => {
+  const row = gateText().split("\n").find((l) => /npm install/.test(l) && /hyperframes@/.test(l));
+  assert.ok(row, "expected a gate route that runs npm install hyperframes@<version>");
+  assert.match(row, /video folder/i, "the install goes into the video folder");
+  assert.match(row, /--save-exact|\s-E\s/, "the install must pin an exact version");
+  assert.match(row, /package-lock\.json/, "the lock file is kept under version control when the repository allows it");
+  assert.match(row, /npx hyperframes doctor/);
+  assert.match(row, /HYPERFRAMES_NO_TELEMETRY=1/, "doctor runs with telemetry off");
+});
+
+test("FR-1 Local CLI route: BUT the local route carries no `-g` or global flag", () => {
+  const installs = linesMatching(skillText(), /npm install/).filter((l) => /hyperframes@/.test(l));
+  assert.ok(installs.length >= 1, "expected the local npm install route");
+  for (const line of installs) assert.doesNotMatch(line, /(^|\s)(-g|--global)(\s|$)/, "local route must not carry a global flag");
+  assert.match(installs.join("\n"), /No `-g`|without `-g`|no global/i, "the route states it is local");
+});
+
+test("FR-1 Local CLI route: AND IT MUST mark 0.10.52 as an example with the UNVERIFIED marker, never as the required version", () => {
+  const lines = linesMatching(skillText(), /0\.10\.52/);
+  assert.ok(lines.length >= 1, "expected the source version named as an example");
+  const install = lines.find((l) => /npm install/.test(l));
+  assert.ok(install, "expected 0.10.52 named on the local install route");
+  assert.ok(install.includes(MARKER), "0.10.52 on the install route must carry the UNVERIFIED marker");
+  assert.match(install, /hyperframes@<version>/, "the command takes a placeholder, not the example version");
+  assert.doesNotMatch(install, /hyperframes@0\.10\.52/);
+  assert.doesNotMatch(install, /required version|must be 0\.10\.52/i);
+});
+
+test("FR-1 Optional skills: THEN the four required skills are unchanged and `reverse-any-video` and `style-sampling` are optional, installed by name", () => {
+  const gate = gateText();
+  const core = gate.match(/`(npx skills add heygen-com\/hyperframes --yes[^`]*)`/);
+  assert.ok(core, "expected the core-set command");
+  assert.equal((core[1].match(/--skill /g) || []).length, 4, "the core command keeps exactly the four required skills");
+  assert.doesNotMatch(core[1], /reverse-any-video|style-sampling/, "optional skills are not in the core command");
+  const optional = gate.split("\n").find((l) => /reverse-any-video/.test(l) && /style-sampling/.test(l));
+  assert.ok(optional, "expected both optional skills named in the gate");
+  assert.match(optional, /optional/i);
+  assert.match(optional, /by name|on demand/i);
+});
+
+test("FR-1 Optional skills: BUT the gate never depends on an optional skill", () => {
+  const gate = gateText();
+  assert.match(gate, /The gate passes when the router skill is loadable/);
+  const missing = rowStarting(gate, "| Router missing");
+  const found = rowStarting(gate, "| Router found");
+  for (const row of [missing, found]) assert.doesNotMatch(row, /reverse-any-video|style-sampling/, "pass and stop rules must not name an optional skill");
+  assert.match(gate, /optional/i, "the optional skills are labelled optional");
+});
+
+test("FR-1 Optional skills: AND IT MUST note the reverse workflow is an outward action", () => {
+  const optional = gateText().split("\n").find((l) => /reverse-any-video/.test(l));
+  assert.ok(optional, "expected the reverse-any-video mention");
+  assert.match(optional, /outward/i);
+  assert.match(optional, /consent/i);
+  assert.match(consentLine().toLowerCase(), /reverse workflow/, "the consent rule names the reverse workflow");
+});
+
+// ---- FR-3 -----------------------------------------------------------------
+
+test("FR-3 Render recorded: THEN execution.md records the HyperFrames version, the FFmpeg version and the QA skill version plus clone commit, or `not used`", () => {
+  const row = linesMatching(skillText(), /ffmpeg -version/).find((l) => /execution\.md/.test(l));
+  assert.ok(row, "expected a rule that records versions in execution.md");
+  assert.match(row, /npx hyperframes --version/);
+  assert.match(row, /git -C <clone> rev-parse/, "the QA skill's clone commit is recorded");
+  assert.match(row, /not used/);
+  assert.match(row, /QA skill/);
+});
+
+test("FR-3 Render recorded: BUT no version is recorded from memory; each comes from a command run in that session", () => {
+  const row = linesMatching(skillText(), /ffmpeg -version/).find((l) => /execution\.md/.test(l));
+  assert.ok(row, "expected the version-recording rule");
+  assert.match(row, /(every|each) value[^.|]*command[^.|]*session/i);
+  const item = rowStarting(read(RENDER_EVIDENCE), "| 9 |");
+  assert.ok(item, "expected evidence item 9 (Versions)");
+  assert.match(item, /three values/i);
+});
+
+// ---- FR-4 -----------------------------------------------------------------
+
+test("FR-4 Hosted transcription: THEN the consent rule makes hosted transcription need a spend cap and local transcription the default", () => {
+  const line = consentLine();
+  assert.match(line, /hosted transcription/);
+  assert.match(line, /spend cap/);
+  assert.match(line, /local transcription is the default/i);
+});
+
+test("FR-4 Hosted transcription: BUT hosted transcription sits under the each-time rule, so earlier consent never carries over", () => {
+  const line = consentLine();
+  const at = line.indexOf("hosted transcription");
+  assert.ok(at >= 0, "expected hosted transcription on the consent line");
+  const carry = line.indexOf("earlier consent does not carry over");
+  assert.ok(carry > at, "the each-time / no-carry-over sentence must govern the hosted transcription entry");
+  assert.ok(line.indexOf("explicit consent **each time**") > at);
+  assert.match(privacyItem(4), /spend cap recorded in `execution\.md`/, "a recorded cap, not earlier consent, releases paid transcription");
+});
+
+test("FR-4 Approved voice: THEN the voice the owner approved stays", () => {
+  const sentence = norm(section(skillText(), "## Privacy and outward actions")).split(/(?<=\.)\s/).find((s) => /voice/.test(s) && /approved/.test(s));
+  assert.ok(sentence, "expected a sentence about the owner's approved voice");
+  assert.match(sentence, /\bstays\b|\bis kept\b|\bremains\b/);
+});
+
+test("FR-4 Approved voice: BUT no voice is substituted without the owner's decision", () => {
+  const sentence = norm(section(skillText(), "## Privacy and outward actions")).split(/(?<=\.)\s/).find((s) => /voice/.test(s) && /approved/.test(s));
+  assert.ok(sentence, "expected a sentence about the owner's approved voice");
+  assert.match(sentence, /never (swapped|substituted|replaced)|not (be )?(swapped|substituted|replaced)/i);
+  assert.match(sentence, /another provider's voice/);
+  assert.match(sentence, /owner's decision/);
+});
+
+// ---- FR-5 -----------------------------------------------------------------
+
+test("FR-5 Installed, off-profile master: THEN the stream-summary and compliance checks fail, quoting the measured pixel format and colour values", () => {
+  const qa = needRef("qa-gate.md");
+  const rows = tableRows(sectionLike(qa, /^#+\s+Measurements/i));
+  const stream = rows.find((r) => /pixel format/i.test(r[0]) && /colou?r/i.test(r[0]));
+  assert.ok(stream, "expected the stream-summary measurement row (pixel format, colour tags)");
+  const fails = stream[stream.length - 1];
+  assert.match(fails, /FAIL|differs|fails/i);
+  assert.match(fails, /quot\w*[^|]*measured|measured[^|]*quot/i, "the report quotes the measured value");
+  assert.match(stream.join(" | "), /platform/i, "the row runs the platform-compliance check");
+  assert.match(stream[stream.length - 1], /FAIL/, "compliance FAIL fails the row");
+});
+
+test("FR-5 Installed, off-profile master: AND the task reports FAIL with those values", () => {
+  const qa = norm(needRef("qa-gate.md"));
+  assert.match(qa, /report\w*\s+FAIL[^.]*measured value/i);
+  assert.match(qa, /Warnings never fail the gate, but every one[^.]*report/i, "warnings are recorded, never dropped");
+});
+
+test("FR-5 Read-only: THEN checksums of the master are recorded before and after and are equal", () => {
+  const qa = needRef("qa-gate.md");
+  const line = qa.split("\n").find((l) => /sha256|shasum|Get-FileHash/.test(l));
+  assert.ok(line, "expected a checksum command for the master");
+  assert.match(line, /before/i);
+  assert.match(line, /after/i);
+  assert.match(line, /execution\.md/);
+  assert.match(line, /record/i);
+  assert.match(rowStarting(read(RENDER_EVIDENCE), "| 8 |") || "", /hashes match/i, "evidence item 8 passes only when the before and after hashes match");
+});
+
+test("FR-5 Read-only: BUT differing checksums fail the gate itself", () => {
+  const line = needRef("qa-gate.md").split("\n").find((l) => /sha256|shasum|Get-FileHash/.test(l));
+  assert.ok(line, "expected the checksum rule");
+  assert.match(line, /(differ\w*|mismatch\w*)[^.]*\bfail/i);
+  assert.match(line, /gate itself/i);
+});
+
+test("FR-5 Evidence, not approval: THEN the final-look approval is still required after a QA pass", () => {
+  const qa = needRef("qa-gate.md");
+  const use = qa.split("\n").find((l) => /^\*\*Use/.test(l));
+  assert.ok(use, "expected the Use line");
+  assert.match(use, /final look/i);
+  assert.match(use, /stand\w* in for|substitut\w+|replac\w+|instead of/i, "a clean QA result stands in for nothing");
+});
+
+test("FR-5 Evidence, not approval: BUT a QA pass is never treated as approval", () => {
+  const use = needRef("qa-gate.md").split("\n").find((l) => /^\*\*Use/.test(l));
+  assert.ok(use, "expected the Use line");
+  assert.match(use, /approves nothing|never[^.]*approv|not (an )?approval|evidence,? (and )?never/i);
+});
+
+test("FR-5 Tool gotchas: THEN each tool fact is marked UNVERIFIED and names the safe alternative", () => {
+  const facts = bullets(sectionLike(needRef("qa-gate.md"), /known tool facts/i));
+  assert.ok(facts.length >= 3, `expected the tool gotchas as bullets, got ${facts.length}`);
+  for (const b of facts) assert.ok(b.includes(MARKER), `gotcha lacks the UNVERIFIED marker: ${b.slice(0, 60)}`);
+  const preset = facts.find((b) => /custom/i.test(b) && /pixel format/i.test(b));
+  assert.ok(preset, "expected the custom-preset gotcha");
+  assert.match(preset, /named (platform )?preset|pick/i, "the preset gotcha names its safe alternative");
+  const crop = facts.find((b) => /crop/i.test(b) && /still/i.test(b));
+  assert.ok(crop, "expected the crop-script-on-a-still gotcha");
+  assert.match(crop, /ffmpeg/i, "the crop gotcha names its safe alternative");
+});
+
+test("FR-5 Tool gotchas: BUT the tool's safe-zone overlay is never stated as the project's safe zone", () => {
+  const qa = needRef("qa-gate.md");
+  const overlay = bullets(sectionLike(qa, /known tool facts/i)).find((b) => /overlay/i.test(b));
+  assert.ok(overlay, "expected the safe-zone overlay gotcha");
+  assert.match(overlay, /never|not|isn't/i);
+  assert.match(overlay, /profile|project/i);
+  for (const line of linesMatching(qa, /overlay/i)) assert.match(line, /never|not|n\/a|isn't|its own/i, `an overlay mention must deny it is the project's zone: ${line.slice(0, 60)}`);
+});
+
+// ---- FR-6 -----------------------------------------------------------------
+
+test("FR-6 No QA skill: THEN rows 1–3 and 12 are measured by the Fallback cell (ffprobe, ffmpeg loudness filter) and the skip is recorded with its reason", () => {
+  const qa = needRef("qa-gate.md");
+  const rows = tableRows(sectionLike(qa, /^#+\s+Measurements/i));
+  const header = cells(sectionLike(qa, /^#+\s+Measurements/i).split("\n").find((l) => l.startsWith("|")));
+  const fb = header.findIndex((c) => /fallback/i.test(c));
+  assert.ok(fb >= 0, "expected a Fallback column");
+  const stream = rows.find((r) => /rows?\s*1.{0,3}3/i.test(r[0]));
+  const loud = rows.find((r) => /row\s*12/i.test(r[0]));
+  assert.ok(stream, "expected the rows 1–3 measurement row");
+  assert.ok(loud, "expected the row 12 measurement row");
+  assert.match(stream[fb], /ffprobe/);
+  assert.match(loud[fb], /ffmpeg[^|]*(ebur128|loudnorm)/);
+  const skip = norm(qa).split(/(?<=\.)\s/).find((s) => /skipp/i.test(s) && /execution\.md/.test(s));
+  assert.ok(skip, "expected the sentence that records the skip in execution.md");
+  assert.match(skip, /\bwhy\b/i, "the recorded skip states its reason");
+});
+
+test("FR-6 No QA skill: BUT the QA skill is never installed to fill the gap", () => {
+  const line = linesMatching(needRef("qa-gate.md"), /install/i).find((l) => /(never|do not|don't) install/i.test(l));
+  assert.ok(line, "expected a never-install-to-fill-the-gap rule");
+  assert.match(line, /fill the gap|skipp/i);
+});
+
+test("FR-6 No QA skill: AND IT MUST record row 11 (safe zone) as checked by stills and the final look", () => {
+  const rows = tableRows(sectionLike(needRef("qa-gate.md"), /^#+\s+Measurements/i));
+  const row = rows.find((r) => /safe.zone/i.test(r[0]));
+  assert.ok(row, "expected the safe-zone measurement row");
+  const text = row.join(" | ");
+  assert.match(text, /stills/i);
+  assert.match(text, /final look/i);
+  const criteria = rowStarting(read(path.join(SKILL_DIR, "references", "acceptance-criteria.md")), "| 11 |");
+  assert.ok(criteria, "expected acceptance row 11");
+  assert.match(criteria, /Stills \+ final look|stills[^|]*final look/i);
+});
+
+// ---- FR-7 -----------------------------------------------------------------
+
+test("FR-7 Unverified item: THEN an item without a frame, waveform or measurement reads `not verified`, reported as `<code> ✗ t=<seconds>: <finding>`", () => {
+  const text = needRef("review-checklist.md");
+  assert.match(text, /<code> ✗ t=<seconds>: /);
+  const report = text.split("\n").find((l) => /not verified/.test(l));
+  assert.ok(report, "expected the not-verified rule");
+  assert.match(report, /frame|waveform|number|measurement/i);
+});
+
+test("FR-7 Unverified item: BUT a `not verified` item is never reported as passed", () => {
+  const report = needRef("review-checklist.md").split("\n").find((l) => /not verified/.test(l));
+  assert.ok(report, "expected the not-verified rule");
+  assert.match(norm(report), /never[^.]*passed|not (be )?(counted|reported) as passed/i);
+});
+
+test("FR-7 Pass cap: THEN after 3 fix–render–review passes the author stops and reports what is left", () => {
+  const row = linesMatching(needRef("review-checklist.md"), /\b(3|three)\b/).find((l) => /(cycle|pass|round)/i.test(l));
+  assert.ok(row, "expected the 3-pass cap");
+  assert.match(row, /render/i);
+  assert.match(row, /stops?/i);
+  assert.match(row, /(list|report)\w*[^|]*(open|left|remain)|(open|left|remain)[^|]*(list|report)/i);
+});
+
+test("FR-7 Pass cap: BUT no fourth pass starts without the owner", () => {
+  const text = needRef("review-checklist.md");
+  const row = linesMatching(text, /\b(3|three)\b/).find((l) => /(cycle|pass|round)/i.test(l));
+  assert.ok(row, "expected the 3-pass cap");
+  assert.match(row, /owner/i);
+  assert.match(row, /another|fourth|further|more|additional/i);
+  for (const line of linesMatching(text, /fourth|4th|another (cycle|pass|round)|extra (cycle|pass|round)/i)) {
+    assert.match(line, /only the owner|with the owner|owner/i, `a further pass needs the owner: ${line.slice(0, 60)}`);
+  }
+});
+
+test("FR-7 Licensed sound only: THEN a library sound is CC0 or CC BY with credit, and its link, author and licence are recorded", () => {
+  const row = needRef("review-checklist.md").split("\n").find((l) => /CC0/.test(l));
+  assert.ok(row, "expected the licence rule");
+  assert.match(row, /CC BY/);
+  assert.match(row, /credit/i);
+  assert.match(row, /link/i);
+  assert.match(row, /author/i);
+  assert.match(row, /licen[cs]e/i);
+});
+
+test("FR-7 Licensed sound only: BUT a non-commercial or unknown licence is rejected", () => {
+  const text = needRef("review-checklist.md");
+  const row = text.split("\n").find((l) => /CC0/.test(l));
+  assert.ok(row, "expected the licence rule");
+  assert.match(row, /non-?commercial/i);
+  assert.match(row, /unclear|unknown/i);
+  assert.match(row, /reject|never|not allowed|refus|ban/i);
+  for (const line of linesMatching(text, /non-?commercial/i)) assert.doesNotMatch(line, /\b(allowed|accepted|ok)\b(?!.*not)/i, "no line may allow a non-commercial licence");
+});
+
+// ---- FR-8 -----------------------------------------------------------------
+
+test("FR-8 Generic examples: THEN exactly one 9:16 and one 16:9 example ship, with no brand colour and no brand safe-zone or cover-crop figure", () => {
+  const text = needRef("delivery-profiles.md");
+  const examples = text.split("\n").filter((l) => /^##\s+Example/i.test(l));
+  assert.equal(examples.length, 2, "expected exactly two example sections");
+  assert.ok(examples.some((l) => /9:16/.test(l)) && examples.some((l) => /16:9/.test(l)), "one 9:16 and one 16:9");
+  assert.doesNotMatch(text, /#[0-9a-fA-F]{6}\b/, "no brand colour");
+  assert.doesNotMatch(text, /\b(120|250|384)\s?px\b|1440/i, "no brand safe-zone or cover-crop figure");
+});
+
+test("FR-8 Generic examples: BUT no Akili value ships as a default", () => {
+  const text = needRef("delivery-profiles.md");
+  assert.doesNotMatch(text.replace(/\/akili-[a-z]+/g, ""), /akili/i, "a profile example carries no Akili value");
+  assert.doesNotMatch(text, /(^|[^\d:])3:4(?![\d:])/, "no brand cover crop ratio");
+  const use = text.split("\n").find((l) => /^\*\*Use/.test(l));
+  assert.ok(use, "expected the Use line");
+  assert.match(use, /example/i);
+  assert.match(use, /replace|starting|generic|not .*default|never brand/i, "examples are not defaults");
+});
+
+test("FR-8 Project profile: THEN the profile values come from the project, or the project adopts an example by name and says so", () => {
+  const profiles = norm(needRef("delivery-profiles.md"));
+  assert.match(profiles, /requirements\.md/);
+  assert.match(profiles, /names the profile it adopts|adopts? [^.]*by name/i);
+  assert.match(profiles, /states its own|its own/i);
+  const lead = read(path.join(SKILL_DIR, "references", "acceptance-criteria.md")).split("\n").find((l) => /profile/i.test(l));
+  assert.ok(lead, "expected the criteria lead line to mention a profile");
+  assert.match(lead, /by name|states/i);
+  assert.match(lead, /references\/delivery-profiles\.md/);
+});
+
+// ---- FR-9 -----------------------------------------------------------------
+
+test("FR-9 Resume: THEN the latest session is read first and its *Left open* lines are reported", () => {
+  const text = needRef("session-memory.md");
+  const rule = text.split("\n").find((l) => /resum/i.test(l) && /Left open/.test(l));
+  assert.ok(rule, "expected a resume rule naming Left open");
+  assert.match(rule, /highest|latest/i);
+  assert.match(rule, /report/i);
+  assert.match(text, /## Session <n> — <YYYY-MM-DD>/, "sessions are numbered sections");
+});
+
+test("FR-9 Resume: BUT task entries are never replaced or reordered; sessions only append", () => {
+  const text = needRef("session-memory.md");
+  const rule = text.split("\n").find((l) => /task entries/i.test(l) && /(never|not)/i.test(l));
+  assert.ok(rule, "expected the task-entries-untouched rule");
+  assert.match(rule, /(never|not)[^.]*(move|reorder|rewrite|replace|merge)/i);
+  assert.match(text, /append/i);
+  assert.match(text, /never edits? [^.]*in place/i);
+});
+
+test("FR-9 Resume: AND IT MUST keep /akili-resume's Last Action on the most recent task entry, skipping session sections", () => {
+  const resume = read(path.join(COMMANDS, "akili-resume.md"));
+  const bullet = norm(resumeBullet(resume));
+  assert.match(bullet, /Last Action/);
+  assert.match(bullet, /most recent task entry/i);
+  assert.match(bullet, /skips? `## Session`/);
+  assert.match(norm(needRef("session-memory.md")), /task entr[^.]*skip\w*[^.]*`## Session`/i);
+});
+
+test("FR-9 Spend: THEN a session section records the amount used against the approved cap", () => {
+  const spend = needRef("session-memory.md").split("\n").find((l) => /\*\*Spend/.test(l));
+  assert.ok(spend, "expected a Spend field in the section skeleton");
+  assert.match(spend, /cap/i);
+  assert.match(spend, /billed|amount|used/i);
+});
+
+test("FR-9 Spend: BUT an estimate is never recorded as a figure", () => {
+  const rule = needRef("session-memory.md").split("\n").find((l) => /estimate/i.test(l));
+  assert.ok(rule, "expected the estimate rule");
+  assert.match(rule, /billed|provider/i);
+  assert.match(rule, /(never|not)[^.]*(replace|figure)/i);
+  assert.match(rule, /says so|labelled|marked/i);
+});
+
+// ---- FR-10 ----------------------------------------------------------------
+
+test("FR-10 Study, not copy: THEN the template starts from a verdict card and covers the story thread, needs and doubts, a full timeline, and pacing, packaging and sound", () => {
+  const td = needRef("reference-teardown.md");
+  const tpl = td.match(/```markdown\n([\s\S]*?)```/);
+  assert.ok(tpl, "expected the template code block");
+  const body = tpl[1];
+  const heads = body.split("\n").filter((l) => /^##\s/.test(l));
+  assert.match(heads[0], /card|summary/i, "the summary card comes first");
+  assert.match(sectionLike(body, /^##\s+(card|summary)/i), /verdict|why it works|bottom line/i);
+  assert.match(td, /card[^.\n]*(own|alone)|(start|begin)[^.\n]*card/i, "the reader starts from the card");
+  assert.ok(heads.some((h) => /arc|story|thread/i.test(h)), "story thread part");
+  assert.match(sectionLike(body, /^##\s+to make|needs/i), /(need|require)/i);
+  assert.match(sectionLike(body, /^##\s+to make|needs/i), /(question|doubt)/i);
+  const notes = sectionLike(body, /craft|pacing/i);
+  assert.match(notes, /rhythm|pacing|holds?/i);
+  assert.match(notes, /packag|cover|caption/i);
+  assert.match(notes, /sound|music|audio/i);
+  const header = cells(body.split("\n").find((l) => l.startsWith("|"))).join(" | ");
+  const concepts = {
+    story: /beat|story|narrative/i,
+    seen: /on.?screen|seen|visual|image/i,
+    camera: /camera/i,
+    overlay: /graphic|overlay/i,
+    sound: /audio|sound/i,
+    made: /method|made|produced/i,
+    remake: /our version|remake|ours/i,
+    flags: /risk|flag/i,
+  };
+  for (const [name, re] of Object.entries(concepts)) assert.match(header, re, `timeline column for ${name}`);
+  assert.match(td, /~/, "inferred values are marked");
+  assert.match(td, /deduc|infer|guess/i);
+});
+
+test("FR-10 Study, not copy: BUT the teardown imports no footage, audio, text or templates from the reference", () => {
+  const td = needRef("reference-teardown.md");
+  const use = td.split("\n").find((l) => /^\*\*Use/.test(l));
+  assert.ok(use, "expected the Use line");
+  assert.match(use, /nothing[^.]*enters the project|(no|never)[^.]*import/i);
+  assert.match(use, /footage|clip/i);
+  assert.match(use, /sound|audio/i);
+  assert.match(use, /wording|text/i);
+  assert.match(use, /template/i);
+  assert.match(td, /commit no still, clip, audio or transcript|no still, clip, audio or transcript/i);
+});
+
+test("FR-10 Study, not copy: AND IT MUST NOT install a teardown tool, rea-video included, without consent", () => {
+  const line = needRef("reference-teardown.md").split("\n").find((l) => /install/i.test(l) && /consent/i.test(l));
+  assert.ok(line, "expected the no-install-without-consent rule");
+  assert.match(line, /rea-video/);
+  assert.match(line, /(no|never|not)[^.]*install|without the user's consent/i);
+});
+
+// ---- FR-11 ----------------------------------------------------------------
+
+test("FR-11 Check ok, safe zone warned: THEN the safe-zone warning is recorded against row 11", () => {
+  const criteria = read(path.join(SKILL_DIR, "references", "acceptance-criteria.md"));
+  const row11 = rowStarting(criteria, "| 11 |");
+  assert.ok(row11, "expected acceptance row 11");
+  assert.match(cells(row11)[1], /^Safe zone$/);
+  assert.match(cells(row11)[3], /`check`[^|]*safe-zone warning[^|]*record\w*|record\w*[^|]*`check`[^|]*safe-zone warning/i);
+  const row12 = rowStarting(criteria, "| 12 |");
+  assert.ok(row12, "expected acceptance row 12");
+  assert.match(cells(row12)[1], /^Loudness target$/);
+});
+
+test("FR-11 Check ok, safe zone warned: BUT the warning is not dropped because `check` exited 0", () => {
+  const criteria = read(path.join(SKILL_DIR, "references", "acceptance-criteria.md"));
+  const defect = section(criteria, "## Defect class to gate").split("\n").find((l) => /off-profile/i.test(l));
+  assert.ok(defect, "expected the off-profile defect-class row");
+  assert.match(defect, /`check` can exit 0 with a safe-zone warning/);
+  assert.match(defect, /contrast error/);
+  assert.match(defect, /never the exit status alone/);
+  assert.match(defect, /record both/);
+  assert.ok(defect.includes(MARKER), "the check-behaviour claim is a tool fact and carries the marker");
+});
+
+// ---- FR-12 ----------------------------------------------------------------
+
+test("FR-12 Credits: THEN frontmatter and Attribution name each inspiring source with its licence, and the independent projects with theirs", () => {
+  const { nested } = frontmatter(skillText());
+  const inspired = (nested.metadata || {})["inspired-by"] || "";
+  const attr = section(skillText(), "## Attribution");
+  const credits = [["video-shotcraft", "Apache-2\\.0"], ["video-use", "MIT"], ["rea-video", "Apache-2\\.0"]];
+  for (const [name, lic] of credits) {
+    const re = new RegExp(`${name}[^;]{0,40}${lic}`);
+    assert.match(inspired, re, `inspired-by must credit ${name} with its licence`);
+    assert.match(attr, re, `Attribution must credit ${name} with its licence`);
+  }
+  assert.match(attr, /HyperFrames[^.]{0,30}Apache-2\.0/);
+  assert.match(attr, /ffmpeg-skill`?[^.]{0,20}MIT/);
+  assert.match(norm(attr), /(independent projects?|installed by the user|never bundled)/i);
+  assert.match(attr, /not a HeyGen product/);
+});
+
+test("FR-12 Credits: AND IT MUST keep the HyperFrames, HeyGen and Apache-2.0 credit on the single `inspired-by` line, ahead of the new credits", () => {
+  const { nested } = frontmatter(skillText());
+  const inspired = (nested.metadata || {})["inspired-by"] || "";
+  const first = inspired.search(/HyperFrames/);
+  const added = inspired.search(/video-shotcraft/);
+  assert.ok(first >= 0 && added > first, "the existing credit precedes the new sources");
+  for (const credit of ["HyperFrames", "HeyGen", "Apache-2.0"]) assert.ok(inspired.includes(credit), `still credits ${credit}`);
+  assert.equal(linesMatching(skillText(), /^\s+inspired-by:/).length, 1, "inspired-by stays one line");
+});
+
+// ---- FR-13 ----------------------------------------------------------------
+
+test("FR-13 Excluded tools: THEN HyperFrames is named the only engine and at most one line names Remotion, OpenMontage or lemo-opuscar, only as excluded", () => {
+  assert.match(skillText(), /HyperFrames is the only video engine/i);
+  const hits = allSkillLines().filter(({ line }) => /remotion|openmontage|lemo-opuscar/i.test(line));
+  assert.ok(hits.length <= 1, `expected at most one line naming excluded engines, got ${hits.length}`);
+  for (const { rel, n, line } of hits) assert.match(line, /excluded/i, `${rel}:${n} names an excluded engine without saying it is excluded`);
+});
+
+test("FR-13 Excluded tools: BUT no excluded tool is a route, option or fallback, and ffmpeg tools never compose or render a deliverable", () => {
+  for (const { rel, n, line } of allSkillLines().filter(({ line }) => /remotion|openmontage|lemo-opuscar/i.test(line))) {
+    assert.doesNotMatch(line, /\b(route|option|fallback|alternative|instead)\b/i, `${rel}:${n} presents an excluded engine as a choice`);
+  }
+  assert.match(norm(skillText()), /`ffmpeg-skill`, `ffprobe` and `ffmpeg` measure a master and never compose or render a deliverable/);
+});
+
+// ---- Design guards --------------------------------------------------------
+
+test("DD-4: every line holding a listed tool fact carries the UNVERIFIED marker, and each kind of fact is present", () => {
+  const anchors = [
+    ["0.10.52", /0\.10\.52/],
+    ["283 MB", /283 MB/],
+    ["204 MB", /204 MB/],
+    ["4.40.43", /4\.40\.43/],
+    ["1.28", /\b1\.28\b/],
+    ["<clone>/scripts/", /<clone>\/scripts\//],
+    ["npx hyperframes doctor|--version|telemetry", /npx hyperframes (doctor|--version|telemetry)/],
+  ];
+  const seen = new Set();
+  const bare = [];
+  for (const { rel, n, line } of allSkillLines()) {
+    for (const [label, re] of anchors) {
+      if (!re.test(line)) continue;
+      seen.add(label);
+      if (!line.includes(MARKER)) bare.push(`${rel}:${n} (${label})`);
+    }
+  }
+  const facts = bullets(sectionLike(refText("qa-gate.md") || "# x\n## Known tool facts missing", /known tool facts/i));
+  const missing = anchors.map(([l]) => l).filter((l) => !seen.has(l));
+  if (!facts.length) missing.push("Known tool facts bullets");
+  assert.deepEqual(missing, [], "each kind of tool fact must be present");
+  assert.deepEqual(bare, [], "tool-fact lines without the marker");
+  for (const b of facts) assert.ok(b.includes(MARKER), `Known tool facts bullet lacks the marker: ${b.slice(0, 50)}`);
+});
+
+test("DD-8: no brand data in any skill file (6-digit hex colours, 120/250/384 px, 1440, 3:4), and the two generic profiles exist", () => {
+  assert.ok(refText("delivery-profiles.md"), "expected references/delivery-profiles.md");
+  const banned = [
+    ["6-digit hex colour", /#[0-9a-fA-F]{6}\b/],
+    ["120/250/384 px", /\b(120|250|384)\s?px\b/i],
+    ["1440", /1440/],
+    ["3:4", /(^|[^\d:])3:4(?![\d:])/],
+  ];
+  const hits = [];
+  for (const { rel, n, line } of allSkillLines()) for (const [label, re] of banned) if (re.test(line)) hits.push(`${rel}:${n} ${label}`);
+  assert.deepEqual(hits, []);
+});
+
+test("DD-13: the pixel-format note names the re-render remedy and the skill ships no re-encode command", () => {
+  const note = sectionLike(needRef("delivery-profiles.md"), /pixel format/i);
+  assert.match(note, /limited range/i);
+  assert.match(note, /re-?render|render the master through HyperFrames/i);
+  const hits = allSkillLines().filter(({ line }) => /-pix_fmt|libx264|-c:v\s+lib|-colorspace\b|-color_range\b|-color_primaries\b|-color_trc\b|-crf\b/.test(line));
+  assert.deepEqual(hits.map(({ rel, n }) => `${rel}:${n}`), [], "a re-encode command would break 'never renders a deliverable'");
+});
+
+test("DD-6: privacy item 4 follows item 3 (still the sanitize rule), covers the approved voice and the spend cap, and names no outward phrase", () => {
+  const privacy = section(skillText(), "## Privacy and outward actions");
+  assert.ok(privacy.indexOf("\n4. ") > privacy.indexOf("\n3. ") && privacy.indexOf("\n3. ") > 0, "item 4 comes after item 3");
+  assert.match(privacyRule(3), /Sanitize evidence before `git add`/);
+  const four = privacyItem(4);
+  assert.match(four, /voice/);
+  assert.match(four, /spend cap/);
+  assert.doesNotMatch(four, /feedback|publish|cloud|lambda|cloudrun|--file-issue|auth login|media-use generate|usage events|reverse workflow|hosted transcription/i);
+});
+
+// The bullet after the REVIEW_SKIPPED bullet in akili-resume Step 1.
+function resumeBullet(text) {
+  const step = section(text, "### Step 1: Determine Phase & Progress");
+  const lines = step.split("\n");
+  const at = lines.findIndex((l) => /REVIEW_SKIPPED` block/.test(l));
+  assert.ok(at >= 0, "expected the REVIEW_SKIPPED bullet");
+  let i = at + 1;
+  while (i < lines.length && lines[i].trim() === "") i++;
+  assert.ok(i < lines.length && /^- /.test(lines[i]), "expected a bullet after the REVIEW_SKIPPED bullet");
+  const out = [lines[i]];
+  for (let j = i + 1; j < lines.length && lines[j].trim() !== "" && !/^- /.test(lines[j]); j++) out.push(lines[j]);
+  return out.join(" ");
+}
+
+test("FR-10 Propose pointer (design §7.5): after the Deliverable Outline block, names references/reference-teardown.md, no availability gate, study input cited by link", () => {
+  // Fence-aware: the template block holds its own `##` headings.
+  const lines = read(path.join(COMMANDS, "akili-propose.md")).split("\n");
+  const start = lines.findIndex((l) => l.startsWith("### Deliverable Outline"));
+  assert.ok(start >= 0, "expected the Deliverable Outline heading");
+  let fenced = false;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (lines[i].startsWith("```")) fenced = !fenced;
+    else if (!fenced && /^#{1,3}\s/.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  const sec = lines.slice(start + 1, end).join("\n");
+  assert.equal(countOf(sec, "```") % 2, 0, "fences balanced inside the section");
+  const after = norm(sec.slice(sec.lastIndexOf("```") + 3));
+  assert.ok(after.length > 0, "expected a pointer paragraph after the template block");
+  assert.match(after, /references\/reference-teardown\.md/);
+  assert.match(after, /video-production/);
+  assert.match(after, /no availability gate|triggers no (availability )?gate|without (the )?(availability )?gate/i);
+  assert.match(after, /study input/i);
+  assert.match(after, /cited by link|by link/i);
+  assert.match(after, /never imported|not imported|imported material/i);
+});
+
+test("FR-9 Resume pointer (design §7.5): reads the Deliverable row of requirements.md Document Control, reports Left open lines, names references/session-memory.md", () => {
+  const bullet = norm(resumeBullet(read(path.join(COMMANDS, "akili-resume.md"))));
+  assert.match(bullet, /Deliverable/);
+  assert.match(bullet, /requirements\.md/);
+  assert.match(bullet, /Document Control/);
+  assert.match(bullet, /video/);
+  assert.match(bullet, /highest session number/i);
+  assert.match(bullet, /Left open/);
+  assert.match(bullet, /references\/session-memory\.md/);
+});

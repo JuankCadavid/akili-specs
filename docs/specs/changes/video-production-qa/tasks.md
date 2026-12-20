@@ -75,16 +75,16 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T2 — New clause assertions (one per scenario clause)
 
-- **Status:** [ ] · **Size:** L · **Depends on:** T1 (same file)
+- **Status:** [x] · **Size:** L · **Depends on:** T1 (same file)
 - **Requirements:** every scenario clause in the *Coverage* table: 52 `THEN` / `BUT` / `AND IT MUST` and the one plain `AND`. NFR-2, NFR-3, NFR-8
 - **Design:** DD-4, DD-6, DD-8, DD-13, DD-14; §7.7
-- **Scope:** `test/video-production.test.js` gets 53 new assertions, each named `FR-n <scenario>: <clause>`, reading only `.claude/skills/video-production/**` and `.claude/commands/akili-{propose,resume}.md`. Among them:
+- **Scope:** `test/video-production.test.js` gets 52 new tests (amended at execute from 53, 2026-12-20), each named `FR-n <scenario>: <clause>`, reading only `.claude/skills/video-production/**` and `.claude/commands/akili-{propose,resume}.md`. Among them:
   - the `UNVERIFIED` marker on every line holding 0.10.52, 283 MB, 204 MB, 4.40.43, 1.28, `<clone>/scripts/`, a *Known tool facts* bullet, or `npx hyperframes doctor|--version|telemetry` (DD-4);
   - the brand rejects (6-digit hex, 120/250/384 px, 1440, 3:4) across all files (DD-8);
   - the excluded engines on at most one line containing "excluded" (DD-13);
   - privacy item 4 placement, with `privacyRule(3)` still sanitize (DD-6);
   - the two command pointer lines (§7.5).
-- **Tests / Verification:** `node --test test/video-production.test.js`. Count the new assertions (`grep -c "test(\"FR-" …` before and after; the difference is 53). Every new assertion is red on the baseline content.
+- **Tests / Verification:** `node --test test/video-production.test.js`. Count the new tests (`test(` before and after; the difference is 52: 46 clause tests and 6 design guards, with the no-re-encode guard inside DD-13; amended at execute, 2026-12-20). Every new assertion is red on the baseline content.
 - **Falsifier:**
   - Post-T3, strip the marker from the 0.10.52 line → the DD-4 assertion is red.
   - Add `#2D6BFF` to a draft example → the brand reject is red.
@@ -98,7 +98,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 - **Review:** `full`. The clause map is what proves coverage.
 - **Done:**
   - Every *Coverage* row names its assertion's test title.
-  - The 53 reds are summarized as a count per FR, with the falsifiers quoted.
+  - The 52 reds are summarized as a count per FR, with the falsifiers quoted.
 - **Skills:** `video-production`, `tdd`
 
 ### T3 — `SKILL.md` part A: engine, Step 0, commands, references
@@ -324,7 +324,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 - **Falsifier:** post-change, remove the Modern Web Guidance sentence from the doc page → `test/modern-web-guidance.test.js:857` is red. Observe, quote and revert.
 - **Red run:** at a1cddc3, `grep -c "qa-gate\|Delivery QA" docs/skills/video-production.md` → 0 and `grep -c video-shotcraft docs/skills/README.md docs/overview.md CHANGELOG.md` → 0 / 0 / 0 (preconditions). The full-suite red is any T2 assertion still open.
 - **Disqualifier:**
-  - A green `npm test` with fewer than 45 + 53 assertions.
+  - A green `npm test` with fewer than 45 + 52 tests in the two suites T1 and T2 touched (amended at execute, 2026-12-20).
   - A released CHANGELOG section edited.
   - A doc claim that no shipped line supports.
   - Running the suite while an agent is active.
@@ -363,8 +363,8 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 | | AND the task reports FAIL with those values | T7 | T2 |
 | FR-5 · Read-only | THEN checksums recorded and equal | T7, T6 | T2 |
 | | BUT differing checksums fail the gate | T7, T6 | T2 |
-| FR-5 · Evidence, not approval | THEN final-look approval still required | T6 | T2 |
-| | BUT a QA pass is never approval | T6 | T2 |
+| FR-5 · Evidence, not approval | THEN final-look approval still required | T6, T7 | T2 |
+| | BUT a QA pass is never approval | T6, T7 | T2 |
 | FR-5 · Tool gotchas | THEN each marked, with the safe alternative | T7 | T2 |
 | | BUT tool safe zone ≠ project safe zone | T7 | T2 |
 | FR-6 · No QA skill | THEN rows 1–3 and 12 by fallback; skip recorded | T7 | T2 |

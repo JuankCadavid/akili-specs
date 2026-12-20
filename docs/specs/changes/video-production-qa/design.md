@@ -270,7 +270,7 @@ n/a. No UI surface.
 
 **DD-14. Tests extend `test/video-production.test.js` (and two others).**
 - Cap assertions (P-1) become exactly 8 files and ≤ 40,000 bytes.
-- New tests, one assertion per scenario clause (52 `THEN` / `BUT` / `AND IT MUST` clauses, plus one plain `AND`, which makes 53 assertions; KZ-changes--gate-falsifiability-2): DD-3 guard changes, DD-4 marker placement, DD-8 brand rejects, DD-13 engine guard, DD-6 item-4 placement, the §7.5 pointer lines, and the §7.7 clause sites.
+- New tests, one assertion per scenario clause (52 `THEN` / `BUT` / `AND IT MUST` clauses, plus one plain `AND`, which makes 53 assertions. T1 owns 6 of them and T11 owns 1, so T2 writes the other 46 plus 6 design guards: 52 new tests (amended at execute, 2026-12-20); KZ-changes--gate-falsifiability-2): DD-3 guard changes, DD-4 marker placement, DD-8 brand rejects, DD-13 engine guard, DD-6 item-4 placement, the §7.5 pointer lines, and the §7.7 clause sites.
 - `test/install-cursor.test.js`: +5, with the comments and message updated (P-12).
 - `test/modern-web-guidance.test.js:857` must stay green; it is not edited.
 - Helpers never read `docs/specs/` (NFR-8; self-check at `:530`).
@@ -360,7 +360,7 @@ n/a. No UI surface.
 | Measured full draft | 8 files, **36,694 B** (`wc -c`, scratchpad `draft/skill/`, after the escalation fixes): `SKILL.md` + 2 edited references 22,005 B; new references 14,689 B (qa-gate 4,682 · review-checklist 4,681 · delivery-profiles 2,342 · reference-teardown 1,504 · session-memory 1,480). With CRLF (405 lines): 37,099 B |
 | Cap | 40,000 B: holds with about 7 % headroom (CRLF counted). No content is cut. The draft has every per-row marker (DD-4) |
 | Expected tasks | 11 (re-sized at Phase 3 from 9: the split-per-file rule split the pointers and the two edited references, and the tests were moved first) |
-| Expected LOC | ~300 skill lines + ~45 doc and command lines + tests: 53 assertions × ~8 lines + ~60 lines of guard and cap edits ≈ 485. **Total ≈ 830** |
+| Expected LOC | ~300 skill lines + ~45 doc and command lines + tests: 52 new tests × ~8 lines + ~60 lines of guard and cap edits ≈ 485. **Total ≈ 830** |
 | Expected review rounds | 2 per task for rules text: **22** |
 | Depth check | Standard matches. The work exceeds 400 LOC, so the PR split is proposed at Phase 3 |
 | Video multiplier | n/a: `Deliverable: software` |
