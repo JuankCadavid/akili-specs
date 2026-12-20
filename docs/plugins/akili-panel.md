@@ -98,13 +98,22 @@ Off by default. Each window has its own threshold, a whole number from 1 to 100,
 
 `/akili-panel` with no arguments, or with any first word other than `alert`, opens the pane as before.
 
-When a current reading reaches the threshold, one toast shows for 10 seconds, with or without the pane open: `Usage alert: week at 81% (threshold 80%)`. It does not repeat until the reading drops below the threshold, the threshold changes to another number, or the window resets (its reset time moves by more than 10 minutes, or is present in one report and missing in the other; the 10-minute tolerance has not been checked against real reports). A gap with no reading changes nothing. A new session starts armed, so a reading already above the threshold toasts once. A new threshold counts from the next usage report.
+When a current reading reaches the threshold, one toast shows for 10 seconds, with or without the pane open: `Usage alert: week at 81% (threshold 80%)`. It does not repeat until the reading drops below the threshold, the threshold changes to another number, or the window resets (its reset time moves by more than 10 minutes, or is present in one report and missing in the other; the 10-minute tolerance has not been checked against real reports). A gap with no reading changes nothing. A new session starts armed, so a reading already above the threshold toasts once. A resumed or forked session counts as new, like the one after `/clear`. A new threshold counts from the next usage report.
 
 ## Limits
 
 - Usage readings come from Claude Code's last response, so they lag; they cover the whole account, not this project; and they are informational. Nothing is paused or stopped.
 - The alert compares the raw reading, so 79.6 shows `80%` but does not cross a threshold of 80.
-- After `/clear` or a plugin reload, a window can toast at most one extra time.
+- After `/clear`, a resume, a fork or a plugin reload, a window can toast at most one extra time.
+- Whether a window's reset time (`resetsAt`) stays stable between reports (P-15 of the archived spec) is still under observation. The alert's reset detection relies on it.
 - Pressing `Next` twice queues one run, and a skill press shares that guard. If Claude Code refuses a run, a message reads `Could not run /<command>: <reason>` and the pane is unchanged.
 - Session token figures restart after `/clear` or a resume. The `$` figure is Claude Code's own: it restarts after `/clear` and, after a resume, counts from the first launch.
 - It changes no command: an `/akili-*` command runs the same with or without the plugin.
+
+## Credit
+
+The `usage` row and the usage alerts were inspired by [PR #172](https://github.com/JuankCadavid/akili-specs/pull/172), "Propuesta: alertas configurables y control de consumo de Claude Code", by Héctor Tobón ([@htobon](https://github.com/htobon)). His proposal gave the idea of reading Claude Code's native usage windows and of a user-configurable alert, and its `claude-usage-budget` spec text is the origin of Phase 2 below. Phase 1 shipped in [#175](https://github.com/JuankCadavid/akili-specs/pull/175).
+
+## Roadmap / Phase 2
+
+The panel stays read-only: it alerts and never pauses anything. The automatic preventive pause remains planned for a dedicated spec of its own: a usage guard in `/akili-execute` and `/goal` that stops new work with a `USAGE_BUDGET_PAUSE` outcome, with a separate pause threshold and ceiling, a preflight at the start of a run and a safe checkpoint. It depends on a live probe of the host hooks and will not change the panel's read-only contract. Until that spec is approved, nothing in AKILI pauses on usage.
