@@ -267,6 +267,8 @@ For a Change with `Deliverable: video`, section 9 is a **Deliverable Outline** i
 - Duration, format, brand, and delivery (`Delivery: render | deferred`, as recorded in Document Control).
 ```
 
+When a reference video informs a `Deliverable: video` proposal, it may first be studied with `video-production`'s `references/reference-teardown.md`. Read that file directly: it triggers no availability gate, and the propose step does not load the skill itself. The teardown is study input cited by link in the proposal, never imported material.
+
 ### Requirement Delta Preview (Change track, not `Deliverable: video`)
 
 When a **Feature / Change** affects existing behavior, include a lightweight preview using these sections where relevant:
