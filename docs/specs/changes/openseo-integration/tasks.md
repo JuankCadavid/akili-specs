@@ -364,7 +364,7 @@ Update the `test/seo-analytics.test.js:292-305` pins to the new numbers: `15. ` 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T3, T8 |
 | Requirements | FR-9 *Linked*; FR-11 *Inventory* (rows and pages), *Governance rule*, *Wired* |

@@ -6,7 +6,7 @@
 // covers the WHOLE file, code blocks included: a key in a config sample is the
 // likeliest leak. AKILI_GUIDE_FILE points the test at a scratch copy so the
 // falsifiers can run against a mutated page; it defaults to the shipped guide.
-// The test reads only that one shipped file.
+// Tests 1-7 read only that one shipped file; tests 8-11 (T9) read shipped docs.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -117,4 +117,70 @@ test("7. this test reads nothing under the spec tree or the system temp dir", ()
     assert.ok(!req(m).test(src), `source loads the ${m} module`);
   }
   assert.ok(!new RegExp("\\b" + "fe" + "tch\\s*\\(").test(src), "source calls the global fetch");
+});
+
+// ---------------------------------------------------------------------------
+// T9 -- skill pages, inventory rows, governance (FR-9 Linked, FR-11). These
+// tests read shipped docs only. AKILI_GOVERNANCE_FILE points the governance
+// checks at a scratch copy so the falsifiers can run against a mutation.
+
+const ROOT = path.join(__dirname, "..");
+const readDoc = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+const GOV = () =>
+  fs.readFileSync(process.env.AKILI_GOVERNANCE_FILE || path.join(ROOT, "docs", "skills", "governance.md"), "utf8").replace(/\r\n/g, "\n");
+const FOUR = ["seo-project-setup", "openseo-audit", "seo-report", "ai-visibility-audit"];
+
+test("8. each skill page exists, has the DD-12 sections and links the guide", () => {
+  for (const n of FOUR) {
+    const t = readDoc(`docs/skills/${n}.md`);
+    for (const h of ["## Purpose", "## Use When", "## Upstream and license", "## AKILI adaptations", "## Integration point: `/akili-seo` Phase 2C"]) {
+      assert.ok(t.includes(h), `${n}.md missing ${h}`);
+    }
+    assert.ok(t.includes("](../integrations/openseo.md)"), `${n}.md does not link the guide`);
+  }
+  assert.ok(readDoc("docs/commands/akili-seo.md").includes("## OpenSEO bridge (optional)"));
+  assert.ok(readDoc("docs/commands/akili-seo.md").includes("](../integrations/openseo.md)"));
+  assert.ok(readDoc("docs/overview.md").includes("](integrations/openseo.md)"), "overview does not link the guide");
+  assert.ok(readDoc("docs/skills/README.md").includes("](../integrations/openseo.md)"), "skills README does not link the guide");
+});
+
+test("9. README and overview rows: four conditional rows with the author and Phase 2C", () => {
+  const readme = readDoc("docs/skills/README.md").split("\n");
+  const overview = readDoc("docs/overview.md").split("\n");
+  for (const n of FOUR) {
+    const r = readme.filter((l) => l.startsWith(`| [\`${n}\`](${n}.md) |`));
+    assert.equal(r.length, 1, `README rows for ${n}`);
+    assert.ok(r[0].includes("| conditional |") && r[0].includes("Ben Senescu — OpenSEO (MIT)") && r[0].includes("`/akili-seo` Phase 2C"), `README row ${n}`);
+    const o = overview.filter((l) => l.startsWith(`| [\`${n}\`](skills/${n}.md) |`));
+    assert.equal(o.length, 1, `overview rows for ${n}`);
+    assert.ok(o[0].includes("| conditional |"), `overview row ${n}`);
+  }
+  assert.ok(overview.some((l) => l.startsWith("| OpenSEO bridge (`/akili-seo`) |")), "mechanism row");
+  assert.ok(overview.some((l) => l.startsWith("| Phase 2C |")), "glossary entry");
+});
+
+test("10. governance defines the category, lists the bundle and wires the four", () => {
+  const g = GOV();
+  const a = g.indexOf("### Adapted third-party with provenance");
+  assert.ok(a > g.indexOf("### Vendored third-party (verbatim)"), "category after the verbatim one");
+  const sub = g.slice(a, g.indexOf("\n### ", a + 5));
+  for (const n of FOUR) assert.ok(sub.includes(`\`${n}\``), `category lists ${n}`);
+  assert.ok(sub.includes("**Rules 1 and 2 allow a closed, numbered list of text changes**"), "exception covers rules 1 and 2");
+  assert.ok(/closed, numbered list of text changes/.test(sub) && sub.includes("`NOTICE`") && sub.includes("`UPSTREAM.md`"));
+  const row = g.split("\n").find((l) => l.startsWith("| `conditional` |") && l.includes("`impeccable`"));
+  for (const n of FOUR) {
+    const m = row.match(new RegExp("`" + n + "` \\(([^)]*)\\)"));
+    assert.ok(m, `conditional row lists ${n} with a parenthetical`);
+    assert.ok(m[1].includes("`/akili-seo` Phase 2C"), `${n} names Phase 2C`);
+    assert.ok(!/not yet wired/i.test(m[1]), `${n} carries "not yet wired"`);
+  }
+});
+
+// Baseline of the verbatim subsection at the commit before T9, hard-coded (NFR-1).
+const VERBATIM_BASELINE = "### Vendored third-party (verbatim)\n\nA second, narrower category for a skill AKILI ships **unmodified from its upstream**, because AKILI's design steps need every install to carry the same instructions. It is not the loophole in the environment-provided rule above: that rule stays as written for `orchestration`, `playwright-cli`, `hyperframes` and `archify`, and none of them may be copied on the strength of this category.\n\nA skill belongs here only when all four rules hold:\n\n1. **Unmodified upstream build.** The folder is a copy of the upstream's own build, byte-identical to it.\n2. **Frontmatter-only modification, declared.** The one permitted change is the AKILI governance block (`metadata`: author, source, adapted-by, adapted-for, binding) in the vendored `SKILL.md`, and `NOTICE` states it.\n3. **Three provenance files beside the skill.** `LICENSE` (upstream's, preserved), `NOTICE` (upstream's notices plus the modification statement, and that AKILI is not affiliated with the upstream project), and `UPSTREAM.md` (source, commit, versions, vendoring date, per-file checksums).\n4. **A hash-locked test, and a pin that moves only through the script.** `npm test` fails, naming the file, when any vendored byte differs from `UPSTREAM.md`; hand edits are caught, not trusted. The pin moves only through its sync script (`scripts/sync-impeccable.js`, `scripts/sync-nestjs-skills.js`; maintainer-only, from a local upstream checkout, no network); the pin check at release is in [`release-checklist.md`](../release-checklist.md).\n\nThe official NestJS set is six sibling folders from one upstream, accepted against acceptance checklist item 4 (*Size justified*), which prefers one skill with `references/`: fusing the six into one skill would change upstream bytes and break rule 1 (unmodified upstream build).\n\nAdapted skills (`adapted-by`, body edited) are not in this category; they follow the acceptance checklist below. A vendored skill still declares a `metadata.binding` and still needs its `docs/skills/<name>.md` page and README row.\n\n**Current members:**\n\n- `impeccable` (Paul Bakaus, Apache-2.0, `pbakaus/impeccable`). Its page is [`impeccable.md`](impeccable.md); the AKILI rules around it (skill source, engine gate, detector gate, fallback) live in `impeccable-bridge`, never in the vendored folder.\n- The official NestJS set, six folders pinned together at `@nestjs/skills` v0.1.1 (Kamil Mysliwiec, MIT, `nestjs/agent-skills`): `nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`. Each has its own `UPSTREAM.md` and `docs/skills/<name>.md` page; `nestjs-feature` leads `implement` on NestJS (see `backend-routing.md`).\n\n**Supersession.** Impeccable moved here from *Environment-provided skills*. This supersedes `changes/impeccable-design` NFR-1 (its no-vendoring rule, as applied to Impeccable) and the paragraph that recorded it in this file. Reports and specs written under the earlier rule describe the state at their time and are not rewritten.\n";
+
+test("11. the vendored-verbatim subsection is unchanged", () => {
+  const g = GOV();
+  const a = g.indexOf("### Vendored third-party (verbatim)");
+  assert.equal(g.slice(a, g.indexOf("\n### ", a + 5)), VERBATIM_BASELINE);
 });

@@ -104,10 +104,14 @@ Security audits, SEO audits, cost estimates, diagrams, social marketing and vide
 
 | Skill | Binding | Use it for |
 |---|---|---|
+| [`ai-visibility-audit`](skills/ai-visibility-audit.md) | conditional | The OpenSEO audit of how a brand shows up in AI answers, loaded by `/akili-seo` Phase 2C only when you choose it; needs the OpenSEO MCP |
 | [`diagram-design`](skills/diagram-design.md) | conditional | Diagram slots as inline Mermaid, filled at `/akili-constitution` Steps 3-5 and `/akili-specify` Step 2.1, plus an optional Archify interactive view; nothing to install, Archify is optional |
 | [`finops`](skills/finops.md) | core | The IaC inventory and list-price monthly AWS cost estimate that `/akili-finops` loads, with its read-only IAM policy and optional MCP servers; scripts make every AWS call, nothing extra to install |
+| [`openseo-audit`](skills/openseo-audit.md) | conditional | The OpenSEO website audit (upstream `seo-audit`, renamed), loaded by `/akili-seo` Phase 2C; needs the OpenSEO MCP |
 | [`security-audit`](skills/security-audit.md) | core | The defensive, source-first full-repository security audit that `/akili-security` loads, with validated findings and a coverage ledger; nothing extra to install |
 | [`seo-audit`](skills/seo-audit.md) | core | Technical, on-page, structured-data, international, generative-engine (GEO) and optional GA4/Clarity analytics audits, loaded by `/akili-seo`; its domain verification needs Python 3 with `google-auth` and `google-api-python-client` |
+| [`seo-project-setup`](skills/seo-project-setup.md) | conditional | Populates the project's shared OpenSEO context when `/akili-seo` Phase 2C finds no matching project; needs the OpenSEO MCP |
+| [`seo-report`](skills/seo-report.md) | conditional | Writes and saves an OpenSEO report as one HTML page; `openseo-audit` saves its report through it; needs the OpenSEO MCP |
 | [`social-marketing`](skills/social-marketing.md) | core | Native LinkedIn, Instagram and Facebook drafts (brand voice, hooks, campaign planning, per-platform rules), loaded by `/akili-marketing`; adapted from Sergey Bulaev's MIT skill packs. Draft-only: it never publishes; nothing extra to install |
 | [`video-production`](skills/video-production.md) | conditional | The bridge between AKILI phases and the HyperFrames skills for specs whose Document Control records `Deliverable: video`; it fires at `/akili-specify` Video Mode, `/akili-test` render evidence and `/akili-validate`, and you install HyperFrames yourself; it never vendors HyperFrames. It also carries a delivery QA gate, a review checklist, delivery profiles, session memory and a reference teardown, with credits to video-shotcraft, video-use and rea-video's VIDEO.md format |
 
@@ -130,6 +134,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | Context Discipline | Commands recommend `/compact` or `/clear` at the right boundary, because everything durable lives in repository files | [Flow: Context Discipline](flow.md#context-discipline-when-to-compact-when-to-clear) |
 | Constitution's 3 project modes | `/akili-constitution` classifies the repo as Brand-new, Legacy or Active AKILI-SPECS and adjusts how it drafts, scans and preserves | [Flow: Project Modes](flow.md#project-modes) |
 | Analytics phase (`/akili-seo`) | An opt-in, read-only Phase 2B audits GA4 and Microsoft Clarity (installation, consent signals, conversion events); behavior metrics are never claimed to affect ranking | [commands/akili-seo.md](commands/akili-seo.md) |
+| OpenSEO bridge (`/akili-seo`) | An optional Phase 2C, after you consent, runs the bundled OpenSEO skills through the OpenSEO MCP and merges their findings into section 14 of the SEO report; it never stops the run | [OpenSEO guide](integrations/openseo.md) |
 
 ## Install targets
 
@@ -204,6 +209,7 @@ Every command runs without these; each row says what you lose.
 | Triviality gate | The `/akili-quick` check that a change is cosmetic or copy-only, with no behavior, data, API or auth change; a change that fails it escalates |
 | Agent wrapper | A tool-native agent file that pins a persona to its tier's model, written by `akili routing` only when you opt in |
 | Phase 2B | The opt-in, read-only analytics phase of `/akili-seo` that audits GA4 and Microsoft Clarity |
+| Phase 2C | The optional OpenSEO phase of `/akili-seo`, run only after you consent, that needs the OpenSEO MCP |
 | Context Discipline | Commands recommend `/compact` or `/clear` at the right boundary, because everything durable lives in repository files |
 | Fleet execution | Running independent specs in parallel, each in its own worktree and branch with a complete AKILI session |
 

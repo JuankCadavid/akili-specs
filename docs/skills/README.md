@@ -6,6 +6,8 @@ The installable source files live in `.claude/skills/*/SKILL.md`. These pages ar
 
 `impeccable` is the one skill that is third-party code shipped unmodified (governance category *Vendored third-party (verbatim)*): it is attributed to its author on [its page](impeccable.md), and AKILI-SPECS is not affiliated with the Impeccable project.
 
+The four OpenSEO skills (`seo-project-setup`, `openseo-audit`, `seo-report`, `ai-visibility-audit`) are adapted third-party work with provenance; setup and use are in the [OpenSEO guide](../integrations/openseo.md).
+
 The skill set is **curated, not accumulated**: every skill declares its original author/license and a binding level that says when and how it loads. The rules — binding taxonomy, frontmatter schema, and the acceptance checklist for new skills — live in [governance.md](governance.md). Curation and AKILI adaptation by Juan Carlos Cadavid — jcadavid.com, always preserving original authorship.
 
 | Binding | Meaning |
@@ -19,6 +21,7 @@ The skill set is **curated, not accumulated**: every skill declares its original
 | Skill | Binding | Origin | Use For | Wired In |
 |---|---|---|---|---|
 | [`ai-agent-development`](ai-agent-development.md) | conditional | Juan Carlos Cadavid — jcadavid.com (MIT) | Leads agent framework and runtime selection (incl. AWS hosting choice) and supports agent architecture (state, tools, memory, HITL) under the backend routing matrix; also the bridge from agent behavior to AKILI spec documents, with guardrail and eval references | `/akili-specify` AI Agent Mode, `/akili-test` agent eval suite, `/akili-validate` agent eval gate (each when `AI Agent: yes`) |
+| [`ai-visibility-audit`](ai-visibility-audit.md) | conditional | Ben Senescu — OpenSEO (MIT) | Audit of how a brand shows up in AI answers about its market, with a short report on the changes most likely to get it mentioned or cited; needs the OpenSEO MCP | `/akili-seo` Phase 2C |
 | [`angular-developer`](angular-developer.md) | stack | Google LLC (MIT) | Angular architecture, components, services, signals, forms, routing, testing, CLI | Skill Map; constitution/specify stack lists |
 | [`api-design-principles`](api-design-principles.md) | stack | Seth Hobson (MIT) | REST and GraphQL API design and review | Skill Map; constitution/specify stack lists |
 | [`aws-serverless`](aws-serverless.md) | stack | vibeship (Apache-2.0) | Lambda, API Gateway, DynamoDB, SQS/SNS, SAM/CDK | Skill Map; constitution/specify stack lists |
@@ -43,11 +46,14 @@ The skill set is **curated, not accumulated**: every skill declares its original
 | [`nestjs-data`](nestjs-data.md) | stack | Kamil Mysliwiec (MIT), vendored verbatim; AKILI is not affiliated with NestJS | Drizzle and TypeORM persistence, migrations, transactions | Skill Map |
 | [`nestjs-testing`](nestjs-testing.md) | stack | Kamil Mysliwiec (MIT), vendored verbatim; AKILI is not affiliated with NestJS | @nestjs/testing, Supertest, Vitest/Jest, test databases | Skill Map |
 | [`nestjs-production`](nestjs-production.md) | stack | Kamil Mysliwiec (MIT), vendored verbatim; AKILI is not affiliated with NestJS | Config, logs, Observe, health checks, rate limiting, OpenAPI, shutdown | Skill Map |
+| [`openseo-audit`](openseo-audit.md) | conditional | Ben Senescu — OpenSEO (MIT) | Website audit with data-backed search opportunities from OpenSEO (upstream `seo-audit`, renamed); needs the OpenSEO MCP | `/akili-seo` Phase 2C |
 | [`pr-review`](pr-review.md) | core | Juan Carlos Cadavid — jcadavid.com (MIT) | Read-only multi-lens pull-request review: diff filtering and risk tiers, lens reviewers, verified findings, and one summary comment posted only through packaged scripts (AKILI-authored; lens text adapted from `anthropics/knowledge-work-plugins` and `anthropics/claude-code-security-review`) | `/akili-review` Steps 0-5 (required) |
 | [`product-manager-toolkit`](product-manager-toolkit.md) | core | Alireza Rezvani (MIT) | Product discovery, PRDs, prioritization, interview analysis (AKILI-adapted: canonical PRD structure, RICE for scope-chunk ordering) | `/akili-constitution` Steps 2–3, `/akili-propose`, `/akili-specify` scope chunking |
 | [`react-doctor`](react-doctor.md) | stack | Million.dev | React diagnostics after changes | Skill Map; `/akili-test`, `/akili-validate`, `/akili-execute` React work |
 | [`security-audit`](security-audit.md) | core | Cloudflare, Inc. (MIT) | Defensive, source-first full-repository security audit with validated findings and a coverage ledger (AKILI-adapted: findings routed to the Bug Track) | `/akili-security` Steps 0-5 (required) |
 | [`seo-audit`](seo-audit.md) | core | Corey Haines (MIT) | Technical, on-page, structured-data, international, generative-engine (GEO), and optional GA4/Clarity analytics audits with a standard finding format | `/akili-seo` audit phase (required); Phase 2B (optional) |
+| [`seo-project-setup`](seo-project-setup.md) | conditional | Ben Senescu — OpenSEO (MIT) | Populates the project's shared OpenSEO context: site scope, goals, competitors, key pages; needs the OpenSEO MCP | `/akili-seo` Phase 2C |
+| [`seo-report`](seo-report.md) | conditional | Ben Senescu — OpenSEO (MIT) | Writes and saves an OpenSEO report as one self-contained HTML page; needs the OpenSEO MCP | `/akili-seo` Phase 2C |
 | [`shadcn-ui`](shadcn-ui.md) | stack | community (origin unverified) | shadcn/ui components, forms, themes, Tailwind integration | Skill Map; constitution/specify stack lists; persona examples |
 | [`social-marketing`](social-marketing.md) | core | Sergey Bulaev (MIT) | Native, human-sounding LinkedIn, Instagram and Facebook drafts: brand voice, hooks, humanizer, campaign planning, per-platform rules with sourced limits labelled apart from heuristics (AKILI-adapted: draft-only, the gate lives in the command) | `/akili-marketing` setup step (required); references loaded per mode |
 | [`software-architect`](software-architect.md) | core | Juan Carlos Cadavid — jcadavid.com (MIT) | Senior-architect Decision Spine: NFRs as measurable quality-attribute scenarios, tactics, robust-vs-lite tier sizing, architecture styles (hexagonal/clean/microservices), GoF pattern selection, C4 views + ADRs, agentic AI patterns | `/akili-constitution` Step 5 (required) and Step 6 tier handoff; `/akili-specify` Phase 2 for architecturally significant features |

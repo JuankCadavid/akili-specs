@@ -380,3 +380,49 @@ These four are candidates for a follow-up proposal and are listed for JC at the 
 | Approved by | the session user, in this conversation (message after the T8 tripwire stop) |
 | Other instructions | Keep everything local: no push, no PR, no npm publish, no `akili update`. Leave the global `akili-specs` at 2.49.0; the user will report the T4 side effect to Juan Carlos |
 | Correction | Earlier entries in this log (T3 Issues, T4 side-effect note) attribute approvals and decisions to "JC". They came from the session user, who may not be JC. Read "JC" there as "the session user" |
+
+### T9: Skill pages, inventory rows, governance and links (FR-9 *Linked*, FR-11)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-9 *Linked*; FR-11 *Inventory* (README, overview and governance list the four; the pages exist), *Governance rule* (THEN; BUT verbatim rules not weakened), *Wired, not an exception* (THEN Phase 2C; BUT no "not yet wired") |
+| Skills / effort | `cognitive-doc-design`; `medium`, then `high` for attempt 2 |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | 4 new pages `docs/skills/{seo-project-setup,openseo-audit,seo-report,ai-visibility-audit}.md` (138 lines, DD-12's five sections); `docs/skills/README.md` (4 rows); `docs/overview.md` (4 skill rows in the `seo-audit` group, the mechanism row "OpenSEO bridge (`/akili-seo`)" with the guide link, the glossary entry "Phase 2C"); `docs/skills/governance.md` (new subsection *Adapted third-party with provenance* after the unchanged verbatim subsection; the four names in the `conditional` row with "(`/akili-seo` Phase 2C)"); `docs/commands/akili-seo.md` ("OpenSEO bridge (optional)" section); `test/openseo-guide.test.js` (tests 8–11, with an `AKILI_GOVERNANCE_FILE` override) |
+| Red run (observed) | `grep -c -i 'adapted third-party with provenance' docs/skills/governance.md` → `0`. `test/docs-overview.test.js` was red on the 4 missing rows before the edit |
+| Falsifiers (observed, scratch via override) | "not yet wired" on the `seo-report` entry gave `not ok 10 … 'seo-report carries "not yet wired"'`. "build"→"builds" in the verbatim subsection gave `not ok 11 - 11. the vendored-verbatim subsection is unchanged` |
+| Implementer verification | `npm test` → `# tests 2995`, `# pass 2995`, `# fail 0` |
+| Evidence re-run (Leader, inline) | VERIFIED: `npm test` 2995 of 2995. The global `akili-specs` `package.json` mtime was `1797800402` before and after |
+| Reviewer verdict | **FAIL**, 1 issue (relayed verbatim). `docs/skills/README.md` did not link to the guide, as FR-9 *Scenario: Linked* requires, and test 8 did not check it. Advisory: DD-1 relaxed only rule 1, while vendored rule 2 ("The one permitted change is the AKILI governance block") also forbids A1/A3/A4 |
+| runtime events | none |
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `docs/skills/README.md` (a sentence linking `[OpenSEO guide](../integrations/openseo.md)`); `docs/skills/governance.md` (item 1: "**Rules 1 and 2 allow a closed, numbered list of text changes** (`A1`, `A2`, and so on), in place of the unmodified build and the frontmatter-only change. Each is declared verbatim in `NOTICE` and `UPSTREAM.md`; a change not on the list is a defect."); `docs/commands/akili-seo.md` (the load sentence narrowed: `seo-project-setup` "only when no OpenSEO project matches the domain"); `test/openseo-guide.test.js` (asserts the README link and "Rules 1 and 2") |
+| Red first (observed) | `not ok 8 … 'skills README does not link the guide'` and `not ok 10 … 'exception covers rules 1 and 2'` |
+| Evidence re-run (Leader, inline) | VERIFIED: `npm test` 2995 of 2995; global mtime unchanged; the three sentences were found at `README.md` (1 link), `governance.md:71` and `docs/commands/akili-seo.md:74` |
+| Reviewer verdict | **PASS**: "Attempt 2 fixes issue 1. The DD-1 amendment keeps FR-11 *Governance rule* intact, and I found no regression." The verbatim subsection still equals the bytes at `a271a4d`. Reverting "Rules 1 and 2" turns test 10 red |
+| runtime events | none |
+
+**spawns:** Implementer 25 calls, 122,589 tokens, ended complete; Reviewer 12 calls, 108,062 tokens, ended complete (FAIL); Implementer (resumed) 2 calls, 127,345 tokens cumulative, ended complete; Reviewer (resumed) 2 calls, 115,650 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- READABILITY: `docs/commands/akili-seo.md:74` lists `openseo-audit` before `seo-project-setup`, the reverse of the run order (2C.2, then 2C.3).
+- RELIABILITY: test 10's "not yet wired" check reads only inside each name's first parenthetical, and its `UPSTREAM.md` check is also satisfied by the rules-3-and-4 sentence.
+- Pre-existing: `docs/skills/README.md:7` calls `impeccable` "the one skill" shipped unmodified, which the NestJS set already falsified.
+- The governance sentence "A second, narrower category" (inside the unchanged verbatim subsection) still reads true; the new subsection calls itself "A third category".
+
+**Decisions made (execute-time spec edit):** `design.md` DD-1 was amended on 2026-12-20 as a single-answer factual correction. It said "except that rule 1 allows a closed, numbered list of text changes" and now says "rules 1 and 2 allow". Vendored rule 2 restricts changes to the governance block, so A1 (`name`), A3 (a body line) and A4 (`description`) break it. DD-1's own rationale ("Verbatim is impossible with A1/A3/A4 (`governance.md:49-50`)") cites rules 1 and 2. FR-11 *Governance rule*'s meaning (closed, declared adaptations; verbatim rules not weakened) is unchanged, and the Reviewer confirmed it as a named conformance check. Sweep: `grep -n "rule 1 allows"` over the spec folder finds only the amended DD-1 row's own history note. "admission scan" (DD-1) is written as "re-runs the admission scan against the acceptance checklist below"; the checklist's item 3 defines the third-party admission review.
+
+**Running totals (budget check, raised to about 2,600 after T8):** tasks 9 of 11; LOC about 2,429 (T9: 98 + 138 = 236 changed lines) of about 2,600; review rounds 16 of 22. There is no tripwire.
+
+**Final verification:** PASS (attempt 2).
