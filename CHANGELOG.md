@@ -20,6 +20,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - **Governance.** `docs/skills/governance.md` gains the category *Adapted third-party with provenance* (a closed, numbered list of declared text changes) and lists the four under it with binding `conditional`, wired at `/akili-seo` Phase 2C. `SKILL_CATALOG` in `akili-panel`'s `flow.mjs` gains the four (conditional), riding in the unreleased plugin `1.2.0`.
   - **Count.** `akili install` now ships 45 skills.
 
+### Contributors
+
+- **Kenji Tanaka (@kenjitm)** proposed and contributed the conditional `migration-safety` skill ([#169](https://github.com/JuankCadavid/akili-specs/pull/169), integrated in [#179](https://github.com/JuankCadavid/akili-specs/pull/179)). Kenji's commits are included unchanged, with authorship preserved. Thank you, Kenji!
+- **Héctor Tobón (@htobon)** proposed configurable usage alerts and consumption control for Claude Code ([#172](https://github.com/JuankCadavid/akili-specs/pull/172)), which inspired the `akili-panel` 1.2.0 usage guard ([#175](https://github.com/JuankCadavid/akili-specs/pull/175), credited in [#178](https://github.com/JuankCadavid/akili-specs/pull/178)). Thank you, Héctor!
+- **Ben Senescu ([every-app/open-seo](https://github.com/every-app/open-seo))** wrote the MIT-licensed OpenSEO skills that AKILI now bundles (`seo-project-setup`, `seo-audit` (shipped as `openseo-audit`), `seo-report` and `ai-visibility-audit`; plugin `v1.0.38`, commit `90ec204`). Their license and authorship are preserved in each skill's `LICENSE`, `NOTICE` and `UPSTREAM.md`. Thank you, Ben!
+
 ## [2.49.0] - 2026-12-19
 
 ### Added

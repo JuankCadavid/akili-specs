@@ -59,7 +59,7 @@
 | Target | `AGENTS.md` (§ Skill Usage, after the line "Use `seo-audit` for SEO audits and diagnosis; `/akili-seo` loads it in its audit phase.") |
 | Edit | `- Use `openseo-audit`, `seo-project-setup`, `seo-report` and `ai-visibility-audit` (bundled from OpenSEO, MIT) only through `/akili-seo` Phase 2C, when the OpenSEO MCP is connected and the user consents; never in place of core `seo-audit`. Setup: `docs/integrations/openseo.md`.` |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-20) |
 
 ### P2
 
@@ -69,7 +69,7 @@
 | Target | `AGENTS.md` (§ Development Rules, the **Skill Governance** bullet, appended after "Adaptation preserves original authorship (`adapted-by`, never replacing `author`).") |
 | Edit | ` Third-party skills ship either verbatim (vendored) or as *adapted third-party with provenance*: a closed, numbered list of declared text changes, `LICENSE`/`NOTICE`/`UPSTREAM.md`, and a hash-locked test (today the four OpenSEO skills; see `docs/skills/governance.md`).` |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-20) |
 
 ### P3
 
