@@ -104,7 +104,7 @@ If any of prerequisites 1–5 is missing, stop and report exactly what is missin
 4. Confirm the GSC MCP is reachable. If not, stop and report.
 5. Ask once whether to run the optional analytics phase (GA4 and/or Microsoft Clarity). The question is asked once and never repeated in the run. No answer or no: record `Analytics: not run — declined at Phase 0`, skip Phase 2B, and complete Phases 1–5 as without it. Yes: list the analytics prerequisites (items 6–7) and ask only for those not already present; a missing one never blocks Phase 1 or Phase 2.
 6. Detect the OpenSEO MCP by tool presence only, with no call. It is present when the session's tool inventory holds tools served by a connected MCP server named `openseo`, or tools carrying OpenSEO's own names together (`whoami`, `list_projects`, `get_project_context`, `run_site_audit`, `save_report`); never match one host's tool prefix. Present: record `OpenSEO: connected` and go to step 7. No OpenSEO tool is called before consent. Absent: record `OpenSEO: not connected` and nothing else happens: no question is asked, and the run does not stop, warn, or ask the user to install OpenSEO.
-7. Only when step 6 recorded `OpenSEO: connected`: ask one question, once, separate from step 5 and never repeated in the run. Offer (a) the OpenSEO audit and (b) the AI visibility audit as separate choices, and say that both spend OpenSEO credits and send the domain to OpenSEO. Yes to (a), (b) or both: the OpenSEO bridge phase runs for the chosen part, and its first call, the connection check, comes only after this answer. No or no answer: record `OpenSEO: not run — declined at Phase 0`, skip the bridge phase, and complete Phases 1–5 as without it. A routine pre-approval is never consent: when the spec's Approval Mode is `pre-approved` and its mandate does not name credit spending, stop for the user's answer. This question and the analytics question in step 5 are independent: each is asked once, and the answer to one never changes the other.
+7. Only when step 6 recorded `OpenSEO: connected`: ask one question, once, separate from step 5 and never repeated in the run. Offer the OpenSEO audit and, as a separate choice, the AI visibility audit on top of it, and say that both spend OpenSEO credits and send the domain to OpenSEO. Yes: the OpenSEO bridge phase runs the OpenSEO audit, and the AI visibility audit runs too only when the user also chose it; the bridge's first call, the connection check, comes only after this answer. No or no answer: record `OpenSEO: not run — declined at Phase 0`, skip the bridge phase, and complete Phases 1–5 as without it. A routine pre-approval is never consent: when the spec's Approval Mode is `pre-approved` and its mandate does not name credit spending, stop for the user's answer. This question and the analytics question in step 5 are independent: each is asked once, and the answer to one never changes the other.
 
 ---
 
@@ -294,6 +294,34 @@ State each Impact in conversion or UX terms ("visitors fail to reach WhatsApp").
 When GSC data and GA4 access both exist, issue this step's own `gsc` calls (Step 2.4 never groups by `query,page`): `search_analytics_query` grouped by `page` (limit 250) and by `query,page` (limit 1,000), over GA4's date range; pages beyond 250 are counted, not joined. Join per landing page: GSC clicks, impressions and top queries, with GA4 organic sessions (`sessionDefaultChannelGroup` = Organic Search) and key events. Normalize URLs (host, trailing slash, query string stripped) before joining and list unmatched rows. Print the caveats: GSC clicks are not GA4 sessions; consent choices and data thresholds reduce GA4 counts; date ranges and time zones differ. Say "landing pages reached from these queries"; never describe a query as "causing" conversions.
 
 **Hard rule.** Never claim that any behavior metric (bounce or engagement rate, session duration or engagement time, scroll depth, heatmaps, recordings, dead/rage/quickback/error clicks) affects Google or Bing ranking; use behavior metrics for conversion and UX findings only. **Privacy.** The Clarity token is used only in request headers and is never written to the report or the repository, nor are service-account key contents or OAuth credentials; data stays aggregate: no user IDs, client IDs, IP addresses, session-recording URLs or raw event payloads.
+
+---
+
+### Phase 2C: OpenSEO bridge (optional)
+
+**Role:** OpenSEO Bridge Operator: runs the bundled OpenSEO skills after the GSC audit, so their findings can be merged with it. Runs only when the user consented at Phase 0 step 7; otherwise skip this phase and do not ask again. This phase holds the order, the state strings and the merge rules; the method is in the bundled skills and `docs/integrations/openseo.md`.
+
+#### 2C.1 — Connection check
+
+Call `whoami`: the first OpenSEO call of the run, made only after consent. When it fails (OAuth not completed, or an error), record `OpenSEO: not determined — <reason>`, say in one line how to finish the connection (complete the OAuth prompt), skip 2C.2–2C.5 and continue to Phase 3.
+
+#### 2C.2 — Project
+
+Call `list_projects` and match by domain. A match: record `project setup: skipped — project exists`. No match: load `seo-project-setup`.
+
+#### 2C.3 — OpenSEO audit
+
+Load `openseo-audit` by that name; it saves its report through `seo-report`. Never load core `seo-audit` for this work, and never load `openseo-audit` in Phases 1–2B.
+
+#### 2C.4 — AI visibility audit
+
+Only when the AI visibility audit was also chosen at Phase 0 step 7: load `ai-visibility-audit`. Otherwise skip this step.
+
+A bundled skill that is not installed: record `skipped — <skill> not installed; see docs/integrations/openseo.md` for that step and continue with the next. Any other failure (out of credits, auth expiry, server error): record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved, never retry a paid call blindly, skip the remaining 2C steps and continue to Phase 3; Phases 1–5 complete.
+
+#### 2C.5 — Classify and merge
+
+Classify each move in the OpenSEO reports. **Repo-actionable:** the fix changes what the site serves: page content, templates, markup, metadata, structured data, `robots.txt`, sitemaps, redirects, internal links, or performance assets. **Off-repo:** third-party pages, backlinks and outreach, business listings, the AI visibility tracker, and OpenSEO project settings. A move with both parts is split into two. A move that matches neither list is off-repo and flagged `classification: review`. When the site's code is not in this repo, the Fix names the URL and page element. A move that repeats a Phase 2 or 2B finding is listed once, citing both sources.
 
 ---
 

@@ -82,13 +82,13 @@ test("no hard-coded host prefix in any new text", () => {
 // ---- FR-5 consent question ----
 test("FR-5 question content: one question, two separate choices, credits and domain named", () => {
   has(step7, "ask one question, once, separate from step 5", "step 7");
-  has(step7, "(a) the OpenSEO audit and (b) the AI visibility audit as separate choices", "step 7");
+  has(step7, "Offer the OpenSEO audit and, as a separate choice, the AI visibility audit on top of it", "step 7");
   has(step7, "both spend OpenSEO credits", "step 7");
   has(step7, "send the domain to OpenSEO", "step 7");
 });
 test("FR-5 consent is the gate: the first call comes only after the answer", () => {
-  has(step7, "Yes to (a), (b) or both", "step 7");
-  has(step7, "its first call, the connection check, comes only after this answer", "step 7");
+  has(step7, "Yes: the OpenSEO bridge phase runs the OpenSEO audit", "step 7");
+  has(step7, "the bridge's first call, the connection check, comes only after this answer", "step 7");
 });
 test("FR-5 Declined THEN: records the decline and skips the bridge", () => {
   has(step7, "No or no answer: record `OpenSEO: not run — declined at Phase 0`, skip the bridge phase, and complete Phases 1–5 as without it", "step 7");
@@ -166,6 +166,118 @@ test("FR-8 regression: the analytics question (C2) is unchanged", () => {
 });
 test("FR-8 Absent MCP THEN (Phase 0 part): not connected adds only the state line", () => {
   has(step6, "record `OpenSEO: not connected` and nothing else happens", "step 6");
+});
+
+// ---- T6: Phase 2C (FR-4 unauthenticated, FR-6, FR-7 classification, FR-8 mid-chain) ----
+const phase2C = between(cmd, "### Phase 2C: OpenSEO bridge (optional)", "\n---\n\n### Phase 3", "Phase 2C");
+const stepBlock = (n) => {
+  const from = `#### 2C.${n} — `;
+  const a = cmd.indexOf(from);
+  assert.ok(a >= 0, `2C.${n}: heading not found`);
+  const rest = cmd.slice(a + from.length);
+  const ends = [rest.indexOf("\n#### 2C."), rest.indexOf("\n---\n\n### Phase 3")].filter((v) => v >= 0);
+  return norm(rest.slice(0, Math.min(...ends)));
+};
+const [s2C1, s2C2, s2C3, s2C4, s2C5] = [1, 2, 3, 4, 5].map(stepBlock);
+const phase2steps = between(cmd, "#### Step 2.1 ", "### Phase 2B:", "Phase 2 steps 2.1-2.8");
+const bareCore = /(?<![\w-])seo-audit(?![\w-])/;
+
+test("Phase 2C sits after Phase 2B and before Phase 3", () => {
+  const b = cmd.indexOf("### Phase 2B:");
+  const c = cmd.indexOf("### Phase 2C: OpenSEO bridge (optional)");
+  const p3 = cmd.indexOf("### Phase 3:");
+  assert.ok(b >= 0 && b < c && c < p3, `phase order ${b}/${c}/${p3}`);
+  assert.equal(cmd.split("### Phase 2C").length - 1, 1, "exactly one Phase 2C heading");
+});
+test("Phase 2C steps 2C.1 to 2C.5 appear in order", () => {
+  const idx = ["2C.1", "2C.2", "2C.3", "2C.4", "2C.5"].map((s) => phase2C.indexOf(`#### ${s} — `));
+  assert.ok(idx[0] >= 0 && idx.every((v, i) => i === 0 || v > idx[i - 1]), `step order ${idx}`);
+});
+test("Phase 2C runs only after Phase 0 consent", () => {
+  has(phase2C, "Runs only when the user consented at Phase 0 step 7", "2C");
+});
+test("FR-4 Unauthenticated THEN: failed check records `not determined` and continues without the bridge", () => {
+  has(s2C1, "Call `whoami`", "2C.1");
+  has(s2C1, "only after consent", "2C.1");
+  has(s2C1, "record `OpenSEO: not determined — <reason>`", "2C.1");
+  has(s2C1, "skip 2C.2–2C.5 and continue to Phase 3", "2C.1");
+});
+test("FR-4 Unauthenticated AND: one line names how to finish the connection", () => {
+  has(s2C1, "say in one line how to finish the connection (complete the OAuth prompt)", "2C.1");
+});
+test("FR-6 chain order: the four skill loads come in order 1-4", () => {
+  const names = ["seo-project-setup", "openseo-audit", "seo-report", "ai-visibility-audit"];
+  const at = names.map((n) => phase2C.indexOf(`\`${n}\``));
+  assert.ok(at.every((v) => v >= 0), `a chain skill is missing from 2C: ${at}`);
+  assert.ok(at.every((v, i) => i === 0 || v > at[i - 1]), `chain order ${at}`);
+  has(s2C2, "load `seo-project-setup`", "2C.2");
+  has(s2C3, "Load `openseo-audit` by that name", "2C.3");
+  has(s2C3, "it saves its report through `seo-report`", "2C.3");
+  has(s2C4, "load `ai-visibility-audit`", "2C.4");
+});
+test("FR-6 step 1: project setup only when no project matches the domain, else skipped with a note", () => {
+  has(s2C2, "Call `list_projects` and match by domain.", "2C.2");
+  has(s2C2, "A match: record `project setup: skipped — project exists`.", "2C.2");
+  has(s2C2, "No match: load `seo-project-setup`.", "2C.2");
+});
+test("FR-5/FR-6: the AI visibility audit runs only in addition to the OpenSEO audit", () => {
+  has(step7, "the AI visibility audit runs too only when the user also chose it", "step 7");
+  assert.ok(!step7.includes("Yes to (a), (b) or both"), "step 7 lets (b) be chosen alone");
+});
+test("FR-6 step 4: ai-visibility-audit only when also chosen", () => {
+  has(s2C4, "Only when the AI visibility audit was also chosen at Phase 0 step 7", "2C.4");
+  has(s2C4, "Otherwise skip this step.", "2C.4");
+});
+test("FR-6 Skill by name THEN: openseo-audit loaded by that name", () => {
+  has(s2C3, "Load `openseo-audit` by that name", "2C.3");
+});
+test("FR-6 Skill by name BUT: core seo-audit is absent from 2C", () => {
+  const outsideProhibition = phase2C.split("Never load core `seo-audit`").join("");
+  assert.ok(!bareCore.test(outsideProhibition), "2C names seo-audit outside the never-load clause");
+  assert.ok(!/load `seo-audit`/i.test(phase2C.replace("Never load core `seo-audit`", "")), "2C loads seo-audit");
+  has(s2C3, "Never load core `seo-audit` for this work", "2C.3");
+});
+test("FR-6 Skill by name BUT: openseo-audit is absent from Phase 2 steps 2.1-2.8 and from 2B", () => {
+  assert.ok(!phase2steps.includes("openseo-audit"), "Phase 2 steps name openseo-audit");
+  assert.ok(!between(cmd, "### Phase 2B:", "### Phase 2C:", "Phase 2B").includes("openseo-audit"), "2B names openseo-audit");
+  has(s2C3, "never load `openseo-audit` in Phases 1–2B", "2C.3");
+});
+test("FR-6 Bundle skill missing THEN: step recorded as skipped and the run continues", () => {
+  has(phase2C, "A bundled skill that is not installed: record `skipped — <skill> not installed; see docs/integrations/openseo.md` for that step and continue with the next.", "2C");
+});
+test("FR-6 Bundle skill missing AND: the guide is pointed to", () => {
+  has(phase2C, "see docs/integrations/openseo.md", "2C");
+});
+test("FR-6 No duplication THEN: a repeated finding is listed once, citing both sources", () => {
+  has(s2C5, "A move that repeats a Phase 2 or 2B finding is listed once, citing both sources.", "2C.5");
+});
+test("FR-7 classification (DD-9): repo-actionable list is exact", () => {
+  has(s2C5, "**Repo-actionable:** the fix changes what the site serves: page content, templates, markup, metadata, structured data, `robots.txt`, sitemaps, redirects, internal links, or performance assets.", "2C.5");
+});
+test("FR-7 classification (DD-9): off-repo list is exact", () => {
+  has(s2C5, "**Off-repo:** third-party pages, backlinks and outreach, business listings, the AI visibility tracker, and OpenSEO project settings.", "2C.5");
+});
+test("FR-7 classification (DD-9): split, fall-through to review, and URL-and-element Fix", () => {
+  has(s2C5, "A move with both parts is split into two.", "2C.5");
+  has(s2C5, "A move that matches neither list is off-repo and flagged `classification: review`.", "2C.5");
+  has(s2C5, "When the site's code is not in this repo, the Fix names the URL and page element.", "2C.5");
+});
+test("FR-8 Mid-chain THEN: `stopped at` recorded and saved reports kept", () => {
+  has(phase2C, "record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved", "2C");
+});
+test("FR-8 Mid-chain AND: Phases 1-5 complete", () => {
+  has(phase2C, "skip the remaining 2C steps and continue to Phase 3; Phases 1–5 complete.", "2C");
+});
+test("FR-8 Mid-chain BUT: no blind retry of a paid call", () => {
+  has(phase2C, "never retry a paid call blindly", "2C");
+});
+test("2C names only whoami and list_projects as bridge tool calls", () => {
+  has(s2C1, "`whoami`", "2C.1");
+  has(s2C2, "`list_projects`", "2C.2");
+  for (const t of ["get_project_context", "run_site_audit", "save_report"]) {
+    assert.ok(!phase2C.includes(`\`${t}\``), `2C names the skill-owned tool ${t}`);
+  }
+  assert.ok(!phase2C.includes("mcp" + "__"), "2C hard-codes a host tool prefix");
 });
 
 // ---- NFR-1 self-check ----

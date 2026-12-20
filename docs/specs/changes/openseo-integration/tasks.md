@@ -254,7 +254,7 @@ Create `test/openseo-bridge.test.js` with one assertion per owned clause, plus:
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T5 |
 | Requirements | FR-4 *Present but unauthenticated*; FR-6 (all); FR-7 classification (DD-9); FR-8 *Error mid-chain* |

@@ -225,3 +225,51 @@
 **Running totals (budget check):** tasks 5 of 11; LOC about 1,749 of about 2,150 (T5: 11 command lines + 184 test lines); review rounds 8 of 22. There is no tripwire yet. NFR-6 command growth so far is 10 added lines of the about 60 allowed.
 
 **Final verification:** PASS (attempt 1).
+
+### T6: `/akili-seo` Phase 2C (FR-4 unauthenticated, FR-6, FR-7 classification, FR-8 mid-chain)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-4 *Present but unauthenticated* (THEN, AND IT MUST); FR-6 (chain order 1–4, *Skill loaded by name* THEN/BUT, *Bundle skill missing* THEN/AND IT MUST, *No duplication* THEN at 2C.5); FR-7 classification (DD-9); FR-8 *Error mid-chain* (THEN, AND, BUT, as 2C text) |
+| Skills / effort | none; `high`, and attempt 2 stayed at `high`: the fix was a one-sentence wording change named verbatim by the Reviewer |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | `.claude/commands/akili-seo.md` (new `### Phase 2C: OpenSEO bridge (optional)`, 2C.1–2C.5, +28 lines; Phase 0 step 7 sentence pair reworded, see Decisions); `test/openseo-bridge.test.js` (+116 lines: 2C block assertions, order by `indexOf`, a `stepBlock` helper); `docs/specs/changes/openseo-integration/design.md` (Leader: §7.1 step 7 and 2C.4 rows amended) |
+| Red run (observed) | At baseline, `grep -c '^### Phase 2C'` → `0`. `grep -c openseo-audit` → `1` before the edit (T5's prerequisite 8; the task's `0` was taken before T5) |
+| Falsifiers (observed, scratch via `SEO_ROOT`) | Swapping 2C.3/2C.4 gave `not ok 26 - Phase 2C steps 2C.1 to 2C.5 appear in order` and `not ok 30 - FR-6 chain order`. `seo-audit` in 2C.3 gave `not ok 30`, `not ok 33`, `not ok 34 - 2C names core seo-audit`. The old step 7 sentence restored gave `not ok 10` and `not ok 32 - FR-5/FR-6: the AI visibility audit runs only in addition to the OpenSEO audit` |
+| Implementer verification | The 5 suites (bridge, flow-data, seo-analytics, seo-analytics-contract, design-skill-routing) passed 175 of 175 |
+| Evidence re-run (Leader, inline) | VERIFIED: 175 of 175 |
+| Reviewer verdict | **FAIL**, 1 issue (relayed verbatim). 2C.3 said "Never load the core GSC audit skill" in place of the name `seo-audit`, and test 35 failed the spec's own wording. Violated: FR-6 *Skill loaded by name* BUT; design §7.1 Phase 2C row ("never core `seo-audit`"). Both execute-time amendments passed as named conformance checks |
+| runtime events | none |
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `.claude/commands/akili-seo.md` (2C.3: "Never load core `seo-audit` for this work, and never load `openseo-audit` in Phases 1–2B."); `test/openseo-bridge.test.js` (test 35 strips the exact never-load clause, then fails on any bare `seo-audit` or "load `seo-audit`"; a `has()` check keeps the clause) |
+| Falsifiers (observed) | Spec wording: 47 of 47 pass. `seo-audit` loaded in 2C.3: red at 30, 34 and 35 (`2C names seo-audit outside the never-load clause`). The Reviewer also ran the attempt 1 wording restored (red at 35) and a stray mention (red at 35) |
+| Evidence re-run (Leader, inline) | VERIFIED: 175 of 175; `grep` shows the clause at command line 314 |
+| Reviewer verdict | **PASS**: "Issue 1 is fixed, and attempt 2 broke nothing." The Reviewer's own glob run passed 184 of 184; `git diff --check` is clean |
+| runtime events | none |
+
+**spawns:** Implementer 16 calls, 101,478 tokens, ended complete; Implementer (resumed, step 7 correction) 28 calls, 108,101 tokens cumulative, ended complete; Reviewer 6 calls, 92,883 tokens, ended complete (FAIL); Implementer (resumed, attempt 2) 5 calls, 112,956 tokens cumulative, ended complete; Reviewer (resumed) 1 call, 96,406 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- RELIABILITY: "skip the remaining 2C steps" also skips 2C.5. A stop at 2C.4 keeps the 2C.3 report but leaves its moves unclassified. FR-8 requires only "keeps", and design §7.1 says "Any failure … continue to Phase 3"; the Leader keeps the text as is.
+- READABILITY: the missing-skill and `stopped at` paragraph sits under the `#### 2C.4` heading. Its wording is generic, but a "For 2C.2–2C.4:" lead-in would remove any doubt about scope.
+- RESILIENCE: if `seo-report` is missing, the text does not say whether 2C.3 counts as skipped or stopped.
+
+**Decisions made (execute-time spec edits):**
+- **Spec tension resolved, no Pivot.** The Implementer found that T5's Phase 0 step 7 ("Yes to (a), (b) or both: the OpenSEO bridge phase runs for the chosen part") let the user choose the AI visibility audit alone, while FR-6 runs `openseo-audit` unconditionally after consent and `ai-visibility-audit` "only when the user chose it". Only one reading satisfies both FR-5 ("offers the OpenSEO audit and, as a separate choice, the AI visibility audit") and FR-6: the visibility audit is an add-on, never alone. The Leader settled it as a single-answer correction of shipped text and changed no approved requirement's meaning. The T6 Reviewer confirmed this ("No Pivot"). Step 7's "Offer…" and "Yes…" sentences were reworded; its other four sentences are byte-identical. 2C.4 now reads "Only when the AI visibility audit was also chosen at Phase 0 step 7".
+- `design.md` §7.1 was amended on 2026-12-20. In the Phase 0 step 7 row, (b) is "a separate choice on top of it … never alone", with the reason. In the Phase 2C row, 2C.4 is "only if (b) was also chosen". Correction Closure sweep: `grep -rn "(a), (b) or both\|chosen part"` over the spec folder and the command finds only T5's history entry in this log, which is append-only and superseded by this record.
+- The task line "`seo-audit` is absent from 2C" is read as "2C never loads `seo-audit`", consistent with its own falsifier and FR-6 BUT.
+
+**Running totals (budget check):** tasks 6 of 11; LOC about 1,897 of about 2,150 (T6: 28 command + 118 test + 4 design); review rounds 10 of 22. There is no tripwire yet. NFR-6 command growth is 38 of about 60. The remaining tasks (T7 command and tests, T8 guide about 150 plus a test, T9 docs about 230, T10 CHANGELOG) will cross the about 2,150 LOC total. The tripwire fires at the finalize where the total is first exceeded.
+
+**Final verification:** PASS (attempt 2).
