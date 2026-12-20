@@ -1,0 +1,46 @@
+# Third-Party Notices
+
+This folder is vendored third-party work, used under its original MIT license.
+
+## Source
+
+| Field | Value |
+|---|---|
+| Skill | `openseo-audit` (upstream folder `skills/seo-audit`) |
+| Source | https://github.com/every-app/open-seo (plugin `openseo`) |
+| Pinned commit | `90ec204eea64ac7ee6347f01ddd50f3c8edbd246` |
+| Repo tag | `v0.1.36` |
+| Plugin version | `1.0.38` |
+| Copyright holder | Ben Senescu (the upstream `LICENSE` line reads `Copyright (c) 2026 Ben Senescu`) |
+| License | MIT, see `LICENSE` in this folder (the upstream file, byte-identical) |
+
+## AKILI-SPECS modification statement
+
+The only modifications are in `SKILL.md`. They are the adaptations A1, A2, A4, listed verbatim below; no other line of `SKILL.md` is changed, and no other file is modified.
+
+### A1
+
+`name: seo-audit` → `name: openseo-audit` (line 2 of `SKILL.md`; the `skill: "seo-audit"` save tag and the `openseo.so/docs/skills/seo-audit` URL are kept, because they identify the upstream skill to the OpenSEO service)
+
+### A2
+
+These lines are appended immediately before the closing `---` of the `SKILL.md` frontmatter:
+
+```yaml
+license: MIT
+metadata:
+  author: "Ben Senescu (OpenSEO)"
+  source: "https://github.com/every-app/open-seo (90ec204eea64ac7ee6347f01ddd50f3c8edbd246, plugin v1.0.38)"
+  adapted-by: "Juan Carlos Cadavid — jcadavid.com"
+  adapted-for: "AKILI-SPECS (adapted; see NOTICE and UPSTREAM.md)"
+  binding: conditional
+  version: "1.0.38"
+```
+
+### A4
+
+`description: "Audit a website` → `description: "Requires the OpenSEO MCP. Audit a website`
+
+The pin moves only through a new AKILI spec. There is no sync script.
+
+AKILI-SPECS is not affiliated with, endorsed by or sponsored by OpenSEO, every-app or Ben Senescu.

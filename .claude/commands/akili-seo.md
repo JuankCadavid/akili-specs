@@ -59,7 +59,11 @@ The user must provide (or confirm) once per Google Cloud project:
 6. GA4: the Data API and Admin API enabled in the same GCP project, and the service-account email added as **Viewer** on the GA4 property. Or the official Google Analytics MCP, started **without `--allow-write`** (read-only: never call its write tools).
 7. Clarity: a Data Export API token from a project admin, supplied at run time and never stored.
 
-If any of prerequisites 1–5 is missing, stop and report exactly what is missing and how to obtain it. Items 6–7 never stop the run: a missing one skips only its part of Phase 2B.
+**Optional: OpenSEO bridge** (needed only when the OpenSEO MCP is connected and the user consents at Phase 0):
+
+8. The OpenSEO MCP server (`openseo`) connected on the host, plus the four bundled skills `openseo-audit`, `seo-project-setup`, `seo-report` and `ai-visibility-audit`. Setup: `docs/integrations/openseo.md`.
+
+If any of prerequisites 1–5 is missing, stop and report exactly what is missing and how to obtain it. Items 6–7 never stop the run: a missing one skips only its part of Phase 2B. Item 8 never stops the run either: without it the OpenSEO bridge is skipped and Phases 1–5 complete.
 
 ## Tool Inventory
 
@@ -77,6 +81,9 @@ If any of prerequisites 1–5 is missing, stop and report exactly what is missin
 | 2B.2 Installation audit | rendering fetch; `properties.keyEvents.list` | browser tool or Playwright; Admin API |
 | 2B.3 Data audit | `run_report` / `runReport`; Clarity `project-live-insights` | Analytics MCP or Data API; Clarity Data Export API |
 | 2B.4 Search → Conversion | `search_analytics_query`; `run_report` / `runReport` | `gsc` MCP; Analytics MCP or Data API |
+| 0 OpenSEO detection | tool presence in the session's tool inventory; no call | session tool list |
+| 2C.1 Connection | `whoami` | OpenSEO MCP |
+| 2C.2–2C.4 Chain | the bundled OpenSEO skills | bundled skills |
 
 ---
 
@@ -96,6 +103,8 @@ If any of prerequisites 1–5 is missing, stop and report exactly what is missin
    - Root `CLAUDE.md`
 4. Confirm the GSC MCP is reachable. If not, stop and report.
 5. Ask once whether to run the optional analytics phase (GA4 and/or Microsoft Clarity). The question is asked once and never repeated in the run. No answer or no: record `Analytics: not run — declined at Phase 0`, skip Phase 2B, and complete Phases 1–5 as without it. Yes: list the analytics prerequisites (items 6–7) and ask only for those not already present; a missing one never blocks Phase 1 or Phase 2.
+6. Detect the OpenSEO MCP by tool presence only, with no call. It is present when the session's tool inventory holds tools served by a connected MCP server named `openseo`, or tools carrying OpenSEO's own names together (`whoami`, `list_projects`, `get_project_context`, `run_site_audit`, `save_report`); never match one host's tool prefix. Present: record `OpenSEO: connected` and go to step 7. No OpenSEO tool is called before consent. Absent: record `OpenSEO: not connected` and nothing else happens: no question is asked, and the run does not stop, warn, or ask the user to install OpenSEO.
+7. Only when step 6 recorded `OpenSEO: connected`: ask one question, once, separate from step 5 and never repeated in the run. Offer the OpenSEO audit and, as a separate choice, the AI visibility audit on top of it, and say that both spend OpenSEO credits and send the domain to OpenSEO. Yes: the OpenSEO bridge phase runs the OpenSEO audit, and the AI visibility audit runs too only when the user also chose it; the bridge's first call, the connection check, comes only after this answer. No or no answer: record `OpenSEO: not run — declined at Phase 0`, skip the bridge phase, and complete Phases 1–5 as without it. A routine pre-approval is never consent: when the spec's Approval Mode is `pre-approved` and its mandate does not name credit spending, stop for the user's answer. This question and the analytics question in step 5 are independent: each is asked once, and the answer to one never changes the other.
 
 ---
 
@@ -288,6 +297,34 @@ When GSC data and GA4 access both exist, issue this step's own `gsc` calls (Step
 
 ---
 
+### Phase 2C: OpenSEO bridge (optional)
+
+**Role:** OpenSEO Bridge Operator: runs the bundled OpenSEO skills after the GSC audit, so their findings can be merged with it. Runs only when the user consented at Phase 0 step 7; otherwise skip this phase and do not ask again. This phase holds the order, the state strings and the merge rules; the method is in the bundled skills and `docs/integrations/openseo.md`.
+
+#### 2C.1 — Connection check
+
+Call `whoami`: the first OpenSEO call of the run, made only after consent. When it fails (OAuth not completed, or an error), record `OpenSEO: not determined — <reason>`, say in one line how to finish the connection (complete the OAuth prompt), skip 2C.2–2C.5 and continue to Phase 3.
+
+#### 2C.2 — Project
+
+Call `list_projects` and match by domain. A match: record `project setup: skipped — project exists`. No match: load `seo-project-setup`.
+
+#### 2C.3 — OpenSEO audit
+
+Load `openseo-audit` by that name; it saves its report through `seo-report`. Never load core `seo-audit` for this work, and never load `openseo-audit` in Phases 1–2B.
+
+#### 2C.4 — AI visibility audit
+
+Only when the AI visibility audit was also chosen at Phase 0 step 7: load `ai-visibility-audit`. Otherwise skip this step.
+
+A bundled skill that is not installed: record `skipped — <skill> not installed; see docs/integrations/openseo.md` for that step and continue with the next. Any other failure (out of credits, auth expiry, server error): record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved, never retry a paid call blindly, skip the remaining 2C steps and continue to Phase 3; Phases 1–5 complete.
+
+#### 2C.5 — Classify and merge
+
+Classify each move in the OpenSEO reports. **Repo-actionable:** the fix changes what the site serves: page content, templates, markup, metadata, structured data, `robots.txt`, sitemaps, redirects, internal links, or performance assets. **Off-repo:** third-party pages, backlinks and outreach, business listings, the AI visibility tracker, and OpenSEO project settings. A move with both parts is split into two. A move that matches neither list is off-repo and flagged `classification: review`. When the site's code is not in this repo, the Fix names the URL and page element. A move that repeats a Phase 2 or 2B finding is listed once, citing both sources.
+
+---
+
 ### Phase 3: Write `seo-audit-report.md`
 
 Generate `docs/specs/$SPEC_PATH/seo-audit-report.md` using `docs/specs/general-setup/validation-report.md` as the format source where it fits, writing per `cognitive-doc-design` (lead with the verdict, tables over prose).
@@ -307,10 +344,11 @@ Required sections:
 11. Analytics Installation Findings — Phase 2B.2 findings, one sub-table per tool, or the skip note. When the run generated hits in the client's property (page views, the WhatsApp click), carry the one-line test-traffic disclosure (date, time, pages) here.
 12. Analytics Data Findings — Phase 2B.3 findings with the data window beside every figure (and, for Clarity, the number of requests used), or the skip reason per tool.
 13. Search → Conversion — the Phase 2B.4 table with its caveats and unmatched rows, and the statement that pages beyond the 250-page cap were counted, not joined; or the skip reason.
-14. Remediation Plan — prioritized (High / Medium / Low) actionable items, each scoped enough that an implementer can execute it without further discovery. List analytics findings in a separate **Measurement & Compliance** group; never merge them into the SEO priority list, so a High crawl finding and a High consent finding each keep their own position.
-15. Re-audit Schedule — when to run `/akili-seo <domain>` again.
+14. OpenSEO Findings — one `OpenSEO: <state>` line, then each Phase 2C move as an `OS-<n>` finding in the `seo-audit` Issue / Impact / Evidence / Fix / Priority format, citing the OpenSEO report by its title and the id or link `save_report` returned. The Fix names the files or page templates to change (or the URL and page element), so the Implementation Prompt is self-contained. A move that repeats a GSC finding is listed once, citing both sources. Then **Off-repo actions**: the off-repo moves, listed only here.
+15. Remediation Plan — prioritized (High / Medium / Low) actionable items, each scoped enough that an implementer can execute it without further discovery. List analytics findings in a separate **Measurement & Compliance** group; never merge them into the SEO priority list, so a High crawl finding and a High consent finding each keep their own position. `OS-<n>` items join the SEO priority list (they are SEO findings), never the Measurement & Compliance group.
+16. Re-audit Schedule — when to run `/akili-seo <domain>` again.
 
-Sections 11–13 each hold findings, a skip note, or `Analytics: not run — declined at Phase 0`. Use only the Phase 0 and Phase 2B state strings; a state outside that set is `not determined`.
+Sections 11–13 each hold findings, a skip note, or `Analytics: not run — declined at Phase 0`. Section 14 holds `OS-<n>` findings or one OpenSEO state string. The OpenSEO state set is closed: `connected`, `not connected`, `not run — declined at Phase 0`, `not determined — <reason>`, `stopped at <step> — <reason>`, `run`. `run` and `stopped at` precede the findings; the other four stand alone as the whole section. Use only the Phase 0, Phase 2B and Phase 2C state strings; a state outside that set is `not determined`.
 
 The report title must be `# SEO Audit Report — <domain>`.
 
@@ -323,7 +361,10 @@ Append to the audit report a section titled `## Implementation Prompt` containin
 - Reference each finding by ID from the remediation plan, including the High findings in the Measurement & Compliance group.
 - Include exact JSON-LD before/after snippets where structured data is broken.
 - Include exact URL pairs for hreflang corrections.
+- Include each High `OS-<n>` finding by ID, with its Fix.
 - End with "Show me a diff of every change before applying. Do not deploy until I approve."
+
+**Off-repo actions** are never in the prompt.
 
 #### 4.1 — Growth Strategy Addendum (opt-in)
 
@@ -344,6 +385,7 @@ Present a short summary of:
 - Setup status (Phase 1 outcome).
 - Audit headline findings and counts per bucket.
 - The analytics state (run, skipped with its reason, or `Analytics: not run — declined at Phase 0`) and, when run, the count of Measurement & Compliance findings.
+- The OpenSEO state and, when it ran, the OpenSEO report titles.
 - The number of High / Medium / Low remediation items.
 - Paths to the two generated reports.
 
@@ -367,6 +409,9 @@ After the command completes, verify:
 - [ ] Consent findings carry Basis, the not-legal-advice sentence and `Other jurisdictions: not audited`.
 - [ ] No Clarity token, service-account key contents, OAuth credential or personal data (user IDs, client IDs, IP addresses, session-recording URLs, raw event payloads) appears in any written file.
 - [ ] Search → Conversion carries its caveats (GSC clicks are not GA4 sessions; consent and data thresholds reduce GA4 counts; date ranges and time zones differ) and says "landing pages reached from these queries".
+- [ ] The OpenSEO state is named in section 14, as one string from the closed set.
+- [ ] No OpenSEO OAuth token, account email, credit balance or report HTML appears in any written file.
+- [ ] Off-repo actions are listed in section 14 and absent from the implementation prompt.
 - [ ] The implementation prompt is self-contained and would not require this conversation to execute.
 - [ ] The Growth Strategy addendum was **offered when the audit surfaced content/visibility gaps** and its state is named in the report (included / offered and declined / not applicable for a purely technical audit). When included, every recommendation cites audit evidence and none prescribes keyword densities or word counts.
 
@@ -382,6 +427,8 @@ After the command completes, verify:
 - If a GA4 Data API or Admin API call returns 403, the Viewer grant is missing for the service account: record `GA4: data audit skipped — Viewer grant missing; obtain: add the service-account email as Viewer on the property` and do not retry blindly.
 - If a Clarity request returns 400, the parameters are invalid: fix the request and do not spend the quota retrying. 401: the token is missing, invalid or expired. 403: the token is not authorized for the project; for 401 or 403 record `Clarity: data audit skipped — token missing, invalid or not authorized; obtain: create a data-export token for the project in Clarity settings` and do not retry. 429: the daily quota is spent; skip the Clarity data audit for the day.
 - If a Search Console metric request to the Data API errors, the probe settles nothing: fall back to owner confirmation, else record `GSC link: not determined`.
+- If the 2C.1 connection check fails (OAuth not completed), record `OpenSEO: not determined — <reason>`, tell the user to complete the OAuth prompt, and continue without the bridge.
+- If OpenSEO is out of credits, auth expires, or a server error occurs after the connection check, record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved, do not retry a paid call blindly, and complete Phases 1–5.
 - If a skill is unavailable, fall back to the next documented skill and note it in the report.
 
 ---

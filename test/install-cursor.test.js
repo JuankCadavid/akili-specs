@@ -236,13 +236,13 @@ const RESOURCE_FILE_COUNT = 8; // gsc_verify.py, parse_tests.js, leader/implemen
 // The installer's OWN install/skip/overwrite counters (and the printed
 // "install "/"skip existing " lines) are per top-level operation, not per
 // recursive file: copyDirectoryContents(SOURCE_SKILLS, targetSkills, args)
-// loops SOURCE_SKILLS's 40 top-level skill directories and logs/counts once
+// loops SOURCE_SKILLS's 45 top-level skill directories and logs/counts once
 // per directory (copyTreeSync then copies each directory's files silently,
 // recursively, with no further per-file logging) -- pre-existing behavior,
 // identical for Claude Code/OpenCode today, not something this spec changed.
 // Commands-as-skills and resources ARE logged per actual file (one
 // copySingleFile call each), so those two counts stay file-accurate.
-const SHARED_ROOT_OPERATION_COUNT = COMMAND_COUNT + SKILL_DIR_COUNT; // 15 + 41 = 56
+const SHARED_ROOT_OPERATION_COUNT = COMMAND_COUNT + SKILL_DIR_COUNT; // 15 + 45 = 60
 
 test(
   "@akili-spec changes/cursor-install-target FR-2/FR-4 (Codex and Cursor share one skills root): Codex installs fresh, Cursor skips every shared-root file while its own resources install",
@@ -259,12 +259,13 @@ test(
     // + 9 for java-springboot (8 files under .claude/skills/java-springboot/ + 1 software-architect/references/stack-detection.md; changes/java-springboot-skill),
     // + 23 for finops (1 SKILL.md + 8 references/ + 1 finops.cjs + 13 lib/; changes/akili-finops),
     // + 5 video-production references (changes/video-production-qa),
-    // + 1 migration-safety SKILL.md (PR #169).
-    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1;
+    // + 1 migration-safety SKILL.md (PR #169),
+    // + 16 openseo bundle (4 skills x SKILL.md + LICENSE + NOTICE + UPSTREAM.md; changes/openseo-integration).
+    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16;
     assert.equal(
       SKILL_FILE_COUNT,
       SKILL_FILE_EXPECTED,
-      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
+      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
         "if the packaged skill set changed, this count (and the shared-root fixtures below) must be updated"
     );
     assert.equal(COMMAND_COUNT, 15, `expected 15 packaged commands under .claude/commands; counted ${COMMAND_COUNT}`);
@@ -405,7 +406,7 @@ test(
     );
 
     // Step 2: cursor alone, onto the SAME shared skills root. The shared-root
-    // operations (15 command skills + 41 skill directories) are all
+    // operations (15 command skills + 45 skill directories) are all
     // skip-existing; only Cursor's own 8 resource files install. Codex's
     // resources root is untouched by this step and stays present.
     const runCursor = runAkili(
