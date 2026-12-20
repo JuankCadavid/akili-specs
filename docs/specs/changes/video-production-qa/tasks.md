@@ -236,7 +236,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T8 — New references: `review-checklist.md`, `session-memory.md`, `reference-teardown.md`
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:**
   - FR-7: *Unverified item* THEN and BUT; *Pass cap* THEN and BUT; *Licensed sound only* THEN and BUT.
   - FR-9: *Resume* BUT and AND IT MUST (format side); *Spend* THEN and BUT.

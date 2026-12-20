@@ -182,3 +182,30 @@ Design guards (not Coverage rows):
 - **Quoted rule:** "No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions) still stop, and the stop message quotes this sentence."
 - **Decision owed by:** Juan Carlos. The options are to continue with T7–T11 (re-baseline LOC to ~1,000), or to stop here.
 - **Owner decision (2026-12-20):** Juan Carlos chose "Re-baseline, continue". design.md §12 Expected LOC is re-baselined to ≈ 1,000, and T7–T11, /akili-test and /akili-validate continue.
+
+### T8 — review-checklist.md, session-memory.md, reference-teardown.md · PASS · 2026-12-20
+
+- **Attempts:** 1 (ran in parallel with T7; disjoint files)
+- **Attempt 1** (effort high):
+  - **Files created:** `references/review-checklist.md` (4,664 B, 25 items), `references/session-memory.md` (1,480 B), `references/reference-teardown.md` (1,534 B).
+  - **Own-words check (P-16):** done first; the mapping is at `/private/tmp/claude-501/s/862396462970/scratchpad/t8-ownwords.md`. The drafts still had adjacent source pairs in WV, TL, PR and ST, and the teardown columns Camera/Graphics and On screen/Camera were adjacent too. All were reordered before writing, so no two consecutive items in any group are adjacent in the source.
+  - **Red at baseline:** `not ok 57 - FR-7 Unverified item: THEN an item without a frame, waveform or measurement reads 'not verified'… error: 'expected references/review-checklist.md'`.
+  - **Verification:** 82 pass / 3 fail. The reds are #68, #84 and #85: the `/akili-resume` and `/akili-propose` pointers (T9/T10). `grep -c "^| [A-Z][A-Z][0-9]"` → 25.
+  - **Falsifier:** session-memory Rule 1 changed to "update in place" → `not ok 67 - FR-9 Resume: BUT task entries are never replaced or reordered; sessions only append`; reverted.
+  - **Evidence re-run** (Leader inline, quiet tree): VERIFIED.
+  - **Reviewer: PASS.** "All three T8 files meet the T8 obligations … None of the residuals A3-1..A3-4 or B3-1..B3-3 has come back." On the session field order, the Reviewer ruled that the reversal does not reproduce order: the merge and the added *Inherited* field mean it is not a pure reversal, the field set is fixed by FR-9, and DD-18 prescribes that order.
+- **Decisions (execute-time spec edits):**
+  - design.md §7.4 `review-checklist.md` row: the WV/ST/TL/PR item order, synced to the shipped reorder, with the byte figure updated to 4,664.
+  - design.md §7.4 `reference-teardown.md` row: the shot-log column order synced, with the byte figure updated from 1,504 to 1,534.
+  - design.md clause-map row: PR3/PR4 → PR4 (cycle cap)/PR2 (reviewer outputs).
+
+  The Reviewer confirmed that no approved requirement changes meaning (FR-7 and FR-10 leave order free) and that no other file cites the old codes. These sections are carried into T9's Reviewer brief.
+- **ADVISORY (recorded, not tasks):**
+  - Teardown *Craft notes* keeps rhythm/packaging/sound, and *To make ours* keeps needs before doubts, both in the source's order inside merged sections.
+  - TL3 and TL4 are the closest remaining echoes of the source's F5 and R1.
+  - The Use line says "every check reads the render", while CS and PR read documents.
+- **runtime events:** none
+- **spawns:** Implementer 15 calls, 112,379 tokens, ended complete; Reviewer 9 calls, 100,407 tokens, ended complete (PASS)
+- **Requirements covered:** FR-7 (all three), FR-9 Resume BUT/AND IT MUST (format side) and Spend, FR-10 Study not copy, NFR-1, NFR-10
+- **Running totals:** tasks 7/11 · LOC ~950 (re-baselined budget ≈ 1,000) · review rounds 13/22
+- **Gate:** auto-approved (pre-approved mode)
