@@ -133,7 +133,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T4 — `SKILL.md` part B: privacy, render rules, attribution
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T3 (same file)
+- **Status:** [x] · **Size:** M · **Depends on:** T3 (same file)
 - **Requirements:**
   - FR-2 *First render*: THEN, BUT and AND IT MUST.
   - FR-3 *Render recorded*: THEN and BUT.

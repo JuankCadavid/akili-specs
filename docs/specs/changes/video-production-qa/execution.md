@@ -147,3 +147,24 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-3 item 9, FR-5 Read-only and Evidence-not-approval (render-evidence side), FR-7 final look, FR-11 evidence items
 - **Running totals:** tasks 5/11 · LOC ~770 · review rounds 9/22 (counting T4's FAIL round)
 - **Gate:** auto-approved (pre-approved mode)
+
+### T4 — SKILL.md part B · PASS · 2026-12-20
+
+- **Attempts:** 2 (ran in parallel with T6)
+- **Attempt 1** (effort high): `.claude/skills/video-production/SKILL.md`, 6 sites (privacy items 1, 2 and 4, first-render row, Traceability row, Attribution). The own-words check (P-16) was done before writing: the source §1 Attribution order and the §2.2 consent-list order were not reproduced, and the draft's "prácticas publicadas por" echo was reworded. Verification: 50 pass / 35 fail. Green: #4, #8, #19, #20, #22, #37–45, #76–77, #83. `grep -c "Consent rule"` → 1, with all 5 phrases on it. Falsifiers: (a) `hosted transcription.` on the Attribution line → `not ok 4 - NFR-2 / DD-8 … outward actions are only named on the consent-rule line`; (b) `HYPERFRAMES_SKIP_SKILLS=1` on `skills update` → `not ok 22 - FR-2 Skill refresh …`; both reverted. Evidence re-run (Leader inline, quiet tree): VERIFIED. Reviewer: **FAIL**, verbatim:
+  > 1. Discovered Issue: The Attribution body (SKILL.md:136) narrows or drops three FR-12 statements. The no-text claim now covers only the three inspirations ("no text from any of them is reproduced"). The old explicit "no HyperFrames text is included" is removed … "the skill only names" is lost … The mapping (QA criteria ← video-shotcraft and video-use; teardown ← rea-video's VIDEO.md format) is flattened into "its ideas come from" … The FR-12 tests (#76–77) check for names and licences only, so they are green on this text. Violated Rule: requirements.md §6 FR-12 bullets 1–3 … Also design.md §7.1 Attribution row. Remediation: keep the sentence order and restore the three statements without outward words.
+- **Attempt 2** (effort xhigh): the Attribution body only — "Two independent projects are installed by the user, never bundled, and only named here: … This skill is not a HeyGen product. It is an original AKILI-SPECS skill with no third-party text: its QA criteria draw on video-shotcraft (Apache-2.0) and video-use (MIT), and its teardown on rea-video's VIDEO.md format (Apache-2.0), each restated in our own words." Verification: #4, #19, #76–77, #83 green, no new red; the falsifier (a) is red again. Evidence re-run (quiet tree, T7 and T8 files present): VERIFIED, video-production 82/85. Reviewer: **PASS**, "Attempt 2 fixes the one FAIL: the Attribution body now meets FR-12."
+- **ADVISORY (recorded, not tasks):**
+  - T3's `inspired-by` line says "practices published by", which echoes the source's "prácticas publicadas por" and comes close to "publish". Raised by both T4 reviews.
+  - The first-render marker sits after the 283 MB clause. It covers the 204 MB figure line by line, but could be read as covering 283 MB only.
+  - The Traceability row only implies DD-5's "a `package.json` pin never replaces the command".
+- **runtime events:** none
+- **spawns:**
+  - Implementer: 11 calls, 99,566 tokens, ended complete.
+  - Implementer (resumed): 1 call, 102,837 tokens, ended complete.
+  - Reviewer: 15 calls, 100,687 tokens, ended complete (FAIL).
+  - Reviewer (resumed): 1 call, 103,309 tokens, ended complete (PASS).
+- **Execute-time spec edit carried:** the design §7.1 package-lock amendment (from T3) was checked: T4 does not contradict it.
+- **Requirements covered:** FR-1 Optional skills AND IT MUST, FR-2 First render, FR-3 Render recorded, FR-4 (all three), FR-12 Credits, FR-14, NFR-1, NFR-3
+- **Running totals:** tasks 6/11 · LOC ~1,000 (T4 +6/−4, T7 and T8 new files ~230 lines, not yet closed) · review rounds 11/22
+- **Gate:** auto-approved (pre-approved mode)
