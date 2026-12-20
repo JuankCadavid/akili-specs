@@ -288,7 +288,7 @@ The `openseo-bridge` test gets one assertion per owned clause, scoped to the 2C 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T6 |
 | Requirements | FR-6 *No duplication* (report rule); FR-7 (all three); FR-8 *Error mid-chain* (Error rows), *Absent MCP regression* (sections), *Privacy*; NFR-6 |

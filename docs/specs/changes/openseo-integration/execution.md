@@ -273,3 +273,53 @@
 **Running totals (budget check):** tasks 6 of 11; LOC about 1,897 of about 2,150 (T6: 28 command + 118 test + 4 design); review rounds 10 of 22. There is no tripwire yet. NFR-6 command growth is 38 of about 60. The remaining tasks (T7 command and tests, T8 guide about 150 plus a test, T9 docs about 230, T10 CHANGELOG) will cross the about 2,150 LOC total. The tripwire fires at the finalize where the total is first exceeded.
 
 **Final verification:** PASS (attempt 2).
+
+### T7: `/akili-seo` Phases 3–5, Checklist and Error Handling (FR-7, FR-8, NFR-6)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-6 *No duplication* (report rule); FR-7 *Repo-actionable move* (THEN, AND title and id or link, AND Fix), *Off-repo move* (THEN, BUT), *Not run* (THEN); FR-8 *Error mid-chain* (Error rows), *Absent MCP regression* (sections), *Privacy* (Checklist row); NFR-6 |
+| Skills / effort | none; `high` for both attempts |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | `.claude/commands/akili-seo.md` (+13 / −3: item `14. OpenSEO Findings`, renumbered `15. Remediation Plan` with the `OS-<n>` rule and `16. Re-audit Schedule`, the state sentence with the closed set, Phase 4 bullet and the "never in the prompt" sentence, Phase 5 bullet, 3 Checklist rows, 2 Error rows); `test/openseo-bridge.test.js` (new assertions per clause); `test/seo-analytics.test.js` (numbers only: 14→15, 15→16, item lookup `14. `→`15. `) |
+| Red run (observed) | At baseline, `^15\. Remediation Plan` → `0`, `^14\. OpenSEO Findings` → `0`, `Off-repo actions` → `0` |
+| Falsifiers (observed, scratch via `SEO_ROOT`) | An Off-repo bullet in the Phase 4 list gave `not ok 53 - FR-7 Off-repo BUT: Off-repo actions are never in the Phase 4 prompt`. The old `14. Remediation Plan` left in place gave `not ok 47 - DD-8 Phase 3 list…` (`item order 1684,-1,2667`) and `not ok 55` |
+| Renumber consumer sweep | `.claude`, `docs`, `assets`, `test`, `README.md`, `bin`: in-scope hits were only the command list and `test/seo-analytics.test.js:292-307`. Archived specs hit as history and were not edited. Nothing for T9 |
+| Evidence re-run (Leader, inline) | VERIFIED: the 5 suites passed 189 of 189; `git diff --stat a271a4d -- .claude/commands/akili-seo.md` → `51 insertions(+), 4 deletions(-)` |
+| Reviewer verdict | **FAIL**, 1 issue (relayed verbatim). The first Error row routed "auth expires" to `not determined` and dropped "keep every report already saved", while FR-8 *Error mid-chain* and the 2C stop paragraph route auth expiry to `stopped at`. Its source was the `design.md` §7.1 Error Handling row |
+| runtime events | none |
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `.claude/commands/akili-seo.md` (the two Error rows: "If the 2C.1 connection check fails (OAuth not completed), record `OpenSEO: not determined — <reason>` …" and "If OpenSEO is out of credits, auth expires, or a server error occurs after the connection check, record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved, do not retry a paid call blindly, and complete Phases 1–5."); `test/openseo-bridge.test.js` (pins both rows: "auth expires" in the `stopped at` row, no `auth expir` in the `not determined` row) |
+| Falsifier (observed) | The old first row restored on a scratch copy gave `not ok 60 - FR-8 Error mid-chain` |
+| Evidence re-run (Leader, inline) | VERIFIED: 189 of 189; the rows are at command lines 430–431 and the assertions at test lines 361–367 |
+| Reviewer verdict | **PASS**: "Attempt 2 fixes the one failure from attempt 1, and the rest of T7 is unchanged." The design amendment was confirmed as a factual correction that changes the meaning of neither FR-4 nor FR-8 |
+| runtime events | none |
+
+**spawns:** Implementer 11 calls, 100,864 tokens, ended complete; Reviewer 7 calls, 95,511 tokens, ended complete (FAIL); Implementer (resumed) 1 call, 105,616 tokens cumulative, ended complete; Reviewer (resumed) 1 call, 99,965 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer, attempt 1; recorded, not actioned, per *Scope only grows through approval*):**
+- Section 14 reads "each Phase 2C move as an `OS-<n>` finding", which also covers off-repo moves, while FR-7 numbers only repo-actionable moves. The "never in the prompt" sentence still keeps off-repo actions out of Phase 4. Suggested wording: "each repo-actionable Phase 2C move".
+- No 2C step records `OpenSEO: run` on success, although `run` is in the closed set.
+- "a state outside that set is `not determined`" drops the `<reason>`, and could swallow a step note such as `skipped — <skill> not installed`.
+- Section 14 says "repeats a GSC finding" while 2C.5 says "a Phase 2 or 2B finding". Both are consistent with FR-6.
+
+These four are candidates for a follow-up proposal and are listed for JC at the end of the run.
+
+**Decisions made (execute-time spec edit):** `design.md` §7.1, Error Handling row, was amended on 2026-12-20 as a factual correction. It said "OAuth or auth expiry → `not determined`". It now says: the connection check fails → `not determined`; credits, auth expiry or a server error after the check → `stopped at`, keep saved reports, no blind retry. FR-8 *Error mid-chain* names auth expiry as a `stopped at` case, so the answer was single. Sweep: `grep -n "OAuth or auth expiry"` over the spec folder finds no other site.
+
+**NFR-6 measured:** `git diff --stat a271a4d -- .claude/commands/akili-seo.md` → `51 insertions(+), 4 deletions(-)` across T5–T7, within about 60.
+
+**Running totals (budget check):** tasks 7 of 11; LOC about 2,005 of about 2,150 (T7: 108 insertions); review rounds 12 of 22. There is no tripwire yet. T8 (the guide, about 150, plus its test) will cross the total at its finalize.
+
+**Final verification:** PASS (attempt 2).

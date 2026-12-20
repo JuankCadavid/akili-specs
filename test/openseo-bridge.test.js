@@ -280,6 +280,93 @@ test("2C names only whoami and list_projects as bridge tool calls", () => {
   assert.ok(!phase2C.includes("mcp" + "__"), "2C hard-codes a host tool prefix");
 });
 
+// ---- T7: Phases 3-5, Checklist, Error Handling (FR-6 No duplication, FR-7, FR-8, NFR-6) ----
+const rawBlock = (from, to) => {
+  const a = cmd.indexOf(from);
+  assert.ok(a >= 0, `start "${from}" not found`);
+  const b = cmd.indexOf(to, a + from.length);
+  assert.ok(b >= 0, `end "${to}" not found`);
+  return cmd.slice(a, b);
+};
+const p3raw = rawBlock("### Phase 3:", "\n---\n\n### Phase 4");
+const p4raw = rawBlock("### Phase 4:", "\n#### 4.1");
+const p5 = between(cmd, "### Phase 5:", "\n---", "Phase 5");
+const checklist = rawBlock("## Verification Checklist", "\n---\n\n## Error Handling");
+const errors = rawBlock("## Error Handling", "\n---\n\n## Authorship");
+const item = (n) => norm(p3raw.split("\n").find((l) => l.startsWith(`${n}. `)) || "");
+const stateSentence = norm(p3raw.split("\n").find((l) => l.includes("Section 14 holds")) || "");
+const promptBullets = p4raw.split("\n").filter((l) => l.startsWith("- "));
+
+test("DD-8 Phase 3 list: 14 OpenSEO Findings, then 15 Remediation Plan, then 16 Re-audit Schedule", () => {
+  const at = ["14. OpenSEO Findings", "15. Remediation Plan", "16. Re-audit Schedule"].map((t) => p3raw.indexOf(`\n${t}`));
+  assert.ok(at[0] >= 0 && at[0] < at[1] && at[1] < at[2], `item order ${at}`);
+  assert.ok(!p3raw.includes("\n14. Remediation Plan") && !p3raw.includes("\n15. Re-audit Schedule"), "old numbering remains");
+});
+test("P-11: the four kept headings and the Required-skill line are verbatim", () => {
+  for (const t of [
+    "**Required skill:** load `seo-audit` before starting this phase and apply it throughout:",
+    "### Phase 3: Write `seo-audit-report.md`",
+    "### Phase 4: Generate a Fix Prompt",
+    "### Phase 5: Present & Approve",
+  ]) assert.ok(cmd.includes(t), `kept line changed: ${t}`);
+});
+test("FR-7 Repo-actionable THEN: section 14 holds OS-<n> findings in the seo-audit format", () => {
+  const i = item(14);
+  has(i, "`OS-<n>` finding in the `seo-audit` Issue / Impact / Evidence / Fix / Priority format", "item 14");
+});
+test("FR-7 Repo-actionable AND: each cites the report title and the id or link save_report returned", () => {
+  has(item(14), "citing the OpenSEO report by its title and the id or link `save_report` returned", "item 14");
+});
+test("FR-7 Repo-actionable AND: the Fix names files, templates, or the URL and element; Phase 4 carries the High ones", () => {
+  has(item(14), "The Fix names the files or page templates to change (or the URL and page element)", "item 14");
+  assert.ok(promptBullets.some((l) => norm(l).includes("each High `OS-<n>` finding by ID, with its Fix")), "Phase 4 lost the OS-<n> bullet");
+});
+test("FR-7 Off-repo THEN: Off-repo actions are listed in section 14", () => {
+  has(item(14), "**Off-repo actions**: the off-repo moves, listed only here", "item 14");
+});
+test("FR-7 Off-repo BUT: Off-repo actions are never in the Phase 4 prompt", () => {
+  has(norm(p4raw), "**Off-repo actions** are never in the prompt.", "Phase 4");
+  const leaked = promptBullets.filter((l) => /off-repo/i.test(l));
+  assert.deepEqual(leaked, [], "an Off-repo item is in the Phase 4 prompt bullet list");
+});
+test("FR-6 No duplication THEN: a repeated move is listed once, citing both sources, in section 14", () => {
+  has(item(14), "A move that repeats a GSC finding is listed once, citing both sources.", "item 14");
+});
+test("Remediation Plan: OS-<n> items join the SEO list, never Measurement & Compliance", () => {
+  has(item(15), "`OS-<n>` items join the SEO priority list (they are SEO findings), never the Measurement & Compliance group", "item 15");
+});
+test("FR-7 Not run THEN / KZ-004: the closed OpenSEO state set stands in the Phase 3 state sentence", () => {
+  has(stateSentence, "Section 14 holds `OS-<n>` findings or one OpenSEO state string.", "state sentence");
+  for (const st of ["`connected`", "`not connected`", "`not run — declined at Phase 0`", "`not determined — <reason>`", "`stopped at <step> — <reason>`", "`run`"]) {
+    has(stateSentence, st, "state sentence");
+  }
+  has(stateSentence, "`run` and `stopped at` precede the findings; the other four stand alone as the whole section", "state sentence");
+  has(stateSentence, "Use only the Phase 0, Phase 2B and Phase 2C state strings", "state sentence");
+  assert.ok(!cmd.includes("Phase 0 and Phase 2B state strings"), "superseded state-string phrasing remains");
+});
+test("FR-8 Absent MCP THEN (Phases 3-5): the only report difference is the state line", () => {
+  has(item(14), "one `OpenSEO: <state>` line", "item 14");
+  has(p5, "The OpenSEO state and, when it ran, the OpenSEO report titles.", "Phase 5");
+});
+test("FR-8 Privacy THEN: Checklist row bars token, email, balance and HTML from any file", () => {
+  has(norm(checklist), "No OpenSEO OAuth token, account email, credit balance or report HTML appears in any written file.", "Checklist");
+});
+test("Checklist rows: the state is named in section 14; off-repo actions are absent from the prompt", () => {
+  has(norm(checklist), "The OpenSEO state is named in section 14, as one string from the closed set.", "Checklist");
+  has(norm(checklist), "Off-repo actions are listed in section 14 and absent from the implementation prompt.", "Checklist");
+});
+test("FR-8 Error mid-chain: auth and credit/server rows record the state, keep reports, never retry blindly", () => {
+  const e = norm(errors);
+  has(e, "If the 2C.1 connection check fails (OAuth not completed), record `OpenSEO: not determined — <reason>`, tell the user to complete the OAuth prompt, and continue without the bridge.", "Error Handling");
+  has(e, "If OpenSEO is out of credits, auth expires, or a server error occurs after the connection check, record `OpenSEO: stopped at <step> — <reason>`, keep every report already saved, do not retry a paid call blindly, and complete Phases 1\u20135.", "Error Handling");
+  const rows = errors.split("\n").filter((l) => l.startsWith("- If ")).map(norm);
+  const nd = rows.find((l) => l.includes("`OpenSEO: not determined"));
+  const st = rows.find((l) => l.includes("`OpenSEO: stopped at"));
+  assert.ok(nd && st, "an OpenSEO Error Handling row is missing");
+  assert.ok(st.includes("auth expires"), "auth expiry is not in the `stopped at` row");
+  assert.ok(!/auth expir/.test(nd), "auth expiry is in the `not determined` row");
+});
+
 // ---- NFR-1 self-check ----
 test("NFR-1: this test makes no network or subprocess call and reads no spec-tree or temp path", () => {
   const src = fs.readFileSync(__filename, "utf8");

@@ -110,7 +110,7 @@ No HTTP API is added. The external contract is the OpenSEO MCP tool set, which t
 | Phase 4 | The prompt includes High `OS-<n>` findings by ID; **Off-repo actions are never in the prompt** |
 | Phase 5 | One bullet: the OpenSEO state, and when it ran, the OpenSEO report titles |
 | Verification Checklist | +3 rows: the state is named; no OAuth token, account email, credit balance or report HTML in any file; off-repo actions are absent from the prompt |
-| Error Handling | +2 rows: OAuth or auth expiry → `not determined`, complete the OAuth prompt; out of credits or a server error → `stopped at`, no blind retry |
+| Error Handling | +2 rows: the 2C.1 connection check fails (OAuth not completed) → `not determined`, complete the OAuth prompt; out of credits, auth expiry or a server error after the connection check → `stopped at`, keep saved reports, no blind retry (amended at T7 on 2026-12-20 to match FR-8 *Error mid-chain*, which names auth expiry as a `stopped at` case) |
 | **Kept verbatim** (P-11) | `**Required skill:** load \`seo-audit\` before starting this phase and apply it throughout:`, `### Phase 3: Write \`seo-audit-report.md\``, `### Phase 4: Generate a Fix Prompt`, `### Phase 5: Present & Approve` |
 
 ### 7.2 Installer (DD-4)
