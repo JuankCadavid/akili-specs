@@ -109,3 +109,14 @@ Design guards (not Coverage rows):
 | §7.5 resume pointer | FR-9 Resume pointer (design §7.5): reads the Deliverable row of requirements.md Document Control, reports Left open lines, names references/session-memory.md |
 
 - **Gate:** auto-approved (pre-approved mode)
+
+### T5 — acceptance-criteria.md · PASS · 2026-12-20
+
+- **Attempts:** 1 (ran in parallel with T3; disjoint files)
+- **Attempt 1:** files changed `.claude/skills/video-production/references/acceptance-criteria.md` (5 sites: lead line, row 1, new rows 11 and 12, defect row; reused from the calibration draft after the own-words check). Verification: `node --test test/video-production.test.js` → 38 pass / 47 fail (whole tree, with T3's SKILL.md in it); FR-11 THEN and BUT (74–75) green. FR-8 *Project profile* (#65) and FR-6 AND IT MUST (#56) stay red only on `needRef` for T7's files; their acceptance-criteria side is satisfied (confirmed by the Reviewer). `grep -n "^| 1[0-2] "` → rows 10, 11, 12 at lines 18–20. Falsifier: removing "record both, never the exit status alone" → `not ok 75 - FR-11 Check ok, safe zone warned: BUT the warning is not dropped because check exited 0`; restored. Evidence re-run (Leader inline, quiet tree): VERIFIED. Reviewer: **PASS**, "Each one matches design §7.2 almost word for word … Issues: none."
+- **Reviewer note (not gating):** row 11 names `check` safe-zone warnings without the marker. Design §7.2 approves that row's text, and the defect row carries the marker for the same fact. To re-check against the DD-4 guard (#80) at T11.
+- **runtime events:** none
+- **spawns:** Implementer 8 calls, 78,936 tokens, ended complete; Reviewer 6 calls, 83,891 tokens, ended complete (PASS)
+- **Requirements covered:** FR-8 Project profile (acceptance side), FR-11 THEN/BUT, FR-6 row 11 (acceptance side), NFR-2, NFR-3
+- **Running totals:** tasks 3/11 · LOC ~740 · review rounds 5/22 (T3 attempt 1 review counted when T3 closes)
+- **Gate:** auto-approved (pre-approved mode)

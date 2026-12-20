@@ -165,7 +165,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T5 — `acceptance-criteria.md`: profile lead, rows 1, 11, 12, defect row
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T2
+- **Status:** [x] · **Size:** S · **Depends on:** T2
 - **Requirements:** FR-8 *Project profile* THEN; FR-11 *Check ok, safe zone warned* THEN and BUT; FR-6 row 11 by stills; NFR-2, NFR-3
 - **Design:** §7.2; DD-1, DD-4
 - **Scope:** `references/acceptance-criteria.md`, 5 sites: the lead line; row 1's value; new rows 11 and 12; the defect-class row. Rows stay in numeric order (10, 11, 12).
