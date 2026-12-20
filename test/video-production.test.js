@@ -125,40 +125,47 @@ test("FR-8: frontmatter is the original-authorship variant (name, MIT, author, c
   }
 });
 
-test("FR-8 BUT: 'HeyGen' appears only on the inspired-by line, install-route lines, and the Attribution section (never presented as a HeyGen product)", () => {
+test("FR-8 BUT / FR-4 Placement: 'HeyGen' appears in SKILL.md only on the inspired-by line, install-route lines, and the Attribution section, and in no other skill file (never presented as a HeyGen product)", () => {
   const text = skillText();
   const lines = text.split("\n");
   const attrStart = lines.findIndex((l) => l.trim() === "## Attribution");
   assert.ok(attrStart >= 0, "expected an Attribution section");
   const offenders = [];
-  lines.forEach((line, i) => {
-    if (!/heygen/i.test(line)) return;
-    const inspired = /^\s+inspired-by:/.test(line);
-    const installRoute = /npx skills add heygen-com\//.test(line);
-    const attribution = i > attrStart;
-    if (!inspired && !installRoute && !attribution) offenders.push(`${i + 1}: ${line}`);
-  });
+  for (const file of listFiles(SKILL_DIR)) {
+    const rel = path.relative(SKILL_DIR, file);
+    read(file).split("\n").forEach((line, i) => {
+      if (!/heygen/i.test(line)) return;
+      if (file === SKILL_MD) {
+        const inspired = /^\s+inspired-by:/.test(line);
+        const installRoute = /npx skills add heygen-com\//.test(line);
+        const attribution = i > attrStart;
+        if (inspired || installRoute || attribution) return;
+      }
+      offenders.push(`${rel}:${i + 1}: ${line}`);
+    });
+  }
   assert.deepEqual(offenders, [], "HeyGen named outside the allowed sites");
   assert.match(section(text, "## Attribution"), /not a HeyGen product/);
 });
 
-test("NFR-3: bridge skill is at most 3 files and at most 20,000 bytes", () => {
+test("NFR-4: bridge skill is exactly 8 files and at most 40,000 bytes", () => {
   const files = listFiles(SKILL_DIR);
-  assert.equal(files.length, 3, `expected exactly 3 files, got ${files.map((f) => path.relative(SKILL_DIR, f)).join(", ")}`);
+  assert.equal(files.length, 8, `expected exactly 8 files, got ${files.map((f) => path.relative(SKILL_DIR, f)).join(", ")}`);
   const bytes = files.reduce((sum, f) => sum + fs.statSync(f).size, 0);
-  assert.ok(bytes <= 20000, `expected ≤ 20000 bytes, got ${bytes}`);
+  assert.ok(bytes <= 40000, `expected ≤ 40000 bytes, got ${bytes}`);
 });
 
 test("NFR-2 / DD-8: every instructed `npx hyperframes` subcommand is in the verified set; outward actions are only named on the consent-rule line", () => {
-  const allowed = new Set(["check", "snapshot", "render", "preview", "skills update", "skills check"]);
-  const outward = /\b(feedback|publish|cloud|lambda|cloudrun)\b|--file-issue/i;
+  const allowed = new Set(["check", "snapshot", "render", "preview", "skills update", "skills check", "doctor", "--version", "telemetry disable"]);
+  const outwardPhrases = ["auth login", "media-use generate", "usage events", "reverse workflow", "hosted transcription"];
+  const outward = new RegExp(`\\b(feedback|publish|cloud|lambda|cloudrun)\\b|--file-issue|${outwardPhrases.join("|")}`, "i");
   const seen = new Set();
   const misplaced = [];
   for (const file of listFiles(SKILL_DIR)) {
     const rel = path.relative(SKILL_DIR, file);
     read(file).split("\n").forEach((line, i) => {
       for (const m of line.matchAll(/npx hyperframes ([a-z-]+)(?: ([a-z-]+))?/g)) {
-        const sub = m[1] === "skills" ? `skills ${m[2]}` : m[1];
+        const sub = m[1] === "skills" || m[1] === "telemetry" ? `${m[1]} ${m[2]}` : m[1];
         seen.add(sub);
         assert.ok(allowed.has(sub), `${rel}:${i + 1} instructs unverified subcommand "npx hyperframes ${sub}"`);
       }
@@ -167,10 +174,16 @@ test("NFR-2 / DD-8: every instructed `npx hyperframes` subcommand is in the veri
         /npx hyperframes (feedback|publish|cloud|lambda|cloudrun)\b|npx hyperframes [^`|]*--file-issue/,
         `${rel}:${i + 1} instructs an outward action`
       );
+      for (const phrase of outwardPhrases) {
+        assert.doesNotMatch(line, new RegExp(`npx [^\`|]*${phrase}`, "i"), `${rel}:${i + 1} instructs outward phrase "${phrase}" as a command`);
+      }
       if (outward.test(line) && !/\*\*Consent rule\.\*\*/.test(line)) misplaced.push(`${rel}:${i + 1}: ${line}`);
     });
   }
   assert.deepEqual(misplaced, [], "outward actions named outside the consent rule");
+  const consentLine = section(skillText(), "## Privacy and outward actions").split("\n").find((l) => /\*\*Consent rule\.\*\*/.test(l));
+  assert.ok(consentLine, "expected the consent rule line");
+  for (const phrase of outwardPhrases) assert.ok(consentLine.toLowerCase().includes(phrase), `consent rule line must name "${phrase}"`);
   for (const sub of ["check", "snapshot", "render"]) assert.ok(seen.has(sub), `expected the skill to instruct ${sub}`);
 });
 
@@ -217,7 +230,11 @@ test("FR-4 (A3, first render): consent row warns of the browser download, home c
   const row = skillLines().find((l) => l.startsWith("| First render on a machine"));
   assert.ok(row, "expected the First render render-rule row");
   assert.match(row, /Before the first render, draft or delivery/);
-  assert.match(row, /headless browser \(~200 MB\) into `~\/\.cache\/hyperframes`/);
+  assert.match(row, /headless browser(?: \([^)]*\))? into `~\/\.cache\/hyperframes`/);
+  assert.match(row, /204 MB[^;|]*macOS arm64[^;|]*2026-10/, "FR-2: the observed figure, with platform and date");
+  assert.match(row, /283 MB[^;|]*0\.10\.52[^;|]*Linux/, "FR-2: the reported figure, with version and platform");
+  assert.match(row, /UNVERIFIED — confirm at source before relying on it/, "FR-2: the figures carry the UNVERIFIED marker");
+  assert.doesNotMatch(row, /~\s*\d+ MB|\b200 MB/, "FR-2 BUT: must NOT present a download size as fixed or current");
   assert.match(row, /`~\/\.hyperframes`/);
   assert.match(row, /needs network/);
   assert.match(row, /render only after the user consents/);
@@ -402,12 +419,12 @@ test("FR-2 Logs `.txt`: captured logs are .txt and need no .gitignore change", (
   assert.match(item, /Captured logs are `\.txt`, never `\.log`; no `\.gitignore` change is needed/);
 });
 
-test("FR-2 Skill refresh: SKIP_SKILLS prefixes exactly check/snapshot/render/preview/init, never the skills commands; telemetry covers all", () => {
+test("FR-2 Skill refresh: SKIP_SKILLS prefixes exactly check/snapshot/render/preview/init/doctor/--version, never the skills commands; telemetry covers all", () => {
   const rule = privacyRule(1);
   assert.match(rule, /Prefix every HyperFrames command with `HYPERFRAMES_NO_TELEMETRY=1`[^.]*; the `skills` commands are included/);
   const skip = rule.match(/Also prefix ([^:]*) with `HYPERFRAMES_SKIP_SKILLS=1`/);
   assert.ok(skip, "expected the SKIP_SKILLS prefix sentence");
-  assert.deepEqual([...skip[1].matchAll(/`([a-z ]+)`/g)].map((m) => m[1]), ["check", "snapshot", "render", "preview", "init"]);
+  assert.deepEqual([...skip[1].matchAll(/`([a-z -]+)`/g)].map((m) => m[1]), ["check", "snapshot", "render", "preview", "init", "doctor", "--version"]);
   assert.match(rule, /with `HYPERFRAMES_SKIP_SKILLS=1`: without it `init` checks GitHub and refreshes skills/, "expected the stated reason for SKIP_SKILLS");
   assert.match(rule, /Never put it on `skills update` or bare `skills`: the variable turns them into a silent exit 0/);
   assert.match(rule, /`skills check` carries only the telemetry variable/);
@@ -527,8 +544,8 @@ test("FR-14 Motion: defect row gates on stills at transition boundaries then fin
   assert.match(gate, /`check --at-transitions` samples overlap and layout at tween boundaries, not motion/);
 });
 
-test("NFR-2 / NFR-6: the skill stays 3 files under the cap; this test file reads no active spec folder", () => {
-  assert.equal(listFiles(SKILL_DIR).length, 3);
+test("NFR-4 / NFR-8: the skill stays 8 files under the cap; this test file reads no active spec folder", () => {
+  assert.equal(listFiles(SKILL_DIR).length, 8);
   const self = fs.readFileSync(__filename, "utf8").split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n");
   const forbidden = new RegExp(["join\\([^)]*['\"]", "specs['\"]"].join(""));
   assert.doesNotMatch(self, forbidden, "a test joins a path into docs/specs");

@@ -231,7 +231,7 @@ const SKILL_DIRS = fs
   .filter((e) => e.isDirectory() && !isPluginEntry(path.join(SOURCE_SKILLS, e.name)));
 const SKILL_FILE_COUNT = SKILL_DIRS.reduce((n, e) => n + countFiles(path.join(SOURCE_SKILLS, e.name)), 0);
 const SKILL_DIR_COUNT = SKILL_DIRS.length;
-const SHARED_ROOT_FILE_COUNT = COMMAND_COUNT + SKILL_FILE_COUNT; // real files on disk: 15 + 392 = 407
+const SHARED_ROOT_FILE_COUNT = COMMAND_COUNT + SKILL_FILE_COUNT; // real files on disk: 15 + 397 = 412
 const RESOURCE_FILE_COUNT = 8; // gsc_verify.py, parse_tests.js, leader/implementer/reviewer/tester.md, digests.json, .mcp.json.example
 // The installer's OWN install/skip/overwrite counters (and the printed
 // "install "/"skip existing " lines) are per top-level operation, not per
@@ -257,12 +257,13 @@ test(
     // + 1 impeccable-bridge/references/modern-web.md (changes/modern-web-guidance),
     // + 34 for the six official NestJS skills (16 upstream files + 6 x LICENSE/NOTICE/UPSTREAM.md; changes/nestjs-official-skills),
     // + 9 for java-springboot (8 files under .claude/skills/java-springboot/ + 1 software-architect/references/stack-detection.md; changes/java-springboot-skill),
-    // + 23 for finops (1 SKILL.md + 8 references/ + 1 finops.cjs + 13 lib/; changes/akili-finops).
-    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1;
+    // + 23 for finops (1 SKILL.md + 8 references/ + 1 finops.cjs + 13 lib/; changes/akili-finops),
+    // + 5 video-production references (changes/video-production-qa).
+    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5;
     assert.equal(
       SKILL_FILE_COUNT,
       SKILL_FILE_EXPECTED,
-      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
+      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
         "if the packaged skill set changed, this count (and the shared-root fixtures below) must be updated"
     );
     assert.equal(COMMAND_COUNT, 15, `expected 15 packaged commands under .claude/commands; counted ${COMMAND_COUNT}`);
@@ -356,7 +357,7 @@ test(
 
     // File-level proof (the "every skill FILE skipped" half of the scenario,
     // not just every top-level directory operation): the shared root holds
-    // exactly the real 407 files (15 command SKILL.md + 392 packaged skill
+    // exactly the real 412 files (15 command SKILL.md + 397 packaged skill
     // files), and the Cursor block rewrote none of them -- content is
     // byte-identical to what the Codex block alone wrote.
     const sharedFileList = listRelativeFiles(skillsShared);
