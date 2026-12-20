@@ -4,7 +4,7 @@
 > - **FR-1:** the 4 bundled skills match the pinned upstream bytes, except for a closed, declared set of adaptations, and a hash lock enforces this.
 > - **FR-2:** each bundled folder carries the upstream MIT `LICENSE`, a `NOTICE` and an `UPSTREAM.md`.
 > - **FR-3:** AKILI's core `seo-audit` stays byte-identical.
-> - **FR-4:** `/akili-seo` detects the OpenSEO MCP without spending credits.
+> - **FR-4:** `/akili-seo` detects the OpenSEO MCP without any call, so nothing is spent and no sign-in starts before consent.
 > - **FR-5:** a paid OpenSEO run starts only after one explicit consent question.
 > - **FR-6:** the chain runs `seo-project-setup` → `openseo-audit` → `seo-report`, plus `ai-visibility-audit` when chosen.
 > - **FR-7:** OpenSEO moves become repo tasks in the report and the fix prompt.
@@ -42,7 +42,8 @@ Teams that use OpenSEO for live SEO data can run it from `/akili-seo` and get it
 | Bundle | The 4 skill folders `seo-project-setup`, `openseo-audit`, `seo-report` and `ai-visibility-audit` |
 | Pinned upstream bytes | The upstream `SKILL.md` and `LICENSE` bytes at the pin (the staged copies) |
 | Adaptation | One of the closed set A1–A4 in FR-1. Any other byte difference is drift |
-| Free call | An OpenSEO tool that spends no credits: `whoami`, `list_projects`, `get_project_context`. `UNVERIFIED — confirm at source before relying on it` for `whoami`; upstream `seo-project-setup` line 42 lists `whoami` and `list_projects` as the connectivity check |
+| Tool presence | The host exposes the OpenSEO MCP's tools in the session. Checking it makes no call |
+| Connection check | `whoami`, the first OpenSEO call, made only after consent. Whether it spends credits is `UNVERIFIED — confirm at source before relying on it` (design P-8) |
 | Paid call | Any OpenSEO tool that spends credits (for example, a site crawl) |
 | Move | One recommendation in an OpenSEO report |
 | Repo-actionable move | A move whose fix is a change in the audited site's codebase (a page, markup, a redirect or a sitemap). Other moves are off-repo, such as outreach or a third-party listing |
@@ -145,14 +146,15 @@ The core `seo-audit` skill SHALL stay byte-identical to the baseline.
 
 ### FR-4: Detection without spending credits
 
-`/akili-seo` Phase 0 SHALL detect whether the OpenSEO MCP is connected, using only free calls.
+`/akili-seo` Phase 0 SHALL detect whether the OpenSEO MCP is connected by tool presence only, making no OpenSEO call before consent (amended at the Phase 2 gate, design DD-6).
 
 #### Scenario: Connected
 
-- GIVEN the session exposes the OpenSEO MCP tools and a free call succeeds
+- GIVEN the session exposes the OpenSEO MCP tools
 - WHEN Phase 0 runs
 - THEN the run records `OpenSEO: connected`
 - AND it proceeds to the FR-5 consent question
+- BUT it must NOT call any OpenSEO tool before consent
 
 #### Scenario: Not connected
 
@@ -164,8 +166,8 @@ The core `seo-audit` skill SHALL stay byte-identical to the baseline.
 
 #### Scenario: Present but unauthenticated
 
-- GIVEN the tools are present but the free call fails (OAuth not completed, or an error)
-- WHEN Phase 0 runs
+- GIVEN the tools are present and the user consented, but the connection check fails (OAuth not completed, or an error)
+- WHEN the bridge phase starts
 - THEN the run records `OpenSEO: not determined — <reason>` and continues without the bridge
 - AND IT MUST name how to finish the connection (complete the OAuth prompt) in one line
 
