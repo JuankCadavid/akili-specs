@@ -38,7 +38,7 @@ Two WARNs were fixed during validation, both as spec documentation fixes (F3, F4
 | T8 Guide | `[x]` | PASS, 2 attempts | PASS |
 | T9 Pages, rows, governance | `[x]` | PASS, 2 attempts | PASS |
 | T10 CHANGELOG and gate | `[x]` | PASS | PASS |
-| T11 HITL live walk | `[ ]` | none (deferred) | Open: deferred to the maintainer |
+| T11 HITL live walk | `[ ]` | DEFERRED entry (Juan Carlos, 2026-12-20) | Deferred: recorded as a maintainer check after archive |
 
 Each closed task has a Reviewer `PASS` on a model other than the Implementer's, plus a `VERIFIED` non-author evidence re-run.
 
@@ -163,7 +163,7 @@ The report is current: its HEAD (`7d633e3` + the coverage test) equals `18f2942`
 - P-8 (`whoami` is free), P-9 (OAuth prompt) and P-10 (presence detection);
 - runtime privacy and no-duplication.
 
-Before archiving, either run T11 or record its deferral in `execution.md`. The remediation items marked follow-up go into a new proposal, not into this spec.
+**Condition met:** Juan Carlos deferred T11 on 2026-12-20, and the deferral is recorded in `execution.md` (T11 DEFERRED entry). The remediation items marked follow-up go into a new proposal, not into this spec.
 
 ```text
 /akili-archive changes/openseo-integration

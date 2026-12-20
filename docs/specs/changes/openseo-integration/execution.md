@@ -461,3 +461,15 @@ These four are candidates for a follow-up proposal and are listed for JC at the 
 **Running totals (budget check, raised to about 2,600 after T8):** tasks 10 of 11; LOC about 2,439 (T10: 10 CHANGELOG lines) of about 2,600; review rounds 17 of 22. No tripwire.
 
 **Final verification:** PASS (attempt 1).
+
+### T11: HITL live walk — DEFERRED
+
+| Field | Value |
+|---|---|
+| Final status | DEFERRED (not run; task stays `[ ]`) |
+| Date | 2026-12-20 |
+| Decision | Juan Carlos decided on 2026-12-20 to defer T11 and archive now (relayed by the session user) |
+| What stays unverified | Runtime agent behavior on the bridge (consent before any paid call, `openseo-audit` loaded by name and never core `seo-audit`, state lines written, privacy, no duplication); P-8 (the `whoami` connection check spends no credits); P-9 (OAuth prompt on first use); P-10 (presence detection by tool names) |
+| Consequence if refuted later | If P-8 or P-10 is refuted, it is a Pivot-class correction for `docs/integrations/openseo.md` ("The free check"), the CHANGELOG entry ("a free connection check"), and `.claude/commands/akili-seo.md` Phase 0 step 6 and 2C.1 |
+| Live calls in this run | None. No OpenSEO call was made and no credits were spent |
+| Owner | Juan Carlos, as a maintainer check after archive |
