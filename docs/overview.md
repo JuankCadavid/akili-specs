@@ -83,6 +83,7 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 | [`error-handling-patterns`](skills/error-handling-patterns.md) | stack | Exceptions, Result patterns, graceful degradation, reliability |
 | [`golang-pro`](skills/golang-pro.md) | stack | Go concurrency, gRPC/REST microservices, generics, pprof, table-driven testing |
 | [`java-springboot`](skills/java-springboot.md) | stack | Spring Boot 3/4 application code: controllers, validation and ProblemDetail errors, Spring Data, RestClient, configuration properties, Kafka/AMQP, caching, AOT |
+| [`migration-safety`](skills/migration-safety.md) | conditional | Six structural traps that make database migrations pass locally but fail on clean databases, other branches, or production |
 | [`nestjs`](skills/nestjs.md) | stack | NestJS project setup, layout, module system, docs map |
 | [`nestjs-feature`](skills/nestjs-feature.md) | stack | HTTP endpoints, validation, status codes, error bodies, SSE |
 | [`nestjs-auth`](skills/nestjs-auth.md) | stack | Authentication and authorization with the first-party packages |
