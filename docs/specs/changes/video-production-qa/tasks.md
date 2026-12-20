@@ -208,7 +208,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T7 — New references: `qa-gate.md`, `delivery-profiles.md`
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:**
   - FR-5: *Installed, off-profile master* THEN and AND; *Read-only* THEN and BUT; *Tool gotchas* THEN and BUT.
   - FR-6 *No QA skill*: THEN, BUT and AND IT MUST.

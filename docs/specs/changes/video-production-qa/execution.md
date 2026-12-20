@@ -209,3 +209,35 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-7 (all three), FR-9 Resume BUT/AND IT MUST (format side) and Spend, FR-10 Study not copy, NFR-1, NFR-10
 - **Running totals:** tasks 7/11 · LOC ~950 (re-baselined budget ≈ 1,000) · review rounds 13/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T7 — qa-gate.md, delivery-profiles.md · PASS · 2026-12-20
+
+- **Attempts:** 2 (ran in parallel with T8)
+- **Attempt 1** (effort high):
+  - **Files created:** `references/qa-gate.md` (5,034 B) and `references/delivery-profiles.md` (2,387 B).
+  - **Own-words check (P-16)** was done first. The gotcha order changed from the source's crop/custom/overlay/loudness/doctor to overlay/custom/crop/loudness/advisory. The shape fields were reordered.
+  - **Red at baseline:** `not ok 46 - FR-5 Installed, off-profile master … error: 'expected references/qa-gate.md'`.
+  - **Verification:** 66 pass / 19 fail. FR-5, FR-6, FR-8, DD-8 and DD-13 green; the remaining reds belong to T8–T10.
+  - **Falsifier:** appending ``Fix it with `ffmpeg -i in.mp4 -pix_fmt yuv420p out.mp4`.`` to the pixel-format note → `not ok 82 - DD-13 … a re-encode command would break 'never renders a deliverable'`; restored, `cmp` identical. The worker also re-ran T6's pending falsifier (see T6).
+  - **Evidence re-run** (Leader inline, quiet tree, with T8 present): VERIFIED, 82/85.
+  - **Reviewer: FAIL**, verbatim:
+    > 1. Discovered Issue: The 9:16 example's values do not match DD-8. The safe zone ships as "10 % top and bottom, 5 % each side". DD-8 fixes "10 % top, 15 % bottom and 5 % each side". The cover ships as "simulate the grid's crop of the cover frame", with no figure. DD-8 fixes "a centred 4:5 crop (1080×1350)" as the cover example … Violated Rule: design.md DD-8, 9:16 bullet (owner ruling, 2026-12-20), and §7.4 row delivery-profiles.md. Remediation: "replace with the target platform's current guidance (for instance 10 % top, 15 % bottom and 5 % each side)"; "simulate the grid's crop of the cover frame (for instance a centred 4:5 crop, 1080×1350)".
+- **Attempt 2** (effort xhigh): only `delivery-profiles.md` changed (2,447 B), to the DD-8 values. The worker stated the earlier figures were its own simplification, not an intended divergence.
+  - **Verification:** 82/85; FR-8 #63–65, DD-8 #81 and DD-13 #82 green.
+  - **Brand grep** (hex, 120/250/384 px, 1440, standalone 3:4): no hits.
+  - **Evidence re-run:** VERIFIED; skill total 37,262 B / 40,000.
+  - **Reviewer: PASS**: "The attempt-1 issue is fixed … All nine mandatory checks pass."
+- **ADVISORY (recorded, not tasks):**
+  - The `qa-gate.md` Contact-sheet cell says "the T6 reviewer"; "tier-T6" would avoid reading it as a task ID.
+  - The pixel-format note's "HyperFrames renders were reported to come out right" sits close to a short source sentence; it is a shared fact.
+  - Row 11's *With QA skill* cell restates a gotcha without the marker; the matching *Known tool facts* bullet is marked.
+- **Size note:** the two files are +457 B over their per-file design estimates. No requirement caps per-file size, and the NFR-4 total cap holds.
+- **runtime events:** none
+- **spawns:**
+  - Implementer: 14 calls, 104,237 tokens, ended complete.
+  - Implementer (resumed): 3 calls, 108,610 tokens, ended complete.
+  - Reviewer: 9 calls, 94,982 tokens, ended complete (FAIL).
+  - Reviewer (resumed): 1 call, 97,612 tokens, ended complete (PASS).
+- **Requirements covered:** FR-5 (all four), FR-6 No QA skill, FR-8 (Generic examples, Project profile, pixel-format note), NFR-1, NFR-2, NFR-3
+- **Running totals:** tasks 8/11 · LOC ~950 (budget ≈ 1,000 re-baselined) · review rounds 15/22
+- **Gate:** auto-approved (pre-approved mode)
