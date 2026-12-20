@@ -370,3 +370,13 @@ These four are candidates for a follow-up proposal and are listed for JC at the 
 **Running totals (budget check): TRIPWIRE.** Tasks 8 of 11. LOC: `git diff --shortstat a271a4d HEAD -- . ':!docs/specs'` gave `1957 insertions(+), 53 deletions(-)` through T7; with T8's 236 new lines the branch is about **2,193** against the about **2,150** budget (design §12). Review rounds 14 of 22. The tripwire fires at this finalize. Cause: provenance files and tests ran over their estimates — vendored bytes plus provenance about 1,001 against about 715, and tests about 1,000 estimated with about 930 spent by T8 (bundle 287, foreign 158, bridge about 390, guide 120). T9 (four skill pages, rows, governance, links, assertions; about 230 docs estimated plus tests) and T10 (CHANGELOG) remain, so the projected final is about 2,600. The run stops for JC.
 
 **Final verification:** PASS (attempt 2).
+
+### Budget tripwire decision (after T8)
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-20 |
+| Decision | The LOC budget is raised from about 2,150 to about **2,600**. Finish T9 and T10, then stop before T11 (HITL). |
+| Approved by | the session user, in this conversation (message after the T8 tripwire stop) |
+| Other instructions | Keep everything local: no push, no PR, no npm publish, no `akili update`. Leave the global `akili-specs` at 2.49.0; the user will report the T4 side effect to Juan Carlos |
+| Correction | Earlier entries in this log (T3 Issues, T4 side-effect note) attribute approvals and decisions to "JC". They came from the session user, who may not be JC. Read "JC" there as "the session user" |
