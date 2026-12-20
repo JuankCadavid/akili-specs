@@ -323,3 +323,50 @@ These four are candidates for a follow-up proposal and are listed for JC at the 
 **Running totals (budget check):** tasks 7 of 11; LOC about 2,005 of about 2,150 (T7: 108 insertions); review rounds 12 of 22. There is no tripwire yet. T8 (the guide, about 150, plus its test) will cross the total at its finalize.
 
 **Final verification:** PASS (attempt 2).
+
+### T8: The guide `docs/integrations/openseo.md` (FR-9 content, *Generic content*, *Twelve skills*)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-9 (content bullets, *Generic content*, *Twelve skills named*); FR-8 *Privacy* (the guide states the data shared); NFR-1 (self-check) |
+| Skills / effort | `cognitive-doc-design`; `medium`, then `high` for attempt 2 |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | `docs/integrations/openseo.md` (new, 116 lines); `test/openseo-guide.test.js` (new, 120 lines, 7 tests, with an `AKILI_GUIDE_FILE` override for falsifiers) |
+| Red run (observed, simulated) | The page existed before the test's first run, so `AKILI_GUIDE_FILE` was pointed at a missing path: `error: "ENOENT: no such file or directory, open '…/scratchpad/none.md'"`. At baseline, `ls docs/integrations/openseo.md` → `No such file or directory` (observed at specify) |
+| Falsifiers (observed, scratch copies) | A planted `contact: someone@client-domain.com` gave `'email address: someone@client-domain.com'`. A planted `https://client-site.co` gave `'URL host not allowed: client-site.co'`. Removing the `seo-coach` row gave `- 'seo-coach',` (test 3). Test 2 plants each leak class inside a code fence |
+| Sources | The 12 names come from the staged upstream `README.md` "Included skills" list. The MCP URL and shape come from the staged `.mcp.json`. The free check, OAuth, pricing and self-host link come from the README; MIT from `plugin.json`. `/akili-seo` behavior comes from `akili-seo.md` (Phase 0 steps 6–7, 2C, section 14, Phase 4, Checklist, Error rows); foreign copies from `bin/akili.js` and `test/install-openseo-foreign.test.js`. The Claude Code line is DD-10 verbatim (no `--scope`) |
+| Leader corroboration | The Implementer kebab-cased the 8 non-bundled names from README display titles and marked them UNVERIFIED. The Leader checked that all 8 folder names exist among the upstream copies installed on the maintainer's machine (requirements §1): `ls -d` listed `ai-prompt-research`, `competitive-landscape`, `competitor-analysis`, `keyword-clustering`, `keyword-research`, `link-prospecting`, `local-seo`, `seo-coach`. No content was read |
+| Left out as unverifiable | Per-host MCP syntax; a Claude Code marketplace for the plugin; other hosts' skills-folder paths; whether the upstream plugin collides with core `seo-audit` |
+| Evidence re-run (Leader, inline) | VERIFIED: 7 of 7 |
+| Reviewer verdict | **FAIL**, 2 issues (relayed verbatim). (1) Line 3, "runs exactly as before", was false: an absent MCP still adds `OpenSEO: not connected` (FR-8 *Absent MCP regression*, KZ-002). (2) Line 93 stated the `UPSTREAM.md` ownership rule for every host; on Grok Bot the ownership record decides (`bin/akili.js:697-850`) (KZ-002, FR-9 collisions bullet). The Reviewer ran 4 extra falsifiers (a client URL in a json fence, an unbolded `yes`, a fifth bolded `**yes**`, a `codex mcp add` line), and all went red |
+| runtime events | none |
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `docs/integrations/openseo.md` only. Line 3 now reads "runs as before, apart from one `OpenSEO: not connected` line in its report." Line 93 is scoped to "On every host except Grok Bot", with the Grok Bot ownership-record sentence added. The doctor row adds "On Grok Bot it reports `FOREIGN` instead." Two of the Reviewer's advisory overstatements in the Implementer's own sentences were narrowed: self-hosting now reads "See the upstream self-hosting guide for the server URL." and the 2C.5 row reads "a move that repeats an earlier audit finding is listed once" |
+| Implementer verification | 7 of 7; the 3 falsifiers were red again |
+| Evidence re-run (Leader, inline) | VERIFIED: 7 of 7; the changed sentences sit at lines 3, 42, 93, 100 and 114; `FOREIGN` is printed inside `checkOwnedEntry` (`bin/akili.js:1896-1922`) |
+| Reviewer verdict | **PASS**: "Both issues are fixed, the Grok Bot claims are accurate at HEAD, and nothing regressed." The Reviewer confirmed from `test/install-openseo-foreign.test.js` (`grokbot` in `TARGETS`) and the ownership policy that the Grok Bot install/update/`--force` outcomes are the same, and that the doctor `FOREIGN` path short-circuits the "not compared" branch |
+| runtime events | none |
+
+**spawns:** Implementer 13 calls, 102,971 tokens, ended complete; Reviewer 10 calls, 97,755 tokens, ended complete (FAIL); Implementer (resumed) 3 calls, 110,510 tokens cumulative, ended complete; Reviewer (resumed) 2 calls, 106,357 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- READABILITY: there is no `## What AKILI bundles` heading of its own; FR-9's bullet is still met.
+- RISK: the scan catches a client domain only when it is written as a URL; a bare `client-site.co` passes (the residual accepted in DD-11 and §8).
+- RELIABILITY: line 93's "the outcomes … are the same" on Grok Bot assumes a valid or absent ownership record. With an invalid `grokbot-owned.json`, `install --force` is `blocked` (`bin/akili.js:836-838`).
+
+**Decisions made:** narrowing the two advisory-flagged overstatements (self-hosting, merge row) was a KZ-002 factual correction of the Implementer's own sentences on this page. It removed claims, added no scope, and needed no spec edit.
+
+**Running totals (budget check): TRIPWIRE.** Tasks 8 of 11. LOC: `git diff --shortstat a271a4d HEAD -- . ':!docs/specs'` gave `1957 insertions(+), 53 deletions(-)` through T7; with T8's 236 new lines the branch is about **2,193** against the about **2,150** budget (design §12). Review rounds 14 of 22. The tripwire fires at this finalize. Cause: provenance files and tests ran over their estimates — vendored bytes plus provenance about 1,001 against about 715, and tests about 1,000 estimated with about 930 spent by T8 (bundle 287, foreign 158, bridge about 390, guide 120). T9 (four skill pages, rows, governance, links, assertions; about 230 docs estimated plus tests) and T10 (CHANGELOG) remain, so the projected final is about 2,600. The run stops for JC.
+
+**Final verification:** PASS (attempt 2).

@@ -322,7 +322,7 @@ Update the `test/seo-analytics.test.js:292-305` pins to the new numbers: `15. ` 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T1 |
 | Requirements | FR-9 (content bullets, *Generic content*, *Twelve skills named*); FR-8 *Privacy* (the guide states the data shared) |
