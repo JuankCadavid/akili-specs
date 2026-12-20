@@ -264,7 +264,10 @@ test("8. core seo-audit tree is unchanged and names no OpenSEO", () => {
   assert.deepEqual(files, Object.keys(CORE_BASELINE).sort(), "core seo-audit file set");
   for (const [rel, want] of Object.entries(CORE_BASELINE)) {
     const buf = fs.readFileSync(path.join(core, rel));
-    assert.equal(sha256(buf), want, `core seo-audit/${rel} differs from baseline`);
+    // The core tree is not byte-exact in .gitattributes, so a Windows autocrlf
+    // checkout turns LF into CRLF; the baseline was hashed from LF content.
+    const lf = Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
+    assert.equal(sha256(lf), want, `core seo-audit/${rel} differs from baseline`);
     assert.ok(!/openseo/i.test(buf.toString("utf8")), `core seo-audit/${rel} names OpenSEO`);
   }
 });
@@ -284,4 +287,3 @@ test("9. this test reads nothing under the spec tree or the system temp dir", ()
   }
   assert.ok(!new RegExp("\\b" + "fe" + "tch\\s*\\(").test(src), "source calls the global fetch");
 });
-

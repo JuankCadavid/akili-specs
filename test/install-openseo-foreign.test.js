@@ -111,7 +111,7 @@ for (const tool of Object.keys(TARGETS)) {
       assert.equal(fs.readFileSync(p.file, "utf8"), p.bytes, `${p.name}: bytes unchanged`);
       assert.deepEqual(fs.readdirSync(p.dir), ["SKILL.md"], `${p.name}: nothing merged into the folder`);
       assert.equal(fs.existsSync(path.join(p.dir, "UPSTREAM.md")), false, `${p.name}: no UPSTREAM.md`);
-      assert.match(r.out, new RegExp(`skip foreign .*/${p.name}\\b`), `${p.name}: reported as foreign`);
+      assert.match(r.out, new RegExp(`skip foreign .*[\\\\/]${p.name}\\b`), `${p.name}: reported as foreign`);
     }
     // NFR-3: no MCP config anywhere in the scratch HOME.
     // (Shipped docs such as mcp.md and .mcp.json.example are not configs.)
@@ -129,7 +129,7 @@ for (const tool of Object.keys(TARGETS)) {
     assert.match(r.out, /Detected installation type: global/, "the stub made update see a global install");
     assert.match(r.out, /Reinstalling files with --force/, "the reinstall really ran");
     for (const p of planted) {
-      assert.match(r.out, new RegExp(`skip foreign .*/${p.name}\\b`), `${p.name}: reported as foreign by update`);
+      assert.match(r.out, new RegExp(`skip foreign .*[\\\\/]${p.name}\\b`), `${p.name}: reported as foreign by update`);
       assert.equal(fs.readFileSync(p.file, "utf8"), p.bytes, `${p.name}: update left the bytes unchanged`);
       assert.equal(fs.existsSync(path.join(p.dir, "UPSTREAM.md")), false, `${p.name}: no UPSTREAM.md after update`);
     }
