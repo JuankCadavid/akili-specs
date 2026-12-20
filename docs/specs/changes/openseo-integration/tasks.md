@@ -82,7 +82,7 @@
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | none |
 | Requirements | FR-1 (adaptation table, *Identifiers kept*), FR-2 (files, *Attribution complete*), NFR-4 |
