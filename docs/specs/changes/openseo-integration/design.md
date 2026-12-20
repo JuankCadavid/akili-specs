@@ -100,7 +100,7 @@ No HTTP API is added. The external contract is the OpenSEO MCP tool set, which t
 
 | Site | Change |
 |---|---|
-| Prerequisites, after item 7 | **Optional: OpenSEO bridge** (item 8): the OpenSEO MCP connected on the host plus the four bundled skills; link to `docs/integrations/openseo.md`. Item 8 never stops the run; the `:62` sentence gains "or 8" in its never-stop clause |
+| Prerequisites, after item 7 | **Optional: OpenSEO bridge** (item 8): the OpenSEO MCP connected on the host plus the four bundled skills; link to `docs/integrations/openseo.md`. Item 8 never stops the run: a separate sentence after the `:62` stop rule says so, and the `:62` sentence itself stays byte-identical, as FR-8 *Absent MCP regression* BUT requires (amended at T5 on 2026-12-20; the earlier text said the `:62` sentence gains "or 8") |
 | Tool Inventory | Rows `0 OpenSEO detection` (tool presence, no call), `2C.1 Connection` (`whoami`, OpenSEO MCP), `2C.2–2C.4 Chain` (the bundled skills) |
 | Phase 0, new step 6 | Detection by tool presence (DD-6): records `OpenSEO: connected` or `OpenSEO: not connected`. With `not connected` nothing else happens: no question, no warning |
 | Phase 0, new step 7 | Only when connected: **one** consent question, asked once, separate from step 5. It offers (a) the OpenSEO audit and (b) the AI visibility audit, names credit spending and that the domain is sent to OpenSEO, and says the consent is never inferred from a pre-approval that does not name credits (FR-5, P-18). No or no answer: `OpenSEO: not run — declined at Phase 0` |

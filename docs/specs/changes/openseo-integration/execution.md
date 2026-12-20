@@ -191,3 +191,37 @@
 **Running totals (budget check):** tasks 4 of 11; LOC about 1,554 of about 2,150 (T4: 158 + 12); review rounds 7 of 22. There is no tripwire yet. With 7 tasks left (the command edits, the guide, docs pages, CHANGELOG, HITL) and about 600 LOC of budget remaining, the guide (about 150), docs (about 230), command (about 60) and three test files (bridge, guide) are likely to cross the total. If they do, the tripwire will stop the run at that task's finalize.
 
 **Final verification:** PASS (attempt 2).
+
+### T5: `/akili-seo` prerequisites, Tool Inventory and Phase 0 (FR-4, FR-5, FR-8 regression)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 1 |
+| Requirements covered | FR-4 *Connected* (THEN, AND, BUT), *Not connected* (THEN, AND, BUT); FR-5 (question content, *Declined*, *Pre-approved mode*, *Analytics question*); FR-8 *Absent MCP regression* (THEN for Phase 0; BUT prerequisites 1–7, C1, C2); NFR-1 (self-check) |
+| Skills / effort | none; `high` (rules text that agents execute) |
+| Files changed | `.claude/commands/akili-seo.md` (+10 / −1: prerequisite 8 with its never-stop sentence, 3 Tool Inventory rows, Phase 0 steps 6 and 7); `test/openseo-bridge.test.js` (new, 184 lines, 25 assertions scoped to their step, item block or table) |
+| Red run (observed) | At baseline, `grep -c 'OpenSEO: not connected'` → `0` and `grep -c 'OpenSEO: not run — declined at Phase 0'` → `0` |
+| Falsifiers (observed, scratch copies via `SEO_ROOT`) | Deleting the no-call sentence gave `not ok 3 - FR-4 Connected BUT: no OpenSEO call before consent` (`step 6: missing "No OpenSEO tool is called before consent."`). Changing one word of the step 5 analytics question gave `not ok 23 - FR-8 regression: the analytics question (C2) is unchanged`. `cmp` confirmed the shipped command was unchanged |
+| Implementer verification | The bridge, both seo-analytics suites, flow-data and design-skill-routing passed 153 of 153 |
+| Evidence re-run (Leader, inline) | VERIFIED: the same 5 suites passed `# tests 153`, `# pass 153`, `# fail 0` |
+| Reviewer verdict | **PASS**: "All four T5 edit sites … match the FR-4, FR-5 and FR-8 clauses, DD-6 and design §7.1 term by term." The Reviewer re-checked the baseline at `a271a4d` (prerequisites 1–7 are 1802 bytes, sha256 `2377dc1b…a2`, equal to the test) and re-ran three falsifiers on scratch copies |
+| runtime events | none |
+
+**spawns:** Implementer 14 calls, 97,249 tokens, ended complete; Reviewer 5 calls, 91,568 tokens, ended complete (PASS).
+
+**Clause ledger (from the Implementer's report):** each owned clause maps to a sentence in step 6, step 7 or the prerequisites block, and to a named assertion. The FR-8 BUT regression pins prerequisites 1–7 (sha256 and length), the C1 stop line, step 4, and the C2 analytics question, as literal strings.
+
+**Step outcomes (KZ-004):** step 6 present leads to `OpenSEO: connected` and step 7, with no call. Step 6 absent leads to `OpenSEO: not connected` and nothing else. Step 7 yes to (a), (b) or both runs the bridge for the chosen part, with the connection check after the answer. No, or no answer, leads to `OpenSEO: not run — declined at Phase 0`. A `pre-approved` mandate that does not name credits stops for the answer. A pre-approval that does name credits is unstated, and the spec is silent on it as well.
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- READABILITY: under pre-approval, step 7 leaves implicit which outcome wins on silence ("no answer: declined" or "stop for the answer"). Both spend nothing.
+- READABILITY: "OpenSEO's own names together" carries DD-6's ambiguity forward (all five names, or several?). P-10 stays `UNVERIFIED` until T11.
+- RISK: the prerequisite-8 heading assertion matches anywhere in the file rather than within the prerequisites block.
+
+**Decisions made (execute-time spec edit):** `design.md` §7.1, Prerequisites row, was amended on 2026-12-20. The row said the `:62` sentence "gains 'or 8'", but FR-8 *Absent MCP regression* BUT requires C1 to stay unchanged, so the shipped text adds a separate never-stop sentence and C1 stays byte-identical. The requirement's meaning is unchanged, and this is no Pivot. Correction Closure sweep: `grep -rn 'or 8' docs/specs/changes/openseo-integration/` finds no other site. This edit is carried into T6's Reviewer brief as a named conformance check.
+
+**Running totals (budget check):** tasks 5 of 11; LOC about 1,749 of about 2,150 (T5: 11 command lines + 184 test lines); review rounds 8 of 22. There is no tripwire yet. NFR-6 command growth so far is 10 added lines of the about 60 allowed.
+
+**Final verification:** PASS (attempt 1).

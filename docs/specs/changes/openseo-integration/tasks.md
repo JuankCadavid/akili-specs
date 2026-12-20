@@ -219,7 +219,7 @@
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T1 |
 | Requirements | FR-4 *Connected*, *Not connected*; FR-5 (all); FR-8 *Absent MCP regression* |

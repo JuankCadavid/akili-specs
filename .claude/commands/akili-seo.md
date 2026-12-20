@@ -59,7 +59,11 @@ The user must provide (or confirm) once per Google Cloud project:
 6. GA4: the Data API and Admin API enabled in the same GCP project, and the service-account email added as **Viewer** on the GA4 property. Or the official Google Analytics MCP, started **without `--allow-write`** (read-only: never call its write tools).
 7. Clarity: a Data Export API token from a project admin, supplied at run time and never stored.
 
-If any of prerequisites 1–5 is missing, stop and report exactly what is missing and how to obtain it. Items 6–7 never stop the run: a missing one skips only its part of Phase 2B.
+**Optional: OpenSEO bridge** (needed only when the OpenSEO MCP is connected and the user consents at Phase 0):
+
+8. The OpenSEO MCP server (`openseo`) connected on the host, plus the four bundled skills `openseo-audit`, `seo-project-setup`, `seo-report` and `ai-visibility-audit`. Setup: `docs/integrations/openseo.md`.
+
+If any of prerequisites 1–5 is missing, stop and report exactly what is missing and how to obtain it. Items 6–7 never stop the run: a missing one skips only its part of Phase 2B. Item 8 never stops the run either: without it the OpenSEO bridge is skipped and Phases 1–5 complete.
 
 ## Tool Inventory
 
@@ -77,6 +81,9 @@ If any of prerequisites 1–5 is missing, stop and report exactly what is missin
 | 2B.2 Installation audit | rendering fetch; `properties.keyEvents.list` | browser tool or Playwright; Admin API |
 | 2B.3 Data audit | `run_report` / `runReport`; Clarity `project-live-insights` | Analytics MCP or Data API; Clarity Data Export API |
 | 2B.4 Search → Conversion | `search_analytics_query`; `run_report` / `runReport` | `gsc` MCP; Analytics MCP or Data API |
+| 0 OpenSEO detection | tool presence in the session's tool inventory; no call | session tool list |
+| 2C.1 Connection | `whoami` | OpenSEO MCP |
+| 2C.2–2C.4 Chain | the bundled OpenSEO skills | bundled skills |
 
 ---
 
@@ -96,6 +103,8 @@ If any of prerequisites 1–5 is missing, stop and report exactly what is missin
    - Root `CLAUDE.md`
 4. Confirm the GSC MCP is reachable. If not, stop and report.
 5. Ask once whether to run the optional analytics phase (GA4 and/or Microsoft Clarity). The question is asked once and never repeated in the run. No answer or no: record `Analytics: not run — declined at Phase 0`, skip Phase 2B, and complete Phases 1–5 as without it. Yes: list the analytics prerequisites (items 6–7) and ask only for those not already present; a missing one never blocks Phase 1 or Phase 2.
+6. Detect the OpenSEO MCP by tool presence only, with no call. It is present when the session's tool inventory holds tools served by a connected MCP server named `openseo`, or tools carrying OpenSEO's own names together (`whoami`, `list_projects`, `get_project_context`, `run_site_audit`, `save_report`); never match one host's tool prefix. Present: record `OpenSEO: connected` and go to step 7. No OpenSEO tool is called before consent. Absent: record `OpenSEO: not connected` and nothing else happens: no question is asked, and the run does not stop, warn, or ask the user to install OpenSEO.
+7. Only when step 6 recorded `OpenSEO: connected`: ask one question, once, separate from step 5 and never repeated in the run. Offer (a) the OpenSEO audit and (b) the AI visibility audit as separate choices, and say that both spend OpenSEO credits and send the domain to OpenSEO. Yes to (a), (b) or both: the OpenSEO bridge phase runs for the chosen part, and its first call, the connection check, comes only after this answer. No or no answer: record `OpenSEO: not run — declined at Phase 0`, skip the bridge phase, and complete Phases 1–5 as without it. A routine pre-approval is never consent: when the spec's Approval Mode is `pre-approved` and its mandate does not name credit spending, stop for the user's answer. This question and the analytics question in step 5 are independent: each is asked once, and the answer to one never changes the other.
 
 ---
 
