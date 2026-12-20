@@ -339,3 +339,14 @@ Design guards (not Coverage rows):
   - docs "Report" row scope.
 - **Nothing pushed.** All commits are local on `JuankCadavid/video-production-qa`.
 - **Next:** `/akili-test changes/video-production-qa`.
+
+## Validation remediation · 2026-12-20
+
+- **Figure correction (append-only, the earlier entries are left as written):** the review-round running totals overcounted by one from T8 on. T8 was a single-attempt PASS, so its round count should have gone from 11 to 12, not 13. The correct totals are T8 12, T7 14, T9 15, T10 17, and T11 **19/22**. The Summary's "20 Reviewer verdicts" reads **19**.
+- **Owner decision:** after `/akili-validate` returned FAIL (NFR-1) with 3 WARN items, Juan Carlos chose "Fix all".
+- **Execute-time spec edits:**
+  - design.md §7.2 defect-class row, corrected to FR-11 ("can also exit 0 while it reports a contrast error");
+  - test-report.md, two counts (46 + 6 = 52 new; 85 = 33 + 52).
+  - design.md §7.4 qa-gate Measurements order: synced after the Implementer's reorder.
+- **Remediation result:** items 1–7 of validation-report §11 are applied in `reference-teardown.md` (Craft notes, To make ours), `review-checklist.md` (TL3, TL4, WV1), `qa-gate.md` (Measurements order) and `acceptance-criteria.md:35` (FR-11 contrast wording). The Implementer (Sonnet) could not read the source (permission denied). The independent auditor (Opus) re-checked against the Spanish source: NFR-1 closed, with no new adjacency. `npm test` → 2892/2892.
+- **Skill size re-measured after remediation:** 8 files, 37,176 B / 40,000. design §7.4 byte figures are synced to the shipped files: qa-gate 5,034, review-checklist 4,550, delivery-profiles 2,447, reference-teardown 1,536. tasks.md Document Control notes the LOC re-baseline.

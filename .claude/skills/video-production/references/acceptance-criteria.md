@@ -32,7 +32,7 @@ The beat list from row 6 is the storyboard: it lives in `design.md` and its appr
 | A beat shows the wrong content, or text/layout is broken in pixels | Snapshots at beat times, then final look |
 | Captions missing, wrong language, unreadable | Snapshots + final look |
 | Motion: a transition missing or wrong (entry, exit, fade) | Stills just before and just after each transition boundary, then final look. `check --at-transitions` samples overlap and layout at tween boundaries, not motion (an AKILI gate rule, not a tool fact) |
-| Pixel format, colour tags, loudness, variable frame rate, or safe zone off-profile | `references/qa-gate.md` (or its fallback) plus `check`. `check` can exit 0 with a safe-zone warning and fail on a contrast error (`UNVERIFIED — confirm at source before relying on it`): record both, never the exit status alone |
+| Pixel format, colour tags, loudness, variable frame rate, or safe zone off-profile | `references/qa-gate.md` (or its fallback) plus `check`. `check` can exit 0 with a safe-zone warning, and can also exit 0 while it reports a contrast error (`UNVERIFIED — confirm at source before relying on it`): record both, never the exit status alone |
 | Plausible but wrong overall | Final look only; nothing automated replaces it |
 
 ## Bug on a video

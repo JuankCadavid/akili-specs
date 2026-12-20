@@ -1,6 +1,6 @@
 # Validation Report — changes/video-production-qa
 
-**Verdict: FAIL — not archive-ready.** There is one FAIL, on NFR-1 (own words), at four short spots in the shipped text. There are also four WARN items. Each has an exact fix of a few lines, and no test pins any of the lines involved. The build is green, and every other requirement passes.
+**Verdict: PASS — archive-ready (after remediation, 2026-12-20).** The first pass found one FAIL, on NFR-1 (own words), at five short lines, plus three WARN items (§11). Juan Carlos chose "Fix all". The fixes were applied, and the independent auditor re-checked them against the Spanish source: NFR-1 is closed, and the FR-11 wording and the spec figures are corrected. `npm test` passes 2892/2892. Only advisories remain (§7).
 
 ## 1. Document Control
 
@@ -20,9 +20,9 @@
 | Task completion | PASS: 11/11 `[x]`, each with a PASS entry in `execution.md` |
 | File existence | PASS |
 | Build integrity | PASS |
-| Requirement coverage | FAIL (NFR-1); WARN (FR-11); every other FR and NFR PASS |
+| Requirement coverage | PASS. First pass: FAIL (NFR-1) and WARN (FR-11), both remediated and re-checked |
 | Design conformance | PASS. The three execute-time amendments are present in the shipped text |
-| Figure check | WARN: three figures in this spec's own reports are wrong |
+| Figure check | PASS. Three report figures were corrected, and the sizes were re-synced after remediation |
 | Test evidence | PASS: 92/92 in the suite, 2892/2892 in the full run |
 
 ## 3. Task Completion
@@ -41,7 +41,7 @@ PASS. `git diff --name-status a1cddc3..HEAD` matches the design:
   - tests: `test/video-production.test.js`, `test/install-cursor.test.js`.
 - Deleted: none.
 
-The skill is 8 files and 37,262 B, against caps of 8 files and 40,000 B.
+The skill is 8 files and 37,176 B, against caps of 8 files and 40,000 B.
 
 ## 5. Build Integrity
 
@@ -70,14 +70,14 @@ Coverage closes at clause level: 53 Coverage rows (46 owned by T2, 6 by T1, 1 by
 | FR-8 | PASS | delivery-profiles.md:3, :20, :24, :28; acceptance-criteria.md:3 |
 | FR-9 | PASS | session-memory.md:7–21; akili-resume.md:50 |
 | FR-10 | PASS on intent | reference-teardown.md; akili-propose.md:270. The order problem is under NFR-1 |
-| FR-11 | **WARN** | acceptance-criteria.md:35 says `check` "fail[s] on a contrast error". FR-11 (requirements.md:301) says `check` can exit ok while contrast fails, and the gate records both. The contrast half reads the opposite way. Design §7.2 carries the same wording |
+| FR-11 | PASS (remediated) | acceptance-criteria.md:35 says `check` "fail[s] on a contrast error". FR-11 (requirements.md:301) says `check` can exit ok while contrast fails, and the gate records both. The contrast half reads the opposite way. Design §7.2 carries the same wording |
 | FR-12 | PASS | SKILL.md:7, :136 |
 | FR-13 | PASS | SKILL.md:16 is the only line naming the excluded engines; no hits in docs or CHANGELOG |
 | FR-14 | PASS | pointers and mirrors; the KZ-002 claim check holds for every CHANGELOG, catalog and doc-page claim |
-| NFR-1 | **FAIL** | §11 items 1–5 |
+| NFR-1 | PASS (remediated; re-checked against the source) | §11 items 1–6 |
 | NFR-2 | PASS | brand grep finds nothing |
 | NFR-3 | PASS | DD-4 test plus the Tester's NFR-3 test |
-| NFR-4 | PASS | 8 files, 37,262 B |
+| NFR-4 | PASS | 8 files, 37,176 B |
 | NFR-5 | PASS | `execution.md` shows only `node`/`npm` test, verify and pack commands. No install, no hyperframes or ffmpeg run, and no lockfile or `node_modules` in the diff |
 | NFR-6, NFR-7, NFR-8 | PASS | pointers key on `Deliverable: video`; no `.claude/skills` path in the commands; spec-path self-check |
 | NFR-9 | PASS | §5 |
@@ -88,7 +88,7 @@ These are the four test-report gaps, settled here:
 | Gap | Verdict |
 |---|---|
 | FR-14 summary surfaces | PASS |
-| NFR-1 own words | **FAIL** |
+| NFR-1 own words | PASS (after remediation) |
 | NFR-5 | PASS |
 | NFR-10 | PASS |
 
@@ -126,7 +126,7 @@ Proposal alignment:
 
 **Figure check:**
 
-- These agree across the documents and the shipped files: 25 checklist items, 8 files, 37,262 B, 52 new tests, 92 / 2892 tests, 11 tasks, 53 clauses, and LOC 992.
+- These agree across the documents and the shipped files: 25 checklist items, 8 files, 37,176 B, 52 new tests, 92 / 2892 tests, 11 tasks, 53 clauses, and LOC 992.
 - **WARN**, three of this spec's own figures are wrong:
   - test-report.md says "52 clause tests plus 6 guards". It is 46 clause tests plus 6 guards, 52 in total.
   - test-report.md says "85 tests written during /akili-execute". 33 of them already existed, and 52 are new.
@@ -157,4 +157,16 @@ After items 1–7, re-run `node --test test/video-production.test.js` and `npm t
 
 ## 12. Archive Readiness Recommendation
 
-**Not ready.** Archive after remediation items 1–5 (FAIL) are fixed and re-reviewed. Items 6–8 (WARN) are each a one-line fix and are best done in the same pass. Then run `/akili-validate changes/video-production-qa` again, followed by `/akili-archive changes/video-production-qa`.
+**Ready.** All remediation items 1–8 are applied and were re-checked by the independent auditor (see the *Remediation record* below). Next command: `/akili-archive changes/video-production-qa`.
+
+### Remediation record (2026-12-20)
+
+| # | Result |
+|---|---|
+| 1–2 | reference-teardown.md *Craft notes* (now sound, packaging, rhythm) and *To make ours* (questions first): PASS against the guide's §4.3 |
+| 3–5 | review-checklist.md TL4 reordered, TL3 and WV1 rewritten from the criterion: PASS against the proposal's §3.2, with no new adjacency |
+| 6 | qa-gate.md Measurements now ordered by acceptance row (1–3, 11, 12, liveness, contact sheet): PASS. Optional: put liveness first |
+| 7 | acceptance-criteria.md:35 and design §7.2 now say `check` can also exit 0 on a contrast error: PASS (FR-11) |
+| 8 | test-report counts corrected; execution.md correction appended (19 review rounds); sizes re-synced to 37,176 B and the §7.4 byte column: PASS |
+
+Verification after remediation: `node --test test/video-production.test.js` 92/92; `npm test` 2892/2892; `git diff --check` clean; skill 8 files, 37,176 B / 40,000.

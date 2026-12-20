@@ -26,8 +26,8 @@ Method says how the shot was likely produced; it is a guess, so it starts with `
 Opening hook, the turn, the payoff: one line each.
 
 ## Craft notes
-Rhythm and holds · cover and caption treatment · music, effects and their density.
+Music, effects and their density · cover and caption treatment · rhythm and holds.
 
 ## To make ours
-What we would need (shots, assets, skills, hours) and the questions the video alone cannot answer.
+The questions the video alone cannot answer, then what we would need (shots, assets, skills, hours).
 ```

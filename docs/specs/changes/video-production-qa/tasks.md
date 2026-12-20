@@ -8,7 +8,7 @@
 | Depth | Standard |
 | Type / Deliverable | Change / software · AI Agent: no |
 | Approval Mode | gated through Phase 1; pre-approved for routine gates from the Phase 2 review onward (Juan Carlos, 2026-12-20). The exceptions still stop |
-| Tasks | 11 · est. ~830 LOC · ~22 review rounds (design §12, the budget tripwire) · 1 PR (see *PR strategy*) |
+| Tasks | 11 · est. ~830 LOC, re-baselined to ≈ 1,000 at execute (owner, 2026-12-20) · ~22 review rounds (design §12, the budget tripwire) · 1 PR (see *PR strategy*) |
 | Commit prefix | `[SPEC:changes/video-production-qa]` |
 | Baselines | Every *Red run* reading below was observed at `a1cddc3` on Node v22.23.4. `node --test test/video-production.test.js test/install-cursor.test.js` → `# tests 45 / # pass 45 / # fail 0` |
 | Owner constraints | English only, in our own words (MIT/Apache-2.0 respected; no third-party text, code or audio); HyperFrames is the only engine; every HyperFrames and `ffmpeg-skill` figure stays `UNVERIFIED`; nothing is downloaded, installed or rendered (NFR-5); no commit, push or publish without Juan Carlos |

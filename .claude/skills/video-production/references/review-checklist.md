@@ -10,7 +10,7 @@ Checks are grouped by **how you inspect them**. Joins means a window from 1.5 s 
 
 | Code | Passes when | Default |
 |---|---|---|
-| WV1 | The audio encoder's fixed lag was measured on this very render and taken out as a single shift of the whole track, before any other sync judgment | about 1.28 frames at 30 fps with 48 kHz AAC: `UNVERIFIED — confirm at source before relying on it` |
+| WV1 | Sync is judged only after the render's own encoder delay is measured and the whole track is shifted by it | about 1.28 frames at 30 fps with 48 kHz AAC: `UNVERIFIED — confirm at source before relying on it` |
 | WV2 | Zoom in on each join: no spike or click shows, and any edge where audio was trimmed ramps instead of starting abruptly | ramp ≈ 30 ms |
 | WV3 | On music with a pulse, every cut sits on a beat as heard in the render's own mix; impacts that fill the whole screen are rationed | ≤ 3 frames off, ≤ 3 impacts |
 | WV4 | A voice is only ever cut in silence, with air left on both sides, and the pauses a speech synthesizer produced are kept as generated | 30–200 ms of air |
@@ -34,8 +34,8 @@ Checks are grouped by **how you inspect them**. Joins means a window from 1.5 s 
 |---|---|---|
 | TL1 | The frame is stable; any camera motion was asked for in the brief | — |
 | TL2 | Motion ramps in and out; a lead element gliding at constant speed fails | — |
-| TL3 | Stepping shot by shot, each one changes what the viewer knows, and no animation is reused as the centrepiece a second time | — |
-| TL4 | Holds are long enough to read: after a key reveal, on the closing logo, and after a group arrives together before anything else moves | ≥ 1 s, ≥ 1 s, 0.5 s |
+| TL3 | Every shot earns its place by adding a fact; a signature animation appears once | — |
+| TL4 | Holds are long enough to read: after a group arrives together, after a key reveal, on the closing logo | 0.5 s, ≥ 1 s, ≥ 1 s |
 | TL5 | In a first cut, timing errs long rather than tight, and the opening gets time before its first change | opening ≥ 3 s |
 
 ## By reading the cue sheet and the files

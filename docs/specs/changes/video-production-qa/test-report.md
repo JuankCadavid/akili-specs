@@ -1,6 +1,6 @@
 # Test Report — changes/video-production-qa
 
-**Overall: PASS.** `npm test` passes 2892 of 2892, with 0 failures. The `video-production` contract suite passes 92 of 92: the 85 tests written during `/akili-execute` plus 7 hardened tests added here. No product bugs were found. Four requirements cannot be proved by an automated test; they are listed under *Accepted Gaps* and are handed to `/akili-validate`.
+**Overall: PASS.** `npm test` passes 2892 of 2892, with 0 failures. The `video-production` contract suite passes 92 of 92: the 85 tests present at the end of `/akili-execute` (33 existing + 52 new) plus 7 hardened tests added here. No product bugs were found. Four requirements cannot be proved by an automated test; they are listed under *Accepted Gaps* and are handed to `/akili-validate`.
 
 ## 1. Document Control
 
@@ -20,7 +20,7 @@
 |---|---|
 | Suites planned | 1: the text-contract suite (`node:test`). The spec ships skill text, so no backend, frontend, integration or E2E suite applies |
 | Testers spawned | 1, delegated (Standard depth, one substantial suite) |
-| Author TDD coverage cited | 52 clause tests plus 6 guards from T1/T2, red at `bac8728` and green at the end of execute. They are cited, not rewritten. The clause-to-test map is in `execution.md` under T2 |
+| Author TDD coverage cited | 46 clause tests plus 6 guards (52 new) from T1/T2, red at `bac8728` and green at the end of execute. They are cited, not rewritten. The clause-to-test map is in `execution.md` under T2 |
 | Tests added by the Tester | 7, in `test/video-production.test.js` (+108 lines). Each one passes on the shipped text and fails on a mutated scratch copy, through the `VIDEO_PRODUCTION_TEST_ROOT` hook |
 | Product bugs | 0 |
 | Skills (Leader selection) | `tdd`, `video-production` |
@@ -68,7 +68,7 @@ These are the hardened tests. Each one closes a hole that an author test left op
 | FR-14 | Summary surfaces match the shipped text (KZ-002) | manual | T11 quote-check table plus Reviewer audit | gap: to validate |
 | NFR-2 | no brand data | text contract | DD-8, FR-8 Generic examples | pass |
 | NFR-3 | UNVERIFIED markers | text contract | DD-4 + NFR-3 (Tester) | pass |
-| NFR-4, NFR-8 | caps; no spec reads | text contract | author guards (8 files, 37,262 B ≤ 40,000) | pass |
+| NFR-4, NFR-8 | caps; no spec reads | text contract | author guards (8 files, 37,176 B ≤ 40,000) | pass |
 | NFR-6 | software specs unaffected | text contract | NFR-1 / P-22 tests, full `npm test` | pass |
 | NFR-7 | tool-agnostic wording | text contract | host-table test; T10 Reviewer path check | pass |
 | NFR-9 | four verification commands | command | `npm test`, `git diff --check` here; `verify:cli`, `pack:dry-run` at T11 | pass |
