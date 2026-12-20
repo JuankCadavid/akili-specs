@@ -143,3 +143,51 @@
 **Running totals (budget check):** tasks 3 of 11; LOC about 1,388 of about 2,150 (T3 about 89 changed lines); review rounds 5 of 22. There is no tripwire.
 
 **Final verification:** PASS (attempt 1).
+
+### T4: Foreign copies survive install and update (FR-10, NFR-3)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-10 (*Foreign copy, install*: THEN, BUT bytes unchanged; *Foreign copy, update*: THEN, AND IT MUST `install --force` only; *Every target, every name*: 6 targets × 4 names), NFR-3 (the installer writes no MCP config), NFR-1 (self-check) |
+| Skills / effort | `tdd`; `medium`, then `high` for attempt 2 |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | `test/install-openseo-foreign.test.js` (new: 18 generated tests, 6 targets × 3 modes, each test planting all 4 names); `bin/akili.js` (4 names added to `VENDORED_ENTRIES`; comments at the policy header, the install call site and the doctor note) |
+| Red run (observed) | Before the `VENDORED_ENTRIES` edit, 11 of 18 failed. Install failed on `seo-project-setup: reported as foreign` (the CLI printed `skip existing … (differs: …)`); update failed on `update left the bytes unchanged` (overwritten). Grok Bot update was already green (P-2) |
+| Falsifier (observed) | With `seo-report` removed, 10 tests went red, 5 install and 5 update, and Grok Bot stayed green |
+| Implementer verification | The 3 foreign suites passed 39 of 39. `install --tool all --dry-run` exited 0. `doctor --tool all` exited 1 on the real machine's install state. `scripts/ci/install-layout-regression.js` printed `FIXTURE OK` |
+| Evidence re-run (Leader, inline) | VERIFIED: 39 of 39. The layout regression exited 0, and its only diff lines are 5 pre-existing `EXPECTED-DIFF … impeccable/scripts/data/font-index-failures.json`. On the real `HOME`, `doctor --tool all` prints `OK <name> (not AKILI's copy; not compared)` for the four where real foreign copies exist (requirements §1), and `MISSING` where none is installed |
+| Reviewer verdict | **FAIL**, 1 issue (relayed verbatim). The `update` test spawned `akili update` with the real `PATH`. `detectInstallType` found the global install and `runUpdate` ran `npm install -g akili-specs@latest`: a network call plus a write to the real global npm prefix. On a machine without a global install the update cases pass vacuously. Violated: NFR-1, the coverage row NFR-1 → T4, FR-10 *Foreign copy, update*, and the disqualifier intent (no leak to real install state) |
+| runtime events | none |
+
+**Side effect on the maintainer's machine (attempt 1, reported to JC):** the update cases, run by the Implementer and once by the Leader's evidence re-run, executed the real `npm install -g akili-specs@latest`. The global `akili-specs` went from 2.48.0 (the SessionStart hook reported "update available: 2.48.0 → 2.49.0") to 2.49.0. `$(npm root -g)/akili-specs/package.json` was written on 2026-12-20 at 16:00. It was not reverted: reverting would be another global write, and the decision is JC's.
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `test/install-openseo-foreign.test.js` (158 lines, 19 tests): a stub `npm` and `pnpm` go first on `PATH` for `update` (the pattern in `test/retired-skills.test.js:22-47`; `list` prints `akili-specs@9.9.9`, `root` a nonexistent path, anything else exits 0), with the update cases `posixOnly`. Update asserts `Detected installation type: global`, `Reinstalling files with --force`, and `skip foreign …/<name>\b` for each name. The foreign regexes are anchored, and a new NFR-1 self-check covers no `http`/`https`/`net`/`dns`, no `fetch(` and no specs-folder read. `bin/akili.js`: the long comment line was reflowed (+10 / −2 in total) |
+| Global-install guard | The mtime of `$(npm root -g)/akili-specs/package.json` was `1797800402` before and after every Implementer run, the Leader re-run and the Reviewer run |
+| Red run (observed) | With the 4 names removed from `VENDORED_ENTRIES`: `error: 'seo-project-setup: reported as foreign by update'` (10 failed, 9 passed). The foreign assertion fails first, so the byte-overwrite assertion behind it was **not** observed firing |
+| Falsifier (observed) | With `seo-report` removed there were 10 reds: `error: 'seo-report: reported as foreign by update'` (5) and `error: 'seo-report: reported as foreign'` (5). The task's falsifier says "the `update` case … goes red", and it did on all 5 non-Grok-Bot targets. Its parenthetical, "the foreign bytes are overwritten", was not itself observed: the foreign-report assertion fires first |
+| Evidence re-run (Leader, inline) | VERIFIED: the 3 foreign suites passed 40 of 40 with 0 skipped; mtime unchanged |
+| Reviewer verdict | **PASS**: "Attempt 2 fixes issue 1 and I found no regression." The Reviewer confirmed that every package-manager call on the update path (`list -g`, `list`, `install -g`, `root -g`) goes through the stubbed `npm`/`pnpm`, and that yarn and bun are never probed |
+| runtime events | none |
+
+**spawns:** Implementer 22 calls, 99,108 tokens, ended complete; Reviewer 12 calls, 88,761 tokens, ended complete (FAIL); Implementer (resumed) 6 calls, 110,672 tokens cumulative, ended complete; Reviewer (resumed) 3 calls, 96,376 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- RELIABILITY: the stub answers both `list` and `list -g`. That is harmless, because the global probe returns first; `retired-skills.test.js` answers only `list -g`.
+- READABILITY: `bin/akili.js:1983` is about 100 columns wide. Its width predates this change.
+
+**Decisions made:** NFR-3's "no `model:` key" is left to T10 (coverage row: T10 "(grep)"); T4 asserts the MCP-config half. The update cases skip on win32, as `test/retired-skills.test.js` does; install and `--force` still run there.
+
+**Running totals (budget check):** tasks 4 of 11; LOC about 1,554 of about 2,150 (T4: 158 + 12); review rounds 7 of 22. There is no tripwire yet. With 7 tasks left (the command edits, the guide, docs pages, CHANGELOG, HITL) and about 600 LOC of budget remaining, the guide (about 150), docs (about 230), command (about 60) and three test files (bridge, guide) are likely to cross the total. If they do, the tripwire will stop the run at that task's finalize.
+
+**Final verification:** PASS (attempt 2).
