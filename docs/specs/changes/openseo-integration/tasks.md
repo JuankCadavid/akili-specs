@@ -21,7 +21,7 @@
 | Approval Mode | gated |
 | Phase 3 gate | Continue chosen by JC on 2026-12-20; Verification Checklist passed |
 | Sources | `requirements.md` (FR-4 amended), `design.md` (commit `a271a4d`) |
-| Budget (design §12) | 11 tasks · about 2,150 LOC · 22 review rounds |
+| Budget (design §12) | 11 tasks · about 2,150 LOC (raised to about 2,600 by the session user after the T8 tripwire, 2026-12-20; measured at validation: 2,618 insertions over `a271a4d`, excluding `docs/specs/`; see `execution.md`) · 22 review rounds |
 | Baseline | `npm test` → `# tests 2892`, `# pass 2892`, `# fail 0` at `a271a4d` (run 2026-12-20) |
 | Upstream bytes | `/tmp/openseo-upstream/`, read by T1 only. Never committed, and never read by a test (NFR-1) |
 | Hard constraints | English only. Commits local, prefixed `[SPEC:changes/openseo-integration]`. Never push, open a PR, merge, tag or publish |

@@ -393,16 +393,16 @@ The installer SHALL treat each bundle name as a vendored entry: AKILI's copy is 
 
 | ID | Title | Tasks |
 |---|---|---|
-| FR-1 | Bundle bytes locked | set at Phase 3 |
-| FR-2 | Provenance files | set at Phase 3 |
-| FR-3 | Core `seo-audit` untouched | set at Phase 3 |
-| FR-4 | Detection | set at Phase 3 |
-| FR-5 | Consent | set at Phase 3 |
-| FR-6 | Chain | set at Phase 3 |
-| FR-7 | Moves become tasks | set at Phase 3 |
-| FR-8 | Failure never blocks | set at Phase 3 |
-| FR-9 | Guide | set at Phase 3 |
-| FR-10 | Foreign copies protected | set at Phase 3 |
-| FR-11 | Docs, counts, catalog | set at Phase 3 |
-| FR-12 | CHANGELOG | set at Phase 3 |
-| NFR-1–6 | No network, English, no MCP config, CRLF, green gates, command size | set at Phase 3 |
+| FR-1 | Bundle bytes locked | T1, T2 |
+| FR-2 | Provenance files | T1, T2 |
+| FR-3 | Core `seo-audit` untouched | T2, T10 |
+| FR-4 | Detection | T5, T6, T11 |
+| FR-5 | Consent | T5, T11 |
+| FR-6 | Chain | T6, T7, T11 |
+| FR-7 | Moves become tasks | T6, T7, T11 |
+| FR-8 | Failure never blocks | T5, T6, T7, T8 |
+| FR-9 | Guide | T8, T9 |
+| FR-10 | Foreign copies protected | T4 |
+| FR-11 | Docs, counts, catalog | T3, T9 |
+| FR-12 | CHANGELOG | T10 |
+| NFR-1–6 | No network, English, no MCP config, CRLF, green gates, command size | NFR-1: T2, T4, T5, T8 · NFR-2: all · NFR-3: T4, T10 · NFR-4: T1, T2 · NFR-5: T10 · NFR-6: T7 |

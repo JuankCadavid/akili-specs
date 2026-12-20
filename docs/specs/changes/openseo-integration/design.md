@@ -5,7 +5,7 @@
 > - **Installer.** The only installer change is adding four names to `VENDORED_ENTRIES`, which brings the existing foreign-copy protection of install, update and doctor.
 > - **`/akili-seo`.** Phase 0 detects OpenSEO by **tool presence only** (no call before consent) and asks one consent question. A new **Phase 2C** runs the chain after the GSC and analytics phases. Phase 3 gains section **14. OpenSEO Findings**, so items 14 and 15 become 15 and 16. Phase 4 carries the High `OS-<n>` findings.
 > - **Guide.** `docs/integrations/openseo.md`, generic.
-> - **Budget.** 11 tasks, about 2,150 LOC, 22 review rounds.
+> - **Budget.** 11 tasks, about 2,150 LOC (raised to about 2,600 by the session user after the T8 tripwire, 2026-12-20; measured at validation: 2,618 insertions over `a271a4d`, excluding `docs/specs/`; see `execution.md`), 22 review rounds.
 
 ## 1. Document Control
 
@@ -192,7 +192,7 @@ The two `consumer` lists (P-13, P-14) and P-12 are copied into the owning tasks'
 | Item | Estimate |
 |---|---|
 | Tasks | 11 |
-| LOC | About 2,150: vendored bytes about 515 (4 `SKILL.md` + 4 `LICENSE`); provenance about 200 (`NOTICE` + `UPSTREAM.md`); command about 60; guide about 150; docs pages and rows about 230; installer about 10; tests about 1,000 (about 70 THEN/BUT/AND IT MUST clauses at about 15 LOC each, KZ-bugfix--init-ctrlc-abort-2) |
+| LOC | About 2,150 (raised to about 2,600 by the session user after the T8 tripwire, 2026-12-20; measured at validation: 2,618 insertions over `a271a4d`, excluding `docs/specs/`; see `execution.md`). Estimate breakdown: vendored bytes about 515 (4 `SKILL.md` + 4 `LICENSE`); provenance about 200 (`NOTICE` + `UPSTREAM.md`); command about 60; guide about 150; docs pages and rows about 230; installer about 10; tests about 1,000 (about 70 THEN/BUT/AND IT MUST clauses at about 15 LOC each, KZ-bugfix--init-ctrlc-abort-2) |
 | Review rounds | 22: two per task, since most tasks edit text that agents execute |
 
 The depth holds: Standard fits 11 tasks; no auth, data or migration risk calls for Full.
