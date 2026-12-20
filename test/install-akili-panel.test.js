@@ -395,7 +395,7 @@ test("FR-15 .gitignore: a generated types/ folder is not shown as untracked", ()
 
 // ------------------------------------------------------------------- FR-13
 
-test("FR-13 the skill count is 40 and the plugin entry is not counted as a skill", () => {
+test("FR-13 the skill count is 41 and the plugin entry is not counted as a skill", () => {
   assert.equal(SKILLS.length, 41);
   assert.equal(SKILLS.includes(PLUGIN), false);
   assert.equal(isPluginEntry(SOURCE_PLUGIN), true, "the scaffold is recognised by the two file checks");

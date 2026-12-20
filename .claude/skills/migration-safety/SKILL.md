@@ -9,12 +9,12 @@ description: >-
   production, or future checkouts.
 license: MIT
 metadata:
-  author: Kenji Tanaka
+  author: "Kenji Tanaka — CGIAR (Alliance of Bioversity International and CIAT)"
   binding: conditional
   version: "1.0"
   inspired-by:
-    - name: Evolutionary Database Design (Martin Fowler)
-    - name: Flyway Best Practices (Red Gate)
+    - "Evolutionary Database Design (Martin Fowler)"
+    - "Flyway Best Practices (Red Gate)"
 ---
 
 # Migration Safety
@@ -49,8 +49,15 @@ dependency. If the row is not created by a prior migration in the same
 sequence, the reference is unsafe.
 
 **Guidance:** prefer `WHERE column = 'known_value'` over `WHERE id = N`.
-When an ID is unavoidable, guard with `IF EXISTS` or a subquery, and
-document which migration creates the referenced row.
+When an ID is unavoidable, make a missing row fail loudly: assert the row
+exists before the change, or check the affected-row count afterwards and
+abort when it is zero (the tool's precondition feature, a check in a
+code-based migration, or a statement that errors on no match). Document
+which migration creates the referenced row. A guard that skips the
+statement when the row is absent (`IF EXISTS`, a subquery that matches
+nothing) is only for skips you intend: it keeps a zero-row UPDATE silent,
+which is the outcome this pattern warns about. Plain MySQL migration SQL
+has no `IF EXISTS` control flow outside stored programs.
 
 | Recurrence | Worst outcome |
 |---|---|
@@ -61,16 +68,21 @@ document which migration creates the referenced row.
 ### MS-2: Backfill-Before-Constraint
 
 Adding a `NOT NULL` constraint to a column that already has rows with
-`NULL` values fails. Adding a column with `NOT NULL` and no `DEFAULT`
-fails on any table that has rows.
+`NULL` values fails. Adding a column with `NOT NULL` and no `DEFAULT` to a
+table that has rows depends on the engine: PostgreSQL, SQL Server and
+SQLite reject it, while MySQL (outside strict handling of this case)
+accepts it and silently fills each existing row with the type's implicit
+default (`0`, `''`, a zero date). The loud failure and the silent wrong
+value are both this pattern: backfill explicitly instead of relying on
+either.
 
 **The check:** before any `NOT NULL` addition, ask: does the table have
 rows? If the answer is "it depends on the environment," the migration
 needs a backfill step *before* the constraint.
 
 **Guidance:** consider splitting into two migrations: (1) add the column
-as nullable with a default, backfill existing rows; (2) add the NOT NULL
-constraint. This makes each step independently reversible.
+as nullable, backfill existing rows with explicit values; (2) add the NOT
+NULL constraint. This makes each step independently reversible.
 
 | Recurrence | Worst outcome |
 |---|---|
@@ -148,7 +160,7 @@ a conflict or runs them in the wrong order.
 **The check:** does the naming scheme use real clock timestamps (not
 invented ones) and include enough precision to avoid collisions?
 
-**Guidance:** use the system clock at creation time (`date +%Y%m%d_%H%M`
+**Guidance:** use the system clock at creation time (`date +%Y%m%d%H%M%S`
 or the tool's generator). Never copy a timestamp from another migration
 or invent one to fit a sequence. When working in parallel branches,
 expect and resolve naming collisions at merge time.
@@ -175,13 +187,16 @@ expect and resolve naming collisions at merge time.
 ## AKILI-SPECS Integration
 
 This skill is `conditional`. It loads when a task involves database schema
-or data changes. It does not set gate rules — the Leader and the commands
+or data changes. It is not yet wired into command or persona text: a
+follow-up maintainer spec will add it to `leader.md`'s skill-decision rule,
+so the `/akili-execute` Leader can assign it per task the way it assigns
+`tdd`. It does not set gate rules — the Leader and the commands
 own the gates. These are the moments where the patterns are most valuable.
 
 | AKILI moment | Patterns to consider |
 |---|---|
-| `/akili-specify` Step 2.1 — when `design.md` includes schema changes | MS-1, MS-2, MS-3, MS-5: design the migration shape before writing it. Each risk is a Falsifier: "this migration run on a clean database with no seed data" |
-| `/akili-specify` Step 2.4 — task decomposition | MS-5: a task that mixes schema + seed might be better as two tasks. MS-6: parallel branches each producing a migration benefit from a collision-avoidance note |
+| `/akili-specify` Step 2.2 — writing a `design.md` that includes schema changes | MS-1, MS-2, MS-3, MS-5: design the migration shape before writing it. Each risk is a Falsifier: "this migration run on a clean database with no seed data" |
+| `/akili-specify` Phase 3 (Step 3.2) — task decomposition | MS-5: a task that mixes schema + seed might be better as two tasks. MS-6: parallel branches each producing a migration benefit from a collision-avoidance note |
 | `/akili-execute` — Implementer writes a migration | All patterns apply. The Implementer's completion report benefits from noting which patterns were checked |
 | `/akili-execute` — Reviewer reviews a migration diff | MS-1 (grep for literal IDs), MS-2 (NOT NULL without backfill), MS-3 (FK order), MS-4 (idempotency). The Reviewer can cite these by ID |
 | `/akili-test` — Tester designs migration tests | A Falsifier for a migration is a clean database with only prior migrations applied — no seed data, no manual inserts |

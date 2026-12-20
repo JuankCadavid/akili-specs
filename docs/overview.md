@@ -52,7 +52,6 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 | [`cognitive-doc-design`](skills/cognitive-doc-design.md) | core | Human-facing docs that reduce cognitive load: lead with the answer, progressive disclosure, tables over prose |
 | [`judgment-day`](skills/judgment-day.md) | core | Blind adversarial dual review of designs with bounded fix rounds |
 | [`kaizen`](skills/kaizen.md) | core | The bounded two-phase continuous-improvement loop run by `/akili-archive`, plus Apply Mode for the pending backlog |
-| [`migration-safety`](skills/migration-safety.md) | conditional | Six structural traps that make database migrations pass locally but fail on clean databases, other branches, or production |
 | [`pr-review`](skills/pr-review.md) | core | The read-only multi-lens pull-request review method that `/akili-review` loads: scripts filter, chunk, validate and post; lens reviewers judge; findings are verified before any summary comment is posted. It reviews only |
 | [`systematic-debugging`](skills/systematic-debugging.md) | core | Root-cause investigation for bugs, test failures and unexpected behavior |
 | [`tdd`](skills/tdd.md) | conditional | A red, then green loop with tests worth keeping, assigned per logic-heavy task |
@@ -84,6 +83,7 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 | [`error-handling-patterns`](skills/error-handling-patterns.md) | stack | Exceptions, Result patterns, graceful degradation, reliability |
 | [`golang-pro`](skills/golang-pro.md) | stack | Go concurrency, gRPC/REST microservices, generics, pprof, table-driven testing |
 | [`java-springboot`](skills/java-springboot.md) | stack | Spring Boot 3/4 application code: controllers, validation and ProblemDetail errors, Spring Data, RestClient, configuration properties, Kafka/AMQP, caching, AOT |
+| [`migration-safety`](skills/migration-safety.md) | conditional | Six structural traps that make database migrations pass locally but fail on clean databases, other branches, or production |
 | [`nestjs`](skills/nestjs.md) | stack | NestJS project setup, layout, module system, docs map |
 | [`nestjs-feature`](skills/nestjs-feature.md) | stack | HTTP endpoints, validation, status codes, error bodies, SSE |
 | [`nestjs-auth`](skills/nestjs-auth.md) | stack | Authentication and authorization with the first-party packages |

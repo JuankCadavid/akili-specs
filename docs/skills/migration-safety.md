@@ -42,11 +42,19 @@ Django Migrations.
 
 ## Best Paired Commands
 
-- `/akili-specify` Step 2.1 — MS-1, MS-2, MS-3, MS-5: design the migration shape; each risk is a Falsifier.
-- `/akili-specify` Step 2.4 — MS-5, MS-6: task decomposition and branch coordination.
+- `/akili-specify` Step 2.2 (writing `design.md`) — MS-1, MS-2, MS-3, MS-5: design the migration shape; each risk is a Falsifier.
+- `/akili-specify` Phase 3 (Step 3.2) — MS-5, MS-6: task decomposition and branch coordination.
 - `/akili-execute` (Implementer) — all patterns apply at the moment of writing.
 - `/akili-execute` (Reviewer) — MS-1, MS-2, MS-3, MS-4: grep-verifiable checks on the diff.
 - `/akili-test` — a Falsifier for a migration is a clean database with only prior migrations applied.
+
+## Wiring
+
+Not yet wired: no command or persona text loads this skill today. A
+follow-up maintainer spec will add it to `leader.md`'s skill-decision rule,
+so the `/akili-execute` Leader assigns it per migration task the way it
+assigns `tdd`. Until then it is a documented exception to the
+wiring-in-the-same-change rule in [Skill Governance](governance.md).
 
 ## Source
 
