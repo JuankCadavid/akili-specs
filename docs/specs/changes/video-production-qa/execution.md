@@ -135,3 +135,15 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-1 Local CLI route THEN/BUT/AND IT MUST, Optional skills THEN/BUT (AND IT MUST completed by T4's consent line), FR-2 global evidence, FR-3 commands rows, FR-12 AND IT MUST, FR-13 THEN/BUT, NFR-3, NFR-7
 - **Running totals:** tasks 4/11 · LOC ~760 · review rounds 7/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T6 — render-evidence.md · PASS · 2026-12-20
+
+- **Attempts:** 2
+- **Attempt 1:** `.claude/skills/video-production/references/render-evidence.md`, 5 sites from the draft. Verification: 37 pass / 48 fail. Test 19 `FR-2 Output flag` went green → red, because the redirect clause was inserted inside the sentence it pins ("written there by the command's own output flag, one subfolder per snapshot run"). **Implicit FAIL** (Implementer-reported verification failure). This also resolves T1's forward pointer: the draft's breakage of that test came from this file.
+- **Attempt 2** (effort high): the pinned sentence restored byte-identical. The design §7.3 allowance is a separate sentence: "A QA tool that prints its result (the `--json` outputs) may instead write it there by redirecting its standard output." Verification: test 19 green, no new red; grep ≥ 2 → 2. Evidence re-run (Leader inline, quiet tree, with T4 in the tree): VERIFIED, 50 pass / 35 fail. Reviewer: **PASS**: "All 5 sites from design §7.3 are present … Issues: none."
+- **Falsifier:** while `qa-gate.md` was missing it could not discriminate (tests 48–49 were red on both sides). The T7 worker, a non-author of T6, re-ran it after creating `qa-gate.md`: deleting "; the before and after hashes match" → `not ok 48 - FR-5 Read-only: THEN checksums … error: 'evidence item 8 passes only when the before and after hashes match'`; restored, `cmp` identical.
+- **runtime events:** none
+- **spawns:** Implementer 11 calls, 82,665 tokens, ended complete (implicit FAIL); Implementer (resumed) 12 calls, 84,185 tokens, ended complete; Reviewer 10 calls, 86,232 tokens, ended complete (PASS)
+- **Requirements covered:** FR-3 item 9, FR-5 Read-only and Evidence-not-approval (render-evidence side), FR-7 final look, FR-11 evidence items
+- **Running totals:** tasks 5/11 · LOC ~770 · review rounds 9/22 (counting T4's FAIL round)
+- **Gate:** auto-approved (pre-approved mode)

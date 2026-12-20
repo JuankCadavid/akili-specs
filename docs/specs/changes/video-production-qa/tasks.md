@@ -185,7 +185,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T6 — `render-evidence.md`: items 8 and 9, evidence files, final look
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T2
+- **Status:** [x] · **Size:** S · **Depends on:** T2
 - **Requirements:**
   - FR-3 (item 9).
   - FR-5: *Read-only* THEN and BUT; *Evidence, not approval* THEN and BUT.
