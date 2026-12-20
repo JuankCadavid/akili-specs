@@ -103,7 +103,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T3 — `SKILL.md` part A: engine, Step 0, commands, references
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:**
   - FR-1: *Local CLI route* THEN, BUT and AND IT MUST; *Optional skills* THEN, BUT and AND IT MUST.
   - FR-2: the global-evidence sentence.

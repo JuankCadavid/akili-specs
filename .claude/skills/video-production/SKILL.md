@@ -4,7 +4,7 @@ description: "Trigger: video, motion video, explainer, product video, social cli
 license: MIT
 metadata:
   author: Juan Carlos Cadavid — jcadavid.com
-  inspired-by: "HyperFrames by HeyGen (Apache-2.0) — https://github.com/heygen-com/hyperframes"
+  inspired-by: "HyperFrames by HeyGen (Apache-2.0) — https://github.com/heygen-com/hyperframes; QA criteria from practices published by video-shotcraft (Apache-2.0) and video-use (MIT); teardown format from rea-video (Apache-2.0)"
   binding: conditional
   version: "1.0"
 ---
@@ -12,6 +12,8 @@ metadata:
 # Video Production — AKILI Bridge
 
 Use this skill when a spec's `Deliverable` is `video`. It decides **where each video activity lives in the AKILI flow and what may run when**. It teaches no composition syntax: HyperFrames' own installed skills own that, and they are always read first.
+
+**Engine.** HyperFrames is the only video engine of this methodology; Remotion, OpenMontage and lemo-opuscar are excluded. `ffmpeg-skill`, `ffprobe` and `ffmpeg` measure a master and never compose or render a deliverable.
 
 ## Step 0 — Availability gate (before any video work)
 
@@ -27,9 +29,10 @@ Install routes (print all; the user picks):
 | Route | Command / action |
 |---|---|
 | Host plugin | the host's HyperFrames plugin (namespaced router afterwards) |
-| Core set, non-interactive (the route for agents) | From the project root, **without `-g`** (project-scoped), with `<id>` from the host table: `npx skills add heygen-com/hyperframes --yes --agent <id> --skill hyperframes --skill hyperframes-cli --skill hyperframes-registry --skill media-use` (the eager core set, per the installed `hyperframes` skill's skill-lifecycle reference). Other skills are installed on demand by name |
+| Core set, non-interactive (the route for agents) | From the project root, **without `-g`** (project-scoped), with `<id>` from the host table: `npx skills add heygen-com/hyperframes --yes --agent <id> --skill hyperframes --skill hyperframes-cli --skill hyperframes-registry --skill media-use` (the eager core set, per the installed `hyperframes` skill's skill-lifecycle reference). Other skills are installed on demand by name; optional ones are `reverse-any-video` (its run is an outward action, see the consent rule) and `style-sampling` |
+| Project-local CLI | In the video folder: `npm install --save-exact hyperframes@<version>` (the source run used 0.10.52: `UNVERIFIED — confirm at source before relying on it`), keep `package-lock.json` under version control when the repository allows it, then `HYPERFRAMES_NO_TELEMETRY=1 HYPERFRAMES_SKIP_SKILLS=1 npx hyperframes doctor` (`UNVERIFIED — confirm at source before relying on it`). No `-g` |
 | Interactive picker | `npx skills add heygen-com/hyperframes` — pick the core group, choose project scope |
-| Global install (consent-gated) | `npx hyperframes skills update` always installs **globally**: it writes the user's home skill directories and mirrors into other agents' global directories. Run only with the user's explicit consent |
+| Global install (consent-gated) | `npx hyperframes skills update` always installs **globally**: it writes the user's home skill directories and mirrors into other agents' global directories. Run only with the user's explicit consent; cite the `Location` line `skills check` prints as the evidence of where it wrote |
 
 Project-scoped skill directories by host (never suggest a global directory, except the consent-gated global route above):
 
@@ -57,7 +60,15 @@ A project `## Skill Map` row for `hyperframes` stays a per-developer availabilit
 | `SPEC.md` | `design.md` (beat table and look) | Generated from the approved docs and stored at the composition root; regenerated, never approved on its own. A review that changes the film changes `design.md` first: a beat change is a Pivot, a look change is an Adjust at the next gate |
 | `snapshot --review` and its `REVIEW.md` | Each execute task's verification | Run as `snapshot --review --describe false --output <spec>/evidence/review/<task>/` with `REVIEW.md` copied there; it creates no approval of its own |
 
-Requirements criteria for a video are in `references/acceptance-criteria.md`.
+## References
+
+| File | Loaded by |
+|---|---|
+| `references/acceptance-criteria.md`, `references/delivery-profiles.md` | `/akili-specify` Video Mode |
+| `references/render-evidence.md`, `references/qa-gate.md` | `/akili-test`, `/akili-validate` |
+| `references/review-checklist.md` | `/akili-validate` final look; execute tasks that ship a cut |
+| `references/session-memory.md` | Every video session in `/akili-execute`; `/akili-resume` |
+| `references/reference-teardown.md` | `/akili-propose`, when a reference video informs the piece |
 
 ## Commands this skill instructs
 
@@ -73,6 +84,12 @@ Only these. Everything else (flags, scaffolding, catalog, audio, captions, regis
 | `npx hyperframes preview` | Studio preview for the user's review |
 | `npx hyperframes skills check` | Reads only the user's global skills directory; it never certifies a project install. Check a project install against its `skills-lock.json`, or reinstall with the project-scoped route; `skills update` is the consent-gated global route above |
 | `ffprobe -v error -show_format -show_streams <file>` | Output metadata |
+| `npx hyperframes --version` | Version for the traceability row (`UNVERIFIED — confirm at source before relying on it`) |
+| `npx hyperframes doctor` | Environment check after a project-local install (`UNVERIFIED — confirm at source before relying on it`) |
+| `ffmpeg -version` | FFmpeg version for the traceability row (first line) |
+| `git -C <clone> rev-parse --short HEAD` | QA skill's clone commit for the traceability row |
+| `npm install --save-exact hyperframes@<version>` | Project-local CLI route only |
+| Delivery QA commands | Listed in `references/qa-gate.md` with the fallback and the hash command; not repeated here |
 
 ## Privacy and outward actions
 

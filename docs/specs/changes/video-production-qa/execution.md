@@ -120,3 +120,18 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-8 Project profile (acceptance side), FR-11 THEN/BUT, FR-6 row 11 (acceptance side), NFR-2, NFR-3
 - **Running totals:** tasks 3/11 · LOC ~740 · review rounds 5/22 (T3 attempt 1 review counted when T3 closes)
 - **Gate:** auto-approved (pre-approved mode)
+
+### T3 — SKILL.md part A · PASS · 2026-12-20
+
+- **Attempts:** 2 (ran in parallel with T5)
+- **Attempt 1:** files changed `.claude/skills/video-production/SKILL.md`, 7 sites (inspired-by, Engine line, core-set row, Project-local CLI row, global row, commands table, References section; reused from the draft for these sites only). Verification: `node --test test/video-production.test.js` → 38 pass / 47 fail; FR-1 34–38, FR-12 AND IT MUST 77 and FR-13 78–79 green; `FR-2 Output flag` stays green; the remaining reds are owned by T4–T10. Check (2) `save-exact | grep -c " -g"` → 0; check (3) excluded engines → 1 line, containing "excluded". Falsifier: ` -g ` appended → check (2) 1, FR-1 BUT test 35 red; reverted. Evidence re-run (Leader inline, quiet tree): VERIFIED. Reviewer: **FAIL**, verbatim:
+  > 1. Discovered Issue: The Project-local CLI row (SKILL.md line 32) says "keep `package-lock.json` when the repository allows it". It drops the obligation to keep the lock file under version control … The design §7.1 row also says only "keep", so that row and the requirement statement don't agree. The requirement takes precedence. Violated Rule: requirements.md FR-1 statement (line 76): "its lock file kept under version control when the repo allows it". Remediation: "keep `package-lock.json` under version control when the repository allows it".
+- **Attempt 2** (effort high): that line only. Verification: 38/47 unchanged; 34–36 and 78–79 green; check (2) 0. Evidence re-run: VERIFIED. Reviewer: **PASS**, "The FAIL from attempt 1 is fixed … Design amendment conforms."
+- **runtime events:** none
+- **spawns:** Implementer 14 calls, 100,747 tokens, ended complete; Implementer (resumed) 1 call, 102,632 tokens, ended complete; Reviewer 12 calls, 92,532 tokens, ended complete (FAIL); Reviewer (resumed) 2 calls, 95,487 tokens, ended complete (PASS)
+- **Issues encountered:** the Implementer's falsifier exposed a weakness in the T2 test `FR-1 Local CLI route: BUT …`. Its regex `(^|\s)(-g|--global)(\s|$)` misses a `-g` placed directly before a closing backtick. T2 is closed, and the advisory is recorded here, not as a task. It is reported at the end of the run as a recommended follow-up.
+- **Implementer assumption (kept):** the FFmpeg and git command rows carry no marker, since they state no HyperFrames or `ffmpeg-skill` fact (the Reviewer agreed).
+- **Decisions (execute-time spec edit):** design.md §7.1 *Project-local CLI* row amended from "keep `package-lock.json` when the repo allows it" to "… under version control …" to match FR-1. To be carried into T4's Reviewer brief as a named conformance check.
+- **Requirements covered:** FR-1 Local CLI route THEN/BUT/AND IT MUST, Optional skills THEN/BUT (AND IT MUST completed by T4's consent line), FR-2 global evidence, FR-3 commands rows, FR-12 AND IT MUST, FR-13 THEN/BUT, NFR-3, NFR-7
+- **Running totals:** tasks 4/11 · LOC ~760 · review rounds 7/22
+- **Gate:** auto-approved (pre-approved mode)
