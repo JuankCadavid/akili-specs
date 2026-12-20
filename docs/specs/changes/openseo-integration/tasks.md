@@ -116,7 +116,7 @@
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | M |
 | Dependencies | T1 |
 | Requirements | FR-1 (all three scenarios), FR-2 (*Attribution complete*), FR-3 (*No diff*), NFR-1, NFR-4 |

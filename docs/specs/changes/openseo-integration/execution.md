@@ -66,3 +66,52 @@
 **Running totals (budget check):** tasks 1 of 11; LOC about 1,012 of about 2,150 (16 files at 1,001 lines plus 11 `.gitattributes` lines); review rounds 2 of 22. There is no tripwire yet. One category runs over its estimate: vendored bytes plus provenance are about 1,001 lines against about 715 estimated (upstream `SKILL.md` plus `LICENSE` about 629 with A2, against about 515; `NOTICE` plus `UPSTREAM.md` 372, against about 200).
 
 **Final verification:** PASS (attempt 2).
+
+### T2: Hash lock and provenance test (FR-1, FR-2, FR-3, NFR-1, NFR-4)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 2 |
+| Requirements covered | FR-1 (*Locked bytes*, *Identifiers kept* through the upstream hash, *Hand edit caught*), FR-2 (*Attribution complete*, file-table content), FR-3 (*No diff*: core hashes, no OpenSEO reference), NFR-1 (no network, no `docs/specs/` or `/tmp` read), NFR-4 |
+| Skills / effort | `tdd`; `medium`, then `high` for attempt 2 |
+
+**Attempt 1**
+
+| Field | Value |
+|---|---|
+| Files changed | `test/openseo-bundle.test.js` (new, 9 tests) |
+| Red run (observed) | A scratch copy with one shipped hash zeroed: `not ok 1 - 1. each shipped file matches its locked sha256 (raw bytes)`, `expected: '0000…0000'`, `actual: 'c9812051ca330222bda9ad6b94a040e93dd9d5f4cdfb283a49cadb699bced6f1'` |
+| Falsifiers (observed, reverted) | (a) a space appended to `seo-report/SKILL.md` gave `seo-report/SKILL.md differs from its shipped hash`; (b) the `ai-visibility-audit` prefix changed to `Requires OpenSEO MCP.` gave `ai-visibility-audit A4: occurrence not found`; (c) line 10 of core `seo-audit/SKILL.md` deleted gave `core seo-audit/SKILL.md differs from baseline` |
+| Implementer verification | `node --test test/openseo-bundle.test.js` passed 9 of 9. `npm test` gave `# tests 2901`, `# pass 2854`, `# fail 47`. The failures are in akili-panel-catalog, akili-panel-cli-coverage, docs-overview, install-akili-panel, install-cursor and install-grokbot: the 41→45 count and enumeration readers owned by T3 and T9 |
+| Evidence re-run (Leader, inline) | VERIFIED: 9 of 9 pass; the tree holds only the new file |
+| Reviewer verdict | **FAIL**, 3 issues (relayed verbatim): (1) `.gitattributes` was split on `"\n"` and breaks on the Windows `core.autocrlf=true` legs (NFR-4, NFR-5); (2) the FR-2 file-table content of `NOTICE` and `UPSTREAM.md` was pinned only by T1-derived hashes, a snapshot (FR-2, coverage row "T1 writes, T2 asserts", KZ-changes--gate-falsifiability-2); (3) NFR-1 "no network call" was not asserted |
+| runtime events | none |
+
+**Attempt 2**
+
+| Field | Value |
+|---|---|
+| Files changed | `test/openseo-bundle.test.js` (287 lines, 12 tests) |
+| Changes | A `hasLine` helper splits on `/\r?\n/`, and new test 7b covers CRLF content. Assertion 10 checks the `NOTICE` holder, license, source, pin, tag, plugin version, A2 block verbatim, the per-folder A1/A3/A4 rows and the exact non-affiliation sentence. Assertion 11 checks the `UPSTREAM.md` rows. Assertion 9 now rejects `http`, `https`, `net`, `dns` and `child_process` loads, and any `fetch(` call |
+| Falsifiers (observed, reverted) | (i) a `"\n"` split in a scratch copy gave `not ok 8 - 7b. hasLine tolerates CRLF content`; (ii) deleting the last line of `seo-report/NOTICE` gave `seo-report/NOTICE lacks the non-affiliation statement`; (iii) `require("https")` in a scratch copy gave `source loads the https module` |
+| Evidence re-run (Leader, inline) | VERIFIED: 12 of 12 pass. The Leader repeated falsifier (ii) and got `error: 'seo-report/NOTICE lacks the non-affiliation statement'` (`# fail 2`, assertions 1 and 10). It was reverted with `git checkout`; the tree holds only the test file |
+| Reviewer verdict | **PASS**: "Attempt 2 fixes all three issues from attempt 1 without breaking anything or claiming more than the spec says." |
+| runtime events | none |
+
+**spawns:** Implementer 14 calls, 100,997 tokens, ended complete; Reviewer 6 calls, 92,446 tokens, ended complete (FAIL); Implementer (resumed) 3 calls, 109,851 tokens cumulative, ended complete; Reviewer (resumed) 2 calls, 99,851 tokens cumulative, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- RELIABILITY: assertion 9 misses a segmented `path.join(ROOT, "docs", "specs")` and `"/private/tmp"`. Its `//` line-strip also drops whole lines that hold URLs. NFR-1 holds today: the test reads only `.claude/skills/`, `.gitattributes` and itself.
+- READABILITY: *Identifiers kept* is pinned only through the upstream hash in assertion 2. An explicit presence check would name the identifier in the failure message.
+- READABILITY: the tests are declared out of number order (7, 7b, 10, 11, 8, 9).
+- RELIABILITY: `"| License | MIT"` is a prefix match and would accept `MIT-0`.
+
+**Decisions made:** `UPSTREAM.md` cannot hash itself, so assertion 6 parses its blocks against the hard-coded values instead of hashing the file.
+
+**Issues encountered:** a second background `npm test` the Implementer started timed out. Its output was not used.
+
+**Running totals (budget check):** tasks 2 of 11; LOC about 1,299 of about 2,150 (T1 about 1,012, T2 287); review rounds 4 of 22. There is no tripwire. Tests are estimated at about 1,000 LOC across T2, T4, T5–T8 and T9, and 287 is spent so far.
+
+**Final verification:** PASS (attempt 2).
