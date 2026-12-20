@@ -303,7 +303,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T11 — Docs, CHANGELOG, full verification
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1–T10
+- **Status:** [x] · **Size:** M · **Depends on:** T1–T10
 - **Requirements:** FR-14 *Summary surfaces match the shipped text* THEN, plus the doc page, catalog rows and CHANGELOG bullets; NFR-4 (re-measured), NFR-6, NFR-9, NFR-10
 - **Design:** §7.6; DD-14; P-13, P-22, P-23, P-24
 - **Scope:**

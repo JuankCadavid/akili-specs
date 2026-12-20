@@ -278,3 +278,64 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-9 Resume THEN and AND IT MUST (resume side), FR-14 mirror, NFR-7
 - **Running totals:** tasks 10/11 · LOC ~958 (budget ≈ 1,000) · review rounds 18/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T11 — Docs, CHANGELOG, full verification · PASS · 2026-12-20
+
+- **Attempts:** 2
+- **Attempt 1** (effort high):
+  - **Files changed** (+43/−4): `docs/skills/video-production.md` (six sections, the `:7` attribution, the first-render figure, `## Source` listing 8 files), `docs/skills/README.md`, `docs/overview.md`, and `CHANGELOG.md` `[Unreleased]` (one minor bullet, no spec path).
+  - **Verification:**
+    - `npm test` → 2885/2885, 0 fail.
+    - `node --test test/video-production.test.js test/install-cursor.test.js` → 97 tests, 0 fail (≥ 45 + 52).
+    - `npm run verify:cli` → "15 commands | 40 skills | 1 plugin | 8 resources".
+    - `npm run pack:dry-run` lists all 5 new references.
+    - `git diff --check` is clean, and `grep -c "200 MB"` on the doc page → 0.
+  - **Falsifier:** removing the Modern Web Guidance sentence → `not ok 77 - docs (FR-2 AND, P-16, T11 forward pointer): every restatement of rule 4 gains the per-selector outcome`; restored, 91/91.
+  - **Red preconditions at a1cddc3:** `qa-gate|Delivery QA` → 0; `video-shotcraft` → 0/0/0.
+  - **Consumers:** `flow.mjs:807` and `doctor-codex-baseline.txt:67` unchanged, and docs-overview-contract 19/19.
+  - **T5's forward note:** DD-4 #80 is green.
+  - **Evidence re-run** (Leader inline, quiet tree): VERIFIED, matching every figure above.
+  - **Reviewer: FAIL**, verbatim:
+    > 1. Discovered Issue: In the doc page's Delivery QA section, "Tool-specific commands and facts in the gate carry the marker `UNVERIFIED — …`" says more than the shipped text. `qa-gate.md:14` marks only the *With QA skill* commands, and `:30-34` marks the Known tool facts. The Fallback `ffprobe` / `ffmpeg` commands (`:18-21`) and the hash commands … have no marker … Violated Rule: requirements.md FR-14 …; tasks.md T11 Disqualifier "A doc claim that no shipped line supports"; design §7.6 (KZ-002).
+    > 2. Discovered Issue: The CHANGELOG says the first-render note "now carries the observed browser download sizes". SKILL.md `:110` … separates the two figures: about 204 MB was *observed* …, and about 283 MB was *reported* … Violated Rule: the same FR-14 scenario and T11 Disqualifier (KZ-002).
+- **Attempt 2** (effort xhigh): only those two sentences changed.
+  - **Verification:** three suites → 195/195; `git diff --check` clean; CHANGELOG still one line inside `[Unreleased]`.
+  - **Evidence re-run:** `npm test` → 2885/2885. VERIFIED.
+  - **Reviewer: PASS**: "Attempt 2 fixes both FAIL issues … The new sentences now say no more than the shipped text."
+- **ADVISORY (recorded, not a task):** the doc page's Delivery QA "Report" row states "Warnings never fail the gate" as gate-wide; in `qa-gate.md:18` it applies to the rows 1–3 platform check.
+- **Quote-check table:** `/private/tmp/claude-501/s/862396462970/scratchpad/t11-quotecheck.md`
+- **runtime events:** none
+- **spawns:**
+  - Implementer: 14 calls, 105,806 tokens, ended complete.
+  - Implementer (resumed): 1 call, 108,456 tokens, ended complete.
+  - Reviewer: 11 calls, 99,448 tokens, ended complete (FAIL).
+  - Reviewer (resumed): 2 calls, 102,218 tokens, ended complete (PASS).
+- **Requirements covered:** FR-14 Summary surfaces, NFR-4 (re-measured: 8 files, 37,262 B), NFR-6, NFR-9, NFR-10
+- **Running totals:** tasks 11/11 · LOC 992 (+951/−41, excluding spec docs) · review rounds 20/22
+- **Gate:** auto-approved (pre-approved mode)
+
+## Summary — all tasks complete · 2026-12-20
+
+| Measure | Budget (design §12) | Actual |
+|---|---|---|
+| Tasks | 11 | 11 (all PASS) |
+| LOC | ~830 → re-baselined ≈ 1,000 (owner decision after the tripwire at T4) | 992 (+951/−41; tests 715, skill 223 + 5 new files, commands and docs ~54) |
+| Review rounds | 22 | 20 Reviewer verdicts. First-pass PASS: T5, T8, T9. Reworked once: T1, T2, T3, T4, T6 (implicit FAIL), T7, T10, T11 |
+| Skill size | ≤ 8 files, ≤ 40,000 B | 8 files, 37,262 B |
+| Full suite | 0 fail | `npm test` 2885/2885 |
+
+- **Attempts:** no task hit the 3-attempt ceiling; no HALT, Pivot or FATAL_FAIL. One budget tripwire fired after T4 and was re-baselined by Juan Carlos.
+- **Execute-time spec edits:**
+  - design §7.1 package-lock wording (T3);
+  - design §7.4 checklist order, teardown columns and byte figures, plus the clause-map codes (T8);
+  - design §12 LOC re-baseline (owner).
+- **Advisories carried out of this spec** (none became tasks):
+  - T3 `inspired-by` "practices published by" echo;
+  - T2 FR-1 BUT regex misses `-g` before a closing backtick;
+  - first-render marker placement;
+  - DD-5 pin wording;
+  - teardown/TL3/TL4 residual echoes;
+  - `qa-gate.md` "T6 reviewer" → "tier-T6";
+  - docs "Report" row scope.
+- **Nothing pushed.** All commits are local on `JuankCadavid/video-production-qa`.
+- **Next:** `/akili-test changes/video-production-qa`.
