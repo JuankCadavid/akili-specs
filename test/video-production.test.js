@@ -1199,3 +1199,111 @@ test("FR-9 Resume pointer (design §7.5): reads the Deliverable row of requireme
   assert.match(bullet, /Left open/);
   assert.match(bullet, /references\/session-memory\.md/);
 });
+
+// ---- /akili-test hardening (Tester, changes/video-production-qa) ----------
+// Negative clauses whose author test stayed green on a plausible wrong text.
+// Expected values are literals copied from requirements.md §6–§7 at 40c9e8e.
+
+// Inline code spans of every skill file (backticks stripped).
+const codeSpans = () => {
+  const out = [];
+  for (const { rel, n, line } of allSkillLines()) for (const m of line.matchAll(/`([^`]+)`/g)) out.push({ rel, n, span: m[1] });
+  return out;
+};
+// Sentences of a text (whitespace normalised).
+const sentences = (text) => norm(text).split(/(?<=[.!?])\s+/);
+const NEGATION = /\b(never|not|no|nothing|none|without)\b/i;
+
+test("FR-1 Local CLI route (Tester): BUT no install command span carries `-g`/`--global`, even next to a backtick or punctuation", () => {
+  // Clause: "BUT it must NOT carry `-g` or any global flag".
+  const installs = codeSpans().filter(({ span }) => /^(npm (install|i|add)|pnpm (add|install)|yarn (global )?add|npx skills add)\b/.test(span));
+  assert.ok(installs.some(({ span }) => /hyperframes@<version>/.test(span)), "expected the project-local npm install span");
+  assert.ok(installs.some(({ span }) => /^npx skills add/.test(span)), "expected the project-scoped core-set span");
+  const flagged = installs.filter(({ span }) => /(^|[\s,;(])(-g|--global)(?=$|[\s=,;.)])|\byarn global\b|--location[= ]global/.test(span));
+  assert.deepEqual(flagged.map(({ rel, n, span }) => `${rel}:${n} \`${span}\``), [], "a project-local install span carries a global flag");
+});
+
+test("NFR-3 (Tester): every line holding a HyperFrames or ffmpeg-skill figure carries the exact marker, spacing-tolerant, and no truncated marker exists", () => {
+  // NFR-3: "Every HyperFrames and `ffmpeg-skill` figure, flag, script name, default and gotcha in the skill carries the marker".
+  const figures = [/0\.10\.52/, /204\s*MB/i, /283\s*MB/i, /4\.40\.43/, /\b1\.28\b/];
+  const bare = [];
+  const truncated = [];
+  for (const { rel, n, line } of allSkillLines()) {
+    if (figures.some((re) => re.test(line)) && !line.includes(MARKER)) bare.push(`${rel}:${n}`);
+    const marks = (line.match(/UNVERIFIED/g) || []).length;
+    const full = countOf(line, MARKER);
+    // A bare `UNVERIFIED` (render-evidence item 3) is allowed only when it names no figure.
+    if (marks > full && figures.some((re) => re.test(line))) truncated.push(`${rel}:${n}`);
+  }
+  assert.deepEqual(bare, [], "figure lines without the exact marker");
+  assert.deepEqual(truncated, [], "figure lines carrying a shortened marker");
+});
+
+test("FR-13 Excluded tools (Tester): Remotion, OpenMontage and lemo-opuscar appear in skill and doc pages only on an exclusion line, never as a route, option or fallback", () => {
+  // Clause: "BUT it must NOT describe any of them as a route, an option or a fallback".
+  const docs = [
+    path.join(ROOT, "docs", "skills", "video-production.md"),
+    path.join(ROOT, "docs", "skills", "README.md"),
+    path.join(ROOT, "docs", "overview.md"),
+  ];
+  const lines = allSkillLines();
+  for (const file of docs) read(file).split("\n").forEach((line, i) => lines.push({ rel: path.relative(ROOT, file), n: i + 1, line }));
+  const bad = [];
+  for (const { rel, n, line } of lines) {
+    for (const s of sentences(line).filter((x) => /remotion|openmontage|lemo-opuscar/i.test(x))) {
+      if (!/\bexcluded\b|\bno (second )?engine\b|\bout in any form\b/i.test(s)) bad.push(`${rel}:${n} not stated as excluded`);
+      if (/\b(route|option|fallback|alternative|instead|or use|may use|can use|supported)\b/i.test(s)) bad.push(`${rel}:${n} offered as a choice`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test("FR-5 Evidence, not approval (Tester): no QA, gate or check sentence in any skill file words a pass as approval", () => {
+  // Clause: "BUT it must NOT treat a QA pass as approval".
+  const bad = [];
+  for (const [rel, text] of skillFiles()) {
+    for (const s of sentences(text)) {
+      if (!/\b(QA|gate|check|measure\w*|clean (run|result)|every check)\b/i.test(s)) continue;
+      // The final-look / storyboard approvals are the human gates the clause keeps; strip them.
+      const rest = s.replace(/(final-look|storyboard|owner('s)?|the) approval/gi, "").replace(/approved (requirements|docs|cap|voice)/gi, "");
+      if (/\bapprov\w*|\bsigns? off\b|\bgreen-?lights?\b/i.test(rest) && !NEGATION.test(rest)) bad.push(`${rel}: ${s.slice(0, 90)}`);
+    }
+  }
+  assert.deepEqual(bad, [], "a QA/gate sentence states approval without negating it");
+  const use = norm(needRef("qa-gate.md").split("\n").find((l) => /^\*\*Use/.test(l)) || "");
+  assert.doesNotMatch(use.replace(/never approval|approves nothing/g, ""), /approv/i, "the Use line names approval only to deny it");
+});
+
+test("FR-2 Global install evidence (Tester): the consent-gated global route cites the `Location` line `skills check` prints", () => {
+  // FR-2: "SHALL cite the `Location` line printed by `skills check` as the evidence of where it wrote".
+  const row = rowStarting(gateText(), "| Global install");
+  assert.ok(row, "expected the Global install row");
+  assert.match(row, /cite[^|]*`Location` line[^|]*`skills check`[^|]*evidence/);
+  assert.match(row, /explicit consent/);
+});
+
+test("FR-2 First render (Tester): BUT no download size is stated as fixed or current; every MB figure is tied to a platform and a version or date", () => {
+  // Clause: "BUT it must NOT present a download size as fixed or current".
+  const row = rowStarting(skillText(), "| First render on a machine");
+  assert.ok(row, "expected the First render row");
+  const figures = [...row.matchAll(/(\S+\s+)?(\d+)\s*MB([^;:|]*)/g)];
+  assert.ok(figures.length >= 2, "expected both reported figures");
+  for (const [whole, before = "", , after] of figures) {
+    assert.match(before + after, /about|observed|reported/i, `figure not qualified: ${whole}`);
+    assert.match(after, /(macOS|Linux|Windows)/, `figure names no platform: ${whole}`);
+    assert.match(after, /\d{4}-\d{2}|\d+\.\d+\.\d+/, `figure names no date or version: ${whole}`);
+  }
+  assert.doesNotMatch(row, /\b(always|current(ly)?|fixed|exactly|will download)\b[^|]{0,30}\d+\s*MB/i);
+});
+
+test("FR-14 (Tester): the two command pointers are mirrored by one line each in docs/commands", () => {
+  // FR-14: "mirrored by one line each in `docs/commands/akili-propose.md` and `docs/commands/akili-resume.md`".
+  const propose = linesMatching(read(path.join(ROOT, "docs", "commands", "akili-propose.md")), /references\/reference-teardown\.md/);
+  const resume = linesMatching(read(path.join(ROOT, "docs", "commands", "akili-resume.md")), /references\/session-memory\.md/);
+  assert.equal(propose.length, 1, "one propose mirror line");
+  assert.equal(resume.length, 1, "one resume mirror line");
+  assert.match(propose[0], /Deliverable: video/);
+  assert.match(propose[0], /never imported/);
+  assert.match(resume[0], /Left open/);
+  assert.match(resume[0], /Last Action\*? still reports the most recent task entry/);
+});
