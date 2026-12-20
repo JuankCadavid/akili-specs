@@ -181,3 +181,4 @@ Design guards (not Coverage rows):
 - **Not a quality or scope signal:** no task was widened and no advisory became work.
 - **Quoted rule:** "No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions) still stop, and the stop message quotes this sentence."
 - **Decision owed by:** Juan Carlos. The options are to continue with T7–T11 (re-baseline LOC to ~1,000), or to stop here.
+- **Owner decision (2026-12-20):** Juan Carlos chose "Re-baseline, continue". design.md §12 Expected LOC is re-baselined to ≈ 1,000, and T7–T11, /akili-test and /akili-validate continue.
