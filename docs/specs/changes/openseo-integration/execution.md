@@ -115,3 +115,31 @@
 **Running totals (budget check):** tasks 2 of 11; LOC about 1,299 of about 2,150 (T1 about 1,012, T2 287); review rounds 4 of 22. There is no tripwire. Tests are estimated at about 1,000 LOC across T2, T4, T5–T8 and T9, and 287 is spent so far.
 
 **Final verification:** PASS (attempt 2).
+
+### T3: Counts, catalog and fixtures (FR-11 *Inventory*: totals and catalog)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 1 |
+| Requirements covered | FR-11 *Inventory*: THEN (45 everywhere in the test and CLI-docs readers), AND (`SKILL_FILE_EXPECTED` +16), AND (catalog `conditional`) |
+| Skills / effort | none; `medium` |
+| Files changed | `.claude/skills/akili-panel/hooks/flow.mjs`, `docs/cli.md`, `test/akili-marketing-docs.test.js`, `test/akili-panel-cli-coverage.test.js`, `test/akili-panel-flow.test.js`, `test/diagram-design.test.js`, `test/fixtures/doctor-codex-baseline.txt`, `test/install-akili-panel.test.js`, `test/install-cursor.test.js` (+49 / −40) |
+| Red run (observed) | Before the edits, `install-cursor.test.js` test 1 failed on `414 !== 398` (4 skills × 4 files = 16) |
+| Grep re-run | Every P-13 listed hit became 45. The 6 hand-removed hits are unchanged (`CHANGELOG.md:11`, `akili-security-command.test.js:222`, `install-stale-skills.test.js:344-345`, `geo.md:41`, `structure.md:67`, `vercel…/AGENTS.md:44`). Hits not in the design, all fixed and recorded: `Skills (40)` → 44 at `akili-panel-flow.test.js:1615` (45 minus kaizen); hybrid `\| 42 skills \|` → 46 at `akili-panel-cli-coverage.test.js:537`; the slice `at + 13` → `at + 17` at `akili-panel-flow.test.js:1544,1546`; the `install-cursor` comments `15 + 41 = 56` → `15 + 45 = 60` and "40 top-level" → 45 (the old 40 was already stale); the codex fixture summary `ok 64` → `ok 68` |
+| Falsifier (observed, reverted) | `seo-report` removed from `SKILL_CATALOG` gave `not ok 1 - FR-5 every skill folder is in the catalog with the same binding` / `skills missing from SKILL_CATALOG: seo-report` |
+| Implementer verification | The verification set passed 519 of 519. `npm test` passed 2902 of 2904. The 2 failures are in `test/docs-overview.test.js`, `(a) … missing row for skill ai-visibility-audit` and `(c) docs/skills/README.md Skill Inventory has one row per skill`. They are owned by T9 (docs rows), expected interim red |
+| Evidence re-run (Leader, inline) | VERIFIED: the verification set passed `# tests 519`, `# pass 519`, `# fail 0` |
+| Reviewer verdict | **PASS** (checklist): "T3 meets the design (§11 P-13 to P-16) and FR-11 *Inventory*." Each derived value was re-checked against what it counts. `SKILL_CATALOG` is sorted with 45 entries, and `plugin.json` is still `1.2.0` |
+| runtime events | none |
+
+**spawns:** Implementer 14 calls, 92,922 tokens, ended complete; Reviewer 6 calls, 87,261 tokens, ended complete (PASS).
+
+**ADVISORY (Reviewer; recorded, not actioned):** A1: the `SKILL_FILE_EXPECTED` message string starts at `247` while the expression starts at `246`. This predates T3. A2: the remaining `docs-overview` failures are T9's.
+
+**Issues encountered:** the Implementer's first macOS `sed -i` attempt left 7 untracked `*-E` backup files (`docs/cli.md-E` and 6 `test/*.test.js-E`), and its `rm` was denied. The Leader confirmed each was byte-identical to its HEAD file, and JC approved deleting them by exact path.
+
+**Running totals (budget check):** tasks 3 of 11; LOC about 1,388 of about 2,150 (T3 about 89 changed lines); review rounds 5 of 22. There is no tripwire.
+
+**Final verification:** PASS (attempt 1).

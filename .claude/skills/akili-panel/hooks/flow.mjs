@@ -766,6 +766,7 @@ function sessionRow(usage, sums, s) {
 export const SKILL_BINDINGS = Object.freeze(['core', 'conditional', 'stack'])
 export const SKILL_CATALOG = Object.freeze([
   { name: 'ai-agent-development', binding: 'conditional' },
+  { name: 'ai-visibility-audit', binding: 'conditional' },
   { name: 'angular-developer', binding: 'stack' },
   { name: 'api-design-principles', binding: 'stack' },
   { name: 'aws-serverless', binding: 'stack' },
@@ -790,11 +791,14 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'nestjs-feature', binding: 'stack' },
   { name: 'nestjs-production', binding: 'stack' },
   { name: 'nestjs-testing', binding: 'stack' },
+  { name: 'openseo-audit', binding: 'conditional' },
   { name: 'pr-review', binding: 'core' },
   { name: 'product-manager-toolkit', binding: 'core' },
   { name: 'react-doctor', binding: 'stack' },
   { name: 'security-audit', binding: 'core' },
   { name: 'seo-audit', binding: 'core' },
+  { name: 'seo-project-setup', binding: 'conditional' },
+  { name: 'seo-report', binding: 'conditional' },
   { name: 'shadcn-ui', binding: 'stack' },
   { name: 'social-marketing', binding: 'core' },
   { name: 'software-architect', binding: 'core' },

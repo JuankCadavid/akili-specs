@@ -152,7 +152,7 @@
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | S |
 | Dependencies | T1 |
 | Requirements | FR-11 *Inventory* (45 everywhere, `SKILL_FILE_EXPECTED` +16, catalog `conditional`) |
