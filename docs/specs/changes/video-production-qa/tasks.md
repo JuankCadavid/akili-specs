@@ -283,7 +283,7 @@ The parallel width cap is 2–4 (`akili-execute.md` Step 1).
 
 ### T10 — `/akili-resume` pointer
 
-- **Status:** [ ] · **Size:** XS · **Depends on:** T2
+- **Status:** [x] · **Size:** XS · **Depends on:** T2
 - **Requirements:** FR-9 *Resume*: THEN and AND IT MUST (resume side); FR-14 (mirror)
 - **Design:** §7.5 row `akili-resume.md`; DD-2, DD-9; P-9, P-19, P-21, P-26
 - **Scope:** one new bullet in `.claude/commands/akili-resume.md` Step 1, after the `REVIEW_SKIPPED` bullet (`:49`), plus a one-line mirror in `docs/commands/akili-resume.md`.

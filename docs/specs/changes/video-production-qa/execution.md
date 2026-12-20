@@ -257,3 +257,24 @@ Design guards (not Coverage rows):
 - **Requirements covered:** FR-10 propose pointer, FR-14 mirror, NFR-7
 - **Running totals:** tasks 9/11 · LOC ~955 (budget ≈ 1,000) · review rounds 16/22
 - **Gate:** auto-approved (pre-approved mode)
+
+### T10 — /akili-resume pointer · PASS · 2026-12-20
+
+- **Attempts:** 2 (attempt 1 ran in parallel with T9)
+- **Attempt 1** (effort medium): `.claude/commands/akili-resume.md` (+1/−0, a bullet after `REVIEW_SKIPPED`) and `docs/commands/akili-resume.md` (+2/−0).
+  - Verification: 85/85, with #68 and #85 green; `node --test $(grep -ln "akili-resume" test/*.js)` (5 suites: akili-panel-flow-coverage, akili-panel-flow, akili-review-contract-coverage, docs-overview-contract, video-production) → 429/429.
+  - Falsifier: deleting the *Last Action* clause gave `not ok 68 - FR-9 Resume: AND IT MUST keep /akili-resume's Last Action on the most recent task entry, skipping session sections`; reverted.
+  - Red precondition, re-run by the Leader: `git show a1cddc3:… | grep -ciE "session-memory|video"` → 0.
+  - Evidence re-run: VERIFIED.
+  - Reviewer: **FAIL**, verbatim (abridged headings, full text relayed to attempt 2):
+  > 1. Discovered Issue: The command bullet points to the Claude-only install path `.claude/skills/video-production/references/session-memory.md` … Violated Rule: requirements.md NFR-7 …; design.md §7.5 row `akili-resume.md`; AGENTS.md Development Rules. Remediation: `video-production`'s `references/session-memory.md`.
+  > 2. Discovered Issue (check 3): The docs mirror says "the highest-numbered `## Session` section", in the singular … Violated Rule: requirements.md FR-9 and FR-14; design.md §7.5. Remediation: "the *Left open* lines of the `## Session` sections with the highest session number".
+- **Attempt 2** (effort high): only those two lines changed.
+  - Verification: 85/85 and 429/429; numstat 1/0 and 2/0; `grep -c "\.claude/skills"` in the command → 0.
+  - Evidence re-run: VERIFIED.
+  - Reviewer: **PASS**, "Attempt 2 fixes both issues from attempt 1, and I found nothing new."
+- **runtime events:** none
+- **spawns:** Implementer 7 calls, 78,079 tokens, ended complete; Implementer (resumed) 3 calls, 80,835 tokens, ended complete; Reviewer (shared with T9) recorded under T9; Reviewer (resumed) 2 calls, 88,349 tokens, ended complete (PASS)
+- **Requirements covered:** FR-9 Resume THEN and AND IT MUST (resume side), FR-14 mirror, NFR-7
+- **Running totals:** tasks 10/11 · LOC ~958 (budget ≈ 1,000) · review rounds 18/22
+- **Gate:** auto-approved (pre-approved mode)
