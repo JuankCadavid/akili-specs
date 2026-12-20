@@ -407,7 +407,7 @@ Update the `test/seo-analytics.test.js:292-305` pins to the new numbers: `15. ` 
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Size | S |
 | Dependencies | T2 to T9 |
 | Requirements | FR-12; FR-3 *No diff* (THEN); NFR-3; NFR-5 |

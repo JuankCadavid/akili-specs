@@ -426,3 +426,38 @@ These four are candidates for a follow-up proposal and are listed for JC at the 
 **Running totals (budget check, raised to about 2,600 after T8):** tasks 9 of 11; LOC about 2,429 (T9: 98 + 138 = 236 changed lines) of about 2,600; review rounds 16 of 22. There is no tripwire.
 
 **Final verification:** PASS (attempt 2).
+
+### T10: CHANGELOG and full verification (FR-12, FR-3, NFR-3, NFR-5)
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-20 |
+| Attempts | 1 |
+| Requirements covered | FR-12 *Entry* (attribution, contents, total 45, every claim true); FR-3 *No diff*; NFR-3; NFR-5 |
+| Skills / effort | `cognitive-doc-design`; `high` |
+| Files changed | `CHANGELOG.md` only. One `### Added` entry at the end of `[Unreleased]` › `### Added`: a lead bullet plus 7 sub-bullets (Rename, Declared text changes, Phase 2C, Guide, Foreign-copy protection, Governance, Count). Restatement fix in the existing `migration-safety` bullet: "`akili install` now ships 41 skills" → "`akili install` shipped 41 skills with this change (45 once the OpenSEO bundle below is counted)" (KZ-002: "now ships 41" is false at HEAD; the count was 41 at `bd5621d` and `a271a4d`; no test pins "41 skills") |
+| Red run (observed) | `grep -c 'every-app/open-seo' CHANGELOG.md` → `0` before the edit, `1` after |
+| Falsifier (observed) | `ls -d .claude/skills/*/SKILL.md \| wc -l` → `45`, so a "ships 44 skills" claim fails (`akili-panel` has no `SKILL.md`). `git diff a271a4d -- .claude/skills/seo-audit/` → empty; the Reviewer found it also empty against FR-3's literal baseline `0351233` |
+| Claim ledger | `Copyright (c) 2026 Ben Senescu` in all 4 `LICENSE` files; pin `90ec204e…8dd246` and plugin 1.0.38 from `NOTICE`/`UPSTREAM.md`; A1 rename (`openseo-audit/NOTICE`); the A4 prefix `Requires the OpenSEO MCP.` on exactly `openseo-audit` and `ai-visibility-audit`; Phase 2C from `git diff a271a4d -- .claude/commands/akili-seo.md`; foreign copies from `VENDORED_ENTRIES`, `makeImpeccableForeignPolicy` and `test/install-openseo-foreign.test.js` (6 targets, Grok Bot through its ownership record); the governance category in `docs/skills/governance.md`; 4 `SKILL_CATALOG` rows, `plugin.json` still 1.2.0. The entry states no test count |
+| Gate (Implementer) | `npm test` → `# tests 2995`, `# pass 2995`, `# fail 0`. `npm run verify:cli` → `Summary: 15 commands \| 45 skills \| 1 plugin \| 8 resources (akili-specs v2.49.0)`. `npm run pack:dry-run` → exit 0; the four folders appear (16 file lines; `openseo-audit/SKILL.md` 17.6kB, etc.). `git diff --check` → exit 0. `node bin/akili.js install --tool all --dry-run` → exit 0, nothing written. `doctor --tool all` → exit 1 (see below). `git grep -n "model:" .claude/commands/` → 10 hits at HEAD, 10 at `a271a4d`. `git diff a271a4d --stat -- bin/` → `bin/akili.js \| 12` (10+/2−, T4 lines only) |
+| Evidence re-run (Leader, inline) | VERIFIED: `npm test` 2995/2995, fail 0; the `verify:cli` summary is identical; pack shows 16 file lines under the four folders; `diff --check` exit 0; the `seo-audit` stat is empty. `doctor --tool all` → exit 1 here, and **also exit 1 in the main checkout** (`dev`, without this spec): the cause is the machine's home-directory install state, not this change |
+| Doctor (NFR-5) | NFR-5 asks that `doctor --tool all` "report the four skills"; it does not ask for exit 0. The Reviewer confirmed the four are reported by name on every target, in both a scratch HOME (MISSING) and the real home (OK "not AKILI's copy; not compared", or MISSING). The exit 1 comes from install state that predates this change (`migration-safety`, `verification-anti-patterns` MISSING; `video-production`, `akili-panel` DIFFERS) |
+| Reviewer verdict | **PASS**: every clause is true at HEAD; the entry names everything FR-12 *Entry* and DD-14 require; it is consistent with the amended DD-1; the reworded `migration-safety` count is accurate. The Reviewer ran its own gate: 2995/2995; install dry-run in a scratch HOME exits 0 with 0 files written |
+| runtime events | none |
+
+**spawns:** Implementer 15 calls, 106,627 tokens, ended complete; Reviewer 18 calls, 100,924 tokens, ended complete (PASS).
+
+**Not Done / Assumptions (Implementer, verbatim summary):** the 2995 count is 2892 plus the new tests and is not asserted in the CHANGELOG; the tree held no other session's edits; the A1 rationale ("core `seo-audit` already names a different AKILI skill") was written from the governance text on name collisions, since `NOTICE` A1 only states the rename; no `docs/` or test changes. No owed item, so no continuation.
+
+**ADVISORY (Reviewer; recorded, not actioned):**
+- READABILITY: "Declared text changes" names A1, A2 and A4 but leaves out A3 (the `seo-project-setup` cross-reference). The entry is not false, only incomplete.
+- READABILITY: "what each host and `akili doctor` report" is loose; "what `install`, `update` and `doctor` do with a foreign copy on each host" is exact.
+- RISK: "a free connection check" rests on premise P-8, which is UNVERIFIED until T11 HITL. If T11 refutes it, the guide, `akili-seo.md` 2C.1 and this entry all need the same correction.
+- READABILITY: FR-3 names baseline `0351233`; the brief used `a271a4d`. Both diffs are empty.
+
+**Decisions made:** the restatement fix in the `migration-safety` bullet (KZ-002, a single-answer factual correction to a sentence the 45-skill total made false). No spec edit.
+
+**Running totals (budget check, raised to about 2,600 after T8):** tasks 10 of 11; LOC about 2,439 (T10: 10 CHANGELOG lines) of about 2,600; review rounds 17 of 22. No tripwire.
+
+**Final verification:** PASS (attempt 1).
