@@ -420,3 +420,207 @@ test("FR-6 Pivot Detection: the spec-tension amendment names the stale-task rule
   assert.match(b, /one-line amendment proposal/);
   assert.match(b, /stale-task rule of the Pivot Protocol \(step 3\)/);
 });
+
+// --- T3: /akili-specify budget rows, clause walk, Disqualifier ---------------
+// (requirements.md FR-1, FR-7 Writing the task, FR-8, FR-9 Step 3.3; design.md
+// §9.3, DD-2, DD-6, DD-10.) Every assertion is read inside the section or
+// bullet that owns the rule, never "anywhere in the file": a copy of the text
+// in the Verification Checklist must not satisfy a Step 2.2 or Step 2.4 test.
+
+const specify = () => read(CMD("specify"));
+const specifyStep22 = () => section(specify(), "#### Step 2.2");
+const specifyStep24 = () => section(specify(), "#### Step 2.4");
+const specifyStep25 = () => section(specify(), "#### Step 2.5");
+const specifyStep32 = () => section(specify(), "#### Step 3.2");
+const specifyStep33 = () => section(specify(), "#### Step 3.3");
+const specifyChecklist = () => section(specify(), "## Verification Checklist");
+
+// The one line of `text` that contains `needle`; the failure names what is
+// missing, so a red is on the rule and not on a lookup.
+function lineWith(text, needle, where) {
+  const found = text.split("\n").find((l) => l.includes(needle));
+  assert.ok(found, `expected ${where} to carry a line containing ${JSON.stringify(needle)}`);
+  return found;
+}
+
+// A table row whose first cell is `cell`.
+const tableRow = (text, cell, where) => lineWith(text, `| ${cell} |`, where);
+
+// Approval Mode (inherited): cites the hard stops and the factual-correction rule.
+const specifyApproval = () =>
+  line(section(specify(), "### Approval Mode (inherited)"), "Read `Approval Mode` from the proposal's Document Control");
+
+test("FR-4/FR-5 specify Approval Mode: cites the closed hard-stop list and the factual-correction rule of /akili-propose by name", () => {
+  const p = specifyApproval();
+  assert.match(p, /hard stops are the closed list in `\/akili-propose` Step 1 \*Approval Mode\*/);
+  assert.match(p, /A single-answer factual correction follows the same section/);
+  assert.match(p, /\*Correction Closure\*/);
+});
+
+test("FR-9 specify Approval Mode: the old partial escalation list is gone, and the paragraph's own stops stay", () => {
+  const p = specifyApproval();
+  assert.doesNotMatch(p, /Everything classified as an escalation/);
+  assert.doesNotMatch(p, /destructive actions/);
+  assert.match(p, /severe judgment-day findings/);
+  assert.match(p, /a budget that will not fit the depth/);
+  assert.match(p, /a discovery that invalidates the proposal/);
+});
+
+// --- FR-8: the clause walk ----------------------------------------------------
+
+const clauseWalk = () => lineWith(specifyStep22(), "**Clause walk.**", "Step 2.2");
+
+test("FR-8 Clause walk: a named guideline sits in Step 2.2, beside the restated-tables guideline", () => {
+  const lines = specifyStep22().split("\n");
+  const walk = lines.findIndex((l) => l.includes("**Clause walk.**"));
+  const restated = lines.findIndex((l) => l.startsWith("- **A design table that restates a requirement's table"));
+  assert.ok(walk >= 0, "expected Step 2.2 to carry a **Clause walk.** guideline");
+  assert.ok(restated >= 0, "the restated-tables guideline must still be in Step 2.2");
+  assert.ok(Math.abs(walk - restated) <= 3, `the clause walk must sit beside the restated-tables guideline (lines ${walk} and ${restated})`);
+});
+
+test("FR-8 Clause walk THEN: it runs before Step 2.5 and covers error rows, flow steps and decisions that relax another rule", () => {
+  const w = clauseWalk();
+  assert.match(w, /Before Step 2\.5/);
+  assert.match(w, /every error row, flow step, and decision that relaxes another rule/);
+});
+
+test("FR-8 Clause walk THEN: each row is compared with the exact THEN, BUT or AND IT MUST clause it implements and quotes it", () => {
+  const w = clauseWalk();
+  assert.match(w, /exact `THEN`, `BUT` or `AND IT MUST` clause/);
+  assert.match(w, /quote that clause/);
+});
+
+test("FR-8 Clause walk AND: a row that contradicts its clause is fixed before the gate", () => {
+  assert.match(clauseWalk(), /A row that contradicts its clause is fixed before the gate/);
+});
+
+test("FR-8 Clause walk AND: the Step 2.5 summary states how many rows were walked and how many were fixed", () => {
+  const p = lineWith(specifyStep25(), "Present a clear summary", "Step 2.5");
+  assert.match(p, /\*\*Clause walk\*\* count line/);
+  assert.match(p, /rows walked and rows fixed/);
+});
+
+test("FR-8 Clause walk BUT: the walk is not only a checklist item — the checklist item is a backstop that says so", () => {
+  const item = lineWith(specifyChecklist(), "Clause walk", "the Verification Checklist");
+  assert.ok(item.startsWith("- [ ] "), "the clause-walk checklist entry is a checklist item");
+  assert.match(item, /backstop/);
+  assert.match(item, /runs after approval/);
+  assert.match(item, /the walk is not this item|is not the walk/);
+  // The Step 2.2 walk is the owner: the checklist copy alone never satisfies it.
+  assert.ok(!specifyChecklist().includes("**Clause walk.**"), "the checklist must not carry the walk's own guideline");
+});
+
+// --- FR-1: Step 2.4 budget rows -----------------------------------------------
+
+test("FR-1 Step 2.4: the budget is tasks, authored lines and review rounds, with test, prose and copied lines on rows of their own", () => {
+  const s = specifyStep24();
+  assert.match(s, /\*\*expected tasks, expected authored lines, expected review rounds\.\*\*/);
+  assert.doesNotMatch(s, /expected LOC/);
+  assert.match(s, /\*\*test lines, prose lines and copied lines\*\* on a row of their own each/);
+});
+
+test("FR-1 Step 2.4: each class is defined as the requirements Glossary does", () => {
+  const s = specifyStep24();
+  assert.match(tableRow(s, "Authored lines", "Step 2.4"), /Added lines of code, and of rules text that agents execute \(commands, personas, skills, templates\)/);
+  assert.match(tableRow(s, "Test lines", "Step 2.4"), /Added lines in test files and test fixtures/);
+  assert.match(tableRow(s, "Prose lines", "Step 2.4"), /Added lines in documents that people read and agents do not execute \(`docs\/` pages, README, CHANGELOG\)/);
+  assert.match(tableRow(s, "Copied lines", "Step 2.4"), /Lines of vendored or copied files, and of files written by a named generator command/);
+});
+
+test("FR-1 Tests and prose THEN/AND IT MUST: the test, prose and copied rows never trigger a stop", () => {
+  const s = specifyStep24();
+  assert.match(s, /The test, prose and copied rows never trigger a stop\./);
+  // Only the authored row is compared against the thresholds.
+  assert.match(tableRow(s, "Authored lines", "Step 2.4"), /past the thresholds/);
+  for (const cell of ["Test lines", "Prose lines", "Copied lines"]) {
+    assert.match(tableRow(s, cell, "Step 2.4"), /\| Never \|$/, `${cell} must read "Never" in the stops column`);
+  }
+});
+
+test("FR-1 Tests and prose AND: lines under docs/specs/ are not counted at all", () => {
+  assert.match(specifyStep24(), /Lines under `docs\/specs\/` are not counted at all/);
+});
+
+test("FR-1 Copied files THEN/BUT: a copied file already on disk is measured with wc -l, never estimated, never added to the authored row", () => {
+  const p = lineWith(specifyStep24(), "**Copied files.**", "Step 2.4");
+  assert.match(p, /already exists on disk is measured with `wc -l`/);
+  assert.match(p, /never estimated/);
+  assert.match(p, /never added to the authored row/);
+});
+
+test("FR-1 Unclear file THEN: a file that does not clearly fit the test, prose or copied row counts as authored", () => {
+  assert.match(specifyStep24(), /does not clearly fit the test, prose or copied row counts as authored/);
+});
+
+test("FR-1 Unclear file AND: copied or generated only with a recorded source path or generator command; the during-the-run half is cited, not restated (DD-10)", () => {
+  const p = lineWith(specifyStep24(), "**Copied files.**", "Step 2.4");
+  assert.match(p, /counts as copied or generated only when its source path or generator command is recorded/);
+  assert.match(p, /`\/akili-execute` \*Budget Tripwire\* defines the same rule for a file that appears during the run/);
+});
+
+test("FR-1 Step 2.4: design.md carries one row each for tasks, authored lines, review rounds and the three reported rows", () => {
+  const p = lineWith(specifyStep24(), "as a **budget**", "Step 2.4");
+  assert.match(p, /one row each for tasks, authored lines, review rounds, test lines, prose lines and copied lines/);
+});
+
+test("FR-1 Step 2.4: the size-check table counts authored lines, and no bare LOC figure is left in the budget step", () => {
+  const s = specifyStep24();
+  assert.match(s, /one task under ~50 authored lines/);
+  assert.doesNotMatch(s, /~50 LOC/);
+});
+
+test("FR-2/FR-9 Step 2.4 rules-document paragraph: an overrun no longer stops the run, and the round is defined where it is counted", () => {
+  const p = lineWith(specifyStep24(), "**Review rounds for rules documents.**", "Step 2.4");
+  assert.doesNotMatch(p, /each overrun stops the run/);
+  assert.match(p, /estimate two review rounds per task/);
+  assert.match(p, /review round is defined in the `\/akili-execute` \*Budget Tripwire\*/);
+});
+
+test("FR-9 Step 2.4 closing paragraph: cites the /akili-execute thresholds by name, restates no number, and says no excess stops the run", () => {
+  const p = lineWith(specifyStep24(), "as a **budget**", "Step 2.4");
+  assert.doesNotMatch(p, /when execution exceeds the budget, the Leader \*\*stops/);
+  assert.match(p, /stops and escalates to the user only past the thresholds defined in its \*Budget Tripwire\*/);
+  assert.match(p, /smaller overrun is logged as a `budget note:` and the run continues/);
+  assert.doesNotMatch(specifyStep24(), /1\.5|\b150\b/, "the thresholds live in /akili-execute only (DD-6)");
+});
+
+test("FR-9 the Video gate multiplier sentence the video test pins is unchanged", () => {
+  const p = lineWith(specifyStep24(), "**Video gate multiplier.**", "Step 2.4");
+  assert.match(p, /at 2–3× its first estimate and record the factor beside the number in the budget\./);
+  assert.match(p, /A `software` spec takes no factor\./);
+});
+
+test("FR-1 Verification Checklist: the budget item names authored lines and the three reported rows, not a bare LOC", () => {
+  const item = lineWith(specifyChecklist(), "records a **budget**", "the Verification Checklist");
+  assert.match(item, /expected tasks, authored lines and review rounds, with test, prose and copied lines on rows of their own/);
+  assert.doesNotMatch(item, /expected tasks, LOC, review rounds/);
+});
+
+// --- FR-7 Writing the task: the Disqualifier ----------------------------------
+
+const disqualifierBullet = () => lineWith(specifyStep32(), "every task must state what *disqualifies* the evidence", "Step 3.2");
+
+test("FR-7 Writing the task THEN: a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition", () => {
+  const b = disqualifierBullet();
+  assert.match(b, /A Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one/);
+});
+
+test("FR-7 Writing the task: the existing no-pass clause and the inconclusive outcome stay in the same bullet", () => {
+  const b = disqualifierBullet();
+  assert.match(b, /Write the no-pass clause next to the pass clause/);
+  assert.match(b, /never collapsed into a pass because the command exited `0`/);
+});
+
+// --- FR-9 Step 3.3: which lines the PR-size estimate counts --------------------
+
+test("FR-9 Step 3.3: the LOC estimate counts authored, test and prose lines together, because that is what a PR reviewer reads", () => {
+  const b = lineWith(specifyStep33(), "**Estimated Lines of Code (LOC)**", "Step 3.3");
+  assert.match(b, /authored, test and prose lines together, because that is what a PR reviewer reads/);
+});
+
+test("FR-9 closing report list: the estimated-LOC item agrees with Step 3.3", () => {
+  const handoff = section(specify(), "## Review Handoff");
+  const item = lineWith(handoff, "Task count,", "the Review Handoff list");
+  assert.match(item, /estimated LOC \(authored, test and prose lines together, as in Step 3\.3\)/);
+});

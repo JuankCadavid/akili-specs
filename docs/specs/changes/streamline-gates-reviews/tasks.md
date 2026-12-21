@@ -61,7 +61,7 @@ Serial: T1 to T5 all append to one test file, and later tasks cite rules that ea
 
 ### T3 — `akili-specify.md`: budget rows, clause walk, Disqualifier
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:** FR-1 (all scenarios); FR-7 *Writing the task*, THEN; FR-8 (all clauses); FR-9 Step 3.3 clause
 - **Design:** §9.3; DD-2, DD-6, DD-10
 - **Scope:** the §9.3 sites in `.claude/commands/akili-specify.md`; new tests.

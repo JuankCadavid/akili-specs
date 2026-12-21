@@ -89,6 +89,33 @@
 - *Execution Log Format* does not list `<base>`, the running totals or `budget note:`.
 
 - **spawns:** Implementer 22 calls, 129903 tokens, ended complete; Reviewer 10 calls, 119776 tokens, ended complete; Implementer 21 calls, 101245 tokens, ended complete; Reviewer 10 calls, 117883 tokens, ended complete
-- **Totals vs budget:** tasks 2/5 · authored 20/50 (stop at 200) · review rounds 4/9 (stop at 14) · test 423/~250 · prose 0/~35 · copied 0
+- **Totals vs budget:** tasks 2/5 · authored 18/50 (stop at 200) · review rounds 4/9 (stop at 14) · test 423/~250 · prose 0/~35 · copied 0
 - budget note: test 423 vs ~250 — one assertion per THEN, AND and BUT clause, plus the parser that computes the worked examples. Reported row; it never stops the run
+- **Gate:** `auto-approved (pre-approved mode)`
+
+### T3 — `akili-specify.md`: budget rows, clause walk, Disqualifier
+
+- **Final status:** PASS on attempt 1 · 2026-12-21
+- **Requirements covered:** FR-1 (all scenarios), FR-7 *Writing the task* THEN, FR-8 (all clauses), FR-9 Step 3.3 clause
+- **Skills:** `tdd`, `cognitive-doc-design` (as listed)
+
+**Attempt 1** (effort `high`: eight sites in one rules file)
+
+- Files changed: `.claude/commands/akili-specify.md`, `test/streamline-gates-reviews.test.js`.
+- Red run on the unedited text: 23 of the 25 new tests failed. Example: `expected Step 2.2 to carry a **Clause walk.** guideline`. The other two guard sentences that must survive (Video multiplier, the Step 3.2 no-pass clause); the Implementer showed each red under a mutation. Its report says "23 new tests"; the count is 25 (3049 → 3074).
+- Falsifiers: clause walk moved to the checklist only → tests 46, 47, 48, 49 and 51 red. "never" deleted from the reported-rows sentence → `not ok 54`. "whole" deleted from the Disqualifier sentence → `not ok 65`.
+- Verification: `command-contracts`, `streamline-gates-reviews` and `tasks-gate` 133 pass, 0 fail; `npm test` 3074 pass, 0 fail; `git diff --check` clean.
+- Evidence re-run (Leader-inline): `VERIFIED`, three falsifiers included.
+- Reviewer: `PASS`. "Every owned clause of FR-1, FR-7 (*Writing the task*, THEN), FR-8 and FR-9 (Step 3.3) is in `.claude/commands/akili-specify.md`, in the section design §9.3 names. No remaining sentence there says that any excess stops the run." It checked the amended *Measure* row by name: no contradiction.
+
+**ADVISORY** (recorded, not acted on)
+
+- "Then compare the three numbers to the declared depth:" now leads into the line-class table; the table it refers to comes four paragraphs later.
+- Step 2.4 records a planned copied file's source beside the budget row, while `/akili-execute` wants it in the task's entry.
+- The clause walk does not say what to do with a row that implements no requirement clause.
+- No test pins "record it beside the row for a planned file". One test title cites DD-10 where DD-6 is the decision.
+
+- **spawns:** Implementer 35 calls, 156450 tokens, ended complete; Reviewer 10 calls, 140610 tokens, ended complete
+- **Totals vs budget:** tasks 3/5 · authored 41/50 (stop at 200) · review rounds 5/9 (stop at 14) · test 627/~250 · prose 0/~35 · copied 0
+- budget note: test 627 vs ~250 — same cause as T2, one assertion per clause. Reported row; it never stops the run
 - **Gate:** `auto-approved (pre-approved mode)`
