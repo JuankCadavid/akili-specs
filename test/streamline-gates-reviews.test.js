@@ -319,11 +319,22 @@ test("FR-2 Measure: added lines from git diff --numstat against a recorded base 
   assert.match(t, /test, prose and copied rows are reported in every entry and never stop the run/);
 });
 
-test("FR-1 Unclear file AND: a file that appears during the run is copied or generated only with its source path or generator command recorded", () => {
+test("FR-1 Unclear file AND: a planned file follows Step 2.4, a file that appears during the run needs its source path or generator command in the task's entry — one home for each half", () => {
   const t = topic("Copied or generated during the run");
-  assert.match(t, /counts as copied or generated only when its source path or generator command is recorded in the task's entry/);
-  assert.match(t, /planned at specify time or appeared during the run/);
-  assert.match(t, /otherwise it counts as authored/);
+  // The old wording folded both halves into the task's entry and disagreed with Step 2.4.
+  assert.doesNotMatch(t, /whether it was planned at specify time/);
+  const sentences = t.split(/(?<=\.)\s+/);
+  const planned = sentences.find((s) => /planned file/.test(s));
+  const during = sentences.find((s) => /appears during the run/.test(s));
+  assert.ok(planned, `expected a sentence about a planned file in ${JSON.stringify(t)}`);
+  assert.ok(during, `expected a sentence about a file that appears during the run in ${JSON.stringify(t)}`);
+  // A planned file is defined in /akili-specify Step 2.4: its source sits beside the budget row.
+  assert.match(planned, /follows `\/akili-specify` Step 2\.4/);
+  assert.match(planned, /source recorded beside the budget row/);
+  assert.doesNotMatch(planned, /task's entry/, "a planned file's source is recorded beside the budget row, not in the task's entry");
+  // The during-the-run half is defined here.
+  assert.match(during, /counts as copied or generated only when its source path or generator command is recorded in the task's entry/);
+  assert.match(during, /otherwise it counts as authored/);
 });
 
 test("FR-3 THEN: a review round is one attempt of one task that received a Reviewer verdict (PASS, FAIL or FATAL_FAIL)", () => {
@@ -556,6 +567,8 @@ test("FR-1 Unclear file THEN: a file that does not clearly fit the test, prose o
 test("FR-1 Unclear file AND: copied or generated only with a recorded source path or generator command; the during-the-run half is cited, not restated (DD-10)", () => {
   const p = lineWith(specifyStep24(), "**Copied files.**", "Step 2.4");
   assert.match(p, /counts as copied or generated only when its source path or generator command is recorded/);
+  // The planned-file half lives here: the source goes beside the budget row, not in a task's entry.
+  assert.match(p, /record it beside the row for a planned file/);
   assert.match(p, /`\/akili-execute` \*Budget Tripwire\* defines the same rule for a file that appears during the run/);
 });
 
@@ -671,4 +684,225 @@ test("FR-7 Writing the task AND: the task.md item in akili-constitution states t
   const item = lineWith(read(CMD("constitution")), "3. `task.md` —", "akili-constitution.md");
   assert.match(item, /a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one/);
   assert.match(item, /the four Verification fields/);
+});
+
+// --- T5: docs, CHANGELOG and the no-surviving-rule sweep ---------------------
+// (requirements.md FR-9; design.md §9.5, DD-8, P-2, P-11.) The docs describe
+// and point; the definitions stay in `.claude/`. Each test reads the page
+// first, then asserts inside the section or bullet that owns the sentence.
+
+const DOC = (...p) => path.join(ROOT, ...p);
+const docProposeApproval = () => section(read(DOC("docs", "commands", "akili-propose.md")), "## Approval Mode");
+const docSpecifyRules = () => section(read(DOC("docs", "commands", "akili-specify.md")), "## Key Rules");
+const docExecuteGuardrails = () => section(read(DOC("docs", "commands", "akili-execute.md")), "## Guardrails");
+const docBullet = (text, prefix) => line(text, prefix);
+
+test("FR-4 docs/commands/akili-propose.md: an Approval Mode section points at the command's Step 1 as the definition", () => {
+  assert.match(docProposeApproval(), /Step 1 \*Approval Mode\*/);
+});
+
+test("FR-4 docs Mandate given mid-run: up front or mid-run, a single \"continue\" is not a mandate, gates already passed are not relabelled", () => {
+  const s = docProposeApproval();
+  assert.match(s, /up front or mid-run/);
+  assert.match(s, /single "continue" is not a mandate/);
+  assert.match(s, /gates already passed are not relabelled/);
+  assert.match(s, /the gate it applies from/);
+});
+
+test("FR-4 docs Hard stop: the closed list names all nine stops, and stops a command defines for itself also hold", () => {
+  const s = docProposeApproval();
+  for (const stop of ["HALT", "Pivot Protocol", "budget tripwire", "`FATAL_FAIL`", "`PRODUCT_BUG`", "destructive or irreversible actions", "`/akili-quick` escalations"]) {
+    assert.ok(s.includes(stop), `Approval Mode page section lacks the hard stop ${stop}`);
+  }
+  assert.match(s, /push, PR, merge into a shared branch, tag, release or publish/);
+  assert.match(s, /closed list/);
+  assert.match(s, /stops? a command defines for itself/);
+});
+
+test("FR-4 docs Publishing on request: a named request approves each action it names and no other; a general mandate never does", () => {
+  const s = docProposeApproval();
+  assert.match(s, /approves each action it names and no other/);
+  assert.match(s, /a general mandate never does/);
+});
+
+test("FR-5 docs Wrong count, path or quote: a single-answer correction is applied and logged, and only when it changes nothing of substance", () => {
+  const s = docProposeApproval();
+  assert.match(s, /single-answer factual correction/);
+  assert.match(s, /requirement obligation, design decision, task scope or risk/);
+  assert.match(s, /Correction Closure/);
+});
+
+test("FR-5 docs Wrong count, path or quote: the exclusions stay with the rule (a refuted Premise Ledger row, a severe judgment-day finding)", () => {
+  const s = docProposeApproval();
+  assert.match(s, /refutes a Premise Ledger row goes to the Pivot Protocol/);
+  assert.match(s, /severe `judgment-day` finding keeps its own stop/);
+  assert.match(s, /later commands inherit it/);
+});
+
+test("FR-1 docs/commands/akili-specify.md: the budget bullet names the rows, that three never stop a run, docs/specs uncounted, unclear is authored, and points at the Budget Tripwire", () => {
+  const b = docBullet(docSpecifyRules(), "- **Budget.**");
+  assert.match(b, /expected tasks, authored lines and review rounds/);
+  assert.match(b, /test lines, prose lines and copied lines/);
+  assert.match(b, /never stop a run/);
+  assert.match(b, /`docs\/specs\/` are not counted/);
+  assert.match(b, /does not clearly fit the test, prose or copied row counts as authored/);
+  assert.match(b, /`\/akili-execute` \*Budget Tripwire\*/);
+});
+
+test("FR-8 docs/commands/akili-specify.md: the clause-walk bullet says the walk runs before the design gate, quotes the clause, and the summary states the counts", () => {
+  const b = docBullet(docSpecifyRules(), "- **Clause walk.**");
+  assert.match(b, /[Bb]efore the design gate/);
+  assert.match(b, /exact `THEN`, `BUT` or `AND IT MUST` clause of the requirement it implements/);
+  assert.match(b, /quoted beside the row/);
+  assert.match(b, /contradicts its clause is fixed before the gate/);
+  assert.match(b, /how many rows were walked and how many were fixed/);
+});
+
+test("FR-7 docs/commands/akili-specify.md: the four-fields bullet carries the whole-failing-condition rule", () => {
+  const b = docBullet(docSpecifyRules(), "- Every task's verification carries four named fields");
+  assert.match(b, /keeps that requirement's whole failing condition/);
+});
+
+test("FR-2 docs/commands/akili-execute.md: the Budget tripwire guardrail restates the thresholds exactly as the shipped Formula, and names the definition", () => {
+  const f = topic("Formula");
+  const m = f.match(/more than (\d+(?:\.\d+)?)× the estimate and at least (\d+) lines \((\d+) rounds\) above it/);
+  assert.ok(m, "could not parse the thresholds from the shipped Formula line");
+  const b = docBullet(docExecuteGuardrails(), "- **Budget tripwire.**");
+  assert.ok(b.includes(`more than ${m[1]}× the estimate and at least ${m[2]} lines / ${m[3]} rounds above it`), `the guardrail does not state the shipped thresholds ${m[0]}`);
+  assert.match(b, /`\/akili-execute` \*Budget Tripwire\*/);
+  assert.match(b, /defines the thresholds and the review round/);
+  assert.doesNotMatch(b, /defines all of this/);
+  assert.match(b, /no recorded budget skips the check/);
+});
+
+test("FR-2 docs Budget tripwire: a task outside the approved tasks.md stops the run; a smaller overrun is a budget note and the run continues; the stop holds in both modes", () => {
+  const b = docBullet(docExecuteGuardrails(), "- **Budget tripwire.**");
+  assert.match(b, /task outside the approved `tasks\.md`/);
+  assert.match(b, /`budget note:`/);
+  assert.match(b, /the run continues/);
+  assert.match(b, /`pre-approved` and `gated`/);
+});
+
+test("FR-3 docs Budget tripwire: a review round is one attempt of one task that received a Reviewer verdict; test, prose and copied lines never stop a run", () => {
+  const b = docBullet(docExecuteGuardrails(), "- **Budget tripwire.**");
+  assert.match(b, /one attempt of one task that received a Reviewer verdict/);
+  assert.match(b, /[Tt]est, prose and copied lines are reported and never stop a run/);
+});
+
+test("FR-6 docs Pivot Protocol bullet: closed tasks made stale are listed or marked none, then reopened or folded into the implementing task; an approved amendment is covered", () => {
+  const b = docBullet(docExecuteGuardrails(), "- **Pivot Protocol takes precedence.**");
+  assert.match(b, /CHANGELOG entry, README text, user docs or help text/);
+  assert.match(b, /`none` with the search/);
+  assert.match(b, /reopened/);
+  assert.match(b, /user-approved amendment/);
+  assert.match(b, /for an amendment, the `execution\.md` entry that records it/);
+});
+
+const flowFleet = () => section(read(DOC("docs", "flow.md")), "## Multi-Spec Parallel Execution");
+
+test("FR-9 docs/flow.md precondition 2: cites the hard-stop list by name, with no partial list of exceptions beside it", () => {
+  const p = lineWith(flowFleet(), "2. **`Approval Mode: pre-approved`**", "docs/flow.md");
+  assert.match(p, /`\/akili-propose` Step 1 \*Approval Mode\*/);
+  assert.match(p, /closed list/);
+  assert.doesNotMatch(p, /Exceptions \(HALT, Pivot, budget tripwire, `FATAL_FAIL`\)/);
+});
+
+test("FR-4/DD-8 docs/flow.md coordinator table: the merge row says the user approves the merge phase first, at launch or before the first merge", () => {
+  const row = lineWith(flowFleet(), "**serial merge phase**", "docs/flow.md");
+  assert.match(row, /approved the merge phase/);
+  assert.match(row, /at launch or before the first merge/);
+});
+
+test("FR-4/DD-8 docs/flow.md Width paragraph: merging between waves is still there, and a general mandate is not the merge approval", () => {
+  const w = lineWith(flowFleet(), "**Width and waves at spec scale:**", "docs/flow.md");
+  assert.match(w, /Merges happen between waves/);
+  assert.match(w, /general mandate does not approve a merge into a shared branch/);
+  assert.match(w, /at launch or before the first merge/);
+});
+
+// CHANGELOG: read the newest section, in document order ([Unreleased] first), that states
+// the value, so each test survives the release cut (AGENTS.md).
+function changelogSections() {
+  const parts = read(DOC("CHANGELOG.md")).split(/^(?=## \[)/m).filter((s) => s.startsWith("## ["));
+  assert.ok(parts.length > 1, "expected CHANGELOG.md sections");
+  return parts;
+}
+function newestStating(re, what) {
+  const found = changelogSections().find((s) => re.test(s));
+  assert.ok(found, `expected a CHANGELOG section stating ${what}`);
+  return found;
+}
+
+test("FR-9 CHANGELOG: the newest section stating the tripwire thresholds states them as the shipped rule, and is no placeholder", () => {
+  const s = newestStating(/more than 1\.5× the estimate/, "the tripwire thresholds");
+  assert.match(s, /at least 150 lines \/ 3 rounds above it/);
+  assert.doesNotMatch(s, /No unreleased changes yet\./);
+  assert.match(s, /### Changed/);
+});
+
+test("FR-9 CHANGELOG: the newest section stating the mid-run mandate names the closed hard-stop list and the merge approval", () => {
+  const s = newestStating(/mid-run/, "the mid-run mandate");
+  assert.match(s, /closed list/);
+  assert.match(s, /merge phase/);
+  // A mid-run mandate records the gate; the merge approval is "at launch or before the first merge".
+  assert.match(s, /mid-run mandate also records the gate it applies from/);
+  assert.match(s, /at launch or before the first merge/);
+  // The factual-correction rule is not stated without its conditions.
+  assert.match(s, /Under `pre-approved`, a single-answer factual correction that changes no requirement obligation, design decision, task scope or risk is applied and logged without a pause/);
+  // A publishing action is approved by an explicit request that names it, for that action only.
+  assert.match(s, /explicit user request that names that action/);
+});
+
+test("FR-9 CHANGELOG: the newest section stating the clause walk and the whole-failing-condition rule says both, and that these are changes to existing commands", () => {
+  const s = newestStating(/[Cc]lause walk/, "the clause walk");
+  assert.match(s, /whole failing condition/);
+  assert.match(s, /existing commands/);
+  // The three kinds of row the shipped Clause walk covers (akili-specify.md Step 2.2), all named.
+  assert.match(s, /every error row, flow step and decision that relaxes another rule/);
+  assert.match(s, /exact `THEN`, `BUT` or `AND IT MUST` clause of the requirement it implements/);
+  assert.match(s, /how many rows were walked and how many were fixed/);
+});
+
+test("FR-7 CHANGELOG: the FAIL-not-ADVISORY rule is credited to the Reviewer only, with its [advisory-grade] limit; the writing rule to Step 3.2 and the task.md item", () => {
+  const s = newestStating(/Requirement Conformance/, "the Reviewer rule");
+  assert.match(s, /Reviewer's \*Requirement Conformance\* check reports a finding that meets the failing condition of a requirement the task covers as a `FAIL` issue, never an `ADVISORY`, even when the Disqualifier is narrower/);
+  assert.match(s, /`\[advisory-grade\]` still cannot fail the task/);
+  assert.match(s, /Step 3\.2 and the `task\.md` item in `\/akili-constitution` say a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition/);
+});
+
+test("FR-6 CHANGELOG: the stale-task rule covers a pivot and a user-approved amendment, with the shipped fate of each listed task", () => {
+  const s = newestStating(/names the closed work it makes stale/, "the stale-task rule");
+  assert.match(s, /pivot or user-approved amendment/);
+  assert.match(s, /its named lines join the scope and Done criteria of the task that implements the change/);
+});
+
+// FR-9: no shipped text keeps the old rule. The phrasings are the ones the pre-change
+// commands, personas and docs used; each is held over every file that could repeat it.
+const OLD_RULE_FILES = () => {
+  const dirs = [path.join(ROOT, ".claude", "commands"), path.join(ROOT, ".claude", "templates"), path.join(ROOT, "docs", "commands")];
+  const files = dirs.flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith(".md")).map((f) => path.join(d, f)));
+  for (const f of ["docs/flow.md", "docs/overview.md", "docs/cli.md", "README.md", "AGENTS.md"]) files.push(path.join(ROOT, f));
+  return files;
+};
+const OLD_RULES = [
+  [/exceeds (?:it|the budget),? (?:the Leader )?\*\*stops? and escalates?/, "any excess over the budget stops the run"],
+  [/When actual execution exceeds it/, "any excess over the budget stops the run"],
+  [/an overrun stops the run/, "an overrun stops the run"],
+  [/each overrun stops the run for the user/, "each overrun stops the run"],
+  [/Review rounds count Reviewer verdicts only/, "the old round wording"],
+  [/expected LOC/i, "the single undivided LOC estimate"],
+  [/only on an explicit up-front user mandate/, "a mandate must be given up front"],
+  [/mandate[^.\n]{0,60}must be (?:given )?up[- ]front/i, "a mandate must be given up front"],
+  [/Exceptions \(HALT, Pivot, budget tripwire, `FATAL_FAIL`\) still stop/, "a partial exception list in docs/flow.md"],
+];
+
+test("FR-9 no surviving old rule: no shipped command, persona or doc says any excess stops the run, or that a mandate must be given up front", () => {
+  const hits = [];
+  for (const file of OLD_RULE_FILES()) {
+    const text = read(file);
+    for (const [re, what] of OLD_RULES) {
+      if (re.test(text)) hits.push(`${path.relative(ROOT, file)}: ${what} (${re})`);
+    }
+  }
+  assert.deepEqual(hits, [], `old-rule phrasings survive:\n${hits.join("\n")}`);
 });

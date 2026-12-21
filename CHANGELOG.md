@@ -6,9 +6,14 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Changed
 
-- No unreleased changes yet.
+These are changes to existing commands and personas, not new ones: `/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-constitution`, and the Leader and Reviewer personas. No command, skill or install target is added.
+
+- **A run stops on a scope explosion, not on every overrun.** `/akili-execute` stops when authored lines or review rounds are more than 1.5× the estimate and at least 150 lines / 3 rounds above it, or when a task outside the approved `tasks.md` would run. A smaller overrun is logged as a `budget note:` and the run continues. Test, prose and copied lines are reported on rows of their own and never stop a run, and a review round has one definition, in the *Budget Tripwire*. `/akili-specify` Step 2.4 records the matching rows, and its Step 3.3 PR-size estimate counts authored, test and prose lines together. A budget with one undivided line number is compared with authored and test lines together.
+- **Pre-approval can start mid-run, and the hard stops are a closed list.** `/akili-propose` Step 1 *Approval Mode* accepts an explicit mandate up front or mid-run (a single "continue" is not one), and a mid-run mandate also records the gate it applies from. A push, PR, merge into a shared branch, tag, release or publish stops the run even under `pre-approved`, unless an explicit user request that names that action approves it, for that action only. The fleet coordinator merges child branches only after the user approved the merge phase, at launch or before the first merge, in `leader.md` and in `docs/flow.md`. Under `pre-approved`, a single-answer factual correction that changes no requirement obligation, design decision, task scope or risk is applied and logged without a pause.
+- **A pivot or user-approved amendment names the closed work it makes stale.** Closed tasks whose CHANGELOG entry, README text, user docs or help text describes the changed behavior are listed in the record, or the record says `none` with the search; each listed task is reopened, or its named lines join the scope and Done criteria of the task that implements the change.
+- **A Disqualifier keeps the whole failing condition, and design rows are walked against their clause.** `/akili-specify` Step 3.2 and the `task.md` item in `/akili-constitution` say a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one. The Reviewer's *Requirement Conformance* check reports a finding that meets the failing condition of a requirement the task covers as a `FAIL` issue, never an `ADVISORY`, even when the Disqualifier is narrower; an item only the Leader's brief added as `[advisory-grade]` still cannot fail the task. The *Clause walk* in `/akili-specify` Step 2.2 compares every error row, flow step and decision that relaxes another rule with the exact `THEN`, `BUT` or `AND IT MUST` clause of the requirement it implements, and quotes that clause beside the row. A row that contradicts its clause is fixed before the gate, and the Step 2.5 summary states how many rows were walked and how many were fixed.
 
 ## [2.50.0] - 2026-12-20
 

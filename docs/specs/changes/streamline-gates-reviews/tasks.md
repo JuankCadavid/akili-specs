@@ -91,7 +91,7 @@ Serial: T1 to T5 all append to one test file, and later tasks cite rules that ea
 
 ### T5 — Docs, CHANGELOG, sweep and full gate
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T4
+- **Status:** [x] · **Size:** S · **Depends on:** T4
 - **Requirements:** FR-9 (single definition, no surviving old rule, docs in step); NFR-1, NFR-2, NFR-4
 - **Design:** §9.5; DD-8; P-2, P-11
 - **Scope:** `docs/commands/akili-propose.md`, `akili-specify.md`, `akili-execute.md`; `docs/flow.md` precondition 2 and the coordinator merge row; `CHANGELOG.md` `Unreleased`; new tests for the docs. Sweep `.claude/`, `docs/` (except `docs/specs/`), `AGENTS.md` and `README.md` for: `tripwire`, `budget`, `overrun`, `exceed`, `up-front`, `expected LOC`, `Estimated LOC`, `merge`, and read every hit about these rules.

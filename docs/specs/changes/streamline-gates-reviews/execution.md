@@ -146,3 +146,100 @@
 - **Totals vs budget:** tasks 4/5 · authored 44/50 (stop at 200) · review rounds 6/9 (stop at 14) · test 675/~250 · prose 0/~35 · copied 0
 - budget note: test 675 vs ~250 — same cause as T2. Reported row; it never stops the run
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T5 — Docs, CHANGELOG, sweep and full gate
+
+- **Final status:** PASS on attempt 2 · 2026-12-21
+- **Requirements covered:** FR-9 (single definition, no old rule, docs in step), NFR-1, NFR-2, NFR-4
+- **Skills:** attempt 1 `cognitive-doc-design` (as listed). Attempt 2 added `tdd`: the rework changed a rule and its contract test
+
+**Attempt 1** (effort `high`: every claim is checked against a shipped rule)
+
+- Files changed: `docs/commands/akili-propose.md`, `docs/commands/akili-specify.md`, `docs/commands/akili-execute.md`, `docs/flow.md`, `CHANGELOG.md`, `test/streamline-gates-reviews.test.js`.
+- Red run on the unedited text: all 19 first-round tests failed. Example: `expected heading starting "## Approval Mode"`.
+- Pre-review return by the Leader (same attempt, no verdict): the CHANGELOG said the clause walk covers "each relaxing design row"; the rule covers error rows, flow steps and relaxing decisions. The Implementer fixed it, re-read its other sentences against the shipped rules, corrected six more clauses, and added pins, each seen red first (22 new tests in all; 3081 → 3103).
+- Falsifier: "When actual execution exceeds it, **stop and escalate**" restored in the tripwire bullet → `not ok 18` and `not ok 97`.
+- Verification: focused 149 pass, 0 fail; `npm test` 3103 pass, 0 fail; `verify:cli` and `pack:dry-run` exit 0; `git diff --check` clean.
+- Evidence re-run (Leader-inline): `VERIFIED`, before and after the return.
+- Reviewer: `FAIL`, one issue. `.claude/` defined the copied-file condition twice, in conflict: `/akili-specify` Step 2.4 records a planned file's source beside the budget row, while the `/akili-execute` *Budget Tripwire* required it "in the task's entry, whether it was planned at specify time". A Leader following the second could count a planned vendored file as authored and stop a run for nothing. Violated FR-9 (single definition). T3 had logged this as an advisory; T5 owns FR-9, so here it meets a covered requirement. Remediation: narrow the `/akili-execute` line, update its test, pin the planned-file sentence, record the hit in the sweep.
+
+**Attempt 2** (effort `xhigh`)
+
+- Files changed: `.claude/commands/akili-execute.md` (*Copied or generated during the run*), `test/streamline-gates-reviews.test.js`.
+- Red before the fix: `not ok 29 - FR-1 Unclear file AND …`, on `/whether it was planned at specify time/`.
+- Falsifiers: old wording restored → `not ok 29`. Planned-file sentence deleted from Step 2.4 → `not ok 58`. Old stop rule restored → `not ok 18` and `not ok 97`.
+- Verification and evidence re-run (Leader-inline, `VERIFIED`): focused 149 pass, 0 fail; `npm test` 3103 pass, 0 fail; `npm run verify:cli` exit 0 (`15 commands | 45 skills | 1 plugin | 8 resources`); `npm run pack:dry-run` exit 0; `git diff --check` clean; `doctor --agents` "No persona drift blocking CI".
+- Reviewer: `PASS`. "The attempt 1 conflict is resolved, and every new docs and CHANGELOG sentence I checked matches the shipped rule it describes. I found no other pair of texts in `.claude/commands` or `.claude/templates` that states one of this spec's rules differently."
+
+**Sweep**, run on the final text: `grep -rniF --exclude-dir=specs -e "<term>" .claude docs AGENTS.md README.md`, and again with `--exclude-dir=skills`.
+
+| Term | Hits | Outside skills |
+|---|---|---|
+| `tripwire` | 21 | 20 |
+| `budget` | 146 | 60 |
+| `overrun` | 15 | 8 |
+| `exceed` | 56 | 8 |
+| `up-front` | 0 | 0 |
+| `expected LOC` | 0 | 0 |
+| `Estimated LOC` | 1 | 1 |
+| `merge` | 155 | 46 |
+
+| Hit (rule or section, by name) | Disposition |
+|---|---|
+| `akili-propose.md` hard-stop list and mandate sentence | Changed in T1 |
+| `akili-execute.md` *Budget Tripwire* with its nested lines, Step 5 *Approval Mode* | Changed in T2; *Copied or generated during the run* corrected in T5 |
+| `akili-execute.md` checkpoint, continuation and `spawns:` accounting; the `/goal` condition | Read, stay true |
+| `akili-specify.md` Step 2.4, Step 3.3, checklist, closing list (`Estimated LOC` included) | Changed in T3 |
+| `akili-specify.md` "a budget reported in the one unit under which it cannot be exceeded"; "exceeds ~400 LOC" | Read. An example, and the PR-split trigger; not this rule |
+| `akili-test.md` "joining the HALT, Pivot, budget tripwire …" | Read, stays true (DD-7): it does not claim a full list |
+| `leader.md` "Exceptions always surface to the user"; *Width* bullet | First stays true; second changed in T4 |
+| `docs/flow.md` precondition 2, merge row, *Width* paragraph | Changed in T5 |
+| `docs/flow.md` child HALT / Pivot / tripwire row; the "serial merges back" diagram line; the later "Lines of Code (LOC) estimate" line | Read, not contradictory |
+| `docs/commands/` pages of the three commands | Changed in T5 |
+| `akili-marketing` limits, `docs/slack-notifications.md`, `AGENTS.md` "exceeds that gate" (`/akili-quick`) | Unrelated meaning |
+| `budget` in `model-routing.md`, `akili-security`, `leader.md` and `reviewer.md` context budgets, `plugins/akili-panel.md` | Token, time or cost budgets; unrelated |
+| Remaining `merge` hits | Git, PR and release merges; none describes a coordinator merging without approval |
+| Skills: `verification-anti-patterns` AP-4 | Read, stays true: "tasks, authored lines and review rounds", plus a historical note |
+| Skills: `social-marketing`, `security-audit`, and the other skill hits for `exceed`, `budget`, `merge` | Unrelated meaning |
+
+Definition check over `.claude/commands` and `.claude/templates`, for the 14 rules this spec added: one definition each. One conflict was found, the copied-file condition, and it is fixed. The three mandate-sentence copies are the deliberate exception.
+
+**Decisions made**
+
+- T5's rework edited one line of `akili-execute.md`, a T2 file. T5 owns FR-9 across `.claude/`, and the edit moves the line towards design §3 and §9.2; no requirement or design text changed.
+- Process note: phrase sweeps cannot find a second definition. The definition check above was added in attempt 2 for that reason.
+
+**ADVISORY** (recorded, not acted on)
+
+- Some CHANGELOG tests find their section with loose keys (`/mid-run/`, `/[Cc]lause walk/`, `/Requirement Conformance/`). A later entry using one of those words for another topic would be picked first and turn the test red.
+- `docs/flow.md` *Width* paragraph says "merge into a shared branch" twice in one sentence.
+- `docs/commands/akili-execute.md` leaves out that a user-set tripwire number wins, and that a specs-only amendment does not close while a listed line is stale. `docs/commands/akili-propose.md` drops "explicit" and "in the mandate or in a separate message". All three pages name the definition.
+
+- **spawns:** Implementer 34 calls, 166038 tokens, ended complete; same Implementer resumed for the pre-review return, 7 calls, 183584 tokens, ended complete; Reviewer 16 calls, 137983 tokens, ended complete; Implementer 35 calls, 153538 tokens, ended complete; Reviewer 13 calls, 149367 tokens, ended complete
+- **Totals vs budget:** tasks 5/5 · authored 44/50 (stop at 200) · review rounds 8/9 (stop at 14) · test 909/~250 · prose 24/~35 · copied 0
+- budget note: test 909 vs ~250 — one assertion per clause, plus the docs and CHANGELOG pins. Reported row; it never stops the run
+- **Constitution impact:** none. No module was created or reshaped
+- **Gate:** `auto-approved (pre-approved mode)`
+
+## 3. Summary
+
+All five tasks are closed with a Reviewer `PASS`. No checkpoint, runtime event, waiver, skip, HALT or Pivot.
+
+| Task | Attempts | Commit |
+|---|---|---|
+| T1 | 2 | `491238e` |
+| T2 | 2 | `4db3182` |
+| T3 | 1 | `e91d418` |
+| T4 | 1 | `9217c00` |
+| T5 | 2 | the commit that adds this section |
+
+| Budget row | Estimate | Actual |
+|---|---|---|
+| Tasks | 5 | 5 |
+| Authored lines | 50 | 44 |
+| Review rounds | 9 | 8 |
+| Test lines (reported) | ~250 | 909 |
+| Prose lines (reported) | ~35 | 24 |
+| Copied lines | 0 | 0 |
+
+One execute-time spec edit: `design.md` §9.2 *Measure* row (T2). Next: `/akili-test`, `/akili-validate`, `/akili-archive`. Push, PR and release are JC's.
