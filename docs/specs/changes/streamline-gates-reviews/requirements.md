@@ -14,6 +14,7 @@
 | Operating limits | Local only: no push, PR, merge, tag, publish or `akili update`. No other worktree is touched |
 | Format source | This repository has no `docs/specs/general-setup/`; the shape follows recent archived specs |
 | Phase 1 gate | `auto-approved (pre-approved mode)`, 2026-12-21 |
+| Amended | 2026-12-21 after design review (`judgment.md`): FR-1, FR-2, FR-4, FR-5, FR-6, FR-9, NFR-3 clarified. No requirement was dropped |
 
 ## 2. Executive Summary
 
@@ -34,7 +35,9 @@
 | Term | Meaning |
 |---|---|
 | Authored lines | Added lines of code, and of rules text that agents execute (commands, personas, skills, templates) |
-| Copied lines | Lines of vendored or copied files, and generated files |
+| Test lines | Added lines in test files and test fixtures |
+| Prose lines | Added lines in documents that people read and agents do not execute (`docs/` pages, README, CHANGELOG) |
+| Copied lines | Lines of vendored or copied files, and of files written by a named generator command |
 | Estimate | The numbers `design.md` records at `/akili-specify` Step 2.4 |
 | Tripwire | The point past the estimate where the run stops for the user |
 | Review round | Defined by FR-3 |
@@ -74,6 +77,13 @@ Current behavior is cited in `proposal.md` §3 and, where a design decision depe
 - AND IT MUST be stated that these rows never trigger a stop
 - AND lines under `docs/specs/` are not counted at all
 
+#### Scenario: Unclear file
+
+- GIVEN a changed file that does not clearly fit the test, prose or copied row
+- WHEN lines are counted
+- THEN it counts as authored
+- AND a file counts as copied or generated only when its source path or generator command is recorded, whether it was planned at specify time or appeared during the run
+
 ### FR-2: The tripwire fires on scope explosion
 
 `/akili-execute` SHALL compare running totals with the estimate at every task's finalize, and define the thresholds in one place.
@@ -88,14 +98,16 @@ Current behavior is cited in `proposal.md` §3 and, where a design decision depe
 
 - GIVEN an estimate of 600 authored lines and 10 review rounds
 - WHEN the totals reach 900 lines or 15 rounds
-- THEN the overrun and its cause are logged in the task's `execution.md` entry
+- THEN the overrun and its cause are logged as a `budget note:` in the task's `execution.md` entry
+- AND the Step 5 summary shows the totals beside the estimate
+- AND the note must NOT be worded as a budget-tripwire block, which ends an unattended run
 - BUT the run must NOT stop for it
 
 #### Scenario: Scope explosion
 
 - GIVEN the same estimate
 - WHEN the totals reach 901 lines or 16 rounds
-- THEN the Leader stops and escalates with the delta, the cause and one new estimate for **all** remaining tasks
+- THEN the Leader stops and escalates with the delta, the cause and one new estimate for the whole spec (actuals so far plus **all** remaining tasks)
 - AND IT MUST stop under `pre-approved` as well as `gated`
 - AND the stop is never logged as `auto-approved`
 
@@ -110,7 +122,8 @@ Current behavior is cited in `proposal.md` §3 and, where a design decision depe
 
 - WHEN the user approves an amendment, a pivot or a new estimate
 - THEN the estimate is updated and the thresholds are recomputed from it
-- AND a tripwire number the user set explicitly wins over the computed one
+- AND a tripwire number the user set explicitly, recorded with who and when, wins over the computed one
+- BUT a number written only by the agent and auto-approved must NOT count as the user's
 - AND a budget with a single undivided line number is compared with code and test lines together, under the same thresholds
 - AND a spec with no recorded budget skips the check, as today
 
@@ -143,14 +156,14 @@ A review round SHALL be one attempt of one task that received a Reviewer verdict
 
 #### Scenario: Hard stop under pre-approval
 
-- GIVEN `pre-approved`, whatever the wording of the mandate
+- GIVEN `pre-approved` under a general mandate, however strongly worded
 - WHEN any of these arises: HALT, Pivot Protocol, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, a destructive or irreversible action, a `/akili-quick` escalation, or a push, PR, merge into a shared branch, tag, release or publish
 - THEN the run stops for the user
 - AND stops that a command defines for itself still apply
 
 #### Scenario: Publishing on request
 
-- GIVEN the user explicitly asked for a named publishing action, such as "push this branch and open the PR"
+- GIVEN the user explicitly asked for a named publishing action, in the mandate or in a separate message, such as "push this branch and open the PR"
 - WHEN the run reaches that action
 - THEN that request is its approval, for that action only
 - BUT a general mandate ("run the whole cycle") must NOT count as one
@@ -166,10 +179,11 @@ Under `pre-approved`, a factual correction with one possible answer SHALL be app
 - THEN it is applied with the *Correction Closure* sweep and logged with the source
 - BUT a correction that changes any of those must NOT be applied without the user
 - AND IT MUST go to the Pivot Protocol when it refutes a Premise Ledger row
+- AND a severe `judgment-day` finding still stops for the user, even when its fix is a single-answer correction
 
 ### FR-6: A pivot names the closed work it makes stale
 
-The Pivot Protocol in `/akili-execute` SHALL cover closed tasks whose output describes the behavior being changed. The rule applies to a pivot and to any user-approved amendment.
+The Pivot Protocol in `/akili-execute` SHALL cover closed tasks whose output describes the behavior being changed. The rule applies to a pivot and to any user-approved amendment, including a one-line amendment approved for a spec tension.
 
 #### Scenario: Stale summary
 
@@ -212,6 +226,7 @@ The Pivot Protocol in `/akili-execute` SHALL cover closed tasks whose output des
 - Each rule above SHALL be defined once in `.claude/` and cited by name elsewhere. The owner-mandate sentence is the one deliberate exception: its three copies stay identical and test-pinned.
 - No shipped text SHALL say that any excess over the estimate stops the run, or that a mandate must be given up front.
 - `docs/commands/` for the three commands, `docs/flow.md` and `CHANGELOG.md` `Unreleased` SHALL match the shipped rules.
+- The coordinator persona text in `leader.md` SHALL say that merging child branches needs the user's approval, and `/akili-specify` Step 3.3 SHALL say which lines its PR-size estimate counts.
 - `.agents/` SHALL be refreshed locally from `.claude/templates/`, and `doctor --agents` SHALL report no outdated section. `.agents/` must NOT be committed.
 
 ## 7. Non-Functional Requirements
@@ -220,7 +235,7 @@ The Pivot Protocol in `/akili-execute` SHALL cover closed tasks whose output des
 |---|---|
 | NFR-1 | `npm test`, `npm run verify:cli`, `npm run pack:dry-run` and `git diff --check` pass |
 | NFR-2 | Every new contract test is seen failing on the pre-change text for the reason it names |
-| NFR-3 | `digests.json`, `since=` markers, `leader.md` and Kaizen item statuses are unchanged |
+| NFR-3 | `digests.json`, `since=` markers and Kaizen item statuses are unchanged |
 | NFR-4 | All text is in English |
 
 ### Defect classes

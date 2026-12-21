@@ -38,7 +38,7 @@ A user who authorizes an autonomous run should be stopped only when something ne
 
 ### Would 1.5× headroom have helped?
 
-This replays the proposed line threshold on nine specs whose Kaizen entries record budget stops or raises. Ratios use the recorded totals. Where those totals include test or copied lines, the new measure would give a lower ratio, so the last column is an upper bound.
+This replays the proposed line threshold on nine specs whose Kaizen entries record budget stops or raises. Ratios use the recorded totals. Those totals mix code, tests and sometimes copied lines on both sides of the ratio, so the last column is indicative, not exact. Two more entries record stops and are not in the table: `akili-finops` (11,185 / 5,500 = 2.03, would still stop) and `kaizen-loop-closure` (a round stop; no line figure recorded).
 
 | Spec | Stops or raises recorded | Final or raised lines ÷ first recorded budget | Line stop at 1.5×? |
 |---|---|---|---|
@@ -52,7 +52,7 @@ This replays the proposed line threshold on nine specs whose Kaizen entries reco
 | `akili-panel` | 2 | 4,000 / 2,100 = 1.90 (raised value) | one |
 | `grokbot-target` | 2 | 1,628 / 790 = 2.06 | one |
 
-Four of the nine would have had no line stop, and the other five at most one each. In two of those five, most of the lines were tests, which the new measure does not count. The replay covers lines only; some recorded stops were about review rounds.
+Four of the nine would have had no line stop, and the other five at most one each. In at least three of those five, most of the lines were tests, which the new measure does not count. The replay covers lines only; some recorded stops were about review rounds.
 
 ## 4. Proposed Outcome
 
@@ -73,7 +73,7 @@ Four of the nine would have had no line stop, and the other five at most one eac
 | Lines excluded | Vendored or copied files (measured with `wc -l` at specify time and listed on their own row), generated files, and `docs/specs/**` |
 | Line tripwire | Stop when authored lines pass **1.5× the estimate and are at least 150 over it** |
 | Round tripwire | Stop when rounds pass **1.5× the estimate and are at least 3 over it** |
-| Task tripwire | Unchanged in effect: any task outside the approved `tasks.md` needs the user's approval |
+| Task tripwire | Any task outside the approved `tasks.md` needs the user's approval. The approved `tasks.md` replaces the design's task estimate as the reference (design DD-9) |
 | One review round | One Reviewer verdict (`PASS` or `FAIL`) on one attempt of one task. Parallel lenses or split reviewers on the same attempt are one round |
 | Not a round | Runtime events, checkpoints, continuations, evidence re-runs, `judgment-day`, `/akili-test`, `/akili-validate` |
 | Between estimate and tripwire | Logged in the running totals with the cause; no pause |
@@ -81,7 +81,7 @@ Four of the nine would have had no line stop, and the other five at most one eac
 | User-approved amendment | Adds its own lines and rounds to the budget when it is approved |
 | Precedence | A tripwire number the user set explicitly wins over the formula |
 
-### B. Approval Mode (`akili-propose` Step 1; cited by `akili-specify`, `akili-execute`, `akili-test`)
+### B. Approval Mode (`akili-propose` Step 1; cited by `akili-specify` and `akili-execute`)
 
 - A mandate may be given up front **or mid-run**. It is quoted, dated, and applies from that point on.
 - One closed list of stops, defined once in `akili-propose`: HALT, Pivot, a tripped budget, `FATAL_FAIL`, `PRODUCT_BUG`, destructive or irreversible actions, `/akili-quick` escalations, and **push, PR, merge, tag, release or publish** (new). The existing command-specific stops stay: severe `judgment-day` findings, `REVIEW_WAIVED`, the Leader-inline ask, and no distinct Tester model.
@@ -108,15 +108,14 @@ Four of the nine would have had no line stop, and the other five at most one eac
 - Removing the tripwire, or letting `pre-approved` pass it.
 - Changing the 3-attempt ceiling, the Reviewer requirement, the evidence re-run or the *Review intensity* predicate (`changes/close-review-intensity-trial` owns that).
 - Other pending Kaizen items, and stamping the status of these ones. Only Apply Mode on `dev` may do that.
-- Editing `leader.md`. It names the tripwire only as an exception that must reach the user (`leader.md:193`), which stays true.
 - Hand-editing `digests.json` or `since=` markers; `scripts/release.js` owns them.
 
 ## 7. Affected Users, Systems, And Specs
 
 | Area | Files |
 |---|---|
-| Commands | `akili-propose.md`, `akili-specify.md`, `akili-execute.md`; one line each in `akili-constitution.md` and `akili-test.md` |
-| Persona | `.claude/templates/reviewer.md` (*Audit Checklist* section) |
+| Commands | `akili-propose.md`, `akili-specify.md`, `akili-execute.md`; one line in `akili-constitution.md`. `akili-test.md` needs no edit (design DD-7) |
+| Personas | `.claude/templates/reviewer.md` (*Audit Checklist*) and one clause in `leader.md` on merge approval (added after design review, design DD-8) |
 | Docs and tests | `docs/flow.md`, `docs/commands/`, `CHANGELOG.md`, `test/` |
 | Projects using AKILI | They get the command text on update, and the persona text through `akili doctor --agents --fix` |
 | Specs already running | An explicit tripwire number stays in force. A bare estimate gets the new formula |
