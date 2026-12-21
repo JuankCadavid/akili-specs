@@ -130,7 +130,7 @@ Blast-radius triggers: `consumer` fires (rule wording read by tests, docs and ot
 | P-8 | `scripts/release.js` owns `digests.json` and `since=` | location | `scripts/release.js:157-163` (`writeReleaseDigests`) | 49f18be | NFR-3 is wrong. Low | — |
 | P-9 | `.agents/` is gitignored and now created from the templates, all current | existence | `.gitignore` `.agents/`; `git status --short` empty after the copy; `node bin/akili.js doctor --agents` → "No persona drift blocking CI" | 49f18be | FR-9 check cannot run. Low | — |
 | P-10 | A refuted premise already goes to the Pivot Protocol | location | `akili-specify.md:367` "never into a quiet edit of the approved design" | 49f18be | FR-5 conflicts with a standing rule. High | — |
-| P-11 | The fleet coordinator merges child branches with no user approval in its contract | location | `docs/flow.md:507`; `leader.md:195` "merging between waves" | 49f18be | The `docs/flow.md` merge edit is unnecessary. Low | — |
+| P-11 | The fleet coordinator merges child branches with no user approval in its contract | location | `docs/flow.md:507`; `leader.md:196` "merging between waves" | 49f18be | The `docs/flow.md` merge edit is unnecessary. Low | — |
 | P-12 | Agents will compute the thresholds correctly from the text | other | `UNVERIFIED — confirm at source before relying on it` | — | The wording needs a table or script. Low | T2's Reviewer works the examples and two held-out cases |
 
 ## 12. Budget and Design Review
