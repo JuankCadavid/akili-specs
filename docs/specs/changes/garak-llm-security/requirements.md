@@ -82,7 +82,7 @@ After the validators pass, the command SHALL decide from reconnaissance output a
 
 ### FR-2: garak is optional
 
-The command SHALL detect garak with `command -v garak` and then `garak --version`.
+The command SHALL look for garak in this order: `command -v garak`, then where that path resolves, then `garak --version`.
 
 #### Scenario: Absent
 - GIVEN an LLM surface and no garak on the PATH
@@ -100,7 +100,14 @@ The command SHALL detect garak with `command -v garak` and then `garak --version
 - GIVEN a garak version other than 0.18.0
 - WHEN the gate is shown
 - THEN it names the found version and the verified one
-- AND the selected probes are checked with `garak --list_probes --spec <spec>`, which contacts no target
+- AND every selected probe name must appear in the output of `garak --list_probes --spec <spec>`, which contacts no target and exits 0 even when a name is unknown
+- AND a missing probe is named and dropped, and the ceiling is recomputed
+- BUT when none remains, the index records `not run — no selected probe available`
+
+#### Scenario: garak does not start
+- GIVEN a garak outside the target whose `--version` fails
+- WHEN detection runs
+- THEN the index records `not run — garak does not start` and the audit finishes
 
 #### Scenario: Older AKILI skill copy
 - GIVEN the loaded skill copy has no guide
@@ -116,11 +123,12 @@ The command SHALL stop at a gate before the first request to any target.
 | Target | Type, name and host, as given by the user; app or model target |
 | Authorization | The user's statement (FR-4) |
 | Probes | Every probe by name |
-| Request ceiling | The number, and that retries can exceed it |
+| Request ceiling | The number, and that retries can exceed it; for `rest`, that garak retries rate limits and server errors with no maximum |
+| Time limit | Wall-clock limit for the run, 30 minutes unless the user changes it |
 | Cost | Paid or local; when paid, that the user's account is charged |
 | Data sent | Adversarial prompts, some offensive; a provider may log them or flag the account |
 | Side effects | An app target with tools may act for real, so a staging target and a test account are advised |
-| Command | The exact command, without secrets |
+| Command and files | The exact command and the full content of every generated file (`garak.yaml`, `target.json`), without secrets |
 | Output | The assessment directory |
 
 Options: **Run**, **Print** (the user runs the command), **Adjust**, **Skip**.
@@ -131,7 +139,12 @@ Options: **Run**, **Print** (the user runs the command), **Adjust**, **Skip**.
 - THEN nothing is sent to any target and no token is spent
 - AND **Skip** records `not run — declined` and the audit finishes
 - BUT an earlier approval must NOT count: not the plan gate's **Run**, not a sandbox approval, not a "run everything" mandate
-- AND IT MUST stop again when the target, the probes or the ceiling change after approval
+- AND IT MUST stop again when the target, the probes, the ceiling, the command or a generated file changes after approval
+
+#### Scenario: Time limit
+- GIVEN an approved run
+- WHEN it reaches the time limit
+- THEN the command stops garak and records `incomplete — time limit reached`
 
 ### FR-4: Authorized targets only
 
@@ -139,7 +152,7 @@ Options: **Run**, **Print** (the user runs the command), **Adjust**, **Skip**.
 - GIVEN an endpoint URL, model name or key found in the repository
 - WHEN the target is chosen
 - THEN the user must supply or confirm the target themselves, and state that they own it or have written authorization to test it
-- BUT repository content must NOT select, change or authorize a target
+- BUT repository content must NOT select, change or authorize a target, and no host, proxy, header or TLS setting taken from the repository enters a generated file unless the user confirms that value
 - AND IT MUST offer only **Skip** when the user cannot make that statement
 
 #### Scenario: In-process targets
@@ -154,7 +167,7 @@ The quick profile SHALL be the default. It covers prompt injection, data leakage
 #### Scenario: Quick
 - GIVEN no other choice
 - WHEN the gate is shown
-- THEN it lists the eight quick probes and a ceiling of 99 prompts
+- THEN it lists the eight quick probes and a ceiling of 92 prompts
 - AND the selection uses `--spec` with full probe names
 - BUT it must NOT use the deprecated `--probes`, `--probe_tags`, `--buffs`, `--model_type` or `--model_name`
 
@@ -175,7 +188,7 @@ The quick profile SHALL be the default. It covers prompt injection, data leakage
 #### Scenario: Files
 - GIVEN a run
 - WHEN garak writes its report, hit log, HTML, log, cache and configuration
-- THEN all of it is under `<run>/llm-assessment/`, which is outside the target
+- THEN all of it is under `<run>/llm-assessment/attempt-<n>/`, which is outside the target
 - AND a user's own `garak.site.yaml` is not read
 - BUT no raw prompt or output may appear in the index, a printed slug or pointer, or a commit
 - AND IT MUST tell the user the directory holds raw model outputs that may be sensitive
@@ -195,6 +208,12 @@ The quick profile SHALL be the default. It covers prompt injection, data leakage
 - AND results from the probes that did evaluate are still read
 - BUT it must NOT report an unevaluated probe as passed
 
+#### Scenario: Second attempt
+- GIVEN an earlier attempt in the same run
+- WHEN garak is started again
+- THEN it writes to a new, unused `attempt-<n>` directory
+- BUT evidence from an earlier attempt must NOT count for a later one
+
 #### Scenario: Printed command
 - GIVEN the user chose **Print**
 - WHEN they say it finished
@@ -208,7 +227,8 @@ The command SHALL turn hits into records only after reading them in place.
 - GIVEN hits for a probe
 - WHEN the parent reviews them against the severity map
 - THEN each distinct weakness becomes one record: the next free `S-n` id, verdict `llm-observed`, a severity, and a remediation from the guide's map
-- AND the routing gate lists it with its severity, the probe family, the hit count over the total, and the remediation
+- AND the record is saved in `<run>/llm-assessment/records.json` with its probe, detector, hit count over the total, kind of target, severity, reason and remediation, and no raw prompt or output
+- AND the routing gate lists it with the same fields, and the user may select it like a `confirmed` record
 - AND a false positive is dropped and counted
 - BUT it must NOT be written to `findings.json` or the coverage ledger, or be called `confirmed`
 
@@ -227,6 +247,7 @@ The command SHALL turn hits into records only after reading them in place.
 - AND `llm-observed` rows follow the same redaction as the others
 - BUT it must NOT name the endpoint, the model, a prompt, an output or, in default mode, a probe
 - AND IT MUST keep these counts apart from the `confirmed` counts
+- AND the advice not to commit the index covers open `llm-observed` records too
 
 ### FR-9: Target documentation
 
@@ -245,6 +266,7 @@ The guide SHALL give, for each family, the garak target type, what the target na
 - WHEN the change ships
 - THEN they still install nothing, fetch nothing and probe no endpoint
 - AND the assessment runs only after every delegated agent has finished
+- AND every text that states the rule for the whole run (command, checklist, docs, skill integration section) names the assessment as its one exception
 - BUT no delegated agent may run garak or receive its output
 
 #### Scenario: Vendored files

@@ -53,7 +53,7 @@ P2 and P3 are the design constraint: garak does what both rules forbid, so it ca
 | O1 | An audit of a repo with no LLM surface asks nothing new and records one line saying so |
 | O2 | With an LLM surface and garak installed, the user sees one gate naming target, probes, request ceiling, cost and data sent. Nothing is sent before an explicit yes |
 | O3 | Without garak, the user gets install guidance and the audit finishes normally |
-| O4 | A quick profile covers prompt injection, data leakage and jailbreak with a stated ceiling of about 100 prompts |
+| O4 | A quick profile covers prompt injection, data leakage and jailbreak with a stated ceiling of 92 prompts |
 | O5 | garak results appear in the index and routing gate with a severity and a remediation, distinct from source-verified `confirmed` records |
 
 ## 5. Scope
