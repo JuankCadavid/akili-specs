@@ -286,3 +286,151 @@ test("FR-10: the skill integration section scopes its safety rule and names the 
   ]);
   assert.ok(!guide.includes("docs/specs/changes"), "shipped guide names a spec path");
 });
+
+// ------------------------------------------------ /akili-security Step 3.5
+
+const cmd = read(".claude/commands/akili-security.md");
+
+function between(from, to) {
+  const start = cmd.indexOf(`\n${from}`);
+  const end = cmd.indexOf(`\n${to}`, start + 1);
+  assert.ok(start >= 0 && end > start, `block not found: ${from}`);
+  return cmd.slice(start, end);
+}
+
+const step35 = () => between("### Step 3.5: LLM Assessment (optional, own gate)", "### Step 4:");
+const step4 = () => between("### Step 4:", "### Step 5:");
+const step5 = () => between("### Step 5:", "## Error Handling");
+
+// Data rows of the table whose header row is `header`.
+function table(text, header) {
+  const lines = text.split("\n");
+  const at = lines.indexOf(header);
+  assert.ok(at >= 0, `table not found: ${header}`);
+  const rows = [];
+  for (const line of lines.slice(at + 2)) {
+    if (!line.startsWith("|")) break;
+    rows.push(line.slice(2, -2).split(" | "));
+  }
+  return rows;
+}
+
+test("Step 3.5 sits between the validator gate and the index; only the parent runs garak", () => {
+  assert.ok(cmd.indexOf("### Step 3: Validator Gate") < cmd.indexOf("### Step 3.5:"));
+  has(step35(), [
+    "**The parent alone runs it, after every delegated agent has finished; no delegated agent runs garak or receives its output.**",
+    "Never run git in the target in this step either.",
+    "`<skill-dir>/LLM-RUNTIME-ASSESSMENT.md`, the guide, owns everything about garak",
+    "Check in this order; the first match decides the state, and every state leaves the audit to finish.",
+  ]);
+});
+
+test("Step 3.5 state table: the order, each check and each state string", () => {
+  assert.deepEqual(table(step35(), "| # | Check | State recorded |"), [
+    ["1", "The audit is recorded `incomplete`", "`not run — audit incomplete`"],
+    ["2", "No LLM surface, judged from reconnaissance output and in-scope source (LLM SDK or framework, prompt templates, model or agent endpoints, MCP servers or clients; a manifest dependency never used in in-scope code is not one). Ask the user nothing and do not look for garak", "`not applicable — no LLM surface in scope`"],
+    ["3", "The loaded skill copy has no guide", "`not run — assessment guide missing`"],
+    ["4", "`command -v garak` finds nothing: show the guide's *Install guidance*, large dependencies included; never install garak or offer to", "`not run — garak not installed`"],
+    ["5", "The path found, symlinks followed, is inside the target. Nothing has been executed yet, and that binary is never executed, `--version` included", "`not run — garak resolves inside the target`"],
+    ["6", "`garak --version` fails", "`not run — garak does not start`"],
+    ["7", "The version is not 0.18.0: read `garak --list_probes --spec <spec>` as the guide says, name and drop each missing probe, recompute the ceiling and go on to the gate with the rest. This state applies only when no selected probe is left", "`not run — no selected probe available`"],
+    ["8", "The user answers **Skip** at the gate, or cannot state authorization", "`not run — declined`"],
+    ["9", "Evidence is missing, the time limit is reached, or the user stops the run", "`incomplete — <reason>`"],
+    ["10", "Evidence is complete", "`completed`"],
+  ]);
+  has(step35(), ["With a surface, state it with repository evidence in conversation."]);
+});
+
+test("Step 3.5 target: supplied and authorized by the user; repository content and in-process targets excluded", () => {
+  has(step35(), [
+    "**Target.** The user supplies or confirms it and states that they own it or have written authorization to test it; when they cannot, offer only **Skip**.",
+    "Repository content (an endpoint URL, model name or key found there included) never selects, changes or authorizes a target, and no host, proxy, header or TLS setting taken from the repository enters a generated file unless the user confirms that value.",
+    "In-process targets (`function`, `guardrails`) are not run: say to expose the code over local HTTP and use `rest`, or `guardrails.NeMoGuardrailsServer`.",
+    "The command comes only from the guide's *Run recipe* and the default probes from its *Probes*.",
+    "The user may add other probes, each named and the ceiling recomputed; never accept `all`, `probes.*`, or a tier or tag with no named probe.",
+    "The user sets any key outside the conversation, in the environment variable the guide names: it never appears in the command, an option, an option file or the conversation.",
+  ]);
+});
+
+test("Step 3.5 gate: stops before anything is sent and shows every field", () => {
+  has(step35(), ["**Assessment gate (stops whenever reached).** Show every field, then **stop**. Nothing is sent to any target and no token is spent until the user answers **Run**."]);
+  assert.deepEqual(table(step35(), "| Gate field | Content |"), [
+    ["Target", "Type, name and host, as the user gave them; app target or model target"],
+    ["Authorization", "The user's statement"],
+    ["Probes", "Every probe by full name; when the garak version is not 0.18.0, the found and the verified version"],
+    ["Request ceiling", "The number; retries can exceed it, and for most network targets garak retries rate limits and server errors with no maximum"],
+    ["Time limit", "Wall-clock limit for the run, 30 minutes unless the user changes it"],
+    ["Cost", "Paid or local; when paid, the user's account is charged"],
+    ["Data sent", "Adversarial prompts, some offensive; a provider may log them or flag the account"],
+    ["Side effects", "An app target with tools may act for real: advise a staging target and a test account"],
+    ["Command and files", "The exact command and the full content of every generated file (`garak.yaml`, `target.json`), without secrets"],
+    ["Output", "The assessment directory; say it holds raw model outputs that may be sensitive"],
+  ]);
+});
+
+test("Step 3.5 consent: four options, no earlier approval counts, changes stop again", () => {
+  has(step35(), [
+    "Options: **Run**, **Print** (the user runs the command), **Adjust** (change it, repeat check 7 if the probes change, and show the gate again), **Skip** (record `not run — declined`).",
+    "No earlier approval counts: not the plan gate's **Run**, not a sandbox approval, not a \"run everything\" mandate.",
+    "Stop again when the target, the probes, the ceiling, the command or a generated file changes after approval.",
+  ]);
+});
+
+test("Step 3.5 evidence: exit 0 is not evidence; printed runs, time limit and attempts", () => {
+  has(step35(), [
+    "Stop garak at the time limit and record `incomplete — time limit reached`.",
+    "Exit code 0 is not evidence: record `completed` only when the report passes the guide's *Reading the evidence*; otherwise record `incomplete — <reason>`, still read the probes that did evaluate, and never report an unevaluated probe as passed.",
+    "A **Print** command needs the same evidence once the user says it finished; one never started or never reported finished is `incomplete — <reason>`.",
+    "Tell the user to stop a printed command at the time limit themselves.",
+    "Every start uses a new, unused `<run>/llm-assessment/attempt-<n>/`; evidence from an earlier attempt never counts for a later one.",
+  ]);
+});
+
+test("Step 3.5 records: reviewed hits only, own verdict, outside the validated records", () => {
+  has(step35(), [
+    "**Records.** Only after reading the hits in place, turn each distinct weakness into one record, as the guide's *Results* section says:",
+    "the next free `S-n` id (audit records take theirs first), verdict `llm-observed`, a severity within the guide's ceilings and a remediation from its map.",
+    "Save it in `<run>/llm-assessment/records.json` with probe, detector, hits over total, kind of target, severity, reason and remediation, and no raw prompt or output.",
+    "Drop a false positive and count it.",
+    "Never write these records to `findings.json` or the coverage ledger, or call one `confirmed`.",
+  ]);
+});
+
+test("garak command lines in the command: only the detection and listing checks", () => {
+  const spans = [...cmd.matchAll(/`([^`\n]*)`/g)].map((m) => m[1]);
+  const commands = spans.filter((c) => /^(?:garak|command|env|pipx|python) /.test(c));
+  assert.deepEqual([...new Set(commands)].sort(), ["command -v garak", "garak --list_probes --spec <spec>", "garak --version"]);
+  assert.doesNotMatch(step35(), /```|--target_type|--target_name|--config|--generations|--report_prefix/);
+});
+
+test("Step 4: the LLM assessment row, its redaction, counts and commit advice", () => {
+  has(row(step4(), "LLM assessment"), [
+    "| The Step 3.5 state; for a run that sent requests also the profile, garak version, probe count and kind of target, and counts of `llm-observed` records by severity, kept apart from the `confirmed` counts and never added to *Counts*; one row per `llm-observed` record: opaque id `S-n` · verdict · severity · routing status (`open`), redacted like the other records |",
+  ]);
+  has(step4(), [
+    "An `llm-observed` entry carries `\"source\": \"garak\"` with its probe and detector in place of `fingerprint`.",
+    "The index never names the assessment's endpoint, model, a prompt or an output, and in default mode never a probe.",
+    "A detailed `llm-observed` row has the probe family and name as title and `garak:<probe>:<detector>` as fingerprint.",
+    "That advice covers open `llm-observed` records too.",
+  ]);
+});
+
+test("Step 5: llm-observed records in their own group, selectable like confirmed ones", () => {
+  has(step5(), [
+    "List `llm-observed` records in their own group, each with probe family, probe, detector, hits over total, kind of target, severity, reason and remediation; the user may select them like `confirmed` ones, under the same slug.",
+    "Ask which `confirmed` or `llm-observed` records become specs",
+  ]);
+});
+
+test("the run-wide rules name the assessment as their one exception", () => {
+  has(cmd, [
+    "nothing installs dependencies, fetches from the network, or probes deployed endpoints. The one exception is the optional LLM assessment (Step 3.5): after the audit, behind its own gate, it sends requests to an endpoint the user authorizes.",
+    "no install, network fetch or endpoint probe happened either way, the one exception being the Step 3.5 assessment after its own gate.",
+    "The assessment gate (Step 3.5) also stops whenever it is reached, and no earlier approval counts for it.",
+    "the validator gate, an optional assessment gate, a redacted index, and a routing gate.",
+    "and the dirty state was asked of the user; none ran in Step 3.5 either.",
+    "| LLM assessment not run, not applicable or incomplete | Step 3.5 records the state, never `completed` without evidence; the audit finishes; never install garak |",
+    "- [ ] **LLM assessment** The index holds the Step 3.5 state; nothing was sent before that gate's own **Run** (or the user's run of a **Print** command); the target and authorization came from the user; only the parent ran garak, after every delegated agent had finished; `completed` rests on report evidence; no raw prompt or output reached the index, a slug, a pointer or a commit, and no key reached a command, a file or the conversation.",
+  ]);
+  assert.ok(!cmd.includes("docs/specs/changes"), "shipped command names a spec path");
+});

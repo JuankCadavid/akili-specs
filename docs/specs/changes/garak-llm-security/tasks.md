@@ -49,7 +49,7 @@
 
 ## T2: Command Step 3.5
 
-- Status: [ ]
+- Status: [x]
 - Size: M · Depends on: T1
 - Requirements: FR-1 to FR-8, FR-10, NFR-2 · Design: §3, §5, §9, DD-1, DD-3, DD-5, DD-8, DD-11
 - Scope: Step 3.5; the Step 1 exception sentence; Step 4 index row and advice; Step 5 listing; error-handling and checklist rows; the FR-4 checklist clause; the usage note on gates; command contract tests.

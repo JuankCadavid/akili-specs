@@ -47,3 +47,29 @@ Spec edits (factual, one correct answer each, logged without a stop):
 | Gate | `auto-approved (pre-approved mode)` |
 
 ADVISORY (recorded, no action in this spec): five guide rules could be weakened with tests green (stop at the time limit, do not copy the first record, check a printed run, `test.Blank` never counts, `agent_breaker`); `--list_probes` runs without the isolation variables, so a user's `garak.site.yaml` with `verbose` ≥ 1 would print a table and hide the names; the local Hugging Face row could say "no garak key".
+
+### T2: Command Step 3.5
+
+**Attempt 1: FAIL.** Implementer: Sonnet. Four test files → 185 pass, 0 fail; evidence re-run by the Leader: `VERIFIED`. Command at 230 lines, the limit.
+
+Reviewer FAIL, one issue: Step 3.5 never states the refusal of `all`, `probes.*`, or a tier or tag with no named probe (FR-5 *Custom*, owned here by the coverage table), and no command test pins it.
+
+Advisories: re-check the probe list when **Adjust** changes the probes; row 7 is compressed; a **Print** run never reported maps to row 9 only by inference; garak's working directory is not stated, so a version-manager shim could read files such as `.python-version` from the target (reasoned, not tested); intro gate order; "No git before Run" checklist item omits Step 3.5; paragraph order not pinned; contradictory additions escape substring tests.
+
+**Attempt 2: PASS.** Implementer: Sonnet. Added the refusal, made check 7 and the **Print** outcome explicit, and aligned the git checklist item and the intro gate list.
+
+| Field | Value |
+|---|---|
+| Final status | PASS, 2026-12-21, 2 attempts |
+| Files | `.claude/commands/akili-security.md`, `test/akili-security-garak.test.js` |
+| Verification | Four test files → 185 pass, 0 fail; command 230 lines; `git diff --check` clean |
+| Evidence re-run | `VERIFIED` (Leader, both attempts) |
+| Red run | Attempt 1: 11 new tests red before the step existed, several only with `block not found`, so the mutations are the proof. Attempt 2: 5 red on assertions |
+| Falsifiers observed red | `--version` before the location check → state table `strictly deep-equal`. Approval sentence deleted → `missing: No earlier approval counts: …`. `completed` after exit 0 → `missing: Exit code 0 is not evidence: …`. Refusal deleted → `missing: … never accept …`. Eleven more in attempt 1 and three more in attempt 2, all red |
+| Reviewer | Opus, fresh context: PASS, 17 mutations of its own, each red |
+| Spawns | Implementer 18 calls, 150,787 tokens, complete; Reviewer 12 calls, 123,733 tokens, fail; Implementer 10 calls, 97,110 tokens, complete; Reviewer 11 calls, 108,829 tokens, complete |
+| Decisions | The Leader's brief listed fewer Step 5 fields than FR-8; the Implementer followed FR-8, which is correct |
+| Running totals | 2 of 4 tasks · 710 lines added outside specs, against about 800 · 4 of 8 review rounds |
+| Gate | `auto-approved (pre-approved mode)` |
+
+ADVISORY (recorded, no action in this spec): one long paragraph holds options, consent and evidence; a reminder beside `incomplete — <reason>` not to name a probe; substring tests cannot catch a contradictory addition.
