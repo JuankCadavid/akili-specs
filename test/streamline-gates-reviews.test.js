@@ -624,3 +624,51 @@ test("FR-9 closing report list: the estimated-LOC item agrees with Step 3.3", ()
   const item = lineWith(handoff, "Task count,", "the Review Handoff list");
   assert.match(item, /estimated LOC \(authored, test and prose lines together, as in Step 3\.3\)/);
 });
+
+// --- FR-7 Reviewing the task, FR-9 coordinator clause, FR-7 template (T4) -----
+
+const TEMPLATE = (name) => path.join(ROOT, ".claude", "templates", `${name}.md`);
+const reviewerBullet = () => lineWith(read(TEMPLATE("reviewer")), "**Requirement Conformance:**", "reviewer.md");
+
+test("FR-7 Reviewing the task: a finding that meets a covered requirement's own failing condition is a FAIL issue, even when the Disqualifier is narrower", () => {
+  assert.match(reviewerBullet(), /meets the failing condition of a requirement the task covers is a `FAIL` issue on that requirement's own failing condition, even when the Disqualifier is narrower and does not hold/);
+});
+
+test("FR-7 Reviewing the task: such a finding is never filed as ADVISORY", () => {
+  assert.match(reviewerBullet(), /never filed as `?ADVISORY`?/);
+});
+
+test("FR-7 Reviewing the task: the limit for an item only the Leader's brief added as [advisory-grade] is named in the same bullet", () => {
+  assert.match(reviewerBullet(), /an item that only the Leader's brief added as `\[advisory-grade\]` still cannot fail the task/);
+});
+
+test("FR-7 Reviewing the task: the [advisory-grade] bullet lower in reviewer.md still says such an item can never FAIL the task", () => {
+  const b = lineWith(read(TEMPLATE("reviewer")), "**A brief item tagged `[advisory-grade]`", "reviewer.md");
+  assert.match(b, /can never FAIL the task/);
+});
+
+const widthBullet = () => {
+  const text = section(read(TEMPLATE("leader")), "### 🚢 Coordinating a fleet");
+  const lines = text.split("\n");
+  const i = lines.findIndex((l) => l.startsWith("- **Width:"));
+  assert.ok(i >= 0, "expected a Width bullet");
+  let j = i + 1;
+  while (j < lines.length && lines[j].startsWith("  ")) j++;
+  return lines.slice(i, j).join("\n");
+};
+
+test("FR-9 coordinator clause: the Width bullet says merging child branches needs the user's approval of the merge phase, at launch or before the first merge", () => {
+  assert.match(widthBullet(), /[Mm]erge the child branches only after the user approved the merge phase, at launch or before the first merge/);
+});
+
+test("FR-9 coordinator clause: the Width bullet keeps merging between waves and says a general mandate is not that approval", () => {
+  const b = widthBullet();
+  assert.match(b, /merging between waves/);
+  assert.match(b, /a general mandate does not approve a merge into a shared branch/);
+});
+
+test("FR-7 Writing the task AND: the task.md item in akili-constitution states the whole-failing-condition rule", () => {
+  const item = lineWith(read(CMD("constitution")), "3. `task.md` —", "akili-constitution.md");
+  assert.match(item, /a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one/);
+  assert.match(item, /the four Verification fields/);
+});

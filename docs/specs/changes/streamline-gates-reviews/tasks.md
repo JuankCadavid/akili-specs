@@ -76,7 +76,7 @@ Serial: T1 to T5 all append to one test file, and later tasks cite rules that ea
 
 ### T4 — Personas and the `task.md` template line
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T3
+- **Status:** [x] · **Size:** S · **Depends on:** T3
 - **Requirements:** FR-7 *Writing the task*, AND (template); FR-7 *Reviewing the task* (all clauses); FR-9 coordinator clause and `.agents/` clause; NFR-3
 - **Design:** §9.4; DD-8; P-7, P-8, P-9, P-14
 - **Scope:** `reviewer.md` *Requirement Conformance*; one clause in `leader.md` *Width* bullet; the `task.md` item in `akili-constitution.md`; new tests; local refresh of `.agents/`. Three files, one site each, so one Reviewer can read them whole.

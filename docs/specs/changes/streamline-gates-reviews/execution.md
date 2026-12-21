@@ -119,3 +119,30 @@
 - **Totals vs budget:** tasks 3/5 · authored 41/50 (stop at 200) · review rounds 5/9 (stop at 14) · test 627/~250 · prose 0/~35 · copied 0
 - budget note: test 627 vs ~250 — same cause as T2, one assertion per clause. Reported row; it never stops the run
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T4 — Personas and the `task.md` template line
+
+- **Final status:** PASS on attempt 1 · 2026-12-21
+- **Requirements covered:** FR-7 *Writing the task* AND, FR-7 *Reviewing the task* (all clauses), FR-9 coordinator and `.agents/` clauses, NFR-3
+- **Skills:** `tdd` (as listed)
+
+**Attempt 1** (effort `medium`)
+
+- Files changed: `.claude/templates/reviewer.md`, `.claude/templates/leader.md`, `.claude/commands/akili-constitution.md`, `test/streamline-gates-reviews.test.js`. Local only, gitignored: `.agents/reviewer.md`, `.agents/leader.md`.
+- Red run on the unedited text: 6 of the 7 new tests failed (69, 70, 71, 73, 74, 75), each on wording absent from its located bullet. Test 72 guards the existing `[advisory-grade]` bullet; "can never FAIL" → "can FAIL" turns it red. The Implementer's report says "8 tests"; the count is 7 (3074 → 3081).
+- Falsifier: "even when the Disqualifier is narrower" deleted → `not ok 69`, only that one.
+- `doctor --agents` on the pre-edit personas: `OUTDATED delegation (matched 2.30.0)`, `OUTDATED audit-checklist (matched 2.48.0)`. After `doctor --agents --fix --allow-branch`: "No persona drift blocking CI". The Leader reproduced both states.
+- NFR-3: `digests.json` diff empty; no `since=` line in the diff; `git status --short` has no `.agents/` line.
+- Verification: focused files plus `persona-digests`, `agents-doctor`, `agents-doctor-io` and `registry-drift` 203 pass, 0 fail; `npm test` 3081 pass, 0 fail; `git diff --check` clean.
+- Evidence re-run (Leader-inline): `VERIFIED`.
+- Reviewer: `PASS`. "All three edits state every FR-7 and FR-9 clause assigned to T4, each at its designed site, and `digests.json`, the `since=` markers and git's view of `.agents/` are unchanged."
+
+**ADVISORY** (recorded, not acted on)
+
+- The sentence added to the `leader.md` *Width* bullet is one long line in a hard-wrapped block.
+- The `reviewer.md` rule says "a requirement the task covers"; the two writing-side rules say "a requirement or NFR".
+
+- **spawns:** Implementer 13 calls, 94867 tokens, ended complete; Reviewer 4 calls, 92175 tokens, ended complete
+- **Totals vs budget:** tasks 4/5 · authored 44/50 (stop at 200) · review rounds 6/9 (stop at 14) · test 675/~250 · prose 0/~35 · copied 0
+- budget note: test 675 vs ~250 — same cause as T2. Reported row; it never stops the run
+- **Gate:** `auto-approved (pre-approved mode)`
