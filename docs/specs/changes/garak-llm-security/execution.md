@@ -102,3 +102,38 @@ Advisories: several secondary phrases unpinned; the CHANGELOG test should match 
 | Gate | `auto-approved (pre-approved mode)` |
 
 ADVISORY (recorded, no action in this spec): `docs/flow.md` and `docs/overview.md` mention routing only for confirmed findings, which is true but incomplete; "Quick profile" can be confused with `--profile quick`.
+
+### T4: Full verification
+
+No product change, so no Implementer. The Leader ran the checks; the Reviewer re-ran them independently.
+
+| Check | Result |
+|---|---|
+| Full suite, three parallel shards | 1066 + 1269 + 700 = 3035 pass, 0 fail (3006 + 29) |
+| `npm run verify:cli`, `npm run pack:dry-run` | Exit 0; 551 files, guide included |
+| `git diff --check d237b8f` | Clean |
+| `install --tool all --dry-run`, then a real install and `doctor --tool all`, in a throwaway HOME with a clean environment | Exit 0, all healthy; six installed copies of the guide are byte-identical. An earlier `doctor` against an empty HOME exited 1, as expected |
+| Vendored files | Only `SKILL.md` (integration section) and the new guide differ |
+| NFR-1 to NFR-5 | Met; command at 230 lines, exactly the limit |
+
+| Field | Value |
+|---|---|
+| Final status | PASS, 2026-12-21, 1 attempt |
+| Reviewer | Opus, fresh context: PASS, every figure matches |
+| Evidence re-run | `VERIFIED` (Reviewer) |
+| Red run | n/a, no new check |
+| Spawns | Reviewer 10 calls, 93,417 tokens, complete |
+| Running totals | 4 of 4 tasks · 800 lines added outside specs, against about 800 · 7 of 8 review rounds |
+| Gate | `auto-approved (pre-approved mode)` |
+
+ADVISORY: the command has no spare line under its limit.
+
+## Constitution Impact
+
+No module created or reshaped. `AGENTS.md` describes `security-audit` correctly as it stands.
+
+## Summary
+
+All four tasks PASS. T1, T2 and T3 each took two attempts. garak was never installed or run; the recipe is verified by reading v0.18.0 source.
+
+**Follow-up candidates for the user** (not in this spec): run every garak check with the isolation variables and from outside the target; pin the remaining guide phrases; mention `llm-observed` routing in `docs/flow.md` and `docs/overview.md`.

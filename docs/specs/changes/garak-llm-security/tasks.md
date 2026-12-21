@@ -79,7 +79,7 @@
 
 ## T4: Full verification
 
-- Status: [ ]
+- Status: [x]
 - Size: S · Depends on: T3
 - Requirements: NFR-1 to NFR-5, FR-10 · Design: §12
 - Scope: no product change. Full suite, `verify:cli`, `pack:dry-run`, `git diff --check`, temporary-target install dry run, vendored-file diff.
