@@ -69,6 +69,10 @@ docs/specs/<spec-path>/seo-audit-report.md
 
 The audit phase loads the packaged [`seo-audit`](../skills/seo-audit.md) skill: findings follow its Issue / Impact / Evidence / Fix / Priority format and are weighted by its priority order (crawlability → technical → on-page → content → authority). In Phase 2B the skill's Analytics & Conversion Measurement section and `references/analytics.md` apply: behavior metrics (e.g. bounce or engagement rate, heatmaps, recordings) feed conversion and UX findings and are never claimed to affect Google or Bing ranking; consent checks are compliance signals, not legal advice, and `Other jurisdictions: not audited`. `systematic-debugging` applies when index data is inconsistent with site reality.
 
+## OpenSEO bridge (optional)
+
+Phase 2C runs only when the OpenSEO MCP is connected and you consent at Phase 0. It loads the bundled `openseo-audit`, `seo-project-setup` only when no OpenSEO project matches the domain, and, if you chose it, `ai-visibility-audit`, and lands its findings in section 14 of the report. Setup, credits and collisions: [OpenSEO guide](../integrations/openseo.md).
+
 ## Helper Resources
 
 | Resource | Purpose |

@@ -267,9 +267,31 @@ function rig($: any, on: any, tree: Record<string, string[]>, opts: { placed?: b
   const r: Rig = { tree, texts: opts.texts ?? {}, panes: [opts.placed === false ? { ...AKILI_PANE, isPlaced: false } : AKILI_PANE], usage: {}, kv: new Map(), fs: [], store: [], sets: [], runs: [], toasts: [], opens: [], closes: [], registered: [], writes: [], clk: undefined, model: 'claude-haiku-5-5', commands: [], logs: [], modelCalls: 0, listCalls: 0 }
   if (opts.noClock) on('clock.after', () => { throw new Error('clock down') })
   else r.clk = mock.clock(on)
-  on('store.get', (_: any, e: any) => { r.store.push(`get ${e.key}`); return { value: r.kv.get(e.key) } })
+  // changes/usage-guard-panel T3: a versioned store. `getThrows` rejects the thresholds' read; `race` bumps the key's version
+  // right after a versioned read, as another session's write between this read and write would.
+  const ver = new Map<string, number>()
+  on('store.get', (_: any, e: any) => {
+    r.store.push(`get ${e.key}`)
+    if ((r as any).getThrows && e.key === 'usage-alert') return { deny: 'store read down' } // a throwing hook is skipped by the kit; a deny rejects the call
+    const version = ver.get(e.key) ?? 0
+    // `gate`: the thresholds' read waits for it, so two overlapping checks are both in flight before either writes (the mock clock otherwise runs them one after the other)
+    if ((r as any).gate && e.key === 'usage-alert') return (r as any).gate.then(() => ({ value: r.kv.get(e.key), version }))
+    if ((r as any).race && (e.isVersioned ?? e.options?.isVersioned)) ver.set(e.key, version + 1)
+    return { value: r.kv.get(e.key), version } // the kit wants the version beside the value on a versioned read
+  })
   on('store.keys', () => { r.store.push('keys'); return opts.hangKeys ? new Promise(() => {}) : { value: [...r.kv.keys()] } })
-  on('store.set', (_: any, e: any) => { r.store.push(`set ${e.key}`); if (opts.storeThrows) throw new Error('store down'); r.sets.push(e); r.kv.set(e.key, e.value); return { value: undefined } })
+  on('store.set', (_: any, e: any) => {
+    r.store.push(`set ${e.key}`)
+    if (opts.storeThrows) throw new Error('store down')
+    if ((r as any).setDeny) return { deny: 'store down' }
+    const ifVersion = e.ifVersion ?? e.options?.ifVersion
+    const version = ver.get(e.key) ?? 0
+    if (ifVersion !== undefined && ifVersion !== version) return { value: { isSet: false, version } }
+    r.sets.push(e)
+    r.kv.set(e.key, e.value)
+    ver.set(e.key, version + 1)
+    return { value: ifVersion === undefined ? undefined : { isSet: true, version: version + 1 } }
+  })
   on('store.delete', (_: any, e: any) => { r.kv.delete(e.key); return { value: undefined } })
   on('command.register', (_: any, e: any) => { r.registered.push(e.name); return { value: { command: e.name } } })
   on('session.root', () => ({ value: ROOT }))
@@ -279,7 +301,7 @@ function rig($: any, on: any, tree: Record<string, string[]>, opts: { placed?: b
   on('session.measure', (_: any, e: any) => ({ changed: e.changed }))
   on('turn.complete', (_: any, e: any) => ({ text: e.answer }))
   on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
-  on('ui.toast', (_: any, e: any) => { r.toasts.push(String(e.text ?? e.message ?? JSON.stringify(e))); return { value: undefined } })
+  on('ui.toast', (_: any, e: any) => { if ((r as any).toastDeny) return { deny: 'toast down' }; r.toasts.push(String(e.text ?? e.message ?? JSON.stringify(e))); return { value: undefined } })
   on('ui.log', (_: any, e: any) => { r.logs.push(String(e.text ?? e.message ?? JSON.stringify(e))); return { value: undefined } })
   on('session.model', () => { r.modelCalls++; if (r.modelThrows) throw new Error('model down'); return { value: r.model } })
   on('command.list', () => { r.listCalls++; if (r.listThrows) throw new Error('list down'); return { value: (r.commands ?? []).map((name) => ({ name, source: name === 'model' ? 'builtin' : 'user' })) } })
@@ -333,8 +355,21 @@ function bottom(on: any, r: Rig, answer: (e: any) => unknown = () => ({ text: 'r
 }
 
 // A row is the Text that holds a row's parts; a part is the Text inside it (`paneRows`). `lines` are the rows' words.
-// `bodyRows` defaults to 1, a height no AKILI title fits in, so the rows are the 1.0.0 rows; the title tests pass their own (FR-10).
-async function drawn($: any, surface: (typeof ALL_SURFACES)[number] = 'terminal', bodyColumns = 80, bodyRows = 1) {
+// `bodyRows` defaults to the body's own height: no AKILI title fits, and the header keeps its two lines (a shorter pane joins
+// them, Amendment 4), so the rows are the 1.0.0 rows; the title tests pass their own (FR-10).
+async function bodyHeight($: any, surface: (typeof ALL_SURFACES)[number], bodyColumns: number) {
+  for (let bodyRows = 1; bodyRows <= 60; bodyRows++) {
+    const probe = await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, bodyColumns, scroll: { offset: 0, bodyRows } } })
+    const lines: string[] = (await probe.findAll({ type: 'Text' })).filter((t: any) => t.children.some((c: any) => typeof c !== 'string')).map((t: any) => t.text)
+    await probe.unmount()
+    const noView = !lines.some((l) => l.startsWith('─'))
+    const twoLines = lines.some((l) => l.startsWith('⎇') || l.startsWith('(')) && !lines.some((l) => l === 'AKILI' || /[▀▄]/.test(l))
+    if (noView || twoLines) return bodyRows
+  }
+  return 1
+}
+async function drawn($: any, surface: (typeof ALL_SURFACES)[number] = 'terminal', bodyColumns = 80, rowsAsked?: number) {
+  const bodyRows = rowsAsked ?? (await bodyHeight($, surface, bodyColumns))
   const ui = await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, bodyColumns, scroll: { offset: 0, bodyRows } } })
   const lines: string[] = (await ui.findAll({ type: 'Text' })).filter((t: any) => t.children.some((c: any) => typeof c !== 'string')).map((t: any) => t.text)
   const nextRaw: string | undefined = (await ui.find({ key: 'next' }))?.text
@@ -877,7 +912,7 @@ test('FR-1: the one open asks for a transparent body and the full layout\'s rows
   await opened($, r)
   expect(r.opens.length).toBe(1)
   expect(r.opens[0].backgroundColor).toBe('transparent')
-  expect(r.opens[0].rows).toBe(21)
+  expect(r.opens[0].rows).toBe(23) // changes/usage-guard-panel P-12: 21 plus the usage row and its reset line
   const { ui, lines } = await drawn($, 'mobile')
   expect(lines.length > 10 && r.toasts.length === 0).toBe(true) // BUT no error or toast about the background
   await ui.unmount()
@@ -989,7 +1024,7 @@ for (const surface of SURFACES) test(`FR-2/FR-4 drawn as built: bold Akili and c
   const bold = (await ui.findAll({ type: 'Text' })).filter((t: any) => t.props.bold === true).map((t: any) => t.text)
   expect(bold).toContain('Akili')
   expect(bold.some((t: string) => /execute/.test(t))).toBe(true)
-  const chain = [/^Akili/, /^\(no git\)|^\S+$/, /^─+$/, /^01 Constitution/, /^02 Cycle/, ...['propose', 'specify', 'execute', 'test', 'validate', 'archive'].map((p) => new RegExp(`^   ${p}\\s`)), /^Could not read /, /^─+$/, /^ctx\s/, /^session\s/, /^model\s/]
+  const chain = [/^Akili/, /^\(no git\)|^\S+$/, /^─+$/, /^01 Constitution/, /^02 Cycle/, ...['propose', 'specify', 'execute', 'test', 'validate', 'archive'].map((p) => new RegExp(`^   ${p}\\s`)), /^Could not read /, /^─+$/, /^ctx\s/, /^usage\s/, /^\s+—/, /^session\s/, /^model\s/]
   expect(lines.length).toBe(chain.length)
   chain.forEach((re, i) => expect(lines[i]).toMatch(re))
   await ui.unmount()
@@ -1011,7 +1046,8 @@ for (const surface of ALL_SURFACES) test(`FR-4 Inline pane: the rows asked for a
   r.usage = { context: { window: 200000, tokens: 84000, percent: 42 }, cost: { usd: 0.35 } }
   r.commands = ['kaizen', 'tdd']
   await opened($, r)
-  const ui = await $.ui.mount({ ...PANE, surface })
+  // A tall pane: the full layout draws its two-row title, and the body (19 rows since Amendment 4) needs 21 + the Skills section's 2 = 23.
+  const ui = await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, scroll: { offset: 0, bodyRows: 52 } } })
   const root: any = await ui.find({ type: 'Box' })
   expect(root.children.length).toBe(r.opens[0].rows)
   const at = root.children.findIndex((c: any) => c.type === 'Button' && /Next: /.test(JSON.stringify(c)))
@@ -1044,7 +1080,7 @@ test('FR-1 A surface keeps its own look: every row draws on every surface BUT no
   expect(reply.text).toBe('Akili pane opened.')
   for (const surface of ALL_SURFACES) {
     const { ui, lines, next } = await drawn($, surface)
-    expect(lines.length).toBe(15) // header 2, rule, constitution, cycle, 6 phases, rule, ctx, session, model
+    expect(lines.length).toBe(17) // header 2, rule, constitution, cycle, 6 phases, rule, ctx, usage, its reset line, session, model
     expect(next).toBe('Next: /akili-specify changes/demo')
     expect(lines.filter((l) => /background|transparent/i.test(l))).toEqual([])
     await ui.unmount()
@@ -1242,6 +1278,220 @@ test('FR-5 Read only: refreshing the host reads no file outside the project and 
   expect(r.modelCalls > 0 && r.listCalls > 0).toBe(true)
 })
 
+// ---- changes/usage-guard-panel T3 (@akili-spec changes/usage-guard-panel FR-1, FR-3..FR-7): readings, the alert command, the toast
+// `rateLimits` entries as the host sends them (design §5); no `resetsAt`, so every report is one window (alertStep).
+const readings = (week?: number, five?: number) => ({
+  ...measure(1),
+  rateLimits: [
+    ...(five === undefined ? [] : [{ kind: 'five_hour', percentUsed: five }]),
+    ...(week === undefined ? [] : [{ kind: 'seven_day', percentUsed: week }]),
+  ],
+})
+const windowRows = (lines: string[]) => lines.filter((l) => /^usage\s/.test(l)).map((l) => l.replace(/[━─]+/g, '').replace(/\s+/g, ' ').trim()) // the 6-cell bars are not under test here (the flow tests pin them)
+const resetRows = (lines: string[]) => lines.filter((l) => /^ +(—|resets)/.test(l)).map((l) => l.replace(/\s+/g, ' ').trim()) // the usage row's reset line (design §8, Amendment 4); the flow tests pin its columns
+const started = async ($: any, r: Rig) => { await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true }); await r.clk.settle() }
+const alertCmd = async ($: any, args: string) => (await $.command.run({ command: 'akili-panel', args }) as any).text as string
+const STORED = 'usage-alert'
+const rowsNow = async ($: any) => { const { ui, lines } = await drawn($); await ui.unmount(); return windowRows(lines) }
+
+test('FR-1 Readings arrive: five_hour 42 and seven_day 31 are kept, and ctx and cost stay as today', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  await $.session.measure({ ...readings(31, 42), rateLimits: [...readings(31, 42).rateLimits, { kind: 'spend_limit', percentUsed: 99 }] } as any)
+  await r.clk.settle()
+  const { ui, lines } = await drawn($)
+  expect(windowRows(lines)).toEqual(['usage week 31% · 5h 42%'])
+  expect(resetRows(lines)).toEqual(['— · —']) // these reports carry no reset time: line 2 reads a dash under each bar
+  expect(tokenRows(lines)).toBe('ctx 42% 84k/200k · session 0 in / 0 out · $1.00')
+  await ui.unmount()
+})
+
+test('FR-1 A later report with no window leaves that window without a reading', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  await $.session.measure(readings(31, 42) as any)
+  await r.clk.settle()
+  await $.session.measure(readings(undefined, 42) as any)
+  await r.clk.settle()
+  const { ui, lines } = await drawn($)
+  expect(windowRows(lines)).toEqual(['usage week — · 5h 42%'])
+  await ui.unmount()
+})
+
+test('FR-3 every command form, the store before and after, and a plain open that changes nothing', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  expect(r.kv.get(STORED)).toBeUndefined()
+  expect(await alertCmd($, 'alert')).toBe('Usage alerts: week off · 5h off')
+  expect(await alertCmd($, 'alert week 80')).toBe('Usage alerts: week 80% · 5h off')
+  expect(r.kv.get(STORED)).toEqual({ week: 80, '5h': null })
+  expect(await alertCmd($, 'alert')).toBe('Usage alerts: week 80% · 5h off')
+  await started($, r) // a new session
+  expect(await alertCmd($, '  ALERT 5H 50 ')).toBe('Usage alerts: week 80% · 5h 50%')
+  expect(r.kv.get(STORED)).toEqual({ week: 80, '5h': 50 })
+  expect(await alertCmd($, 'alert week off')).toBe('Usage alerts: week off · 5h 50%')
+  expect(r.kv.get(STORED)).toEqual({ week: null, '5h': 50 })
+  expect(await alertCmd($, 'alert 5h off')).toBe('Usage alerts: week off · 5h off')
+  await alertCmd($, 'alert week 80')
+  expect(await alertCmd($, 'alert off')).toBe('Usage alerts off.\nUsage alerts: week off · 5h off')
+  expect(r.kv.get(STORED)).toEqual({ week: null, '5h': null })
+  const opens = r.opens.length
+  const reply: any = await $.command.run({ command: 'akili-panel', args: '' })
+  expect(reply.text).toBe('Akili pane opened.')
+  expect(r.opens.length).toBe(opens + 1)
+  expect(r.kv.get(STORED)).toEqual({ week: null, '5h': null })
+})
+
+for (const bad of ['week abc', 'week 0', 'week -1', 'week 101', 'week 80.5', 'week', 'day 80', 'week 80 90', 'off week']) test(`FR-4 rejected: alert ${bad} names the accepted form, changes nothing and opens nothing`, async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  expect(await alertCmd($, `alert ${bad}`)).toBe('Usage alert not changed. Use: /akili-panel alert [week|5h] <1-100|off>')
+  expect(r.kv.get(STORED)).toEqual({ week: 80, '5h': null })
+  expect(r.opens).toEqual([]) // BUT it must NOT open the pane
+  expect(r.toasts).toEqual([]) // or alert
+})
+
+test('FR-6 a store rejection on the read or the write answers Usage alert not saved, and leaves the setting', async ($, on) => {
+  const read = rig($, on, oneSpec())
+  await started($, read)
+  ;(read as any).getThrows = true
+  expect(await alertCmd($, 'alert week 80')).toBe('Usage alert not saved: akili-panel: $.store.get: store read down') // the kit prefixes the rejection's own reason
+  expect(read.kv.get(STORED)).toBeUndefined()
+})
+
+test('FR-6 a store write rejection answers Usage alert not saved: <reason>', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  ;(r as any).setDeny = true
+  expect(await alertCmd($, 'alert week 80')).toBe('Usage alert not saved: akili-panel: $.store.set: store down')
+  expect(r.kv.get(STORED)).toBeUndefined()
+})
+
+test('FR-6 an ifVersion miss answers that another session changed the setting, and writes nothing', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  ;(r as any).race = true
+  expect(await alertCmd($, 'alert week 80')).toBe('Usage alert not saved: changed in another session. Try again.')
+  expect(r.kv.get(STORED)).toBeUndefined()
+  expect(r.opens).toEqual([])
+})
+
+test('FR-5 one toast for 79, 81, 85, 90 with the pane closed and never opened', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  for (const week of [79, 81, 85, 90]) { await $.session.measure(readings(week) as any); await r.clk.settle() }
+  expect(r.toasts).toEqual(['Usage alert: week at 81% (threshold 80%)'])
+  expect(r.opens).toEqual([])
+})
+
+test('FR-5 re-arm below the threshold: 81, 70, 82 show two toasts', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  for (const week of [81, 70, 82]) { await $.session.measure(readings(week) as any); await r.clk.settle() }
+  expect(r.toasts).toEqual(['Usage alert: week at 81% (threshold 80%)', 'Usage alert: week at 82% (threshold 80%)'])
+})
+
+test('FR-5 re-arm on a threshold change: 85 at 80, then alert week 90, then 92 shows a second toast naming 90', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  await $.session.measure(readings(85) as any); await r.clk.settle()
+  await alertCmd($, 'alert week 90')
+  await $.session.measure(readings(92) as any); await r.clk.settle()
+  expect(r.toasts).toEqual(['Usage alert: week at 85% (threshold 80%)', 'Usage alert: week at 92% (threshold 90%)'])
+})
+
+test('FR-5 windows are independent, and a window without a threshold never toasts', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  await alertCmd($, 'alert 5h 90')
+  await $.session.measure(readings(81, 85) as any)
+  await r.clk.settle()
+  expect(r.toasts).toEqual(['Usage alert: week at 81% (threshold 80%)'])
+})
+
+test('FR-7 a new session after a fire starts armed: its first report above the threshold shows one toast', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  await $.session.measure(readings(81) as any)
+  await r.clk.settle()
+  expect(r.toasts.length).toBe(1)
+  r.usage = readings(85)
+  await started($, r)
+  expect(r.toasts.length).toBe(2)
+  expect(r.toasts[1]).toBe('Usage alert: week at 85% (threshold 80%)')
+})
+
+test('W-1 two overlapping reports raise one toast: the check steps the alerts atom inside update', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await started($, r)
+  await alertCmd($, 'alert week 80')
+  let release: () => void = () => {}
+  ;(r as any).gate = new Promise<void>((res) => { release = res })
+  await Promise.all([$.session.measure(readings(90) as any), $.session.measure(readings(90) as any)]) // neither awaits the other's later()
+  await r.clk.settle() // both checks now wait at the thresholds' read
+  release()
+  await r.clk.settle()
+  expect(r.toasts).toEqual(['Usage alert: week at 90% (threshold 80%)'])
+})
+
+test('FR-6 a malformed report: no throw, the event passes on unchanged, both parts read a dash, no toast', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  await alertCmd($, 'alert week 1')
+  for (const rateLimits of ['nope', null, 7, [null, 5, { kind: 'seven_day' }, { kind: 'five_hour', percentUsed: 'x' }, { kind: 'seven_day', percentUsed: 500 }]]) {
+    await $.session.measure(readings(0, 0) as any) // a valid report first (0 is under the threshold), so a malformed one must replace it
+    await r.clk.settle()
+    const event = { ...measure(1), rateLimits } as any
+    const got: any = await $.session.measure(event)
+    await r.clk.settle()
+    expect(got.changed).toEqual(event.changed)
+    expect(await rowsNow($)).toEqual(['usage week — · 5h —'])
+  }
+  expect(r.toasts).toEqual([])
+})
+
+for (const reason of ['clear', 'resume']) test(`FR-1 after ${reason}: the new readings draw, with and without a cost, and toast over the threshold; a failed re-read leaves both parts a dash`, async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  await alertCmd($, 'alert week 80')
+  const end = async (usage: any) => { r.usage = usage; await $.session.end({ reason, sessionId: 's1' } as any); await r.clk.settle() }
+  await end(readings(85, 50))
+  expect(await rowsNow($)).toEqual(['usage week 85% · 5h 50%'])
+  expect(r.toasts).toEqual(['Usage alert: week at 85% (threshold 80%)'])
+  await end({ context: { window: 200000 }, rateLimits: readings(20, 10).rateLimits })
+  expect(await rowsNow($)).toEqual(['usage week 20% · 5h 10%'])
+  for (const down of [{ throws: true }, { hangs: true }]) {
+    await $.session.measure(readings(31, 42) as any)
+    await r.clk.settle()
+    expect(await rowsNow($)).toEqual(['usage week 31% · 5h 42%'])
+    await end(down)
+    expect(await rowsNow($)).toEqual(['usage week — · 5h —'])
+  }
+})
+
+for (const down of ['toastDeny', 'getThrows']) for (const via of ['measure', 'start']) test(`FR-6 ${down} on ${via}: the event result is unchanged, a failed read logs once, and the 30 s tick still refreshes`, async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await alertCmd($, 'alert week 80') // before the denial, and before any start, so the timer below is this test's own start
+  if (via === 'measure') await started($, r)
+  ;(r as any)[down] = true
+  r.usage = readings(90)
+  const got: any = await (via === 'measure' ? $.session.measure(readings(90) as any) : $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true }))
+  await r.clk.settle()
+  expect(got[via === 'measure' ? 'changed' : 'cwd']).toEqual(via === 'measure' ? readings(90).changed : ROOT)
+  expect(r.logs.filter((l) => /usage alert check failed/.test(l)).length).toBe(down === 'getThrows' ? 1 : 0) // the kit drops a denied toast (engine log), it never rejects the call: no catch to reach
+  expect(r.toasts).toEqual([])
+  const fs0 = r.fs.length
+  await r.clk.advance(30000)
+  await r.clk.settle()
+  expect(r.fs.length > fs0).toBe(true)
+})
+
 // ---- changes/akili-panel-model-skills T6 (A1): the AKILI title, sized by scroll.bodyRows (FR-10, P-13)
 
 const BRAND_ROWS = ['▄▀█ █▄▀ █ █   █', '█▀█ █ █ █ █▄▄ █']
@@ -1255,20 +1505,34 @@ test('FR-10 Wide and tall: bodyRows 52 draws the two half-block rows, then the s
   await ui.unmount()
 })
 
-test('FR-10 Short terminal: bodyRows 17 with the full layout draws no title and the header reads Akili  <spec>', async ($, on) => {
+test('FR-10 Short terminal: bodyRows 18 with the full layout draws no title, keeps usage, its reset line and Next, and joins the header into Akili  <spec>  ⎇ <branch> (falsifier m)', async ($, on) => {
   const r = rig($, on, oneSpec())
   await opened($, r)
-  const { ui, lines, next } = await drawn($, 'terminal', 80, 17)
+  const { ui, lines, next } = await drawn($, 'terminal', 80, 18)
   expect(lines.some((l) => BRAND_ROWS.includes(l) || l === 'AKILI')).toBe(false)
-  expect(lines[0]).toBe('Akili  changes/demo')
+  expect(windowRows(lines).length).toBe(1) // JC, 2026-12-14: the usage row stays at 18 rows
+  expect(resetRows(lines).length).toBe(1) // and so does its reset line
+  expect(lines[0]).toBe('Akili  changes/demo  (no git)') // JC, 2026-12-14: the spec and the branch share one line when the pane is short
+  expect(lines.includes('(no git)')).toBe(false)
+  expect(lines.length).toBe(16) // the 17 rows of the two-line header layout, minus the joined branch line (the kit's `lines` leave out rules and blanks)
   expect(next).toBe('Next: /akili-specify changes/demo')
   await ui.unmount()
 })
 
-test('FR-10 Short terminal: bodyRows 18 draws the one-row AKILI above the header', async ($, on) => {
+test('FR-10 Short terminal: bodyRows 19 draws no title and keeps the header on two lines (the body fits)', async ($, on) => {
   const r = rig($, on, oneSpec())
   await opened($, r)
-  const { ui, lines } = await drawn($, 'terminal', 80, 18)
+  const { ui, lines, next } = await drawn($, 'terminal', 80, 19)
+  expect(lines.slice(0, 2)).toEqual(['Akili  changes/demo', '(no git)'])
+  expect(lines.some((l) => BRAND_ROWS.includes(l) || l === 'AKILI')).toBe(false)
+  expect(next).toBe('Next: /akili-specify changes/demo')
+  await ui.unmount()
+})
+
+test('FR-10 Short terminal: bodyRows 20 draws the one-row AKILI above the header', async ($, on) => {
+  const r = rig($, on, oneSpec())
+  await opened($, r)
+  const { ui, lines } = await drawn($, 'terminal', 80, 20)
   expect(lines.slice(0, 2)).toEqual(['AKILI', 'changes/demo'])
   await ui.unmount()
 })
@@ -1432,12 +1696,12 @@ test('TP FR-10 Narrow pane boundaries on the host: 15 columns two rows, 5 column
   expect(four[0]).toBe('Aki…')
 })
 
-test('TP FR-10 Short terminal: at bodyRows 18 opening Skills and a group keeps the one-row title', async ($, on) => {
+test('TP FR-10 Short terminal: at bodyRows 20 opening Skills and a group keeps the one-row title', async ($, on) => {
   const r = rig($, on, oneSpec())
   r.commands = LISTED
   await opened($, r)
-  const titleAt18 = async () => { const { ui, lines } = await drawn($, 'terminal', 80, 18); await ui.unmount(); return titleOf(lines) }
-  expect(await titleAt18()).toEqual(['AKILI'])
+  const titleAt20 = async () => { const { ui, lines } = await drawn($, 'terminal', 80, 20); await ui.unmount(); return titleOf(lines) }
+  expect(await titleAt20()).toEqual(['AKILI'])
   await openGroup($, r, 'core')
-  expect(await titleAt18()).toEqual(['AKILI'])
+  expect(await titleAt20()).toEqual(['AKILI'])
 })

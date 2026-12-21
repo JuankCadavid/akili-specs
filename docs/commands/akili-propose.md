@@ -74,6 +74,8 @@ If `docs/specs/kaizen-log.md` exists, the command reads its `## Active Lessons` 
 - Success Criteria
 - Next Step
 
+For a `Deliverable: video` Change, a reference video may first be studied with `video-production`'s `references/reference-teardown.md`, read directly with no availability gate; the teardown is study input cited by link, never imported material.
+
 **Claims about current behavior cite or mark — every track.** Each sentence in *Problem / Current Behavior* that states how the system behaves today carries its evidence inline: a citation as run, or the `UNVERIFIED` marker. Never a bare fact. The proposal keeps no ledger of its own — what counts as a citation and which sources are primary are defined in the `/akili-specify` Step 2.2 *Premise Ledger* block, and at Phase 2 the claims a design decision depends on become rows in that design's **Premise Ledger**.
 
 ## Bug Track

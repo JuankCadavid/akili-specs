@@ -62,12 +62,25 @@ Adapted skills (`adapted-by`, body edited) are not in this category; they follow
 
 **Supersession.** Impeccable moved here from *Environment-provided skills*. This supersedes `changes/impeccable-design` NFR-1 (its no-vendoring rule, as applied to Impeccable) and the paragraph that recorded it in this file. Reports and specs written under the earlier rule describe the state at their time and are not rewritten.
 
+### Adapted third-party with provenance
+
+A third category for a skill AKILI ships from an upstream with a **closed list of declared text changes**, because the upstream's own text cannot ship as is: a name that collides with an AKILI skill, a cross-reference to a renamed skill, a description that must state its prerequisite. It does not weaken *Vendored third-party (verbatim)* above: those four rules stay as written, and no verbatim member may use the exception below.
+
+The four vendored-verbatim rules apply, except:
+
+1. **Rules 1 and 2 allow a closed, numbered list of text changes** (`A1`, `A2`, and so on), in place of the unmodified build and the frontmatter-only change. Each is declared verbatim in `NOTICE` and `UPSTREAM.md`; a change not on the list is a defect.
+2. **No sync script is required while the pin moves by hand.** A pin move goes through a new AKILI spec and re-runs the admission scan against the acceptance checklist below.
+
+`LICENSE`, `NOTICE`, `UPSTREAM.md` and the hash-locked test (rules 3 and 4) are required as for the verbatim category.
+
+**Current members:** the four OpenSEO skills `seo-project-setup`, `openseo-audit` (upstream `seo-audit`, renamed), `seo-report` and `ai-visibility-audit` (Ben Senescu, MIT, `every-app/open-seo`, plugin v1.0.38). Each has its own `docs/skills/<name>.md` page, and the hash lock is `test/openseo-bundle.test.js`. Binding `conditional`, wired at `/akili-seo` Phase 2C.
+
 ### Current assignment
 
 | Binding | Skills |
 |---|---|
 | `core` | `kaizen` (archive), `judgment-day` (specify), `cognitive-doc-design` (all human-facing docs), `brainstorming` (constitution, propose), `product-manager-toolkit` (constitution), `software-architect` (constitution TRD/infra, specify design), `caveman` (execute/test transient inter-agent output), `systematic-debugging` (bug flows), `seo-audit` (seo), `security-audit` (security), `social-marketing` (marketing), `pr-review` (review), `finops` (finops) |
-| `conditional` | `ui-ux-pro-max` (catalog), `impeccable` (vendored third-party, lead design skill), `impeccable-bridge` (the AKILI layer over it), `frontend-design`, `stitch-design` (UI work, routed per the design routing matrix), `gsap-animation` (animation implementation layer), `diagram-design` (diagram slots of constitution/specify/archive), `video-production` (video deliverables), `ai-agent-development` (AI agent specs), `tdd` (logic-heavy tasks — assigned per task by the `/akili-execute` Leader via `leader.md`'s skill-decision rule, not by a conditional line in command text; the documented exception to the wiring norm), `verification-anti-patterns` (verification traps for Reviewers, Testers and Leaders; not yet wired — a follow-up maintainer spec will add load lines; a documented exception to the wiring-in-the-same-change rule) |
+| `conditional` | `ui-ux-pro-max` (catalog), `impeccable` (vendored third-party, lead design skill), `impeccable-bridge` (the AKILI layer over it), `frontend-design`, `stitch-design` (UI work, routed per the design routing matrix), `gsap-animation` (animation implementation layer), `diagram-design` (diagram slots of constitution/specify/archive), `video-production` (video deliverables), `ai-agent-development` (AI agent specs), `seo-project-setup` (`/akili-seo` Phase 2C), `openseo-audit` (`/akili-seo` Phase 2C), `seo-report` (`/akili-seo` Phase 2C), `ai-visibility-audit` (`/akili-seo` Phase 2C), `tdd` (logic-heavy tasks — assigned per task by the `/akili-execute` Leader via `leader.md`'s skill-decision rule, not by a conditional line in command text; the documented exception to the wiring norm), `verification-anti-patterns` (verification traps for Reviewers, Testers and Leaders; not yet wired — a follow-up maintainer spec will add load lines; a documented exception to the wiring-in-the-same-change rule), `migration-safety` (schema/data migration tasks; not yet wired — a follow-up maintainer spec will add it to `leader.md`'s skill-decision rule; a documented exception to the wiring-in-the-same-change rule) |
 | `stack` | `angular-developer`, `golang-pro`, `java-springboot`, `nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production` (vendored official set), `shadcn-ui`, `tailwind-design-system`, `react-doctor`, `vercel-react-best-practices`, `aws-serverless`, `api-design-principles`, `error-handling-patterns` |
 
 Routing matrices — design (`impeccable-bridge` → `references/design-routing.md`) and backend (`software-architect` → `references/backend-routing.md`) — are each held once, in the skill that owns the decisions; every other surface names the file (and a section where it points into one), never a line number, and never copies a row.

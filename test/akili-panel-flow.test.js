@@ -19,8 +19,18 @@ const FLOW = path.join(__dirname, '..', '.claude', 'skills', 'akili-panel', 'hoo
 const FIXTURES = path.join(__dirname, 'fixtures', 'akili-panel');
 const loaded = import(pathToFileURL(FLOW).href);
 // The two header rows of a view, as text (T3: the rows replaced the string formatters).
+// The pane at the height of its own body: no AKILI title, and the header keeps its two lines (a shorter pane joins them, Amendment 4).
+// Tests that read rows without a height use this where they used to pass `rows: 1`.
+const bodyPane = (F, input) => {
+  for (let rows = 1; rows < 100; rows++) {
+    const drawn = F.paneRows({ ...input, rows });
+    if ((!input.view || drawn.some((r) => r.id === 'branch')) && !drawn.some((r) => r.id.startsWith('brand-'))) return drawn;
+  }
+  throw new Error('no body height found');
+};
 const header = (F, view, cols = 200) => {
-  const rows = F.paneRows({ rows: 1, view: { constitution: { present: 13, total: 13 }, phases: [], errors: [], ...view }, usage: {}, sums: null, cols });
+  const input = { view: { constitution: { present: 13, total: 13 }, phases: [], errors: [], ...view }, usage: {}, sums: null, cols };
+  const rows = bodyPane(F, input);
   return ['title', 'branch'].map((id) => rows.find((r) => r.id === id).parts.map((q) => q.text).join(''));
 }; // W-14: a file URL loads on Windows drive letters
 
@@ -797,7 +807,10 @@ const U42 = { ctxPercent: 42, ctxTokens: 84000, ctxWindow: 200000, usd: 0.35 };
 const U100 = { ctxPercent: 100, ctxTokens: 200000, ctxWindow: 200000, usd: 0.35 };
 const SUMS = { in: 1234, out: 300 };
 const pct = (p) => ({ ctxPercent: p, ctxTokens: 84000, ctxWindow: 200000 });
-const pane = (F, over) => F.paneRows({ rows: 1, view: null, usage: {}, sums: { in: 0, out: 0 }, pending: null, cols: 200, ...over });
+const pane = (F, over) => {
+  const input = { view: null, usage: {}, sums: { in: 0, out: 0 }, pending: null, cols: 200, ...over };
+  return 'rows' in input ? F.paneRows(input) : bodyPane(F, input);
+};
 const rowOf = (rows, id) => rows.find((r) => r.id === id);
 const textOf = (row) => row.parts.map((p) => p.text).join('');
 const ids = (rows) => rows.map((r) => r.id);
@@ -966,7 +979,7 @@ test('FR-4 block order: header, rule, constitution and cycle, flow, error rows, 
   assert.deepEqual(ids(pane(F, { view, usage: U42, sums: SUMS })), [
     'title', 'branch', 'rule-top', 'constitution', 'cycle',
     'phase-propose', 'phase-specify', 'phase-execute', 'phase-test', 'phase-validate', 'phase-archive',
-    'error-0', 'rule-tokens', 'ctx', 'session', 'model', 'gap', 'next',
+    'error-0', 'rule-tokens', 'ctx', 'usage', 'usage-resets', 'session', 'model', 'gap', 'next',
   ]);
 });
 
@@ -1006,14 +1019,14 @@ test('FR-4 the second rule sits after the error rows and before the token block'
 test('FR-4 flow: every mark and both bars start in one column, 17 characters in', async () => {
   const F = await loaded;
   const rows = pane(F, { view: await viewOf('phase-ladder', 'changes/s-execute'), usage: U42, sums: SUMS });
-  for (const id of ['constitution', 'cycle', 'phase-propose', 'phase-execute', 'phase-archive', 'ctx', 'session']) {
+  for (const id of ['constitution', 'cycle', 'phase-propose', 'phase-execute', 'phase-archive', 'ctx', 'usage', 'session']) {
     assert.equal(rowOf(rows, id).parts[0].text.length, 17, id);
   }
 });
 
 test('FR-4 header before the first refresh: Akili and the token block', async () => {
   const F = await loaded;
-  assert.deepEqual(ids(pane(F, {})), ['title', 'ctx', 'session', 'model']);
+  assert.deepEqual(ids(pane(F, {})), ['title', 'ctx', 'usage', 'usage-resets', 'session', 'model']);
   assert.equal(textOf(rowOf(pane(F, {}), 'title')), 'Akili');
 });
 
@@ -1125,7 +1138,7 @@ test('FR-5 fill: <p> of 100 or more fills the whole bar', async () => {
 
 test('FR-5 high context fill: the error tone and nothing more (a row, no extra rows)', async () => {
   const F = await loaded;
-  assert.deepEqual(ids(pane(F, { usage: pct(96) })), ['title', 'ctx', 'session', 'model']);
+  assert.deepEqual(ids(pane(F, { usage: pct(96) })), ['title', 'ctx', 'usage', 'usage-resets', 'session', 'model']);
 });
 
 // ---------------------------------------------------------------- FR-6 Next
@@ -1368,9 +1381,9 @@ for (const cols of [undefined, 0, -3, NaN]) {
     const F = await loaded;
     const long = 'changes/an-extraordinarily-long-spec-name-for-the-polish-width-sweep';
     const view = await viewOf('long-names', long);
-    const input = { view, usage: U100, sums: SUMS, pending: null, cols, rows: 1 };
+    const input = { view, usage: U100, sums: SUMS, pending: null, cols };
     assert.equal(F.ladderStep(input), 1);
-    const rows = F.paneRows(input);
+    const rows = bodyPane(F, input);
     assert.ok(rows.every((r) => !textOf(r).includes('…')));
     assert.equal(textOf(rowOf(rows, 'title')), `Akili  ${long}`);
     assert.equal(textOf(rowOf(rows, 'rule-top')), '─'.repeat(40));
@@ -1411,7 +1424,7 @@ test('FR-8 empty-state text stays dim, wording unchanged', async () => {
 test('FR-8 the empty states draw header, rule, constitution, empty text, rule, tokens and Next', async () => {
   const F = await loaded;
   assert.deepEqual(ids(pane(F, { view: await viewOf('empty-project', null) })), [
-    'title', 'branch', 'rule-top', 'constitution', 'empty', 'rule-tokens', 'ctx', 'session', 'model', 'gap', 'next',
+    'title', 'branch', 'rule-top', 'constitution', 'empty', 'rule-tokens', 'ctx', 'usage', 'usage-resets', 'session', 'model', 'gap', 'next',
   ]);
 });
 
@@ -1432,7 +1445,7 @@ const OPUS = 'claude-opus-5-5';
 const LONG_MODEL = 'claude-an-extraordinarily-long-model-identifier-for-the-narrow-pane-case-1';
 const SKILL_NAMES = {
   core: ['brainstorming', 'caveman', 'cognitive-doc-design', 'finops', 'judgment-day', 'kaizen', 'pr-review', 'product-manager-toolkit', 'security-audit', 'seo-audit', 'social-marketing', 'software-architect', 'systematic-debugging'],
-  conditional: ['ai-agent-development', 'diagram-design', 'frontend-design', 'gsap-animation', 'impeccable', 'impeccable-bridge', 'stitch-design', 'tdd', 'ui-ux-pro-max', 'verification-anti-patterns', 'video-production'],
+  conditional: ['ai-agent-development', 'ai-visibility-audit', 'diagram-design', 'frontend-design', 'gsap-animation', 'impeccable', 'impeccable-bridge', 'migration-safety', 'openseo-audit', 'seo-project-setup', 'seo-report', 'stitch-design', 'tdd', 'ui-ux-pro-max', 'verification-anti-patterns', 'video-production'],
   stack: ['angular-developer', 'api-design-principles', 'aws-serverless', 'error-handling-patterns', 'golang-pro', 'java-springboot', 'nestjs', 'nestjs-auth', 'nestjs-data', 'nestjs-feature', 'nestjs-production', 'nestjs-testing', 'react-doctor', 'shadcn-ui', 'tailwind-design-system', 'vercel-react-best-practices'],
 };
 const ALL_NAMES = [...SKILL_NAMES.core, ...SKILL_NAMES.conditional, ...SKILL_NAMES.stack];
@@ -1488,7 +1501,7 @@ test('FR-2 Closed: Skills (<n>) ▸ after Next, behind its own rule, <n> countin
   assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (3) ▸');
   assert.deepEqual(ids(rows).slice(ids(rows).indexOf('next')), ['next', 'rule-skills', 'skills']);
   assert.deepEqual(rowOf(rows, 'rule-skills').parts, [{ text: '─'.repeat(200), tone: 'subtle' }]);
-  assert.equal(textOf(rowOf(await skillPane(), 'skills')), 'Skills (40) ▸');
+  assert.equal(textOf(rowOf(await skillPane(), 'skills')), 'Skills (45) ▸');
 });
 
 test('FR-2 Closed BUT no skill before the press: no group row, no skill row, no skill name', async () => {
@@ -1504,10 +1517,10 @@ test('FR-2 Closed even when a group was left set: the section closed shows nothi
 
 test('FR-2 Open and close: open reads ▾ with the group rows, each closed; closed reads ▸ again', async () => {
   const open = await skillPane({ skillsUi: OPEN() });
-  assert.equal(textOf(rowOf(open, 'skills')), 'Skills (40) ▾');
+  assert.equal(textOf(rowOf(open, 'skills')), 'Skills (45) ▾');
   assert.deepEqual(ids(open).filter((id) => id.startsWith('skills-group')), ['skills-group-core', 'skills-group-conditional', 'skills-group-stack']);
-  assert.deepEqual(['core', 'conditional', 'stack'].map((b) => textOf(rowOf(open, `skills-group-${b}`))), ['  core (13) ▸', '  conditional (11) ▸', '  stack (16) ▸']);
-  assert.equal(textOf(rowOf(await skillPane({ skillsUi: CLOSED }), 'skills')), 'Skills (40) ▸');
+  assert.deepEqual(['core', 'conditional', 'stack'].map((b) => textOf(rowOf(open, `skills-group-${b}`))), ['  core (13) ▸', '  conditional (16) ▸', '  stack (16) ▸']);
+  assert.equal(textOf(rowOf(await skillPane({ skillsUi: CLOSED }), 'skills')), 'Skills (45) ▸');
 });
 
 test('FR-2 Nothing listed: no Skills row and no rule when none is runnable or the list is unknown', async () => {
@@ -1528,9 +1541,9 @@ test('FR-2 Nothing listed AND no error line: the rest of the pane is unchanged',
 test('FR-3 Open a group: its skills follow its row, one per row, alphabetical, four spaces in', async () => {
   const rows = await skillPane({ skillsUi: OPEN('conditional') });
   const at = ids(rows).indexOf('skills-group-conditional');
-  assert.equal(textOf(rows[at]), '  conditional (11) ▾');
-  assert.deepEqual(rows.slice(at + 1, at + 12).map(textOf), SKILL_NAMES.conditional.map((n) => `    ${n}`));
-  assert.equal(ids(rows)[at + 12], 'skills-group-stack');
+  assert.equal(textOf(rows[at]), '  conditional (16) ▾');
+  assert.deepEqual(rows.slice(at + 1, at + 17).map(textOf), SKILL_NAMES.conditional.map((n) => `    ${n}`));
+  assert.equal(ids(rows)[at + 17], 'skills-group-stack');
 });
 
 test('FR-3 groups are in the order core, conditional, stack and skills are alphabetical inside each', async () => {
@@ -1599,7 +1612,7 @@ test('FR-4 press fields: Skills, a group and a skill carry what register maps to
 
 test('FR-5 Not installed here: kaizen missing from the list is not listed and not counted', async () => {
   const rows = await skillPane({ host: { model: OPUS, skills: ALL_NAMES.filter((n) => n !== 'kaizen') }, skillsUi: OPEN('core') });
-  assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (39) ▾');
+  assert.equal(textOf(rowOf(rows, 'skills')), 'Skills (44) ▾');
   assert.equal(textOf(rowOf(rows, 'skills-group-core')), '  core (12) ▾');
   assert.equal(rowOf(rows, 'skill-kaizen'), undefined);
 });
@@ -1717,9 +1730,9 @@ test('FR-7 closed, the pane grows by exactly three rows (model, a rule, Skills) 
   assert.deepEqual(ids(closed), [
     'brand-1', 'brand-2', 'title', 'branch', 'rule-top', 'constitution', 'cycle',
     'phase-propose', 'phase-specify', 'phase-execute', 'phase-test', 'phase-validate', 'phase-archive',
-    'rule-tokens', 'ctx', 'session', 'model', 'gap', 'next', 'rule-skills', 'skills',
+    'rule-tokens', 'ctx', 'usage', 'usage-resets', 'session', 'model', 'gap', 'next', 'rule-skills', 'skills',
   ]);
-  assert.equal(closed.length, 21);
+  assert.equal(closed.length, 23);
 });
 
 test('FR-8 Same facts: with the Skills row closed every pre-existing row is identical to the pane without host', async () => {
@@ -1747,7 +1760,7 @@ test('FR-8 omitting host and skillsUi (the 1.0.0 call) draws no Skills section a
 
 test('NFR-1 marks carry the state without colour: the glyph is in the text and the tones are theme keys only', async () => {
   const rows = await skillPane({ skillsUi: OPEN('core') });
-  assert.deepEqual(rowOf(rows, 'skills').parts, [{ text: 'Skills (40) ' }, { text: '▾', tone: 'inactive' }]);
+  assert.deepEqual(rowOf(rows, 'skills').parts, [{ text: 'Skills (45) ' }, { text: '▾', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skills-group-core').parts, [{ text: '  core (13) ' }, { text: '▾', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skills-group-stack').parts, [{ text: '  stack (16) ', tone: 'inactive' }, { text: '▸', tone: 'inactive' }]);
   assert.deepEqual(rowOf(rows, 'skill-caveman').parts, [{ text: '    caveman' }]);
@@ -1761,10 +1774,10 @@ const BRAND_2 = '█▀█ █ █ █ █▄▄ █';
 const brandIds = (rows) => rows.filter((r) => r.id.startsWith('brand-'));
 const titleView = () => viewOf('blocked', 'changes/x');
 const titleBase = async (over) => ({ view: await titleView(), usage: U42, sums: SUMS, host: HOST_ALL, skillsUi: CLOSED, ...over });
-// n: the rows from the header down to Next with no title, measured with a height that can never hold a title.
+// n: the rows from the header down to Next with no title and two header lines, measured at the body's own height.
 const rowsToNext = async (over) => {
   const F = await loaded;
-  const rows = F.paneRows({ ...(await titleBase(over)), cols: 80, rows: 1 });
+  const rows = bodyPane(F, { ...(await titleBase(over)), cols: 80 });
   return rows.indexOf(rowOf(rows, 'next')) + 1;
 };
 
@@ -1912,7 +1925,7 @@ test('FR-10 / FR-8 header: no Akili  prefix while a title shows, exactly 1.0.0 w
   const F = await loaded;
   const withTitle = F.paneRows({ ...(await titleBase()), cols: 80, rows: 52 });
   assert.equal(textOf(rowOf(withTitle, 'title')), 'changes/x');
-  const none = F.paneRows({ ...(await titleBase()), cols: 80, rows: 1 });
+  const none = bodyPane(F, { ...(await titleBase()), cols: 80 });
   assert.equal(textOf(rowOf(none, 'title')), 'Akili  changes/x');
   assert.deepEqual(rowOf(none, 'title').parts, [{ text: 'Akili', bold: true }, { text: '  changes/x' }]);
 });
@@ -1954,7 +1967,7 @@ test('FR-10 the title is not in the ladder: no ladder step moves with it, at any
   const view = await LADDER_VIEW();
   for (let cols = 1; cols <= 120; cols++) {
     const base = { view, usage: U100, sums: SUMS, cols };
-    const plain = F.paneRows({ ...base, rows: 1 }).filter((r) => r.id !== 'title');
+    const plain = bodyPane(F, base).filter((r) => r.id !== 'title');
     const titled = F.paneRows({ ...base, rows: 80 }).filter((r) => r.id !== 'title' && !r.id.startsWith('brand-'));
     assert.deepEqual(titled, plain, `rows at ${cols}`);
   }

@@ -58,6 +58,13 @@ export const STRINGS = Object.freeze({
   paneOpened: 'Akili pane opened.',
   paneNotShown: (reason) => `Akili pane not shown: ${reason}`,
   runRefused: (command, reason) => `Could not run /${command}: ${reason}`,
+  // changes/usage-guard-panel T2 (design §6): the answers of `/akili-panel alert …` and the alert toast.
+  alertStatus: (week, fiveHour) => `Usage alerts: week ${week > 0 ? `${week}%` : 'off'} · 5h ${fiveHour > 0 ? `${fiveHour}%` : 'off'}`,
+  alertOff: 'Usage alerts off.',
+  alertRejected: 'Usage alert not changed. Use: /akili-panel alert [week|5h] <1-100|off>',
+  alertNotSaved: (reason) => `Usage alert not saved: ${reason}`,
+  alertConflict: 'Usage alert not saved: changed in another session. Try again.',
+  alertToast: (window, percent, threshold) => `Usage alert: ${window} at ${percent}% (threshold ${threshold}%)`,
 })
 
 // FR-7: the state -> command table, as data. `args: 'spec'` means "the displayed spec".
@@ -606,12 +613,139 @@ function phaseRows(phases, s) {
   })
 }
 
+// ---------------------------------------------------------------- usage windows (changes/usage-guard-panel, T2)
+// @akili-spec changes/usage-guard-panel
+//
+// FR-1: the readings kept from a usage report. FR-2: the one `usage` row. FR-4 / FR-5: the alert command's
+// parser and the pure evaluator `alertStep` (NFR-5), which `register.jsx` calls inside the `alerts` atom's update.
+
+const WINDOW_OF_KIND = new Map([['five_hour', '5h'], ['seven_day', 'week']])
+const ALERT_WINDOWS = Object.freeze(['week', '5h'])
+// Two reset times this close (in ms) are one window (design §7, W-2). Premise P-15 (the host keeps a window's
+// resetsAt within this tolerance) is still open: T5 item 9 owns it, and this is the one value to change.
+export const SAME_WINDOW_TOLERANCE_MS = 10 * 60 * 1000
+const MS_MINUTE = 60 * 1000
+const MS_HOUR = 60 * MS_MINUTE
+const MS_DAY = 24 * MS_HOUR
+const isNum = (x) => typeof x === 'number' && Number.isFinite(x)
+
+// design §5 (kept vs dropped): `rateLimits` -> `{ '5h'?, week? }`, each `{ percent, resetsAt? }` (resetsAt in ms).
+// Another kind, a non-finite or out-of-range percent, or a non-array keeps nothing; the first entry of a kind wins.
+export function limitsFrom(rateLimits) {
+  const out = {}
+  if (!Array.isArray(rateLimits)) return out
+  const seen = new Set()
+  for (const e of rateLimits) {
+    const window = e && typeof e === 'object' ? WINDOW_OF_KIND.get(e.kind) : undefined
+    if (!window || seen.has(window)) continue
+    seen.add(window)
+    if (!isNum(e.percentUsed) || e.percentUsed < 0 || e.percentUsed > 100) continue
+    const at = typeof e.resetsAt === 'string' ? Date.parse(e.resetsAt) : NaN
+    out[window] = Number.isFinite(at) ? { percent: e.percentUsed, resetsAt: at } : { percent: e.percentUsed }
+  }
+  return out
+}
+
+// Glossary: a current reading has a finite percent in 0-100 and a reset time that has not passed. With no `now`
+// (no refresh yet) nothing is judged expired. Anything else is "no reading": null.
+function currentReading(reading, now) {
+  if (!reading || typeof reading !== 'object' || !isNum(reading.percent) || reading.percent < 0 || reading.percent > 100) return null
+  if (isNum(now) && isNum(reading.resetsAt) && reading.resetsAt <= now) return null
+  return reading
+}
+
+// design §8: whole days, else whole hours, else minutes (floored), `<1m` under a minute.
+function resetIn(ms) {
+  if (ms >= MS_DAY) return `${Math.floor(ms / MS_DAY)}d`
+  if (ms >= MS_HOUR) return `${Math.floor(ms / MS_HOUR)}h`
+  return ms >= MS_MINUTE ? `${Math.floor(ms / MS_MINUTE)}m` : '<1m'
+}
+
+// FR-2 / design §8 (Amendment 4): two rows. `usage`: `week ━━──── 31% · 5h ━━━─── 42%`; each bar (6 cells, at every width and
+// step: `s.cells` is ignored) and each `<p>%` take `ctxTone`; no reading draws `<window> —`, no bar, never `0%`.
+// `usage-resets`: a blank label column, then each window's `resets <t>` (or `—` with no reading, no reset time or no `now`)
+// starting at the column where that window's name starts on line 1, and its ` · ` at line 1's ` · `. The columns come from
+// line 1's own text, so a 13-column label (step 6) and `100%` stay aligned. Neither row ever drops a part (`s.window` is
+// ignored): `paneRows` cuts each with `fitParts` on its own. Both sit outside `governedRows` (like `modelRow`), so they
+// never move a ladder step.
+function usageRows(limits, s, now) {
+  const parts = [{ text: pad('usage', s.col) }]
+  const starts = []
+  let col = parts[0].text.length
+  const add = (p) => { parts.push(p); col += p.text.length }
+  const entries = ALERT_WINDOWS.map((name, i) => {
+    const r = currentReading(limits && limits[name], now)
+    if (i) add({ text: ' · ' })
+    starts.push(col)
+    if (!r) {
+      add({ text: `${name} —` })
+      return '—'
+    }
+    const p = Math.round(r.percent)
+    add({ text: `${name} ` })
+    bar(BAR.halfCells, barFill(p, BAR.halfCells), ctxTone(p)).forEach(add)
+    add({ text: ' ' })
+    add({ text: `${p}%`, tone: ctxTone(p) })
+    return isNum(now) && isNum(r.resetsAt) ? `resets ${resetIn(r.resetsAt - now)}` : '—'
+  })
+  const second = [{ text: ' '.repeat(starts[0]) }, { text: entries[0] }]
+  let at = starts[0] + entries[0].length
+  entries.slice(1).forEach((entry, i) => {
+    second.push({ text: `${' '.repeat(Math.max(0, starts[i + 1] - 3 - at))} · ` }, { text: entry })
+    at = Math.max(at, starts[i + 1] - 3) + 3 + entry.length
+  })
+  return [{ id: 'usage', parts }, { id: 'usage-resets', parts: second }]
+}
+
+// FR-3 / FR-4: `/akili-panel` args -> the alert command, or null when the first word is not `alert` (any other
+// args open the pane as before, DD-9). Trimmed, case-insensitive, whitespace-split; a value is `^\d+$` and 1-100.
+export function parseAlertArgs(args) {
+  const words = String(args == null ? '' : args).trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (words[0] !== 'alert') return null
+  const reject = { kind: 'reject' }
+  if (words.length === 1) return { kind: 'show' }
+  if (words.length === 2) return words[1] === 'off' ? { kind: 'off' } : reject
+  if (words.length > 3 || !ALERT_WINDOWS.includes(words[1])) return reject
+  if (words[2] === 'off') return { kind: 'off', window: words[1] }
+  if (!/^\d+$/.test(words[2])) return reject
+  const value = Number(words[2])
+  return value >= 1 && value <= 100 ? { kind: 'set', window: words[1], value } : reject
+}
+
+// Same window: the reset times differ by the tolerance or less. One side absent is a new window (design §7); with
+// neither present nothing tells two windows apart, so they are one (a host that gives no reset time cannot flood).
+const sameWindow = (a, b) => (isNum(a) && isNum(b) ? Math.abs(a - b) <= SAME_WINDOW_TOLERANCE_MS : !isNum(a) && !isNum(b))
+
+// FR-5 / NFR-5 / design §7: pure. `readings` is `limitsFrom`'s output, `thresholds` `{ week, '5h' }` (a whole number
+// 1-100, anything else is off), `state` `{ week?, '5h'? }` with `{ fired, threshold?, resetsAt? }` per window. Returns the next
+// state and the toasts. The raw percent decides, not the rounded one. A gap (no current reading) changes nothing. A fired
+// state quiets only its own threshold: a changed one re-arms (JC, 2026-12-11), and "off" leaves the state alone.
+export function alertStep({ readings, thresholds, state, now } = {}) {
+  const next = { ...(state && typeof state === 'object' ? state : {}) }
+  const toasts = []
+  for (const window of ALERT_WINDOWS) {
+    const t = thresholds && thresholds[window]
+    if (!Number.isInteger(t) || t < 1 || t > 100) continue
+    const r = currentReading(readings && readings[window], now)
+    if (!r) continue
+    if (r.percent < t) { next[window] = { fired: false }; continue }
+    const before = next[window]
+    if (before && before.fired && before.threshold === t && sameWindow(before.resetsAt, r.resetsAt)) continue
+    next[window] = isNum(r.resetsAt) ? { fired: true, threshold: t, resetsAt: r.resetsAt } : { fired: true, threshold: t }
+    toasts.push({ window, percent: r.percent, threshold: t, text: STRINGS.alertToast(window, Math.round(r.percent), t) })
+  }
+  return { state: next, toasts }
+}
+
+// Filled cells of a bar: 100 fills all, any real percent above 0 fills at least one, 0 fills none.
+const barFill = (p, cells) => (p >= 100 ? cells : p > 0 ? Math.min(cells, Math.max(1, Math.round((p * cells) / 100))) : 0)
+
 function ctxRow(usage, s) {
   const u = usage || {}
   const head = { text: pad('ctx', s.col) }
   if (typeof u.ctxPercent !== 'number' || !Number.isFinite(u.ctxPercent)) return { id: 'ctx', parts: [head, { text: '—' }] }
   const p = Math.round(u.ctxPercent)
-  const fill = p >= 100 ? s.cells : p > 0 ? Math.min(s.cells, Math.max(1, Math.round((p * s.cells) / 100))) : 0
+  const fill = barFill(p, s.cells)
   const parts = [head, ...(s.cells > 0 ? bar(s.cells, fill, ctxTone(p)) : []), { text: `${s.cells > 0 ? ' ' : ''}${p}%` }]
   if (s.window) parts.push({ text: `  ${shortenCount(u.ctxTokens)}/${shortenCount(u.ctxWindow)}` })
   return { id: 'ctx', parts }
@@ -632,6 +766,7 @@ function sessionRow(usage, sums, s) {
 export const SKILL_BINDINGS = Object.freeze(['core', 'conditional', 'stack'])
 export const SKILL_CATALOG = Object.freeze([
   { name: 'ai-agent-development', binding: 'conditional' },
+  { name: 'ai-visibility-audit', binding: 'conditional' },
   { name: 'angular-developer', binding: 'stack' },
   { name: 'api-design-principles', binding: 'stack' },
   { name: 'aws-serverless', binding: 'stack' },
@@ -649,17 +784,21 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'java-springboot', binding: 'stack' },
   { name: 'judgment-day', binding: 'core' },
   { name: 'kaizen', binding: 'core' },
+  { name: 'migration-safety', binding: 'conditional' },
   { name: 'nestjs', binding: 'stack' },
   { name: 'nestjs-auth', binding: 'stack' },
   { name: 'nestjs-data', binding: 'stack' },
   { name: 'nestjs-feature', binding: 'stack' },
   { name: 'nestjs-production', binding: 'stack' },
   { name: 'nestjs-testing', binding: 'stack' },
+  { name: 'openseo-audit', binding: 'conditional' },
   { name: 'pr-review', binding: 'core' },
   { name: 'product-manager-toolkit', binding: 'core' },
   { name: 'react-doctor', binding: 'stack' },
   { name: 'security-audit', binding: 'core' },
   { name: 'seo-audit', binding: 'core' },
+  { name: 'seo-project-setup', binding: 'conditional' },
+  { name: 'seo-report', binding: 'conditional' },
   { name: 'shadcn-ui', binding: 'stack' },
   { name: 'social-marketing', binding: 'core' },
   { name: 'software-architect', binding: 'core' },
@@ -759,7 +898,8 @@ export function titleSize({ cols, rows, n } = {}) {
   return Math.min(byWidth, byHeight)
 }
 
-function headerRows(view, cols, titled) {
+// `joined` (a pane too short for the body, never with the AKILI title): `Akili  <spec>  ⎇ <branch>` as one row.
+function headerRows(view, cols, titled, joined = false) {
   const wide = cols > 0
   const avail = wide ? cols - (titled ? 0 : 'Akili  '.length) : Infinity
   const title = titled ? [] : [{ text: 'Akili', bold: true }]
@@ -770,6 +910,7 @@ function headerRows(view, cols, titled) {
   const room = wide ? Math.max(1, cols - tail.length) : Infinity
   const parts = [{ text: shortenMiddle(branch, room), tone: 'inactive' }]
   if (tail) parts.push({ text: tail, tone: 'inactive' })
+  if (joined && !titled) return [{ id: 'title', parts: [...title, { text: '  ' }, ...parts] }]
   return [...(title.length ? [{ id: 'title', parts: title }] : []), { id: 'branch', parts }]
 }
 
@@ -778,21 +919,25 @@ function headerRows(view, cols, titled) {
 export function paneRows({ view = null, usage = null, sums = null, pending = null, cols, rows: visible, host = null, skillsUi = null } = {}) {
   const width = cols > 0 ? cols : 0
   const s = stepShape(ladderStep({ view, usage, sums, cols }))
+  // R-4: the reset parts and the expiry check take `now` from the refresh; before the first one there is none.
+  const now = view && view.refreshedAt
+  const limits = (usage && usage.limits) || {}
   const rule = (id) => ({ id, parts: [{ text: BAR.rule.repeat(width || BAR.ruleDefault), tone: 'subtle' }] })
   // `size` 0 draws the 1.0.0 head; the body down to Next is the same either way, so its count `n` sizes the title.
-  const build = (size) => {
+  // A pane shorter than the body draws the spec and the branch on one line (Amendment 4); never with the AKILI title.
+  const build = (size, joined = false) => {
     const rows = [...brandRows(size)]
     if (!view) {
       if (size === 0) rows.push({ id: 'title', parts: [{ text: 'Akili', bold: true }] })
     } else {
-      rows.push(...headerRows(view, width, size > 0), rule('rule-top'), constitutionRow(view.constitution, s))
+      rows.push(...headerRows(view, width, size > 0, joined), rule('rule-top'), constitutionRow(view.constitution, s))
       const empty = emptyStateText(view)
       if (view.spec && !empty) rows.push(cycleRow(view.phases, s), ...phaseRows(view.phases, s))
       else if (empty) rows.push({ id: 'empty', parts: [{ text: empty, dim: true }] })
       errorLines(view.errors, width).forEach((text, i) => rows.push({ id: `error-${i}`, parts: [{ text, tone: 'error' }] }))
       rows.push(rule('rule-tokens'))
     }
-    rows.push(ctxRow(usage, s))
+    rows.push(ctxRow(usage, s), ...usageRows(limits, s, now))
     if (s.session) rows.push(sessionRow(usage, sums, s))
     rows.push(modelRow(host && host.model, s, width))
     if (view && view.next) {
@@ -804,6 +949,7 @@ export function paneRows({ view = null, usage = null, sums = null, pending = nul
     return rows
   }
   let rows = build(0)
+  if (view && visible > 0 && rows.length > visible) rows = build(0, true)
   const size = titleSize({ cols, rows: visible, n: rows.length })
   if (size > 0) rows = build(size)
   rows.push(...skillsRows(host, skillsUi, pending, width, rule))

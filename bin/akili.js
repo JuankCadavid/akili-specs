@@ -891,9 +891,12 @@ function logForeignSkip(entryPath, detail) {
 
 // @akili-spec changes/impeccable-hardening T2b (P-7 Option A)
 // @akili-spec changes/nestjs-official-skills T3 (DD-5)
+// @akili-spec changes/openseo-integration T4 (DD-4)
 // The policy for a target WITHOUT an ownership record (Claude Code, OpenCode,
 // Antigravity, Codex, Cursor). It judges each name in VENDORED_ENTRIES
-// (`impeccable` plus the six official NestJS skills) and passes every other
+// (`impeccable`, the six official NestJS skills and the four bundled OpenSEO
+// skills: seo-project-setup, openseo-audit, seo-report, ai-visibility-audit)
+// and passes every other
 // name through as "owned" so today's skip-or-overwrite rules apply unchanged.
 // A vendored entry is AKILI's when the existing folder holds UPSTREAM.md (the
 // marker the vendored copy ships); anything else is the developer's own
@@ -911,6 +914,10 @@ const VENDORED_ENTRIES = new Set([
   "nestjs-feature",
   "nestjs-production",
   "nestjs-testing",
+  "seo-project-setup",
+  "openseo-audit",
+  "seo-report",
+  "ai-visibility-audit",
 ]);
 function makeImpeccableForeignPolicy(args, targetDir) {
   const takeoverDir = path.join(path.dirname(targetDir), ".akili-takeover");
@@ -1431,6 +1438,7 @@ function installTool(tool, args) {
     for (const targetSkills of skillDirs) {
       // @akili-spec changes/impeccable-hardening T2b: no ownership record -> judge only the vendored entries.
       // @akili-spec changes/nestjs-official-skills T3 (DD-5): VENDORED_ENTRIES = impeccable + six NestJS skills.
+      // @akili-spec changes/openseo-integration T4 (DD-4): plus the four bundled OpenSEO skills.
       const skillsPolicy = makePluginPolicy(policy || makeImpeccableForeignPolicy(args, targetSkills));
       if (tool !== "claude") removeLeakedPlugin(tool, targetSkills, args, ownership);
       add(copyDirectoryContents(SOURCE_SKILLS, targetSkills, args, skillsPolicy));
@@ -1973,7 +1981,7 @@ function doctorTool(tool, args) {
       const ok = hasInstalledSkill(skillDirs, skill);
       if (ok) {
         // DD-8: install and update never replace a vendored entry (`impeccable/` or
-        // a NestJS skill) without UPSTREAM.md, so a DIFFERS there could never
+        // a NestJS skill or a bundled OpenSEO skill) without UPSTREAM.md, so a DIFFERS there could never
         // clear: it is not compared.
         let notCompared = false;
         const located = [];

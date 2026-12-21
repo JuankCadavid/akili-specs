@@ -90,3 +90,14 @@ assets/flow/akili-flow.png.json -text
 # no CR; a Windows checkout (core.autocrlf=true) would turn its LF into CRLF.
 # Declaring it byte-exact keeps the committed LF on every platform.
 assets/flow/akili-flow.mjs -text
+
+# changes/openseo-integration T1, FR-2 / NFR-4.
+#
+# The four vendored OpenSEO skills are hash-locked by UPSTREAM.md and the
+# openseo contract test (sha256 over raw bytes). A Windows checkout that
+# rewrote LF to CRLF would change every hash, so each tree is declared
+# byte-exact.
+.claude/skills/seo-project-setup/** -text
+.claude/skills/openseo-audit/** -text
+.claude/skills/seo-report/** -text
+.claude/skills/ai-visibility-audit/** -text

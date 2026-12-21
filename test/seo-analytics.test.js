@@ -283,14 +283,14 @@ const CHECKLIST = () => block(COMMAND, "## Verification Checklist");
 
 // ---------------------------------------------------------------- FR-12
 
-test("FR-12 Phase 3 lists items 11-15 as numbered pairs, in order", () => {
+test("FR-12 Phase 3 lists items 11-16 as numbered pairs, in order", () => {
   const p3 = P3();
   const pairs = [
     "11. Analytics Installation Findings",
     "12. Analytics Data Findings",
     "13. Search \u2192 Conversion",
-    "14. Remediation Plan",
-    "15. Re-audit Schedule",
+    "15. Remediation Plan",
+    "16. Re-audit Schedule",
   ];
   let at = -1;
   for (const pair of pairs) {
@@ -301,10 +301,10 @@ test("FR-12 Phase 3 lists items 11-15 as numbered pairs, in order", () => {
   }
 });
 
-test("FR-12 Measurement & Compliance is a group inside item 14 (Remediation Plan)", () => {
-  const item = P3().split("\n").find((l) => l.startsWith("14. "));
-  assert.ok(item, "Phase 3 report list has no item 14");
-  assert.ok(item.includes("Measurement & Compliance"), "item 14 no longer names the Measurement & Compliance group");
+test("FR-12 Measurement & Compliance is a group inside item 15 (Remediation Plan)", () => {
+  const item = P3().split("\n").find((l) => l.startsWith("15. "));
+  assert.ok(item, "Phase 3 report list has no item 15");
+  assert.ok(item.includes("Measurement & Compliance"), "item 15 no longer names the Measurement & Compliance group");
 });
 
 test("FR-12 Phase 4 Implementation Prompt covers the High Measurement & Compliance findings", () => {

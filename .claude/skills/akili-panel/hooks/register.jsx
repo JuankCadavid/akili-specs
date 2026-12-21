@@ -6,11 +6,16 @@
 import { atom, read, update } from 'claude-code'
 import {
   STRINGS, MAX_KEPT, refresh, keptSpecFor, keepSpec, storeKey, paneRows, turnTokens, listedSkills,
+  limitsFrom, parseAlertArgs, alertStep,
 } from './flow.mjs'
 
 const PANE = 'akili'
 const TICK_MS = 30000
-const PANE_ROWS = 21 // the closed full layout's height: Next stays inside it (DD-P12, DD-3)
+// The closed full layout's height: Next stays inside it (DD-P12, DD-3). 23 = 21 + the `usage` row and its reset line,
+// counted from `paneRows` at the contract test's fixture (changes/usage-guard-panel P-12, DD-4).
+const PANE_ROWS = 23
+const ALERT_KEY = 'usage-alert' // @akili-spec changes/usage-guard-panel: the thresholds, one store key (design §5)
+const ALERT_TOAST_MS = 10000
 const OTHER_AKILI = /^akili-(?!panel$)/
 
 const view = atom({ plugin: 'akili-panel', key: 'view' }, null, { shape: 'view-1' })
@@ -20,6 +25,8 @@ const opened = atom({ plugin: 'akili-panel', key: 'opened' }, false)
 const pending = atom({ plugin: 'akili-panel', key: 'pending' }, null)
 const host = atom({ plugin: 'akili-panel', key: 'host' }, { model: null, skills: null }, { shape: 'host-1' })
 const skillsUi = atom({ plugin: 'akili-panel', key: 'skillsUi' }, { open: false, group: null })
+// @akili-spec changes/usage-guard-panel FR-7: per window `{ fired, resetsAt? }`, session only; `{}` = both armed.
+const alerts = atom({ plugin: 'akili-panel', key: 'alerts' }, {}, { shape: 'alerts-1' })
 
 const reasonOf = (err) => String((err && err.message) || err)
 const passOn = ($, e, next) => next(e)
@@ -110,25 +117,74 @@ async function addTurn($, turnUsage) {
   await update($, tokens, (s) => ({ in: s.in + t.in, out: s.out + t.out }))
 }
 
-const usageFrom = (context, cost) => {
+const usageFrom = (context, cost, rateLimits) => {
   const c = context || {}
   const out = { ctxWindow: c.window }
   if (typeof c.percent === 'number') { out.ctxPercent = c.percent; out.ctxTokens = c.tokens }
   if (cost && typeof cost.usd === 'number') out.usd = cost.usd
+  out.limits = limitsFrom(rateLimits) // FR-1: only the 5h and week windows, each report replaces the last
   return out
 }
 
+// @akili-spec changes/usage-guard-panel FR-5, FR-6, FR-7, W-1: the thresholds are read first, then `alertStep` runs INSIDE
+// the alerts atom's update, so two overlapping checks cannot both toast. `update` may re-run the function on a version
+// miss, so the toasts of the last run are the ones kept (the capture of `press`). Toasts go out after the update.
+async function checkAlerts($, limits) {
+  try {
+    const thresholds = await $.store.get(ALERT_KEY)
+    const now = await $.clock.now()
+    let toasts = []
+    await update($, alerts, (state) => {
+      const step = alertStep({ readings: limits, thresholds, state, now })
+      toasts = step.toasts
+      return step.state
+    })
+    for (const t of toasts) await $.ui.toast(t.text, { timeoutMs: ALERT_TOAST_MS }) // awaited: a rejection is logged below, never raised (FR-6)
+  } catch (err) {
+    $.ui.log(`akili-panel: usage alert check failed: ${reasonOf(err)}`)
+  }
+}
+
 async function copyUsage($, measured) {
-  await update($, usage, () => usageFrom(measured.context, measured.cost))
+  const fresh = usageFrom(measured.context, measured.cost, measured.rateLimits)
+  await update($, usage, () => fresh)
+  await checkAlerts($, fresh.limits)
 }
 
 async function resetSums($) {
   await update($, tokens, () => ({ in: 0, out: 0 }))
-  // The fill (ctxPercent, ctxTokens) goes first, so a failed or hanging re-read leaves no stale fill; `usd` stays until it answers.
-  await update($, usage, (u) => { const { ctxPercent, ctxTokens, ...rest } = u || {}; return rest })
+  // The fill (ctxPercent, ctxTokens) and the readings go first, so a failed or hanging re-read leaves no stale fill or limits; `usd` stays until it answers.
+  await update($, usage, (u) => { const { ctxPercent, ctxTokens, limits, ...rest } = u || {}; return rest })
   const measured = await $.session.usage()
-  const fresh = usageFrom(measured.context, measured.cost)
-  await update($, usage, () => (typeof fresh.usd === 'number' ? { ctxWindow: fresh.ctxWindow, usd: fresh.usd } : { ctxWindow: fresh.ctxWindow }))
+  const fresh = usageFrom(measured.context, measured.cost, measured.rateLimits)
+  await update($, usage, () => (typeof fresh.usd === 'number' ? { ctxWindow: fresh.ctxWindow, usd: fresh.usd, limits: fresh.limits } : { ctxWindow: fresh.ctxWindow, limits: fresh.limits }))
+  await checkAlerts($, fresh.limits)
+}
+
+// ------------------------------------------------------------ the alert command (FR-3, FR-4, design §6)
+
+const asThreshold = (v) => (Number.isInteger(v) && v >= 1 && v <= 100 ? v : null)
+
+// The own /akili-panel hook answers `{ text }` and never opens the pane or toasts. A store failure is its answer (C-4).
+async function alertCommand($, args) {
+  const cmd = parseAlertArgs(args)
+  if (!cmd || cmd.kind === 'reject') return { text: STRINGS.alertRejected }
+  try {
+    const held = await $.store.get(ALERT_KEY, { isVersioned: true })
+    const cur = held && held.value && typeof held.value === 'object' ? held.value : {}
+    const stored = { week: asThreshold(cur.week), '5h': asThreshold(cur['5h']) }
+    const line = (t) => STRINGS.alertStatus(t.week || 0, t['5h'] || 0)
+    if (cmd.kind === 'show') return { text: line(stored) }
+    const next = { ...stored }
+    if (cmd.kind === 'set') next[cmd.window] = cmd.value
+    else if (cmd.window) next[cmd.window] = null
+    else { next.week = null; next['5h'] = null }
+    const wrote = await $.store.set(ALERT_KEY, next, { ifVersion: held ? held.version : 0 })
+    if (wrote && wrote.isSet === false) return { text: STRINGS.alertConflict } // another session changed the key (S-8)
+    return { text: cmd.kind === 'off' && !cmd.window ? `${STRINGS.alertOff}\n${line(next)}` : line(next) }
+  } catch (err) {
+    return { text: STRINGS.alertNotSaved(reasonOf(err)) }
+  }
 }
 
 // A Next run settled or was seen starting: release the guard, but only the press that set it (A1).
@@ -155,7 +211,8 @@ async function afterClear($) {
 }
 
 async function startSession($) {
-  await $.command.register({ name: 'akili-panel', description: 'Open the Akili side pane' })
+  await update($, alerts, () => ({})) // R-1: a blind write, first: a new, resumed or forked session starts armed (FR-7)
+  await $.command.register({ name: 'akili-panel', description: 'Open the Akili side pane', argumentHint: '[alert week|5h <1-100|off>]' })
   await update($, pending, () => null)
   await update($, skillsUi, () => ({ open: false, group: null }))
   await copyUsage($, await $.session.usage())
@@ -204,7 +261,7 @@ export const register = (on) => {
     return ran
   })
 
-  on('command.run', { command: 'akili-panel' }, ($) => openPane($))
+  on('command.run', { command: 'akili-panel' }, ($, e) => (parseAlertArgs(e && e.args) ? alertCommand($, e.args) : openPane($)))
 
   on('command.run', { command: OTHER_AKILI }, async ($, e, next) => {
     const ran = await next(e)

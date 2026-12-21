@@ -47,6 +47,7 @@ For each spec, determine:
 - **Blocked:** Any `[~]` tasks or unresolved FAIL findings
 - **`REVIEW_WAIVED` block:** A `## REVIEW_WAIVED: <Task ID>` block is a closed task's last action — report it there with its flag (e.g. "T-4 closed — REVIEW_WAIVED (inline)"), never as a *Blocked* item.
 - **`REVIEW_SKIPPED` block:** A `## REVIEW_SKIPPED: <Task ID>` block is a closed task's last action — report it there with its predicate basis (e.g. "T-6 closed — REVIEW_SKIPPED (predicate held, no override applied)"), never as a *Blocked* item.
+- **Video session memory:** When the `Deliverable` row of `requirements.md` Document Control reads `video`, `execution.md` may also hold `## Session <n>` sections. Report the *Left open* lines of the sections with the highest session number first, per `video-production`'s `references/session-memory.md`; *Last Action* still means the most recent task entry and skips `## Session` sections.
 
 ### Step 2: Present Dashboard
 
