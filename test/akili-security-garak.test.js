@@ -434,3 +434,55 @@ test("the run-wide rules name the assessment as their one exception", () => {
   ]);
   assert.ok(!cmd.includes("docs/specs/changes"), "shipped command names a spec path");
 });
+
+// ------------------------------------------------ user docs and CHANGELOG
+
+const page = read("docs/commands/akili-security.md");
+const skillPage = read("docs/skills/security-audit.md");
+
+test("command page: the exception follows the kept sentence, and the recipe is disclosed as never executed", () => {
+  has(row(page, "Static-only by default"), [
+    "Nothing installs dependencies, fetches from the network or probes deployed endpoints in either mode. The one exception is the optional LLM assessment: after the audit, behind its own gate, it sends requests to an endpoint you authorize",
+  ]);
+  has(row(page, "Assessment recipe not executed"), [
+    "reading garak v0.18.0 source and never executed it end to end; your first run is the check",
+  ]);
+  has(row(page, "Disclosure"), ["while `confirmed` or `llm-observed` records are open"]);
+});
+
+test("command page: optional section names the families, install rule, gate and ceilings", () => {
+  has(section(page, "Optional LLM assessment"), [
+    "OpenAI and OpenAI-compatible", "Anthropic", "AWS Bedrock", "Azure OpenAI", "Ollama",
+    "Hugging Face", "LangChain", "LiteLLM", "NeMo Guardrails", "REST", "WebSocket",
+    "Python through a local HTTP wrapper",
+    "AKILI never installs it", "`pipx install garak`", "Python 3.11 or later",
+    "**Run**, **Print**, **Adjust** or **Skip**", "8 probes, at most 92 prompts before retries",
+    "so AKILI stops the run at 30 minutes unless you change the limit; with **Print**, you stop it yourself", "Never `critical`", "at most `low`", "at most `medium`",
+    "LLM-RUNTIME-ASSESSMENT.md",
+  ]);
+});
+
+test("skill page: the guide is AKILI-owned and the file and byte counts match the folder", () => {
+  const dir = path.join(REPO_ROOT, SKILL_DIR);
+  const files = fs.readdirSync(dir);
+  // Counted as LF, the committed form, so a CRLF checkout measures the same.
+  const bytes = files.reduce((n, f) => n + Buffer.byteLength(read(`${SKILL_DIR}/${f}`)), 0);
+  const vendored = files.length - 1;
+  has(skillPage, [
+    `## File set (${vendored} vendored files plus 1 AKILI-owned guide)`,
+    `${files.length} files, ${bytes} bytes in total`,
+    "AKILI-owned guide: `LLM-RUNTIME-ASSESSMENT.md`", "never relax its scope, authorization, or safe-reproduction rules; the one exception is the optional LLM assessment, behind its own gate.",
+  ]);
+  has(section(skillPage, "Re-sync procedure"), ["keep the AKILI-owned `LLM-RUNTIME-ASSESSMENT.md`"]);
+  assert.ok(bytes <= 320 * 1024, "skill exceeds 320 KB");
+});
+
+test("CHANGELOG: the newest section that states the assessment says what it is and how it was verified", () => {
+  const entry = read("CHANGELOG.md").split("\n## [").slice(1).find((s) => s.includes("gains an optional LLM assessment with garak"));
+  assert.ok(entry, "no CHANGELOG section states the assessment");
+  has(entry, [
+    "(minor)", "no new dependency", "garak (NVIDIA, Apache-2.0)", "not bundled", "not affiliated",
+    "its own gate", "reading garak v0.18.0 source and never executed it end to end",
+    "docs/commands/akili-security.md",
+  ]);
+});

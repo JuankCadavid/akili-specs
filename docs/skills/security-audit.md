@@ -26,9 +26,10 @@ Loading the skill never authorizes the complete workflow or file creation.
 |---|---|
 | `/akili-security` Steps 0-5 | Required skill; the command runs the complete audit workflow |
 | A `confirmed` finding | Routed to the Bug Track via `/akili-propose bugfix/security-<date>-r<N>-s<n>` at the command's Step 5 routing gate; never fixed silently |
+| `/akili-security` Step 3.5 (optional) | Loads the AKILI-owned `LLM-RUNTIME-ASSESSMENT.md`, outside both skill modes; see [the command page](../commands/akili-security.md#optional-llm-assessment) |
 | Guidance mode | Applied as written, outside the command |
 
-AKILI gates wrap the upstream workflow and never relax its scope, authorization, or safe-reproduction rules. The tracked index under `docs/specs/audits/` is redacted: identifiers, severity, and status only.
+In the audit, AKILI gates wrap the upstream workflow and never relax its scope, authorization, or safe-reproduction rules; the one exception is the optional LLM assessment, behind its own gate. The tracked index under `docs/specs/audits/` is redacted: identifiers, severity, and status only.
 
 ## Attribution and licence
 
@@ -39,9 +40,9 @@ AKILI gates wrap the upstream workflow and never relax its scope, authorization,
 | Licence | MIT, copied from the upstream repo root into `.claude/skills/security-audit/LICENSE` ("Copyright (c) 2025-2026 Cloudflare, Inc.") |
 | Adapted by | Juan Carlos Cadavid — jcadavid.com, for AKILI-SPECS |
 
-Only `SKILL.md` is edited (frontmatter plus an `## AKILI-SPECS Integration` section). Every other file stays byte-identical to upstream at the pin.
+Only `SKILL.md` is edited (frontmatter plus an `## AKILI-SPECS Integration` section). Every other vendored file stays byte-identical to upstream at the pin; `LLM-RUNTIME-ASSESSMENT.md` is AKILI-owned, not part of upstream.
 
-## File set (19 files)
+## File set (19 vendored files plus 1 AKILI-owned guide)
 
 `.claude/skills/security-audit/`:
 
@@ -49,6 +50,7 @@ Only `SKILL.md` is edited (frontmatter plus an `## AKILI-SPECS Integration` sect
 - Domain guides: `AI-AND-LLM.md`, `CLIENT-SIDE.md`, `CLOUD-AND-DEPLOYMENT.md`, `DATA-ISOLATION-AND-LIFECYCLE.md`, `DESKTOP-MOBILE-AND-LOCAL-IPC.md`, `MEMORY-SAFETY-AND-BINARY.md`, `PROTOCOLS-RPC-AND-MESSAGING.md`, `RESOURCE-EXHAUSTION-AND-AVAILABILITY.md`, `SUPPLY-CHAIN-AND-RELEASE.md`, `WEB-PROTOCOL-AND-AUTH.md`
 - Validators and schema: `report-schema.json`, `validate-findings.cjs`, `validate-coverage-ledger.cjs`
 - Licence: `LICENSE`
+- AKILI-owned guide: `LLM-RUNTIME-ASSESSMENT.md`
 
 `test/security-audit-skill.test.js` locks this exact list.
 
@@ -69,8 +71,8 @@ AKILI-owned smoke cases in `test/security-audit-skill.test.js` replace them (DD-
 ## Re-sync procedure
 
 1. Clone `cloudflare/security-audit-skill` at the new commit into an **empty** directory.
-2. Diff `skills/security-audit/` against `.claude/skills/security-audit/`, and the upstream **repo-root** `LICENSE` against `.claude/skills/security-audit/LICENSE` (`skills/security-audit/` holds no `LICENSE`).
-3. Copy every changed or new file **except** the `*.test.cjs` files, **plus the upstream repo-root `LICENSE`** (copied to `.claude/skills/security-audit/LICENSE`). Keep our `SKILL.md` frontmatter and `## AKILI-SPECS Integration` section; merge only upstream body changes into it.
+2. Diff `skills/security-audit/` against `.claude/skills/security-audit/`, and the upstream **repo-root** `LICENSE` against `.claude/skills/security-audit/LICENSE` (`skills/security-audit/` holds no `LICENSE`). The AKILI-owned guide shows as local-only; that is expected.
+3. Copy every changed or new file **except** the `*.test.cjs` files, **plus the upstream repo-root `LICENSE`** (copied to `.claude/skills/security-audit/LICENSE`). Keep our `SKILL.md` frontmatter and `## AKILI-SPECS Integration` section; merge only upstream body changes into it, and keep the AKILI-owned `LLM-RUNTIME-ASSESSMENT.md`.
 4. Update the pin everywhere it appears: `SKILL.md` frontmatter (`source`, `version`), the command's Step 0.1 pin (the commit literal in `.claude/commands/akili-security.md`), `UPSTREAM_SHA` and the file list in `test/security-audit-skill.test.js`, this page, and `CHANGELOG.md`. The pin-sync test fails when the command, `SKILL.md` and `UPSTREAM_SHA` name different commits.
 5. **Windows gate.** If the validators at the new pin still require `O_NOFOLLOW` and `O_NONBLOCK`, keep the preflight stop and the Windows test branch as they are. To lift the stop, push a candidate branch that removes the `win32` short-circuit from `NO_FOLLOW_UNAVAILABLE` in `test/security-audit-skill.test.js`. Remove the preflight stop only when that branch passes the non-fallback cases on both Windows CI legs (Node 18 and 22), and do it in the change that merges the branch. Never add a wrapper, shim or patch to a vendored file.
 6. Run `npm test`.
@@ -84,7 +86,7 @@ The provenance check is necessary but not sufficient. The pin and frontmatter ch
 | 1 | Need | `/akili-security` Steps 0-5 (see above) |
 | 2 | Binding declared | `core`, wired into `/akili-security` in the same change; `metadata.binding: core` |
 | 3 | Attribution | Author, source, licence, `adapted-by` above |
-| 4 | Size | One skill, 19 files, 262596 bytes in total (progressive disclosure across the domain guides rather than sibling skills); package growth bound is NFR-4 (≤ 320 KB) |
+| 4 | Size | One skill, 20 files, 275988 bytes in total (progressive disclosure across the domain guides rather than sibling skills); package growth bound is NFR-4 (≤ 320 KB) |
 | 5 | Docs + CHANGELOG | This page; the row in [README.md](README.md); [governance.md](governance.md) *Current assignment*; CHANGELOG entry owned by the spec's FR-14 task |
 
 ## Source

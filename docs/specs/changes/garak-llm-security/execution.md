@@ -73,3 +73,32 @@ Advisories: re-check the probe list when **Adjust** changes the probes; row 7 is
 | Gate | `auto-approved (pre-approved mode)` |
 
 ADVISORY (recorded, no action in this spec): one long paragraph holds options, consent and evidence; a reminder beside `incomplete — <reason>` not to name a probe; substring tests cannot catch a contradictory addition.
+
+### T3: Docs and CHANGELOG
+
+**Attempt 1: FAIL.** Implementer: Sonnet. Five test files → 87 pass, 0 fail; evidence re-run by the Leader: `VERIFIED`. The Implementer also ran 569 tests in the other files that name `CHANGELOG.md` or `flow.md`, all passing.
+
+Reviewer FAIL, three issues:
+
+1. The command page says a 30 minute limit "ends the run". It is a default, and with **Print** the user must stop garak.
+2. The *Disclosure* row lost "open" from `confirmed`, which changes an existing rule.
+3. The exception sentence on the skill page has no test.
+
+Advisories: several secondary phrases unpinned; the CHANGELOG test should match a more specific phrase; four wording notes. The Reviewer's own mutation run was denied permission, so its red/green statements come from reading.
+
+**Attempt 2: PASS.** Implementer: Sonnet. Fixed the three issues and made the CHANGELOG test match a specific phrase.
+
+| Field | Value |
+|---|---|
+| Final status | PASS, 2026-12-21, 2 attempts |
+| Files | `docs/commands/akili-security.md`, `docs/skills/security-audit.md`, `docs/flow.md`, `docs/overview.md`, `CHANGELOG.md`, `test/akili-security-garak.test.js` |
+| Verification | Five test files → 87 pass, 0 fail; 20 files and 275988 bytes, matching the page |
+| Evidence re-run | `VERIFIED` (Leader, both attempts) |
+| Red run | Four new tests red before the docs edits, 25 passing |
+| Falsifiers observed red | "In either mode" exception removed → `missing: … The one exception is …`. Never-executed disclosure removed → `missing: reading garak v0.18.0 source and never executed it end to end; …`. Byte count changed → `missing: 20 files, 275988 bytes in total`. Attempt 2: old Quick wording, old Disclosure wording and skill-page exception removed, all red |
+| Reviewer | Opus, fresh context: PASS |
+| Spawns | Implementer 17 calls, 132,911 tokens, complete; Reviewer 17 calls, 127,797 tokens, fail; Implementer 5 calls, 76,862 tokens, complete; Reviewer 12 calls, 111,418 tokens, complete |
+| Running totals | 3 of 4 tasks · 800 lines added outside specs, against about 800 · 6 of 8 review rounds |
+| Gate | `auto-approved (pre-approved mode)` |
+
+ADVISORY (recorded, no action in this spec): `docs/flow.md` and `docs/overview.md` mention routing only for confirmed findings, which is true but incomplete; "Quick profile" can be confused with `--profile quick`.

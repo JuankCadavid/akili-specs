@@ -64,7 +64,7 @@
 
 ## T3: Docs and CHANGELOG
 
-- Status: [ ]
+- Status: [x]
 - Size: S · Depends on: T2
 - Requirements: FR-2, FR-9, FR-10, NFR-4 · Design: §4
 - Scope: `docs/commands/akili-security.md` (flow row, outputs, risk rows, an *Optional LLM assessment* section); `docs/skills/security-audit.md` (19 vendored + 1 owned, size, re-sync note, acceptance row); `/akili-security` lines in `docs/flow.md` and `docs/overview.md`; `CHANGELOG.md` `[Unreleased]`; docs contract tests.
