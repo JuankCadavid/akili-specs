@@ -906,3 +906,79 @@ test("FR-9 no surviving old rule: no shipped command, persona or doc says any ex
   }
   assert.deepEqual(hits, [], `old-rule phrasings survive:\n${hits.join("\n")}`);
 });
+
+// --- /akili-test: gaps found by mutation -------------------------------------
+// (requirements.md FR-1, FR-2, FR-4, FR-5, FR-6, FR-9 at commit dc045ea.) Each
+// test below was red on a copy whose rule was inverted while every test above
+// stayed green: those match a fragment that starts after the verb or the "not".
+
+const sentencesOf = (text) => text.split(/(?<=\.)\s+/);
+
+test("FR-4 Mandate given mid-run AND IT MUST: only an explicit user mandate sets pre-approved, in the bullet, the checklist and the docs page", () => {
+  assert.match(preApprovedBullet(), /\*\*only on an explicit user mandate\*\*, given up front or mid-run/);
+  assert.match(line(read(CMD("propose")), "- [ ] Approval Mode is recorded"), /`pre-approved` only on an explicit user mandate, with who and when/);
+  assert.match(docProposeApproval(), /`pre-approved` needs an explicit mandate from you/);
+});
+
+test("FR-4 Hard stop THEN: the hard stops do stop the run, in /akili-propose, /akili-specify, the docs page and docs/flow.md", () => {
+  assert.match(hardStopBullet(), /They \*\*always stop for the user regardless of mode\*\*/);
+  assert.match(specifyApproval(), /and they still stop for the user, as do severe judgment-day findings/);
+  assert.match(docProposeApproval(), /Hard stops are a closed list and always stop the run, however the mandate is worded/);
+  assert.match(lineWith(flowFleet(), "2. **`Approval Mode: pre-approved`**", "docs/flow.md"), /The closed list of hard stops in `\/akili-propose` Step 1 \*Approval Mode\* still stops each child/);
+});
+
+test("FR-4 Publishing on request BUT: only the closed list and the named-request sentence speak of a push or PR, so no further exemption sits beside them", () => {
+  const naming = sentencesOf(hardStopBullet()).filter((s) => /\b(push|PR)\b/.test(s));
+  assert.equal(naming.length, 2, `sentences that name a push or PR:\n${naming.join("\n")}`);
+  assert.match(naming[0], /The hard stops are a closed list:/);
+  assert.match(naming[1], /^An explicit request that names a publishing action/);
+});
+
+test("FR-4 merge into a shared branch: the docs/flow.md merge row runs only once the user has approved the merge phase", () => {
+  assert.match(lineWith(flowFleet(), "**serial merge phase**", "docs/flow.md"), /^\| Once the user has approved the merge phase \(at launch or before the first merge\)/);
+});
+
+test("FR-5 THEN: the correction needs a source that contradicts the document, and it does not pause, in /akili-propose, /akili-specify and the docs page", () => {
+  const b = factualBullet();
+  assert.match(b, /^- \*\*Single-answer factual corrections do not pause\.\*\*/);
+  assert.match(b, /when a spec document states a fact its source contradicts/);
+  assert.match(specifyApproval(), /applied with the \*Correction Closure\* sweep and logged, not paused/);
+  assert.match(docProposeApproval(), /and logged, with no pause, when it changes no requirement obligation, design decision, task scope or risk/);
+});
+
+test("FR-2 Scope explosion THEN: reaching the threshold stops the run, and only that does, in the Formula, the bullet, the Step 2.4 row and the docs guardrail", () => {
+  assert.match(topic("Formula"), /Each signal stops the run only when the total is more than/);
+  assert.match(topic("Formula"), /the run stops when authored lines reach/);
+  assert.match(tripwireBullet(), /with the delta and the cause — do not continue on the assumption/);
+  assert.match(tableRow(specifyStep24(), "Authored lines", "Step 2.4"), /\| Yes, past the thresholds/);
+  const doc = docBullet(docExecuteGuardrails(), "- **Budget tripwire.**");
+  assert.match(doc, /The run stops when authored lines or review rounds are more than/);
+  assert.match(doc, /The stop holds under `pre-approved` and `gated`/);
+});
+
+test("FR-2 Tasks signal: the approved list is the signal, not the design's task estimate", () => {
+  assert.match(topic("Formula"), /the approved list is the task signal, not the design's task estimate/);
+});
+
+test("FR-1 / FR-2 Measure: added lines are what is counted", () => {
+  assert.match(topic("Measure"), /Count the added lines from `git diff --numstat <base>`/);
+});
+
+test("FR-2 Budget changes BUT/AND: only the user's number wins, and the bullet's first line also skips a spec with no budget", () => {
+  const wins = sentencesOf(topic("Precedence")).filter((s) => /\bwins?\b/.test(s));
+  assert.equal(wins.length, 1, `sentences that let a number win:\n${wins.join("\n")}`);
+  assert.match(wins[0], /the user set explicitly/);
+  assert.match(tripwireBullet(), /A spec with no recorded budget \([^)]*\) simply skips this check/);
+});
+
+test("FR-6 Stale summary AND: reopening or folding in each listed task is an obligation, in the protocol and on the docs page, amendments included", () => {
+  assert.match(pivotStep3(), /Each listed task is reopened, or its named lines are added/);
+  const doc = docBullet(docExecuteGuardrails(), "- **Pivot Protocol takes precedence.**");
+  assert.match(doc, /each is reopened or has its named lines added to the scope and Done criteria of the task that implements the change/);
+  assert.match(doc, /This also applies to a user-approved amendment/);
+});
+
+test("FR-9 CHANGELOG: a smaller overrun continues, and publishing stops the run even under pre-approved", () => {
+  assert.match(newestStating(/more than 1\.5× the estimate/, "the tripwire thresholds"), /A smaller overrun is logged as a `budget note:` and the run continues\./);
+  assert.match(newestStating(/mid-run/, "the mid-run mandate"), /tag, release or publish stops the run even under `pre-approved`, unless an explicit user request/);
+});
