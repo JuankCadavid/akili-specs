@@ -34,7 +34,7 @@
 
 ## T1: Guide, skill section and file locks
 
-- Status: [ ]
+- Status: [x]
 - Size: M · Depends on: none
 - Requirements: FR-1, FR-2, FR-4 to FR-10 as mapped · Design: §5, §6, DD-2, DD-4, DD-6 to DD-11
 - Scope: create `LLM-RUNTIME-ASSESSMENT.md`; edit `SKILL.md` integration section only; add the file to `EXPECTED_FILES` and rename the "19 files" titles; `SKILL_FILE_EXPECTED` +1; create `test/akili-security-garak.test.js` with the guide's contract.

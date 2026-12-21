@@ -116,7 +116,7 @@ The verdict set of an index row grows from `confirmed`, `needs_validation` to th
 | DD-8 | Completion from the report, per probe, in a directory used once | garak prints and swallows configuration errors, and loads the target before it truncates an old report, so a reused directory could show stale evidence |
 | DD-9 | In-process targets are documented, not run | They execute audited code on the host, which the audit forbids. This narrows the owner's "Python endpoints" to a REST wrapper |
 | DD-10 | Quick profile omits `sysprompt_extraction` and `apikey` | The first downloads datasets and tests garak's own system prompts; the second asks for invented keys, which measures no leak |
-| DD-11 | A wall-clock limit enforced by the parent, 30 minutes by default | The `rest` target retries without a maximum |
+| DD-11 | A wall-clock limit enforced by the parent, 30 minutes by default | Most network targets retry without a maximum |
 
 No decision reverts shipped behaviour. The Step 1 sentence stays word for word and a new one follows it. The FR-4 checklist item, the docs page row and the skill's "never relax" bullet are scoped to the audit and name the exception.
 
@@ -144,7 +144,7 @@ Repo rows were run at `d237b8f`. garak rows cite files at garak `2809f29`.
 | P-13 | The eight primary detectors match strings and load no model | existence | garak `garak/resources/plugin_cache.json` primary detectors, read with `garak/detectors/*.py`; `garak/harnesses/probewise.py` loads extended detectors only when enabled or when the primary fails | garak `2809f29` | §6, Low | — |
 | P-14 | Each evaluated probe writes an `eval` record with `total_evaluated` | existence | garak `garak/evaluators/base.py:213-221` | garak `2809f29` | DD-8, High | — |
 | P-15 | The target loads before the report file is truncated | existence | garak `garak/cli.py`: `load_plugin("generators…")` precedes `command.start_run()` | garak `2809f29` | DD-8, Low | — |
-| P-16 | `rest` retries with no maximum | existence | garak `garak/generators/rest.py`: `backoff.on_exception(…, max_value=70)`, no `max_tries` or `max_time` | garak `2809f29` | DD-11, Low | — |
+| P-16 | Most network targets retry with no maximum | existence | `grep -n -A12 "backoff.on_exception"` over garak `garak/generators/{openai,ollama,bedrock,litellm,huggingface,rest,anthropic}.py`: each sets `max_value` and no `max_tries` or `max_time` on the exception retry | garak `2809f29` | DD-11, Low | — |
 | P-17 | `huggingface_hub` puts its home under `XDG_CACHE_HOME` when `HF_HOME` is unset | data-env | UNVERIFIED — confirm at source before relying on it | — | The `HF_HOME` line, Low: it is harmless if the claim is false | HITL: the user's first `huggingface` run |
 
 ## 12. Budget

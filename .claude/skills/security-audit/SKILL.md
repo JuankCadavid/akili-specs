@@ -206,10 +206,11 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 | `/akili-security` Steps 0-5 | Required skill. The command loads it and runs the complete audit workflow above for a full repository audit; the command's steps map to the skill's setup, planning, hunting, validation, and reporting phases |
 | A `confirmed` finding | Routed to the Bug Track through `/akili-propose bugfix/security-<date>-r<N>-s<n>` at the command's Step 5 routing gate; never fixed silently during the audit |
 | Guidance mode (any security question or focused review outside `/akili-security`) | Apply the skill's guidance mode as written; loading it never authorizes the complete workflow or file creation |
+| Optional LLM runtime assessment (`/akili-security` Step 3.5) | An AKILI-owned activity described in `LLM-RUNTIME-ASSESSMENT.md`, run by the parent after the audit validates; it belongs to neither skill mode |
 
 Adaptation rules:
 
-- AKILI gates wrap the upstream workflow and never relax its safety rules: scope, authorization, and safe-reproduction limits stay as upstream states them.
+- In the audit, AKILI gates wrap the upstream workflow and never relax its safety rules: scope, authorization, and safe-reproduction limits stay as upstream states them. The one exception is the optional LLM runtime assessment: command-owned, outside both skill modes, never started by a mode or a delegated agent.
 - The tracked index under `docs/specs/audits/` is redacted: it carries finding identifiers, severity, and status, never exploit detail, payloads, or secrets.
-- No other vendored file is edited; every file except `SKILL.md` stays byte-identical to upstream at the pinned commit, and the upstream test files are not packaged. The licence is kept in `LICENSE`.
+- No other vendored file is edited; every vendored file except `SKILL.md` stays byte-identical to upstream at the pinned commit, and the upstream test files are not packaged. The licence is kept in `LICENSE`. `LLM-RUNTIME-ASSESSMENT.md` is AKILI-owned, not part of upstream, and a re-sync keeps it.
 - Re-sync procedure and the upstream pin are documented in `docs/skills/security-audit.md`.

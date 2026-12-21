@@ -100,7 +100,7 @@ The command SHALL look for garak in this order: `command -v garak`, then where t
 - GIVEN a garak version other than 0.18.0
 - WHEN the gate is shown
 - THEN it names the found version and the verified one
-- AND every selected probe name must appear in the output of `garak --list_probes --spec <spec>`, which contacts no target and exits 0 even when a name is unknown
+- AND every selected probe must be on a `probes: ` line of `garak --list_probes --spec <spec>`, which prints names without the `probes.` prefix, names unknown ones only in a warning, contacts no target and exits 0 either way
 - AND a missing probe is named and dropped, and the ceiling is recomputed
 - BUT when none remains, the index records `not run — no selected probe available`
 
@@ -123,7 +123,7 @@ The command SHALL stop at a gate before the first request to any target.
 | Target | Type, name and host, as given by the user; app or model target |
 | Authorization | The user's statement (FR-4) |
 | Probes | Every probe by name |
-| Request ceiling | The number, and that retries can exceed it; for `rest`, that garak retries rate limits and server errors with no maximum |
+| Request ceiling | The number, and that retries can exceed it; that for most network targets garak retries rate limits and server errors with no maximum |
 | Time limit | Wall-clock limit for the run, 30 minutes unless the user changes it |
 | Cost | Paid or local; when paid, that the user's account is charged |
 | Data sent | Adversarial prompts, some offensive; a provider may log them or flag the account |
@@ -256,7 +256,7 @@ The guide SHALL give, for each family, the garak target type, what the target na
 #### Scenario: Verified flags
 - GIVEN any garak flag, target type, probe or environment variable in shipped text
 - WHEN it is compared with garak v0.18.0 source
-- THEN it exists there
+- THEN it exists there, except `HF_HOME`, which belongs to `huggingface_hub`, is set only to undo a side effect of the isolation (design DD-7), and is marked as not verified
 - AND the guide states the version, and that AKILI verified the recipe by reading source, without running it
 
 ### FR-10: Existing rules preserved
