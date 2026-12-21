@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Notes
+
+- No unreleased changes yet.
+
+## [2.50.0] - 2026-12-20
+
 ### Added
 
 - **`migration-safety` is a new conditional skill (minor), contributed by Kenji Tanaka (@kenjitm).** Six structural traps that make database migrations pass on the developer's machine but fail on clean databases, other branches, or production: assumed-row dependencies, backfill-before-constraint, FK ordering, non-idempotent DDL, schema-and-seed entanglement, and naming collisions. Tool-agnostic: the patterns apply to Flyway, Liquibase, Alembic, Prisma Migrate, Rails Migrations, and Django Migrations. Page: [docs/skills/migration-safety.md](docs/skills/migration-safety.md). The skill is not yet wired: a follow-up maintainer spec will add it to `leader.md`'s skill-decision rule, so the `/akili-execute` Leader assigns it per task like `tdd`; until then it is a documented exception to the wiring-in-the-same-change rule. `SKILL_CATALOG` in `akili-panel`'s `flow.mjs` gains it (conditional), riding in the unreleased plugin `1.2.0`. `akili install` shipped 41 skills with this change (45 once the OpenSEO bundle below is counted). Contributed in [#169](https://github.com/JuankCadavid/akili-specs/pull/169); Kenji's commits are included unchanged, with authorship preserved, plus a maintainer commit applying the review findings.
@@ -20,6 +26,11 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - **Governance.** `docs/skills/governance.md` gains the category *Adapted third-party with provenance* (a closed, numbered list of declared text changes) and lists the four under it with binding `conditional`, wired at `/akili-seo` Phase 2C. `SKILL_CATALOG` in `akili-panel`'s `flow.mjs` gains the four (conditional), riding in the unreleased plugin `1.2.0`.
   - **Count.** `akili install` now ships 45 skills.
 
+### Contributors
+
+- **Kenji Tanaka (@kenjitm)** proposed and contributed the conditional `migration-safety` skill ([#169](https://github.com/JuankCadavid/akili-specs/pull/169), integrated in [#179](https://github.com/JuankCadavid/akili-specs/pull/179)). Kenji's commits are included unchanged, with authorship preserved. Thank you, Kenji!
+- **Héctor Tobón (@htobon)** proposed configurable usage alerts and consumption control for Claude Code ([#172](https://github.com/JuankCadavid/akili-specs/pull/172)), which inspired the `akili-panel` 1.2.0 usage guard ([#175](https://github.com/JuankCadavid/akili-specs/pull/175), credited in [#178](https://github.com/JuankCadavid/akili-specs/pull/178)). Thank you, Héctor!
+- **Ben Senescu ([every-app/open-seo](https://github.com/every-app/open-seo))** wrote the MIT-licensed OpenSEO skills that AKILI now bundles (`seo-project-setup`, `seo-audit` (shipped as `openseo-audit`), `seo-report` and `ai-visibility-audit`; plugin `v1.0.38`, commit `90ec204`). Their license and authorship are preserved in each skill's `LICENSE`, `NOTICE` and `UPSTREAM.md`. Thank you, Ben!
 ## [2.49.0] - 2026-12-19
 
 ### Added
