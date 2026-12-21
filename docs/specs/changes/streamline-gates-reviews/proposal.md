@@ -44,15 +44,15 @@ This replays the proposed line threshold on nine specs whose Kaizen entries reco
 |---|---|---|---|
 | `openseo-integration` | 1 | 2,618 / 2,150 = 1.22 | no |
 | `video-production-qa` | 1 | 992 / 830 = 1.20 | no |
-| `akili-panel-polish` | 2 | 813 / 650 = 1.25 (at the stop) | no |
 | `modern-web-guidance` | 2 | 1,469 / 1,120 = 1.31 | no |
 | `golang-skill` | 2 | 330 / 260 = 1.27 (raised value) | no |
+| `akili-panel-polish` | 2 | 1,100 / 650 = 1.69 (raised value; tests ~800 of the lines, code ~260) | at most one |
 | `akili-panel-model-skills` | 2 | 1,228 / 750 = 1.64 (tests ran ~3× the code) | at most one |
 | `usage-guard-panel` | 5 | 1,211 / 650 = 1.86 | one |
 | `akili-panel` | 2 | 4,000 / 2,100 = 1.90 (raised value) | one |
 | `grokbot-target` | 2 | 1,628 / 790 = 2.06 | one |
 
-Five of the nine would have had no line stop. The four that roughly doubled would still have stopped. The replay covers lines only; some recorded stops were about review rounds.
+Four of the nine would have had no line stop, and the other five at most one each. In two of those five, most of the lines were tests, which the new measure does not count. The replay covers lines only; some recorded stops were about review rounds.
 
 ## 4. Proposed Outcome
 
