@@ -67,7 +67,7 @@ Not applicable: text only.
 | Topic | Content |
 |---|---|
 | Formula | For an estimate E, the run stops when authored lines reach `max(⌊1.5 × E⌋ + 1, E + 150)`, or review rounds reach `max(⌊1.5 × E⌋ + 1, E + 3)`, or a task outside the approved `tasks.md` would run. Worked examples: 600 → 901, 200 → 350, 10 rounds → 16, 4 rounds → 7 |
-| Measure | Added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry. `docs/specs/` is excluded. Each file goes to the authored, test, prose or copied row of Step 2.4; an unclear file is authored |
+| Measure | Added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry, plus every line of the task's new untracked files (`wc -l`), which that command omits and which are still uncommitted at finalize. `docs/specs/` is excluded. Each file goes to the authored, test, prose or copied row of Step 2.4; an unclear file is authored |
 | Copied or generated during the run | Moves to the copied row only with its source path or generator command recorded in the entry |
 | Review round | FR-3, whole |
 | Below the tripwire | `budget note: <totals> vs <estimate> — <cause>` in the entry; never a tripwire block |

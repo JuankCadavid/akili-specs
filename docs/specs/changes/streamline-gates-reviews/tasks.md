@@ -46,7 +46,7 @@ Serial: T1 to T5 all append to one test file, and later tasks cite rules that ea
 
 ### T2 — `akili-execute.md`: tripwire, review round, pivots
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1
+- **Status:** [x] · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-2 (all scenarios); FR-3 (both); FR-6; FR-1 *Unclear file*, second AND (files that appear during the run)
 - **Design:** §9.2 with its nested-lines table; DD-1, DD-3, DD-6, DD-9; P-1, P-2, P-3, P-12
 - **Scope:** §2.4 *Budget Tripwire* and *Pivot Detection*; Step 5 *Approval Mode*; *Pivot Protocol* step 3; new tests, including one that parses the factor and both floors from the shipped text and computes every worked example from them.
