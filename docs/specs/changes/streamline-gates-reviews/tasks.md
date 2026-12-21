@@ -31,7 +31,7 @@ Serial: T1 to T5 all append to one test file, and later tasks cite rules that ea
 
 ### T1 — `akili-propose.md`: pre-approval, hard stops, factual corrections
 
-- **Status:** [ ] · **Size:** S · **Depends on:** none
+- **Status:** [x] · **Size:** S · **Depends on:** none
 - **Requirements:** FR-4 (all scenarios); FR-5 (all clauses)
 - **Design:** §9.1; DD-4, DD-5; P-4, P-5, P-10
 - **Scope:** the five §9.1 sites in `.claude/commands/akili-propose.md`; the mandate sentence in both copies in `.claude/commands/akili-execute.md`; the `MANDATE` constant in `test/command-contracts.test.js`; new tests.

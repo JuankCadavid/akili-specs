@@ -61,7 +61,7 @@ const FIRST_TOKEN =
   "- `$ARGUMENTS` — The first whitespace- or newline-delimited token is the spec path, written `$SPEC_PATH` below; everything after it is context and is never interpolated into a path or a command line.";
 
 const MANDATE =
-  "No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions) still stop, and the stop message quotes this sentence.";
+  "No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence.";
 
 // The `[^\n]*?` only extracts the sentence; every caller asserts it equal to
 // MANDATE in full, so no requirement term hides behind the wildcard.
