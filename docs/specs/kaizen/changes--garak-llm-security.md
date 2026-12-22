@@ -46,7 +46,7 @@ None new. Every signal repeats a root cause already on file; each is recorded be
 | Target | KZ-001 |
 | Edit | Add `changes/garak-llm-security` as a source. Recurrence: proposal G4 read `start_run`'s dump loop but not its exact-type filter, which skips the `defaultdict` holding plugin options. "garak copies its options into the report" then passed two judges, every Reviewer and the Tester, was pinned by a contract test, and was found at validation (W-1). The row was retired from the digest; this recurrence restores it. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-22) — the row returns to the digest at its earlier severity, High (chosen during the apply pass, confirmed by JC on 2026-12-22; this item proposed Medium) |
 
 ### P2
 
@@ -56,7 +56,7 @@ None new. Every signal repeats a root cause already on file; each is recorded be
 | Target | KZ-002 |
 | Edit | Add `changes/garak-llm-security` as a source. Recurrence: the guide said "Everything garak writes goes under" the attempt directory, false for `--version` and `--list_probes` (W-2); the T3 docs page said a 30 minute limit "ends the run", false with **Print**; `execution.md` kept a stale budget row and task count after T5 (W-3). Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-22) |
 
 ### P3
 
@@ -66,7 +66,7 @@ None new. Every signal repeats a root cause already on file; each is recorded be
 | Target | KZ-changes--gate-falsifiability-2 |
 | Edit | Add `changes/garak-llm-security` as a source. Recurrence: T2 attempt 1 dropped FR-5 *Custom*'s refusal of `all`, `probes.*` and tier-only selections, although the coverage table assigned it to T2; T3 attempt 1 dropped "open" from an existing Disclosure rule. The Reviewer caught both, one round each. Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-22) |
 
 ### P4
 
@@ -76,7 +76,7 @@ None new. Every signal repeats a root cause already on file; each is recorded be
 | Target | KZ-changes--video-production-hardening-1 |
 | Edit | Add `changes/garak-llm-security` as a source. Recurrence: T1's tests stayed green under six Reviewer mutations, and the Tester's walk built from the requirement text found three clauses and NFR-1 still not fully pinned after every task had passed. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-22) — the lesson has no digest row of its own; by a choice made during the apply pass, confirmed by JC on 2026-12-22, the note went into the `KZ-changes--gate-falsifiability-2` row, which already cites it |
 
 ### P5
 
@@ -86,4 +86,11 @@ None new. Every signal repeats a root cause already on file; each is recorded be
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add `changes/garak-llm-security` as a source. Recurrence: the budget planned 500 test lines and was fully used when `/akili-test` began, so 38 lines of gap tests fired the tripwire. Reserve a share of the test budget for `/akili-test`. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-22) |
+
+## Apply Pass — 2026-12-22
+
+- Scope set by JC: only P1–P5 of this file, on `dev` (the Integration Branch pin). Pending items of other specs were not touched, including those that share a target with P2, P3 or P5.
+- Re-verify: P2, P3 and P5 target live digest rows. P4's lesson heading is in `changes--video-production-hardening.md`. `KZ-001` has no digest row and no entry-file heading; its heading is in the frozen `## Entries` of `docs/specs/kaizen-log.md`, accepted as in the `changes/review-intensity-routing` pass.
+- To stay at 10 rows, the digest retired `KZ-changes--archify-diagrams-1` (Medium, two source specs, Applied 2026-10-19, no pending item linked). Its rule for tests stays in `.claude/templates/tester.md`; the wider reading from its recurrence (any shipped file, not only tests) now lives only in `changes--akili-security-followup.md`.
+- **Deviation from "institutionalized longest first" (chosen during the apply pass, confirmed by JC on 2026-12-22):** that rule would have retired `KZ-changes--leader-brief-contract-2`. It was kept because it is High and has recurred in many specs.
