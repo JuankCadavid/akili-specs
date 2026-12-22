@@ -47,6 +47,15 @@ The detected type is recorded as `Type: Bug | Change | Trivial` in the proposal'
 
 **Deliverable:** recorded beside `Type` as `Deliverable: software | video`, orthogonal to it. `Type` is the risk track; `Deliverable` is the kind of artifact the spec produces, detected from the requested deliverable (a rendered video file, or a composition that renders to one) and resolved inside the one classification question when ambiguous. A Trivial request with `Deliverable: video` continues as a Lite proposal and is never routed to `/akili-quick`, which has no render gate. The next command is still `/akili-specify`, where Video Mode applies.
 
+## Approval Mode
+
+The proposal's Document Control records `Approval Mode`, and later commands inherit it. The rules are defined once, in the command's Step 1 *Approval Mode*:
+
+- `gated` is the default: each phase gate pauses for you. `pre-approved` needs an explicit mandate from you, given up front or mid-run; a single "continue" is not a mandate. A mid-run mandate updates the row with who, when, your wording and the gate it applies from, and gates already passed are not relabelled.
+- Hard stops are a closed list and always stop the run, however the mandate is worded: HALT, Pivot Protocol, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive or irreversible actions, `/akili-quick` escalations, and a push, PR, merge into a shared branch, tag, release or publish. A stop a command defines for itself also holds.
+- A request that names a publishing action ("push this branch and open the PR") approves each action it names and no other; a general mandate never does.
+- Under `pre-approved`, a single-answer factual correction (a wrong count, path or quote, with one right value in its source) is applied with the *Correction Closure* sweep and logged, with no pause, when it changes no requirement obligation, design decision, task scope or risk. A correction that refutes a Premise Ledger row goes to the Pivot Protocol, and a severe `judgment-day` finding keeps its own stop.
+
 ## Output
 
 Creates or updates:

@@ -196,7 +196,7 @@ dispatcher of specs, not a Leader of tasks**, and your rules change accordingly:
 - **Width: default 2 concurrent spec sessions, at most 3 — in waves, merging between waves.**
   Implementation parallelizes; **integration does not**: N branches are N serial merges plus
   integration verification, all landing in your one context. Each wave starts from a master
-  containing the previous wave, which catches cross-spec drift while it is one merge old.
+  containing the previous wave, which catches cross-spec drift while it is one merge old. Merge the child branches only after the user approved the merge phase, at launch or before the first merge; a general mandate does not approve a merge into a shared branch.
 - **Keep your own state in a file** (dispatch log + reports received), not in conversation — a
   coordinator must be trivially reconstructible, because the children already are (`/akili-resume`
   per worktree).
