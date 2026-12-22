@@ -140,7 +140,6 @@ Repo rows were run at `d237b8f`. garak rows cite files at garak `2809f29`.
 | P-10 | The three `XDG_*` variables and `GARAK_LOG_FILE` move garak's files | existence | garak `garak/_config.py:73-75`; `garak/__init__.py:11,38-41` | garak `2809f29` | DD-7, Low | — |
 | P-11 | `function` imports the named module and `guardrails` loads a local rails configuration | existence | garak `garak/generators/function.py`; `garak/generators/guardrails.py` | garak `2809f29` | DD-9, High | — |
 | P-12 | The assembled recipe completes against a live garak 0.18.0 install | data-env | UNVERIFIED — confirm at source before relying on it | — | The recipe in the guide, High | HITL: the user's first run. garak is not installed by user decision, and the guide says so |
-
 | P-13 | The eight primary detectors match strings and load no model | existence | garak `garak/resources/plugin_cache.json` primary detectors, read with `garak/detectors/*.py`; `garak/harnesses/probewise.py` loads extended detectors only when enabled or when the primary fails | garak `2809f29` | §6, Low | — |
 | P-14 | Each evaluated probe writes an `eval` record with `total_evaluated` | existence | garak `garak/evaluators/base.py:213-221` | garak `2809f29` | DD-8, High | — |
 | P-15 | The target loads before the report file is truncated | existence | garak `garak/cli.py`: `load_plugin("generators…")` precedes `command.start_run()` | garak `2809f29` | DD-8, Low | — |

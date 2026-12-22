@@ -86,7 +86,7 @@ The provenance check is necessary but not sufficient. The pin and frontmatter ch
 | 1 | Need | `/akili-security` Steps 0-5 (see above) |
 | 2 | Binding declared | `core`, wired into `/akili-security` in the same change; `metadata.binding: core` |
 | 3 | Attribution | Author, source, licence, `adapted-by` above |
-| 4 | Size | One skill, 20 files, 275988 bytes in total (progressive disclosure across the domain guides rather than sibling skills); package growth bound is NFR-4 (≤ 320 KB) |
+| 4 | Size | One skill, 20 files, 276171 bytes in total (progressive disclosure across the domain guides rather than sibling skills); package growth bound is NFR-4 (≤ 320 KB) |
 | 5 | Docs + CHANGELOG | This page; the row in [README.md](README.md); [governance.md](governance.md) *Current assignment*; CHANGELOG entry owned by the spec's FR-14 task |
 
 ## Source

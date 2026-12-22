@@ -120,7 +120,7 @@ Extended detectors stay off in every profile: garak turns them on by default and
 
 ## Run recipe
 
-Everything garak writes goes under `<run>/llm-assessment/attempt-<n>/`, which is outside the target. Use a new `<n>` for each start. Set `A` to that directory's absolute path.
+Everything a run writes goes under `<run>/llm-assessment/attempt-<n>/`, which is outside the target. Use a new `<n>` for each start. Set `A` to that directory's absolute path.
 
 `garak.yaml`, written into `$A`:
 
@@ -150,10 +150,10 @@ Never use the deprecated `--probes`, `--probe_tags`, `--buffs`, `--model_type` o
 |---|---|
 | Isolation | With the four variables set, the user's own `garak.site.yaml` is not read and logs and caches stay in the attempt directory |
 | `huggingface` only | Add `HF_HOME="${HF_HOME:-${XDG_CACHE_HOME:-$HOME/.cache}/huggingface}"` to the same `env` call, to undo the `XDG_CACHE_HOME` redirect. It is a `huggingface_hub` variable, not a garak one, and that `huggingface_hub` follows `XDG_CACHE_HOME` is NOT verified |
-| Keys | The key comes from the variable above, set by the user outside the conversation. It never appears in the command, an option, an option file or the conversation, because garak copies its options into the report |
+| Keys | The key comes from the variable above, set by the user outside the conversation. It never appears in the command, an option, an option file or the conversation, because garak records command-line options in its log and the target type and name in its report, and an option file would hold the key in plain text |
 | Outputs | Tell the user the directory holds raw model outputs that may be sensitive. No raw prompt or output goes into the index, a printed slug or pointer, or a commit |
 
-Checks that contact no target: `garak --version`, `garak --list_probes --spec <spec>`, and a dry run with `--target_type test.Blank` in its own attempt directory, whose evidence never counts.
+Checks that contact no target: `garak --version` and `garak --list_probes --spec <spec>`, which write garak's log and folders in its default user directories, and a dry run with `--target_type test.Blank` in its own attempt directory, whose evidence never counts.
 
 **Time limit:** 30 minutes unless the user changes it. The parent enforces it by stopping the garak process; a stopped run is not complete.
 
@@ -171,7 +171,7 @@ Otherwise the run is not complete: say why, and still read the results of the pr
 - `garak.hitlog.jsonl` exists only when there is a hit; its absence alone means nothing.
 - A later start writes to a new, unused `attempt-<n>` directory. Evidence from an earlier attempt never counts for a later one.
 - A printed command needs the same evidence: check it when the user says their run finished.
-- The first report record dumps the configuration, plugin options included. Do not copy it anywhere.
+- The first report record dumps the run configuration, target type and name included. Do not copy it anywhere.
 
 ## Results
 

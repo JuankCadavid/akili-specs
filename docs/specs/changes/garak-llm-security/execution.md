@@ -7,7 +7,7 @@
 | Spec Path | `changes/garak-llm-security` |
 | Approval Mode | pre-approved (session user, 2026-12-21) |
 | Models | Leader Opus · Implementer Sonnet · Reviewer Opus, fresh context each time |
-| Budget | 4 tasks · about 800 LOC · 8 review rounds |
+| Budget | 5 tasks · about 845 LOC · 10 review rounds (4, 800 and 8 until the user raised it on 2026-12-21) |
 | Constraints | Local only. garak never installed or run |
 
 ## Task Execution History
@@ -46,7 +46,7 @@ Spec edits (factual, one correct answer each, logged without a stop):
 | Requirements | FR-1, FR-2, FR-4 to FR-10 as mapped in `tasks.md` |
 | Gate | `auto-approved (pre-approved mode)` |
 
-ADVISORY (recorded, no action in this spec): five guide rules could be weakened with tests green (stop at the time limit, do not copy the first record, check a printed run, `test.Blank` never counts, `agent_breaker`); `--list_probes` runs without the isolation variables, so a user's `garak.site.yaml` with `verbose` ≥ 1 would print a table and hide the names; the local Hugging Face row could say "no garak key".
+ADVISORY (recorded, no action in this spec): five guide rules could be weakened with tests green (stop at the time limit, do not copy the first record, check a printed run, `test.Blank` never counts, `agent_breaker`); `--list_probes` runs without the isolation variables, so it reads the user's `garak.site.yaml` and writes to garak's default user directories (a `verbose` value there has no effect; corrected at validation); the local Hugging Face row could say "no garak key".
 
 ### T2: Command Step 3.5
 
@@ -134,7 +134,7 @@ No module created or reshaped. `AGENTS.md` describes `security-audit` correctly 
 
 ## Summary
 
-All four tasks PASS. T1, T2 and T3 each took two attempts. garak was never installed or run; the recipe is verified by reading v0.18.0 source.
+All five tasks PASS. T1, T2 and T3 each took two attempts; T5 was added after `/akili-test`. garak was never installed or run; the recipe is verified by reading v0.18.0 source.
 
 **Follow-up candidates for the user** (not in this spec): run every garak check with the isolation variables and from outside the target; pin the remaining guide phrases; mention `llm-observed` routing in `docs/flow.md` and `docs/overview.md`.
 
@@ -160,3 +160,16 @@ Actual 800 of about 800 lines; closing the test gaps needs 38 more. Cause: one a
 | Gate | `auto-approved (pre-approved mode)` |
 
 ADVISORY (recorded, no action in this spec): re-sync step 4 omits the `PIN` literal in `test/akili-security-command.test.js`, a gap older than this spec; the digest also covers `SKILL.md` frontmatter, so a legitimate metadata change must update it.
+
+## Validation Corrections
+
+Factual, one correct answer each, found by the validation auditor and logged without a stop. No rule changed.
+
+| Text | Correction |
+|---|---|
+| Guide *Keys* and *Reading the evidence*, FR-6 *Keys*, proposal G4 | garak does not copy option-file contents into its report. It logs command-line options and reports the target type and name |
+| Guide *Run recipe* | Only a run writes to the attempt directory; `--version` and `--list_probes` write to garak's default user directories |
+| This file | Budget row, task count, and a wrong claim about `verbose` |
+| `design.md` | A blank line that split the premise table |
+
+The first wording for the report still overclaimed ("target settings"); the auditor rejected it and supplied the final text. The skill is now 276171 bytes.

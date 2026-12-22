@@ -197,7 +197,7 @@ The quick profile SHALL be the default. It covers prompt injection, data leakage
 - GIVEN a target that needs a key
 - WHEN the command is built
 - THEN the key is read from the environment variable garak documents, set by the user outside the conversation
-- BUT it must NOT appear in the command, an option, an option file or the conversation, because garak copies its options into the report
+- BUT it must NOT appear in the command, an option, an option file or the conversation, because garak records command-line options in its log and the target type and name in its report, and an option file would hold the key in plain text
 - AND IT MUST, when a user pastes a key into the conversation, not use or repeat it, advise the user to replace it, and ask for the environment variable instead (added 2026-12-21 with the user's approval)
 
 ### FR-7: Completion evidence

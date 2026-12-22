@@ -41,7 +41,7 @@ P2 and P3 are the design constraint: garak does what both rules forbid, so it ca
 | G1 | `--probes`, `--probe_tags` and `--buffs` are deprecated; `--spec` / `-S` selects probes | `docs/source/cliref.rst`; `garak/cli.py` (`legacy_selection_spec` branch) |
 | G2 | With no selection, every active probe runs. A default run can be "80,000 or more inference requests" | `README.md` *Getting started*; `docs/source/faster.rst` |
 | G3 | A bad key, target or spec is caught and printed without a non-zero exit. A finished run writes a `completion` record | `garak/cli.py` (final `except (ValueError, GarakException)`); `garak/command.py` `end_run` |
-| G4 | The report and hit log hold full prompts and model outputs, and the report's first record dumps the configuration, plugin options included | `garak/evaluators/base.py`; `garak/command.py` `start_run` |
+| G4 | The report and hit log hold full prompts and model outputs, and the report's first record dumps the run configuration, target type and name included | `garak/evaluators/base.py`; `garak/command.py` `start_run` |
 | G5 | `extended_detectors` is `true` in the core config, and `mitigation.NoRefusal` loads the Hugging Face model `garak-llm/garak-refusal-detector` | `garak/resources/garak.core.yaml`; `garak/resources/plugin_cache.json` |
 | G6 | The `function` target imports the named Python module; `guardrails` loads a local rails configuration. Both run target code | `garak/generators/function.py`; `garak/generators/guardrails.py` |
 | G7 | A user's `garak.site.yaml` is merged into every run | `docs/source/configurable.rst`; `garak/_config.py` `load_config` |
