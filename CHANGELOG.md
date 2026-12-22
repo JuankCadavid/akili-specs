@@ -6,9 +6,9 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Added
 
-- No unreleased changes yet.
+- **`/akili-security` gains an optional LLM assessment with garak (minor).** When a repository has an LLM surface, the command can run a bounded [garak](https://github.com/NVIDIA/garak) check against an endpoint you control after the audit validates, behind its own gate; no earlier approval counts. Hits get their own `llm-observed` verdict, severity and remediation, kept apart from `confirmed` records. It is optional and adds no new dependency: garak (NVIDIA, Apache-2.0) is not bundled, never installed by AKILI, and AKILI-SPECS is not affiliated with it. AKILI verified the recipe by reading garak v0.18.0 source and never executed it end to end. Page: [docs/commands/akili-security.md](docs/commands/akili-security.md).
 
 ## [2.50.0] - 2026-12-20
 

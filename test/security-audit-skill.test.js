@@ -4,8 +4,9 @@
 //
 // Locks the vendored Cloudflare `security-audit` skill: the exact file set,
 // the attribution a licence obligation requires, the upstream validators'
-// exit-code contract, and the installed payload. The 19 names below are
-// literals on purpose -- reading the expected list from the directory under
+// exit-code contract, and the installed payload. Beside the 19 vendored files
+// the folder holds one AKILI-owned guide. The names below are literals on
+// purpose -- reading the expected list from the directory under
 // test would assert the directory against itself.
 
 const test = require("node:test");
@@ -20,7 +21,7 @@ const AKILI_BIN = path.join(REPO_ROOT, "bin", "akili.js");
 const SKILL_DIR = path.join(REPO_ROOT, ".claude", "skills", "security-audit");
 const UPSTREAM_SHA = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
 
-const EXPECTED_FILES = [
+const VENDORED_FILES = [
   "AI-AND-LLM.md",
   "ATTACK-CLASSES.md",
   "CLIENT-SIDE.md",
@@ -42,6 +43,10 @@ const EXPECTED_FILES = [
   "validate-findings.cjs",
 ];
 
+// Not part of upstream: a re-sync keeps these.
+const AKILI_OWNED_FILES = ["LLM-RUNTIME-ASSESSMENT.md"];
+const EXPECTED_FILES = [...VENDORED_FILES, ...AKILI_OWNED_FILES];
+
 function listFiles(dir) {
   return fs.readdirSync(dir).sort();
 }
@@ -62,7 +67,8 @@ function runValidator(t, script, content) {
   });
 }
 
-test("vendored file set is exactly the 19 expected names, no *.test.cjs", () => {
+test("file set is exactly the 19 vendored names plus the AKILI-owned guide, no *.test.cjs", () => {
+  assert.equal(VENDORED_FILES.length, 19);
   assert.deepEqual(listFiles(SKILL_DIR), [...EXPECTED_FILES].sort());
   assert.deepEqual(
     listFiles(SKILL_DIR).filter((f) => f.endsWith(".test.cjs")),
@@ -130,7 +136,7 @@ test("validate-coverage-ledger.cjs exits 1 on an empty ledger", (t) => {
   if (NO_FOLLOW_UNAVAILABLE) assert.ok(result.stderr.includes(UNAVAILABLE_MESSAGE), result.stderr);
 });
 
-test("install --tool claude lands the same 19 files", (t) => {
+test("install --tool claude lands the 19 vendored files and the guide", (t) => {
   const home = mkTmp(t, "sas-install-");
   const target = path.join(home, "claude");
   const result = spawnSync(
