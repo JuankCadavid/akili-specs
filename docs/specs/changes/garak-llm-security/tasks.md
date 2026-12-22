@@ -1,6 +1,6 @@
 # Tasks: Optional garak LLM assessment in `/akili-security`
 
-> **The short version.** Four serial tasks: **T1** guide and skill, **T2** command, **T3** docs and CHANGELOG, **T4** full verification. Each writing task ships its own contract tests. No task is `skip-eligible`.
+> **The short version.** Five serial tasks: **T1** guide and skill, **T2** command, **T3** docs and CHANGELOG, **T4** full verification, **T5** test gaps and the pasted-key rule. Each writing task ships its own contract tests. No task is `skip-eligible`.
 
 ## Document Control
 
@@ -8,7 +8,7 @@
 |---|---|
 | Spec Path | `changes/garak-llm-security` |
 | Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-21 |
-| Budget | 4 tasks · about 800 LOC · 8 review rounds |
+| Budget | 5 tasks · about 845 LOC · 10 review rounds (raised by the user, 2026-12-21) |
 | PR strategy | One PR: about half is tests, and the parts do not work alone |
 | Hard constraints | Local only. garak is never installed or run. No test uses the network. Commits prefixed `[SPEC:changes/garak-llm-security]` |
 
@@ -22,7 +22,7 @@
 | FR-3 gate fields, options, consent, re-stop, time limit | T2 |
 | FR-4 *Target source* | T2; *In-process targets* T1 and T2 |
 | FR-5 *Quick*, *Custom*, *Local side effects* | T1; refusal of `all` also T2 |
-| FR-6 *Files*, *Keys* | T1 (recipe), T2 (rules) |
+| FR-6 *Files*, *Keys* | T1 (recipe), T2 (rules), T5 (pasted key) |
 | FR-7 all scenarios | T1 (how to read), T2 (states) |
 | FR-8 *Record*, *Index*, commit advice | T2; *Severity ceilings* and remediation map T1 |
 | FR-9 | T1 |
@@ -91,3 +91,19 @@
 - Consumers: none
 - Review: checklist — evidence re-run by a non-author
 - Done: all exit 0, and the test total is 3006 plus the new tests
+
+## T5: Test gaps and the pasted-key rule
+
+- Status: [ ]
+- Size: S · Depends on: T4
+- Approval: user, 2026-12-21, after `/akili-test` (budget and scope)
+- Requirements: FR-1 *Surface present*, FR-5 *Custom*, FR-6 *Keys*, FR-10 *Vendored files*, NFR-1 · Design: §12
+- Scope: merge the Tester's three tests (38 lines); add the pasted-key rule to the command's **Target.** paragraph, inside its existing line, with one pinned phrase; name the digest in the re-sync procedure of `docs/skills/security-audit.md`.
+- Skills: `cognitive-doc-design`, `tdd`
+- Verification: the garak, security-audit-skill, akili-security-command, akili-security-docs and command-contracts test files, then the full suite in shards; `git diff --check`
+- Falsifier: remove the pasted-key rule; change one byte of a vendored file without changing its length; add a dependency to `package.json`. Each turns a named test red
+- Red run: the pasted-key phrase red before the command edit
+- Disqualifier: a digest computed from a tree that already differs from `d237b8f`
+- Consumers: `test/akili-security-command.test.js`, `test/akili-security-docs.test.js`
+- Review: full — security text
+- Done: tests green, falsifiers observed red, command at or under 230 lines

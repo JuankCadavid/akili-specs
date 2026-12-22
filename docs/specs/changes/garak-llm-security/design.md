@@ -1,6 +1,6 @@
 # Design: Optional garak LLM assessment in `/akili-security`
 
-> **The short version.** A new **Step 3.5** in the command owns the states and the consent gate. A new AKILI-owned file, `LLM-RUNTIME-ASSESSMENT.md`, owns everything about garak. Results get their own verdict and never touch the validated audit records. Four tasks, about 800 lines.
+> **The short version.** A new **Step 3.5** in the command owns the states and the consent gate. A new AKILI-owned file, `LLM-RUNTIME-ASSESSMENT.md`, owns everything about garak. Results get their own verdict and never touch the validated audit records. Five tasks, about 845 lines.
 
 ## 1. Document Control
 
@@ -151,8 +151,8 @@ Repo rows were run at `d237b8f`. garak rows cite files at garak `2809f29`.
 
 | Measure | Estimate |
 |---|---|
-| Tasks | 4 |
-| LOC | about 800: guide 200, command 40, docs 60, tests 500 |
-| Review rounds | 8 |
+| Tasks | 5 |
+| LOC | about 845: guide 200, command 40, docs 60, tests 545. Raised from 800 by the user on 2026-12-21 after `/akili-test` |
+| Review rounds | 10. Raised from 8 with T5 |
 
 This fits Standard.

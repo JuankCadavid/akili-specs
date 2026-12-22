@@ -137,3 +137,7 @@ No module created or reshaped. `AGENTS.md` describes `security-audit` correctly 
 All four tasks PASS. T1, T2 and T3 each took two attempts. garak was never installed or run; the recipe is verified by reading v0.18.0 source.
 
 **Follow-up candidates for the user** (not in this spec): run every garak check with the isolation variables and from outside the target; pin the remaining guide phrases; mention `llm-observed` routing in `docs/flow.md` and `docs/overview.md`.
+
+## Budget Tripwire: after `/akili-test`
+
+Actual 800 of about 800 lines; closing the test gaps needs 38 more. Cause: one assertion per clause. The run stopped and the user decided on 2026-12-21: add all 38 lines, and add the pasted-key rule (FR-6 *Keys*). Budget raised to about 845 lines and 10 review rounds; T5 added to `tasks.md`.
