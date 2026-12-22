@@ -141,3 +141,22 @@ All four tasks PASS. T1, T2 and T3 each took two attempts. garak was never insta
 ## Budget Tripwire: after `/akili-test`
 
 Actual 800 of about 800 lines; closing the test gaps needs 38 more. Cause: one assertion per clause. The run stopped and the user decided on 2026-12-21: add all 38 lines, and add the pasted-key rule (FR-6 *Keys*). Budget raised to about 845 lines and 10 review rounds; T5 added to `tasks.md`.
+
+### T5: Test gaps and the pasted-key rule
+
+| Field | Value |
+|---|---|
+| Final status | PASS, 2026-12-21, 1 attempt |
+| Files | `.claude/commands/akili-security.md`, `docs/skills/security-audit.md`, `test/akili-security-garak.test.js` |
+| Models | Tests written by the Tester (Opus) and merged by the Implementer (Sonnet); Reviewer Opus, fresh context |
+| Verification | Five test files → 199 pass, 0 fail. Full suite, three shards → 1069 + 1269 + 700 = 3038 pass, 0 fail. Command 230 lines |
+| Evidence re-run | `VERIFIED` (Leader; Reviewer for the five files) |
+| Red run | `missing: if the user pastes a key into the conversation, do not use or repeat it, …` before the command edit |
+| Falsifiers observed red | Rule removed → same message. One byte changed at equal length in `HUNTING.md` → digest `f4afc21a…`, expected `e6619d12…`. Dependency added → actual `left-pad: '1.3.0'`, expected `undefined` |
+| Digest | Reproduced from `d237b8f` by the Implementer and again by the Reviewer |
+| Spawns | Tester 14 calls, 156,785 tokens, complete; Implementer 10 calls, 82,162 tokens, complete; Reviewer 6 calls, 91,450 tokens, complete |
+| Decision | One existing pin lost its trailing period because the sentence now continues; the new pin covers the rest |
+| Running totals | 5 of 5 tasks · 840 lines, against about 845 · 8 of 10 review rounds |
+| Gate | `auto-approved (pre-approved mode)` |
+
+ADVISORY (recorded, no action in this spec): re-sync step 4 omits the `PIN` literal in `test/akili-security-command.test.js`, a gap older than this spec; the digest also covers `SKILL.md` frontmatter, so a legitimate metadata change must update it.

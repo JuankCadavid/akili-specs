@@ -94,7 +94,7 @@
 
 ## T5: Test gaps and the pasted-key rule
 
-- Status: [ ]
+- Status: [x]
 - Size: S · Depends on: T4
 - Approval: user, 2026-12-21, after `/akili-test` (budget and scope)
 - Requirements: FR-1 *Surface present*, FR-5 *Custom*, FR-6 *Keys*, FR-10 *Vendored files*, NFR-1 · Design: §12
