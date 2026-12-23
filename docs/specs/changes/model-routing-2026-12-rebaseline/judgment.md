@@ -7,7 +7,7 @@
 | Judges | Two blind, read-only, on `sonnet`; the design was written on `opus` |
 | Confirmed severe (both judges) | 1: J-1 = B-1 |
 | Suspect severe (one judge) | 1: B-2, checked in the code and correct |
-| Result | Round 1 below; round 2 at the end |
+| Result | **`JUDGMENT: APPROVED`** by both on `e18c421`, after two fix rounds |
 
 **Why the run did not stop for J-1/B-1.** A severe finding normally stops a pre-approved run. JC's mandate for this run is to "stop only for an important or risky decision only the owner can make". The fix chosen writes nothing worse than what the project has, is reversible, and leaves the choice of models to the user, so no owner decision was needed. It is recorded as DD-13 and listed in the final report.
 
@@ -42,3 +42,7 @@
 | R-2 | The printed command drops the user's own ids | Fixed: FR-11, §5.4 |
 | R-3 | T1's upgrade test could not fail while package text was unchanged | Fixed: T1 uses changed text; T3 re-runs on the real package |
 | R-5 | T5 does not own the new tokens | Fixed |
+
+## Final check (on `e18c421`): APPROVED by both
+
+Two suggestions, both applied: shell-quote the pin reason and list user ids last in the printed command (§5.4); T1's upgrade test changes only the template (T1 Verification).

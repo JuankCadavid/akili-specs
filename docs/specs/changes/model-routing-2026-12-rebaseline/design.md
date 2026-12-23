@@ -9,7 +9,7 @@
 | Verified at | `6fa086b` unless a row says otherwise |
 | Architecturally significant | No |
 | Stack skills | `none — project conventions` |
-| Phase 2 gate | see `judgment.md`; `auto-approved (pre-approved mode)` after its fixes |
+| Phase 2 gate | `auto-approved (pre-approved mode)`, 2026-12-23, after `JUDGMENT: APPROVED` (`judgment.md`) |
 
 ## 2. Executive Summary
 
@@ -78,7 +78,7 @@ The snapshot covers v2.34.0 to v2.50.0 (P-2). An older project whose fence it ca
 | Kept | Mapping, author ≠ auditor value and decisions, as recorded |
 | Wrappers | One row per role, `skipped (retired models; host held)`. With `wrappers: no` the existing token wins |
 | `--force`, `--t3-cross-host`, `--cli` | `--force` does not lift the hold. A cross-host flag on a held host is reported as not applied. The CLI answer is stored as usual |
-| Report | `<Label>: held — its roster has retired models; move with: akili routing --models <host>=<packaged ids>[,<user id>@T…] --yes (add --force to replace existing wrapper files)`. User entries keep their tiers; a recorded pin reason adds its `--pin-reason`. FR-10 lines name the ids |
+| Report | `<Label>: held — its roster has retired models; move with: akili routing --models <host>=<packaged ids>[,<user id>@T…] --yes (add --force to replace existing wrapper files)`. User entries come after the packaged ids, because the last entry for an id wins, and keep their tiers; a recorded pin reason adds its `--pin-reason`, shell-quoted so the line stays runnable. FR-10 lines name the ids |
 | Wizard, roster question | Retired packaged ids are listed as `<id> (retired)` and stay pre-checked; new packaged ids are listed unchecked. Enter keeps the retired ids, so the host is held. Moving means unchecking them and checking new ones |
 | Wizard, later steps | One pure helper decides "held" for `buildPlan` and the wizard. The confirm table shows the recorded mapping marked `held`; the adjust step answers that the host is held; the author ≠ auditor question skips it |
 

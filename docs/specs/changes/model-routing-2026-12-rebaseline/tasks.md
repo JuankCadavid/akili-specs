@@ -8,7 +8,7 @@
 | Budget (design §12) | 7 tasks · ~400 authored lines · 13 review rounds |
 | PR strategy | One PR into `dev`. Opening it is JC's action; this run stays local |
 | `skip-eligible` tasks | none |
-| Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-23 |
+| Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-23. No task is `skip-eligible` |
 
 ## 2. Order
 
@@ -35,7 +35,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 - **Requirements:** FR-1 (four scenarios); FR-2 (both); NFR-1, NFR-2, NFR-4
 - **Design:** §3, §4, §5.1, §5.3; DD-1 to DD-3; P-1, P-2, P-3, P-10, P-11
 - **Scope:** `bin/routing.js`, `bin/akili.js` `takeSnapshot`, two legacy files, `.gitattributes`, fixtures made by the real CLI at `6fa086b`, tests.
-- **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite. The upgrade test runs the legacy fixture against a **changed** section template and dial text, because the package text itself changes only in T3. `npm run pack:dry-run` lists both legacy files, `node bin/akili.js install --tool all --dry-run` lists neither.
+- **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite. The upgrade test runs the legacy fixture against a **changed** section template, because the package text itself changes only in T3. `npm run pack:dry-run` lists both legacy files, `node bin/akili.js install --tool all --dry-run` lists neither.
 - **Falsifier:** make `buildPlan` ignore the recorded digest → the regression test goes red. Drop the legacy rendering from the accepted list → the upgrade test goes red. Trim trailing newlines before hashing → the blank-line test goes red.
 - **Red run:** observed at `6fa086b` with the real CLI and one changed template line: `refused (hand-edited fence; --force to regenerate)  AGENTS.md`, exit 1.
 - **Disqualifier:** a red from a missing answer or a TTY error; a legacy fixture rendered by the test itself.
@@ -51,7 +51,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 - **Design:** §5.4, §5.5, §6; DD-13; P-10
 - **Scope:** `bin/routing.js` `buildPlan`, `promptRoster`, `tableText` and the wizard's adjust and author ≠ auditor steps; tests in `test/routing.test.js` and `test/routing-io.test.js`. Retired ids come from a registry clone here; T3 re-runs the same tests on the real registry.
 - **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite.
-- **Falsifier:** remove the hold → the all-hosts test reports `<CONFIRM SLUG>` and `unsatisfiable`. Compare the Reviewer with the planned Implementer only → the Free/Plus upgrade test goes red. Report `source: "user"` ids → the negative stale test goes red. Leave retired ids unchecked in the wizard → the Enter-through test goes red. Drop user entries from the printed command → its test goes red. Run the hold falsifier for each of OpenCode, Antigravity and Codex.
+- **Falsifier:** remove the hold → the all-hosts test reports `<CONFIRM SLUG>` and `unsatisfiable`. Compare the Reviewer with the planned Implementer only → the Free/Plus upgrade test goes red. Report `source: "user"` ids → the negative stale test goes red. Leave retired ids unchecked in the wizard → the Enter-through test goes red. Drop user entries from the printed command → its test goes red. Leave a pin reason that contains a space unquoted → its test goes red. Run the hold falsifier for each of OpenCode, Antigravity and Codex.
 - **Red run:** observed at `6fa086b` by both design judges with a registry holding the new ids: Codex and Antigravity `authorAuditor: "unsatisfiable"`, T1 and T2 `<CONFIRM SLUG>`, exit 0; Reviewer `created` with `flash` beside a kept `flash` Implementer.
 - **Disqualifier:** a fixture whose previous answers have no mapping, because it never reaches the hold.
 - **Consumers:** readers of `skipped` tokens (`bin/akili.js` `ROUTING_WRITING`, `/akili-constitution` token table → T5, `docs/cli.md` → T6).
