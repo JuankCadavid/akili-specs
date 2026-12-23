@@ -20,7 +20,7 @@
 
 ## 2. Intent
 
-A project that runs `akili routing` today should get models its hosts serve today, and an existing project should be able to adopt them without `--force`.
+A project that runs `akili routing` today should get models its hosts serve today, and an existing project should keep working after the upgrade and adopt them with one `--models` command, without `--force` for its fence. Existing wrapper files still need `--force`, as today.
 
 ## 3. Problem / Current Behavior
 
@@ -51,7 +51,7 @@ Reasons and fallbacks are in `design.md`.
 
 1. Fence fix with a regression test (absorbed spec, FR-1 and FR-2).
 2. Registry, doc table, dial map and section template for all five hosts.
-3. A `stale?` report for retired packaged ids (absorbed spec, FR-10).
+3. Upgrade safety: a `stale?` report for retired packaged ids (absorbed spec, FR-10), and the held-host rule and Reviewer check that the design review added.
 4. Prose sweep of `docs/model-routing.md`, `/akili-constitution`, `docs/commands/`, `docs/cli.md`, `AGENTS.md`.
 5. Tests and CHANGELOG.
 
@@ -103,7 +103,7 @@ Every project that uses `akili routing`; `bin/routing.js`, `bin/akili.js` (snaps
 
 - Every packaged id is in its host's live roster or official model page on 2026-12-23.
 - The full packaged roster of every host derives author ≠ auditor `ok`.
-- A project routed by v2.50.0 and left untouched re-runs with exit 0; a hand edit still refuses.
+- A project routed by v2.50.0 and left untouched re-runs with exit 0 and no worse routing; a hand edit still refuses.
 - `npm test`, `npm run verify:cli`, `npm run pack:dry-run` and `git diff --check` pass.
 
 ## 14. Next Step
