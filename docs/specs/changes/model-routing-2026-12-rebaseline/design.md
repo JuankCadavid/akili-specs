@@ -44,7 +44,7 @@
 |---|---|
 | Form | `"sha256:<64 lowercase hex>"`; anything else counts as absent |
 | Written over | The normalized body now in `AGENTS.md`, on `created`, `appended`, `replaced`, `adopted`, `overwritten`, `unchanged` |
-| Kept or omitted | On `refused …` and `skipped …`: the previous valid value, else no field. When the fence is `refused …`, an answers file exists and it has no valid digest, the answers file is not rewritten: its row reads `skipped (fence refused)` |
+| Kept or omitted | On `refused …` and `skipped …`: the previous valid value, else no field. When the fence is `refused …`, an answers file exists and it has no valid digest, nothing else is written either: the answers row and every wrapper row read `skipped (fence refused)`, and a report says to resolve the fence first or pass `--force`. Without an answers file, or with a valid digest, a refused fence behaves as today |
 | Compared over | The old lines joined with LF, with no trailing trim, so added blank lines change it |
 | Schema | Extends the closed field list of the archived configurator spec's FR-6. It is state about the fence, not a list of run results |
 
@@ -78,8 +78,9 @@ The snapshot covers v2.34.0 to v2.50.0 (P-2). An older project whose fence it ca
 | Kept | Mapping, author ≠ auditor value and decisions, as recorded |
 | Wrappers | One row per role, `skipped (retired models; host held)`. With `wrappers: no` the existing token wins |
 | `--force`, `--t3-cross-host`, `--cli` | `--force` does not lift the hold. A cross-host flag on a held host is reported as not applied. The CLI answer is stored as usual |
-| Report | `<Label>: held — its roster has retired models; move with: akili routing --models <host>=<packaged ids> --yes`. FR-10 lines name the ids |
-| Wizard | Retired packaged ids are listed as `<id> (retired)`, not pre-checked, and the packaged ids that replace them are not pre-checked either. If the user keeps a retired one, the host is held |
+| Report | `<Label>: held — its roster has retired models; move with: akili routing --models <host>=<packaged ids>[,<user id>@T…] --yes (add --force to replace existing wrapper files)`. User entries keep their tiers; a recorded pin reason adds its `--pin-reason`. FR-10 lines name the ids |
+| Wizard, roster question | Retired packaged ids are listed as `<id> (retired)` and stay pre-checked; new packaged ids are listed unchecked. Enter keeps the retired ids, so the host is held. Moving means unchecking them and checking new ones |
+| Wizard, later steps | One pure helper decides "held" for `buildPlan` and the wizard. The confirm table shows the recorded mapping marked `held`; the adjust step answers that the host is held; the author ≠ auditor question skips it |
 
 ### 5.5 Reviewer check (FR-12)
 

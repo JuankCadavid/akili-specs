@@ -86,7 +86,8 @@ With no valid digest, a body SHALL count as untouched when it equals the current
 
 #### Scenario: Legacy and hand-edited
 - THEN it refuses as today
-- AND the answers file is left as it was, so that undoing the edit and running again reports `replaced`
+- AND the answers file and every wrapper are left as they were, so that undoing the edit and running again reports `replaced`
+- AND a report says to resolve the fence first, or pass `--force`
 
 ### FR-3: Packaged tiers
 
@@ -180,8 +181,17 @@ When a selected host's roster for this run contains a `source: "packaged"` id th
 - WHEN `akili routing --yes` runs
 - THEN the OpenCode, Antigravity and Codex columns keep their recorded picks, and their wrapper files are untouched
 - AND each held host prints one line with a runnable `akili routing --models <host>=<ids> --yes` command that lists the host's packaged ids
+- AND the command keeps every `source: "user"` entry of that host, with its tiers and any recorded pin reason
+- AND the line says that existing wrapper files also need `--force`
 - AND a second run prints `no changes`
 - BUT it must NOT hold a host whose retired ids are all `source: "user"`
+
+#### Scenario: Interactive re-run, Enter on every prompt
+- GIVEN the same project on a terminal
+- WHEN the user accepts every default
+- THEN each held host keeps its column, and no placeholder is added
+- AND the confirm table shows the recorded picks marked as held, and no question asks to repair or adjust a held host
+- AND unchecking the retired ids and checking new ones moves the host
 
 #### Scenario: Moving
 - WHEN the printed command runs

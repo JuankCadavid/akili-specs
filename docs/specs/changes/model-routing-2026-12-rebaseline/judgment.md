@@ -30,3 +30,15 @@
 | B-8 | Fixture tests do not check the upgraded content | Fixed: FR-2 clause |
 | B-9 | Dial columns imply rungs some families lack | Fixed in the doc sentence (§7); the table names rungs, as before |
 | B-10 | P-12 hit list incomplete | Fixed: other hits described |
+
+## Round 2 (on `a22b0ce`): NOT APPROVED by both
+
+| ID | Finding | Outcome |
+|---|---|---|
+| R2-1, R-1 (severe, both) | On a terminal, Enter drops the retired ids, so the host is not held | Fixed: retired ids stay pre-checked; new FR-11 scenario, owned by T2 |
+| R2-2, R-1 | The confirm table, adjust step and author ≠ auditor question ignore the hold | Fixed: §5.4, one shared helper |
+| R2-3 | The printed command does not mention existing wrappers | Fixed: FR-11, §5.4 |
+| R2-4, R-4 | A refused legacy run still writes wrappers | Fixed: FR-2, §5.1; nothing is written |
+| R-2 | The printed command drops the user's own ids | Fixed: FR-11, §5.4 |
+| R-3 | T1's upgrade test could not fail while package text was unchanged | Fixed: T1 uses changed text; T3 re-runs on the real package |
+| R-5 | T5 does not own the new tokens | Fixed |

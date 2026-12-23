@@ -35,7 +35,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 - **Requirements:** FR-1 (four scenarios); FR-2 (both); NFR-1, NFR-2, NFR-4
 - **Design:** §3, §4, §5.1, §5.3; DD-1 to DD-3; P-1, P-2, P-3, P-10, P-11
 - **Scope:** `bin/routing.js`, `bin/akili.js` `takeSnapshot`, two legacy files, `.gitattributes`, fixtures made by the real CLI at `6fa086b`, tests.
-- **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite, `npm run pack:dry-run` lists both legacy files, `node bin/akili.js install --tool all --dry-run` lists neither.
+- **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite. The upgrade test runs the legacy fixture against a **changed** section template and dial text, because the package text itself changes only in T3. `npm run pack:dry-run` lists both legacy files, `node bin/akili.js install --tool all --dry-run` lists neither.
 - **Falsifier:** make `buildPlan` ignore the recorded digest → the regression test goes red. Drop the legacy rendering from the accepted list → the upgrade test goes red. Trim trailing newlines before hashing → the blank-line test goes red.
 - **Red run:** observed at `6fa086b` with the real CLI and one changed template line: `refused (hand-edited fence; --force to regenerate)  AGENTS.md`, exit 1.
 - **Disqualifier:** a red from a missing answer or a TTY error; a legacy fixture rendered by the test itself.
@@ -47,11 +47,11 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 ### T2 — Upgrade safety: held host, Reviewer check, stale pass
 
 - **Status:** [ ] · **Size:** M · **Depends on:** T1
-- **Requirements:** FR-10, FR-11 (three scenarios), FR-12; FR-2 "MUST NOT add a placeholder"
+- **Requirements:** FR-10, FR-11 (four scenarios), FR-12; FR-2 "MUST NOT add a placeholder"
 - **Design:** §5.4, §5.5, §6; DD-13; P-10
-- **Scope:** `bin/routing.js` `buildPlan` and `promptRoster`; tests in `test/routing.test.js` and `test/routing-io.test.js`. Retired ids come from a registry clone here; T3 re-runs the same tests on the real registry.
+- **Scope:** `bin/routing.js` `buildPlan`, `promptRoster`, `tableText` and the wizard's adjust and author ≠ auditor steps; tests in `test/routing.test.js` and `test/routing-io.test.js`. Retired ids come from a registry clone here; T3 re-runs the same tests on the real registry.
 - **Verification:** `node --test test/routing.test.js test/routing-io.test.js`, full suite.
-- **Falsifier:** remove the hold → the all-hosts test reports `<CONFIRM SLUG>` and `unsatisfiable`. Compare the Reviewer with the planned Implementer only → the Free/Plus upgrade test goes red. Report `source: "user"` ids → the negative stale test goes red. Run the hold falsifier for each of OpenCode, Antigravity and Codex.
+- **Falsifier:** remove the hold → the all-hosts test reports `<CONFIRM SLUG>` and `unsatisfiable`. Compare the Reviewer with the planned Implementer only → the Free/Plus upgrade test goes red. Report `source: "user"` ids → the negative stale test goes red. Leave retired ids unchecked in the wizard → the Enter-through test goes red. Drop user entries from the printed command → its test goes red. Run the hold falsifier for each of OpenCode, Antigravity and Codex.
 - **Red run:** observed at `6fa086b` by both design judges with a registry holding the new ids: Codex and Antigravity `authorAuditor: "unsatisfiable"`, T1 and T2 `<CONFIRM SLUG>`, exit 0; Reviewer `created` with `flash` beside a kept `flash` Implementer.
 - **Disqualifier:** a fixture whose previous answers have no mapping, because it never reaches the hold.
 - **Consumers:** readers of `skipped` tokens (`bin/akili.js` `ROUTING_WRITING`, `/akili-constitution` token table → T5, `docs/cli.md` → T6).
@@ -62,7 +62,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 ### T3 — Registry, table, template, dial map
 
 - **Status:** [ ] · **Size:** M · **Depends on:** T2
-- **Requirements:** FR-3 to FR-7; FR-11 re-run on the real registry
+- **Requirements:** FR-3 to FR-7; FR-11 re-run on the real registry; FR-2 *Routed by v2.50.0* run by the real CLI over both fixtures, now with changed package text
 - **Design:** §5.2, §7; DD-4 to DD-12, DD-14; P-4 to P-9, P-14, P-15
 - **Scope:** `model-registry.json`; the registry table and pin lines of `docs/model-routing.md`; `model-routing.section.md`; `bin/routing.js` dial map; `test/routing.test.js`, `test/registry-drift.test.js`.
 - **Verification:** `node --test test/routing.test.js test/routing-io.test.js test/registry-drift.test.js`, full suite; packaged ids compared with the captured `agy models`, `grok models` and OpenCode Go rosters.
@@ -92,7 +92,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 ### T5 — `/akili-constitution` Steps 8C and 8E
 
 - **Status:** [ ] · **Size:** S · **Depends on:** T4
-- **Requirements:** FR-8, FR-1 (upgrade guidance), FR-6
+- **Requirements:** FR-8, FR-1 (upgrade guidance), FR-6, FR-10 to FR-12 (documented)
 - **Design:** §9
 - **Scope:** `.claude/commands/akili-constitution.md` only.
 - **Verification:** full suite; the T4 sweep on this file.
@@ -101,7 +101,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 - **Disqualifier:** an example wrapper whose `model:` the registry would not produce.
 - **Consumers:** tests that read the command (`grep -rln "akili-constitution" test`).
 - **Review:** `full`. Agents execute this text.
-- **Done:** every example value matches `buildPlan` output on the packaged roster.
+- **Done:** every example value matches `buildPlan` output on the packaged roster; the token table lists `skipped (fence refused)` and `skipped (retired models; host held)`.
 - **Skills:** `cognitive-doc-design`
 
 ### T6 — `docs/commands/akili-constitution.md`, `docs/cli.md`, `AGENTS.md`
