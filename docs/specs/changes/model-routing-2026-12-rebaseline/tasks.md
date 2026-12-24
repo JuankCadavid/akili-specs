@@ -61,7 +61,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T3 — Registry, table, template, dial map
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:** FR-3 to FR-7; FR-11 re-run on the real registry; FR-2 *Routed by v2.50.0* run by the real CLI over both fixtures, now with changed package text
 - **Design:** §5.2, §7; DD-4 to DD-12, DD-14; P-4 to P-9, P-14, P-15
 - **Scope:** `model-registry.json`; the registry table and pin lines of `docs/model-routing.md`; `model-routing.section.md`; `bin/routing.js` dial map; `test/routing.test.js`, `test/registry-drift.test.js`.

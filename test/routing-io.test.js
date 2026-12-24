@@ -302,11 +302,11 @@ test("single model under --yes (DD-5): exit 0, wrappers skipped (author ≠ audi
 
 // @akili-spec changes/model-routing-2026-12-rebaseline T1 — FR-1 / FR-2 through
 // the real CLI. "The next package" is a copy of this one with changed template
-// text and a changed registry note.
+// text and a changed registry note; the FR-2 upgrades run this package as it is.
 const ROOT = path.join(__dirname, "..");
 const LEGACY_FIXTURES = path.join(__dirname, "fixtures", "routing-legacy-2.50");
 
-function nextPackage(ctx, word = "later", hosts = {}) {
+function nextPackage(ctx, word) {
   const pkg = path.join(ctx.home, `package-${word}`);
   for (const rel of ["bin", path.join(".claude", "templates")]) fs.cpSync(path.join(ROOT, rel), path.join(pkg, rel), { recursive: true });
   fs.copyFileSync(path.join(ROOT, "package.json"), path.join(pkg, "package.json"));
@@ -319,7 +319,6 @@ function nextPackage(ctx, word = "later", hosts = {}) {
   const registryPath = path.join(templates, "model-registry.json");
   const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
   registry.hosts.codex.notes.T1 = `package note ${word}`;
-  for (const [h, next] of Object.entries(hosts)) Object.assign(registry.hosts[h], next);
   fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2) + "\n");
   return path.join(pkg, "bin", "akili.js");
 }
@@ -348,15 +347,31 @@ test("FR-1 regression: routed once, then package text changed -> `replaced  AGEN
   }, "agents-no-section.md");
 });
 
-for (const name of ["claude", "all-hosts"]) {
-  test(`FR-2 (${name}): a project routed by v2.50.0 upgrades with --yes -> \`replaced\`, exit 0, digest recorded (LF and CRLF)`, () => {
+// Placeholder cells per column after the upgrade. The v2.50.0 table held
+// 0 / 1 / 1 / 2 / 6 in both fixtures; the held hosts of `all-hosts` keep theirs.
+const UPGRADED_PLACEHOLDERS = {
+  claude: { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0 },
+  "all-hosts": { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 },
+};
+for (const [name, placeholders] of Object.entries(UPGRADED_PLACEHOLDERS)) {
+  test(`FR-2 (${name}): a project routed by v2.50.0 upgrades with --yes -> \`replaced\`, exit 0, digest recorded, no new placeholder; the second run prints \`no changes\` (LF and CRLF)`, () => {
     for (const eol of ["\n", "\r\n"]) {
       withProject((ctx) => {
         seedLegacy(ctx, name, (t) => t.replace(/\n/g, eol));
-        const r = run(ctx, ["--yes"], nextPackage(ctx));
-        assert.ok(tokenLines(r.stdout).includes("replaced  AGENTS.md"), r.stdout);
-        assert.equal(r.status, 0, r.stderr);
+        const recorded = readAnswers(ctx).authorAuditor;
+        const r = run(ctx, ["--yes", "--json"]);
+        assert.equal(r.status, 0, r.stdout + r.stderr);
+        const j = JSON.parse(r.stdout);
+        assert.equal(j.writes.find((w) => w.relPath === "AGENTS.md").token, "replaced", JSON.stringify(eol));
+        assert.deepEqual(j.placeholdersByColumn, placeholders);
+        assert.deepEqual(j.authorAuditor, recorded);
         assert.match(String(readAnswers(ctx).sectionDigest), /^sha256:[0-9a-f]{64}$/);
+        const before = tree(ctx.project);
+        assert.equal(before["AGENTS.md"].replace(/\r\n/g, "").includes("\n"), eol === "\n", "line endings kept");
+        const again = run(ctx, ["--yes"]);
+        assert.equal(again.status, 0, again.stderr);
+        assert.match(again.stdout, /^no changes$/m);
+        assert.deepEqual(tree(ctx.project), before);
       });
     }
   });
@@ -365,9 +380,8 @@ for (const name of ["claude", "all-hosts"]) {
 test("FR-2: legacy and hand-edited -> exit 1, tree byte-identical, report; undoing the edit -> `replaced`", () => {
   withProject((ctx) => {
     seedLegacy(ctx, "claude", (t) => t.replace("### Effort dial", "### Effort dial (ours)"));
-    const next = nextPackage(ctx);
     const before = tree(ctx.project);
-    const r = run(ctx, ["--wrappers", "yes", "--yes"], next);
+    const r = run(ctx, ["--wrappers", "yes", "--yes"]);
     assert.equal(r.status, 1, r.stdout);
     assert.deepEqual(tree(ctx.project), before);
     const lines = tokenLines(r.stdout);
@@ -376,19 +390,25 @@ test("FR-2: legacy and hand-edited -> exit 1, tree byte-identical, report; undoi
     assert.match(r.stdout, /resolve the fence first, or pass --force/);
     const agents = path.join(ctx.project, "AGENTS.md");
     fs.writeFileSync(agents, fs.readFileSync(agents, "utf8").replace("### Effort dial (ours)", "### Effort dial"));
-    const undone = run(ctx, ["--wrappers", "yes", "--yes"], next);
+    const undone = run(ctx, ["--wrappers", "yes", "--yes"]);
     assert.equal(undone.status, 0, undone.stderr);
     assert.ok(tokenLines(undone.stdout).includes("replaced  AGENTS.md"), undone.stdout);
   });
 });
 
-// T2 — FR-11 through the real CLI, with the registry of requirements FR-3.
-const NEXT_HOSTS = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "routing-next-hosts.json"), "utf8"));
+// T2 — FR-11 through the real CLI. Packaged ids typed from requirements FR-3
+// and design §5.2.
+const PACKAGED = {
+  opencode: "glm-5.3 deepseek-v4-pro deepseek-v4.1-flash glm-5.3-flash mimo-v2.6-flash hy4-flash qwen3.8-flash kimi-k3.1-pro".split(" ").map((id) => `opencode-go/${id}`),
+  antigravity: ("gemini-4-neon-high gemini-4-neon-xhigh gemini-helium-high gemini-helium-medium gemini-helium-low gemini-helium-xhigh "
+    + "gemini-4-hydrogen-high gemini-4-hydrogen-medium gemini-4-hydrogen-low gemini-4-hydrogen-xhigh gemini-4-carbon-high claude-sonnet-5-5-high").split(" "),
+  codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
+};
 const moveLine = (stdout, l) => (stdout.split(/\r?\n/).find((x) => x.startsWith(`${l}: held — `)) || "").match(/move with: (akili routing .* --yes) \(add --force/)?.[1];
 // Through a shell, as a user would paste it; only `akili` is replaced.
-function runPasted(ctx, command, bin) {
+function runPasted(ctx, command) {
   const env = Object.assign({}, process.env, { HOME: ctx.home, USERPROFILE: ctx.home });
-  return spawnSync(command.replace(/^akili/, `"${process.execPath}" "${bin}"`), { shell: true, cwd: ctx.project, env, input: "", encoding: "utf8", timeout: 10000 });
+  return spawnSync(command.replace(/^akili/, `"${process.execPath}" "${AKILI_BIN}"`), { shell: true, cwd: ctx.project, env, input: "", encoding: "utf8", timeout: 10000 });
 }
 
 // `$` and an apostrophe need POSIX quoting; cmd.exe has none.
@@ -404,9 +424,8 @@ for (const reason of ["eval parity, kept = yes"].concat(process.platform === "wi
       const wrapper = path.join(ctx.project, ".codex", "agents", "akili-implementer.toml");
       fs.mkdirSync(path.dirname(wrapper), { recursive: true });
       fs.writeFileSync(wrapper, 'model = "gpt-5.6-luna"\n');
-      const bin = nextPackage(ctx, "later", NEXT_HOSTS);
 
-      const r = run(ctx, ["--wrappers", "yes", "--yes"], bin);
+      const r = run(ctx, ["--wrappers", "yes", "--yes"]);
       assert.equal(r.status, 0, r.stderr);
       const lines = tokenLines(r.stdout);
       assert.ok(lines.includes("replaced  AGENTS.md"), r.stdout);
@@ -414,7 +433,7 @@ for (const reason of ["eval parity, kept = yes"].concat(process.platform === "wi
       assert.equal(fs.readFileSync(wrapper, "utf8"), 'model = "gpt-5.6-luna"\n');
       for (const h of ["opencode", "antigravity", "codex"]) assert.deepEqual(readAnswers(ctx).mapping[h], seeded.mapping[h], h);
       const before = tree(ctx.project);
-      const again = run(ctx, ["--yes"], bin);
+      const again = run(ctx, ["--yes"]);
       assert.match(again.stdout, /^no changes$/m);
       assert.deepEqual(tree(ctx.project), before);
 
@@ -422,16 +441,16 @@ for (const reason of ["eval parity, kept = yes"].concat(process.platform === "wi
       for (const [l, [h, t1]] of Object.entries(expected)) {
         const command = moveLine(r.stdout, l);
         assert.ok(command, `${l}: no command in\n${r.stdout}`);
-        const moved = runPasted(ctx, command, bin);
+        const moved = runPasted(ctx, command);
         assert.equal(moved.status, 0, `${command}\n${moved.stderr}`);
         assert.equal(moveLine(stripAnsi(moved.stdout), l), undefined);
         assert.equal(readAnswers(ctx).mapping[h].T1.primary, t1);
         assert.equal(readAnswers(ctx).authorAuditor[h], "ok");
-        assert.deepEqual(readAnswers(ctx).roster[h].filter((e) => e.source === "packaged").map((e) => e.id), NEXT_HOSTS[h].models.map((m) => m.id));
+        assert.deepEqual(readAnswers(ctx).roster[h].filter((e) => e.source === "packaged").map((e) => e.id), PACKAGED[h]);
       }
       assert.deepEqual(readAnswers(ctx).roster.codex.at(-1), mine);
       assert.equal(readAnswers(ctx).mapping.codex.T2.primary, "gpt-6-luna");
-      assert.doesNotMatch(run(ctx, ["--yes"], bin).stdout, /held|stale\?/);
+      assert.doesNotMatch(run(ctx, ["--yes"]).stdout, /held|stale\?/);
     });
   });
 }

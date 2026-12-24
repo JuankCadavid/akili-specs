@@ -567,6 +567,14 @@ const label = (registry, h) => registry.hosts[h].label;
 // (design §5.3) must reproduce those bodies byte for byte.
 const LEGACY_DIAL_MAP = "| Dial | `low` | `medium` | `high` / `xhigh` / `max` |\n|---|---|---|---|\n| Antigravity effort ID | `-low` | `-medium` | `-high` |";
 
+// The Antigravity dial map (FR-5, design §7). In a packaged id the rung is the
+// suffix, so a family serves `-xhigh` when one of its ids ends with it.
+function dialMap(registry) {
+  const families = new Set(registry.hosts.antigravity.models.filter((m) => /-xhigh$/.test(m.id)).map((m) => m.family));
+  const top = families.size > 0 ? `\`-xhigh\` for ${[...families].join(", ")}; \`-high\` for every other family` : "`-high` (no family serves `-xhigh`)";
+  return `| Dial | \`low\` | \`medium\` | \`high\` | \`xhigh\` / \`max\` |\n|---|---|---|---|---|\n| Antigravity effort ID | \`-low\` | \`-medium\` | \`-high\` | ${top} |`;
+}
+
 // The eight template placeholders, from an answers object (§5.2). Defensive
 // over an older answers file: a missing field renders as absent.
 // opts.dialMap replaces the current dial map text.
@@ -602,7 +610,7 @@ function sectionContext(answers, registry, opts = {}) {
     registryTable: table,
     updated: String(answers.updatedAt || "").slice(0, 7),
     pinReasons,
-    antigravityDialMap: opts.dialMap || "| Dial | `low` | `medium` | `high` / `xhigh` / `max` |\n|---|---|---|---|\n| Antigravity effort ID | `-low` | `-medium` | `-high` |",
+    antigravityDialMap: opts.dialMap || dialMap(registry),
     authorAuditorNotes: ["**Author ≠ auditor per host:**", ""].concat(aaLines).join("\n"),
     // C8: only a confirmed invocation for a selected host; never the suggestion.
     cliInvocationRow: [

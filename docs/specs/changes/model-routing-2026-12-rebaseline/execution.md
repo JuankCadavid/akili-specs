@@ -41,3 +41,18 @@
 - **Decisions made:** `--antigravity-tools` and `--opencode-agent-dir` on a held host are also reported as not applied.
 - **Budget note:** 2 of 7 tasks, 2 of 13 rounds, ~165 authored lines of ~400.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T3 — Registry, table, template, dial map: PASS (2026-12-23)
+
+- **Attempts:** 2.
+- **Files changed:** `.claude/templates/model-registry.json`, `.claude/templates/model-routing.section.md`, `bin/routing.js`, `docs/model-routing.md` (table and pin paragraph), `test/routing.test.js`, `test/routing-io.test.js`, `test/registry-drift.test.js`; `test/fixtures/routing-next-hosts.json` removed (created by T2, no users left).
+- **Red run:** the final tests over HEAD's registry, template, `routing.js` and doc: 153 pass, 49 fail, 48 of them assertions (for example FR-3 date: expected `2026-12-23`, actual `2026-09`; FR-4 Free/Plus: expected `gemini-helium-high`, actual `<CONFIRM SLUG>`; FR-2 real CLI: expected `replaced`, actual `unchanged`). The 49th was a TypeError in an existing test with new ids, not counted as a red. The relaxed drift guard was not seen red by the Implementer; the Reviewer saw it.
+- **Falsifiers (scratch copies):** one id changed in the JSON only, drift red (`gpt-6.1-tera`); Hydrogen `wrapperModel: "pro"`, Free/Plus red (`unsatisfiable`, expected `ok`); Carbon `xhigh` added, dial red (Carbon joins the list); `LEGACY_DIAL_MAP` not passed, 18 red.
+- **Evidence re-run (Leader, inline), attempts 1 and 2:** `VERIFIED`. 3192 tests, 3192 pass, 0 fail both times; `git diff --check` clean. A separate id check found all 12 Antigravity, 6 Cursor and 8 OpenCode ids in the rosters captured 2026-12-23, with matching Antigravity labels. The four Codex ids rest on the vendor page only (P-7): `codex` is not installed here.
+- **Reviewer (`sonnet`), attempt 1:** FAIL, one issue. The pin paragraph said the Plus plan has only Grok and Composer models and credited two sources that do not say it; the ledger had no row for it. The claim is true: <https://docs.grok.com/build/agents-window/models-and-pricing>. **Attempt 2:** PASS, issue closed, nothing new.
+- **Decisions made:** two spec edits, no change to a requirement. Design §5.2 *Notes*: a note must be true for any packaged primary, so the OpenCode allowances left the registry notes and the Cursor T3 note was reworded; found by the Implementer (an OpenCode roster without GLM showed `$200/mo` beside a $15 model) and fixed inside attempt 1. Design §13: row P-16 added, then its *If false* cell reworded after the Reviewer's advisory.
+- **ADVISORY / residual:** the Claude T4 note `(long context)` reads oddly on a haiku-only roster; it predates this spec and the Claude column is unchanged by design.
+- **spawns:** implementer, not reported by host, ended complete (two passes, then attempt 2 by message); reviewer, not reported by host, ended fail, then complete.
+- **Requirements covered:** FR-3 to FR-7, FR-11 on the real registry, FR-2 *Routed by v2.50.0*.
+- **Budget note:** 3 of 7 tasks, 4 of 13 rounds, ~270 authored lines of ~400.
+- **Gate:** `auto-approved (pre-approved mode)`.

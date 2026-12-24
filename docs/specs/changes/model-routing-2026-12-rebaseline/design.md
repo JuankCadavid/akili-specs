@@ -63,7 +63,7 @@ Tier order is requirements FR-3. `models[]` per host:
 - `cliSuggestion` for `cursor` stays `agent …`: that binary name still works and is now Grok (P-14).
 - `family` on every Codex entry (Astra, Sol, Terra, Luna) and every Cursor entry (Grok, Composer, Claude Opus, Claude Sonnet, GPT Sol, Gemini Helium).
 - **Doc cells.** Codex cells keep family words, as today. Cursor cells carry backticked ids. The drift test's guard "a family token in every Codex and Cursor cell" becomes: every Codex cell yields a family token, every Cursor cell a family token or an id. The first drift test already fails an id that is not in `models[]`.
-- **Notes** carry the reason a cell needs: OpenCode, the monthly allowance on Go (`($200/mo)`); Codex T1 and T3, `Astra where the plan allows`; Codex T6, `prefer cross-host dispatch`; Cursor T3, `*(≠ T2 — different vendor; third-party models need Premium or above)*`; Antigravity T6, `` `<CONFIRM ID>` vision ``.
+- **Notes** must be true whichever packaged id becomes the tier's primary, because the derivation appends them to any packaged pick. The Claude column's notes are not changed by this spec. Codex T1 and T3, `Astra where the plan allows`; Codex T6, `prefer cross-host dispatch`; Cursor T3, `*(≠ T2; third-party models need Premium or above)*`; Antigravity T6, `` `<CONFIRM ID>` vision ``. The OpenCode allowances (`$200/mo on Go`) stay in the doc table, beside the model they describe.
 - **Placeholders left:** one, Antigravity T6. Its third `tierPreference` slot exists for the drift test. Codex T4/T6, OpenCode T4 and all of Cursor lose theirs (P-6, P-7, P-9).
 
 ### 5.3 Previous rendering
@@ -147,7 +147,7 @@ Kept on purpose: released CHANGELOG sections, `releases/`, `docs/specs/`, `.clau
 
 ## 13. Premise Ledger
 
-**Count:** 15 rows. 13 verified, 2 `UNVERIFIED` (High 0, Low 2).
+**Count:** 16 rows. 14 verified, 2 `UNVERIFIED` (High 0, Low 2).
 **Blast-radius triggers:** `live-path` (names `akili routing`), `consumer` (answers field, exported functions, registry members), `shared-state` (answers file).
 
 | # | Claim | Class | Citation (as run) | Verified at | If false | Settled by |
@@ -167,6 +167,7 @@ Kept on purpose: released CHANGELOG sections, `releases/`, `docs/specs/`, `.clau
 | P-13 | The `grok` CLI does not list agents in `.cursor/agents/` | data-env | `grok inspect --json` in a scratch repository with one probe in each folder → only the `.grok/agents/` one, 2.0.25, 2026-12-23 | — (runtime) | F-2 sentence is wrong (Low) | — |
 | P-14 | `agent` still starts the CLI, and that CLI is Grok | data-env | `agent --version` and `grok --version` → both `grok 2.0.25 … [unified]`, 2026-12-23 | — (runtime) | `cliSuggestion` changes (Low) | — |
 | P-15 | The apps that read `.cursor/agents/` accept the P-9 slugs in `model:` | data-env | `UNVERIFIED — confirm at source before relying on it` | — | A wrapper needs another slug (Low: the doc says to confirm, and the wizard accepts any id) | JC, in the editor's Agents Window |
+| P-16 | The Grok Build Plus plan has only Grok and Composer models; third-party models need Premium or above | data-env | <https://docs.grok.com/build/agents-window/models-and-pricing>, read 2026-12-23: "Plus includes Grok Build's own models only" | — | The Cursor T3 note, FR-4 *Cursor plan without third-party models* and the template sentence change (Low) | — |
 
 ## 14. Verification Plan
 

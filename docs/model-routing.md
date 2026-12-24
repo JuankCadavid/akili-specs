@@ -120,26 +120,27 @@ when you deliberately need to freeze a version, and record why next to the pin. 
 concrete (no alias mechanism), which is why they carry the Fallback column and the drift check
 below.
 
-| Tier | Claude Code | OpenCode Go (requests/month @ that model's own limit — plan page monthly column) | Antigravity (family · effort ID) | Codex | Cursor (family · effort param) | Fallback |
+| Tier | Claude Code | OpenCode Go (monthly allowance on Go) | Antigravity (family · effort ID) | Codex | Cursor (model ID) | Fallback |
 |---|---|---|---|---|---|---|
-| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/deepseek-v4-pro` (5,200 @ $15) | Gemini 4 Argon (High) — `gemini-4-argon-high` | Terra; Sol where the plan allows | Claude Opus family `<CONFIRM SLUG>` | `opencode-go/glm-5.3` / `sonnet` |
-| **T2 Coder** | `sonnet` | `opencode-go/deepseek-v4.1-flash` (32,500 @ $15; 4x promo → 130,000 @ $60 through 2026-09-20) | Gemini 3.8 Flash (Medium) — `gemini-3.8-flash-medium` | Luna | Composer family (Cursor-native) `<CONFIRM SLUG>` | `opencode-go/deepseek-v4-flash` (65,000 @ $30) / `opencode-go/glm-5.3-flash` (31,580 @ $60) / `haiku` |
-| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/deepseek-v4-pro` (5,200 @ $15) *(≠ T2)* | Gemini 4 Argon (High) — `gemini-4-argon-high` *(≠ T2 family)* | Terra *(≠ Luna)*; Sol where the plan allows | GPT-5.6 Sol/Terra family *(≠ T2 — different vendor)* `<CONFIRM SLUG>` | `claude-sonnet-5-5-high` on Antigravity where exposed / `sonnet` |
-| **T4 Context-Ingest** | `sonnet` (long context) | `opencode-go/deepseek-v4.1-flash` `<CONFIRM>` context window (32,500 @ $15) | Gemini 3.8 Flash (High) | Terra `<CONFIRM SLUG>` | Claude Sonnet family (1M context) `<CONFIRM SLUG>` | `opencode-go/mimo-v2.5` (150,400 @ $60) / `opus` |
-| **T5 Fast-Cheap** | `haiku` | `opencode-go/deepseek-v4-flash` (65,000 @ $30) | Gemini 3.8 Flash (Low) — `gemini-3.8-flash-low` | Luna | Composer (Fast) family `<CONFIRM SLUG>` | `opencode-go/qwen3.8-flash` (27,000 @ $30) / `sonnet` |
-| **T6 Multimodal** | `sonnet` (vision) | `opencode-go/deepseek-v4-flash-vision-exp` (32,500 @ $15; **Exp**) | Gemini 3.8 Flash (High) `<CONFIRM ID>` vision | Terra `<CONFIRM SLUG>` — prefer cross-host dispatch | Gemini 3.8 Flash family (vision) `<CONFIRM SLUG>` | `opus` |
+| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `grok-4.7` | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `gemini-4-carbon-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-opus-5-6` (Cursor) |
+| **T2 Coder** | `sonnet` | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (Medium) — `gemini-helium-medium` | Luna | `composer-2.5` | `haiku` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-4-hydrogen-medium` (Antigravity) · `gpt-6.1-terra` (Codex) · `grok-4.7` (Cursor) |
+| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `claude-sonnet-5-5-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `gpt-6.2-sol` (Cursor) |
+| **T4 Context-Ingest** | `sonnet` (long context) | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (High) — `gemini-helium-high` | Sol | `grok-4.7` | `opus` (Claude Code) · `opencode-go/mimo-v2.6-flash` (OpenCode) · `gemini-4-hydrogen-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-sonnet-5-6` (Cursor) |
+| **T5 Fast-Cheap** | `haiku` | `opencode-go/hy4-flash` ($100/mo) | Gemini Helium (Low) — `gemini-helium-low` | Luna | `composer-2.5` | `sonnet` (Claude Code) · `opencode-go/qwen3.8-flash` (OpenCode) · `gemini-4-hydrogen-low` (Antigravity) · `gemini-helium` (Cursor) |
+| **T6 Multimodal** | `sonnet` (vision) | `opencode-go/kimi-k3.1-pro` ($60/mo) | Gemini Neon (High) — `gemini-4-neon-high` `<CONFIRM ID>` vision | Terra — prefer cross-host dispatch | `gemini-helium` | `opus` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-helium-high` (Antigravity) · `gpt-6.2-sol` (Codex) · `grok-4.7` (Cursor) |
 
-**Each OpenCode cell carries its own per-model monthly dollar limit and its own requests-per-month
-figure** — the plan page sets the limit per model, not per plan, so there is no single cap to
-assume. `opencode-go/deepseek-v4-flash` is T2's higher-volume alternative: 65,000 requests/month at
-its $30 limit against `deepseek-v4.1-flash`'s 32,500 at $15. **Pins:** OpenCode figures ← plan page
-<https://opencode.ai/docs/go>
-(**Last verified: 2026-09-17**); Antigravity IDs ← `agy models` (**Last verified: 2026-10-18**);
-Codex families ← <https://learn.chatgpt.com/docs/models> (existing pin, **Last verified:
-2026-09-16**) + the T7 plan-gating paragraph below (existing); Cursor families ←
-<https://cursor.com/docs/models> (**Last verified: 2026-10-01**) — no floating alias besides `auto`
-(`~/.cursor/cli-config.json` shows `"aliases": []` on the selected model, observed 2026-10-01); the
-roster is multi-vendor.
+**Each OpenCode cell carries that model's own monthly dollar allowance on Go** — the plan page sets
+it per model, not per plan, so there is no single cap to assume. T4's two models have a 1M context
+window, and T6's two accept images. **Pins:** Claude Code aliases ←
+<https://code.claude.com/docs/en/model-config> (**Last verified: 2026-12-23**); OpenCode ids and
+allowances ← <https://opencode.ai/docs/go> and <https://opencode.ai/inference/go/v1/models>
+(**Last verified: 2026-12-23**); Antigravity IDs ← `agy models` (**Last verified: 2026-12-23**);
+Codex families ← <https://learn.chatgpt.com/docs/models> (**Last verified: 2026-12-23**), with the
+plan-gating paragraph below; Cursor IDs ← `grok models` (grok 2.0.25, signed in with cursor.com) and
+<https://docs.grok.com/build/agents-window/subagents>, plan limits ←
+<https://docs.grok.com/build/agents-window/models-and-pricing> (**Last verified: 2026-12-23**) — a
+multi-vendor roster: the Plus plan has only Grok and Composer models, and third-party ones need
+Premium or above.
 
 **The figures above are the plan page's *requests-per-month* column, re-read on 2026-09-17 — not
 the *requests-per-5-hour* column.** The two are easy to conflate (same table, adjacent columns) and
