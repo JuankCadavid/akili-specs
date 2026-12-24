@@ -505,16 +505,17 @@ it works from the same questions in the same order. Each answer becomes a flag:
 
 | # | Ask | Flag |
 |---|---|---|
-| 1 | Which hosts the project uses — Claude Code, OpenCode, Antigravity, Codex, Cursor. Ask about **all five**, even when the user works in only one today: an unselected host keeps its registry column with the packaged defaults or `<CONFIRM SLUG>` placeholders, never a dropped column | `--hosts claude,opencode,antigravity,codex,cursor` (the selected ones) |
-| 2 | Per selected host, in host order: the models the user can actually run there — plan and rate limits on Claude Code, the OpenCode roster, `agy models` on Antigravity, the `/model` roster **and account plan** on Codex, the `/model` picker in the `agent` CLI on Cursor (the Fallback's item 4 names each). For an id outside the packaged roster: which tiers (T1–T6) it serves. For a dated id: why it is pinned (the alias-first rule) | `--models <host>=<id>[@T<n>[+T<m>]],…` (one per host); `--pin-reason <host>=<id>=<text>` per dated id |
+| 1 | Which hosts the project uses — Claude Code, OpenCode, Antigravity, Codex, Cursor (now Grok Build; the host key stays `cursor`). Ask about **all five**, even when the user works in only one today: an unselected host keeps its registry column — its recorded one, else the packaged defaults or `<CONFIRM SLUG>` placeholders — never a dropped column | `--hosts claude,opencode,antigravity,codex,cursor` (the selected ones). On a re-run, omit it or name **every recorded host**: later runs no longer manage a host left out |
+| 2 | Per selected host, in host order: the models the user can actually run there — plan and rate limits on Claude Code, the OpenCode roster, `agy models` on Antigravity, the `/model` roster **and account plan** on Codex, `grok models` on Cursor (the Fallback's item 4 names each). For an id outside the packaged roster: which tiers (T1–T6) it serves. For a dated id: why it is pinned (the alias-first rule) | `--models <host>=<id>[@T<n>[+T<m>]],…` (one per host); `--pin-reason <host>=<id>=<text>` per dated id |
 | 3 | Per selected host: the CLI invocation (`claude`, `opencode`, `agy`, `codex`, `agent`). **Ask; never probe the filesystem.** An unconfirmed invocation gets no flag and renders `<CONFIRM>` | `--cli <host>=<binary>` |
 | 4 | Antigravity only: the Reviewer's tool names, **confirmed against the installed binary** (Step 8E). Unconfirmed → no flag; the restriction is omitted and reported | `--antigravity-tools <a,b>` |
 | 5 | OpenCode only: the agent directory, when not `.opencode/agent` | `--opencode-agent-dir <path>` |
 | 6 | Step 8E's one question — bind the personas with native wrappers? | `--wrappers yes` or `--wrappers no` |
-| 7 | Show the derived tier table and ask the user to accept or adjust it (step 2 below). A tier adjustment is a placement: re-run with `<id>@T<n>` in `--models` | `--yes` on the real run once accepted (the preview carries `--yes` too — without a TTY the CLI requires it) |
+| 7 | Show the derived tier table and ask the user to accept or adjust it (step 2 below). A tier adjustment is a placement: re-run with the host's **full** model list in `--models`, the moved id written `<id>@T<n>` | `--yes` on the real run once accepted (the preview carries `--yes` too — without a TTY the CLI requires it) |
 | 8 | A host whose Reviewer (T3) cannot differ from the Implementer (T2) is `unsatisfiable`: ask whether to add a model, dispatch its T3 to another host, or leave it (registry written, that host's wrappers skipped) | `--t3-cross-host <host>=<other>` |
 
-**2. Probe, preview, then run.** Before composing the command, run `akili help` once and look for
+**2. Probe, preview, then run.** When `.agents/model-routing.json` already exists, compose from *Upgrading
+a routed project* (end of this step) instead of the full command below. Before composing, run `akili help` once and look for
 `routing` in its output (`akili help | grep -c routing`): a binary that ships the command lists it,
 an older one does not. The probe decides the branch in step 3 — no `routing` in the help, or `akili`
 not resolving at all, means the **Fallback**, and you compose no routing command. When the help
@@ -548,14 +549,40 @@ every composed routing command; run the Fallback.
 | `AGENTS.md` token | Meaning | Do |
 |---|---|---|
 | `created` · `appended` · `replaced` · `unchanged` · `adopted` · `overwritten` | The section is in place | Nothing |
-| `skipped (unfenced; --adopt to replace)` | An unfenced `## Model Routing` section exists — the Safe Update case | Show the user its diff (re-run with `--yes --dry-run`, no `--json`). Ask: adopt it (re-run with `--adopt`, passing the user's existing pins through `--models`), or keep it and fill gaps by hand per the Fallback's mode policy |
-| `refused (hand-edited fence; --force to regenerate)` | The fenced body is not what the previous answers render — a hand edit, or a section the Fallback wrote | `exitCode` is 1; wrappers and the answers file **were** written. Show the diff; regenerate with `--force` only when the user says so |
-| `refused (malformed fence)` | Broken or duplicated `model-routing` markers | `exitCode` is 1; nothing was written to `AGENTS.md`, while the wrappers and the answers file were. Ask the user to repair the markers, then re-run |
+| `skipped (unfenced; --adopt to replace)` | An unfenced `## Model Routing` section exists — the Safe Update case | Show the user its diff (re-run with `--yes --dry-run`, no `--json`). Ask: adopt it (re-run with `--adopt`, each host's full model list in `--models`, the user's existing pins included as `<id>@T<n>`), or keep it and fill gaps by hand per the Fallback's mode policy |
+| `refused (hand-edited fence; --force to regenerate)` | The fenced body is not the one `akili routing` last wrote — a hand edit, a section the Fallback wrote, or one from before v2.34.0 | `exitCode` is 1. Show the diff (same dry run) and say what was written (next table). Ask: undo the edit and re-run, or regenerate with `--force`, which also replaces existing wrapper files |
+| `refused (malformed fence)` | Broken or duplicated `model-routing` markers | `exitCode` is 1; `--force` does not repair it. Say what was written (next table), ask the user to repair the markers, then re-run |
 
-`stale[]` lists mapping ids absent from the packaged roster — report them, never edit them (the mode
-policy's *flag stale entries*). In **Legacy** mode, annotate the project's actual tooling after the
-run, directly below the closing fence marker: an annotation inside the fence is a hand edit that the
-next `akili routing` run refuses.
+**A refused fence has two outcomes for the other files.** Read their rows in `writes[]`, never assume:
+
+| `.agents/model-routing.json` before the run | Wrappers and answers file |
+|---|---|
+| Absent, or with a valid `sectionDigest` | Handled as in any run: they **were** written, each with its own token |
+| Present without a valid `sectionDigest` (written by v2.50.0 or earlier, or by a run whose fence was never written) | **Nothing** was written: every row reads `skipped (fence refused)` |
+
+| Wrapper token (`writes[]`) | Do |
+|---|---|
+| `created` · `unchanged` · `overwritten` | Nothing |
+| `skipped (wrappers=no)` | Nothing; the user declined wrappers |
+| `skipped (exists; --force to replace)` | Report it with its `note` (`model drift: file says X, mapping says Y`). Replace with `--force` only when the user says so |
+| `skipped (author ≠ auditor unsatisfiable)` | On all four roles: question 8. On the Reviewer alone: its model equals the Implementer's, usually in a file kept without `--force`; show the `reports[]` line, which names that file and the fix |
+| `skipped (retired models; host held)` | The host keeps its recorded routing and wrapper files. Offer the move command (below) |
+| `skipped (fence refused)` | Also appears on the answers file. Resolve the fence first, then re-run |
+
+A role with no row in `writes[]` (dispatched cross-host, or a pick with no wrapper value) is explained in
+`reports[]`. The answers file otherwise reads `created`, `replaced` or `unchanged`: nothing to do.
+
+**`stale[]` and held hosts.** Each `stale[]` line, `stale? <id> not in packaged roster (<date>)`, names a
+packaged model the current package retired, on any recorded host, selected or not; ids the user added are
+never listed. Report them, never edit them. A selected host whose roster has one is **held** when all six
+of its tiers are recorded (otherwise it derives from the models left): column, author ≠ auditor value and
+wrapper files stay as they are, and `reports[]` carries
+`<Host>: held — … move with: akili routing --models <host>=<ids> --yes`. Look for that line even when the
+wrapper token is `skipped (wrappers=no)`. Show the user the command, drop any model their plan lacks, and
+run it **only on their yes**; add `--force` only if they also agree to replace existing wrapper files.
+
+In **Legacy** mode, annotate the project's actual tooling after the run, directly below the closing fence
+marker: an annotation inside the fence is a hand edit that the next `akili routing` run refuses.
 
 #### Fallback (no `akili routing`)
 
@@ -599,37 +626,27 @@ project guides so the project does not depend on the package's `docs/` after ins
    to freeze a version, and record why. Fill the OpenCode column from the user's confirmed roster
    (slugs are concrete — no alias mechanism); if it is unknown, leave clearly-marked
    `<CONFIRM SLUG>` placeholders rather than guessing. Fill the **Antigravity** column the same way —
-   name the family and effort ID rather than an alias: **Gemini 3.8 Flash** (effort carried in the
-   ID — `-high` / `-medium` / `-low`) for the volume tiers, and **Gemini 4 Argon** for T1 and the T3 auditor.
-   Confirm the exact ID with the user by running `agy models`, mapping the AKILI effort dial onto the
-   roster's three effort IDs per the registry's dial → ID map (`low`→`-low`, `medium`→`-medium`,
-   `high`/`xhigh`/`max`→`-high`), and placeholdering what cannot be confirmed with `<CONFIRM ID>`.
+   name the family and effort ID rather than an alias: **Gemini Neon** for T1, T3 and T6 (T6 keeps
+   `<CONFIRM ID>` for vision), **Gemini Helium** for the volume tiers T2, T4 and T5. Confirm the exact ID
+   with the user by running `agy models`, mapping the AKILI effort dial onto the ID suffix (`low`→`-low`,
+   `medium`→`-medium`, `high`→`-high`, `xhigh`/`max`→`-xhigh` for Neon, Helium and Hydrogen, `-high` for
+   every other family), and placeholdering what cannot be confirmed with `<CONFIRM ID>`. Not every plan
+   has Neon: on one with only Helium and Hydrogen, T1 is `gemini-helium-high` and T3 `gemini-4-hydrogen-high`.
 
-   Resolve the **Codex** column the same way: the registry names a tier family (Astra, Sol, Terra,
-   Luna), and the exact dated slug for the Step 8E `model =` field is confirmed against the user's
-   own `/model` roster **and account plan** — the roster is plan-gated (observed 2026-09-17,
-   codex-cli 0.154.0: on a ChatGPT-account login only `gpt-5.6-terra` and `gpt-5.6-luna` were
-   accepted; `gpt-6-astra` and `gpt-5.6-sol` returned "not supported when using Codex with a ChatGPT
-   account"). On an account where the top two families are gated, keep author ≠ auditor with the
-   fallback pairing Reviewer `gpt-5.6-terra` ≠ Implementer `gpt-5.6-luna` rather than the registry's
-   default Astra/Sol pair.
+   Resolve the **Codex** column the same way: the registry names a tier family (Sol for T1, T3 and T4,
+   Luna for T2 and T5, Terra for T6; Astra where the plan allows), and the exact slug for the Step 8E
+   `model =` field (`gpt-6.2-sol`, `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.3-astra`) is confirmed against the
+   user's own `/model` roster **and account plan** — Sol and Astra are plan-gated. On an account that
+   rejects Sol, keep author ≠ auditor with Reviewer `gpt-6.1-terra` ≠ Implementer `gpt-6-luna`; on the CLI,
+   `akili routing --models codex=gpt-6.1-terra,gpt-6-luna --yes`.
 
-   Resolve the **Cursor** column the same way: the registry names a tier family (Claude Opus family
-   for T1, Composer family for T2, GPT-5.6 Sol/Terra family for T3, Claude Sonnet family for T4,
-   Composer (Fast) for T5, Gemini 3.8 Flash family for T6), not a slug — Cursor's roster is
-   multi-vendor (`Last verified: 2026-10-01` — <https://cursor.com/docs/models>: "Cursor supports
-   frontier models from OpenAI, Anthropic, Google, SpaceXAI, and more") and exposes no floating
-   alias besides `auto` (sourced on the same page; `~/.cursor/cli-config.json` shows `aliases: []`
-   for the selected model). Confirm the exact ID with the user against their own `/model` picker
-   **in the `agent` CLI** (`Last verified: 2026-10-01` —
-   <https://cursor.com/docs/cli/reference/configuration>: "You can select a model for the CLI
-   using the `/model` slash command"); the IDE's `/model` is
-   `UNVERIFIED — confirm at source before relying on it`. What cannot be confirmed takes a
-   `<CONFIRM SLUG>` placeholder. When an effort
-   parameter applies, map the AKILI dial onto it the same way as the Antigravity/Codex columns
-   (`low`→`[effort=low]`, `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]`
-   `<CONFIRM>` for the highest rung the chosen model exposes); a model whose picker shows no effort
-   parameter takes no bracket.
+   Resolve the **Cursor** column the same way, with concrete IDs: `grok-4.7` for T1 and T4, `composer-2.5`
+   for T2 and T5, `claude-opus-5-6` for T3, `gemini-helium` for T6. The product's docs and CLI are now Grok
+   Build, and its roster is multi-vendor: the Plus plan has only Grok and Composer models, so there T3 is
+   `grok-4.7`. Confirm each ID with `grok models`; what cannot be confirmed takes a `<CONFIRM SLUG>`
+   placeholder. When the model's `/model` picker shows an effort parameter, map the AKILI dial onto it
+   (`low`→`[effort=low]`, `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]` `<CONFIRM>` for
+   the highest rung the chosen model exposes); a model that shows none takes no bracket.
 
    **Emit every host column, always — including the hosts you are not currently running in.** The
    registry belongs to the *project*, not to the session that scaffolded it: the repository outlives
@@ -647,14 +664,10 @@ project guides so the project does not depend on the package's `docs/` after ins
    **`codex`**, and inside it AKILI commands are invoked as skills with **`$akili-<name>`**, not a
    `/akili-<name>` slash command (`Last verified: 2026-09-16` —
    https://learn.chatgpt.com/docs/build-skills: "type `$` to mention a skill"). Cursor's CLI is
-   **`agent`** (`Last verified: 2026-10-01` — <https://cursor.com/docs/cli/overview>: the CLI is
-   run as `agent`); the installer also writes a **`cursor-agent`** symlink alongside it —
-   observed locally (`which cursor-agent agent` — both resolve to the same installed binary),
-   `UNVERIFIED — confirm at source before relying on it` on other installs — and inside either one
-   AKILI commands are invoked as skills with a **`/akili-<name>`** slash command —
-   Cursor's own skills, unlike Codex's, use the `/` form (`Last verified: 2026-10-01` —
-   <https://cursor.com/docs/context/skills>: "Skills can also be manually invoked by typing / in
-   Agent chat"). That guess does not fail loudly: it yields a confident "this host is unreachable"
+   **`agent`** or **`grok`** — both start Grok (grok 2.0.25, 2026-12-23); the command is not `cursor` — and inside it
+   AKILI commands are invoked as skills with a **`/akili-<name>`** slash command, unlike Codex's `$` form
+   (<https://cursor.com/docs/context/skills>, read 2026-10-01). Guessing the binary does not fail loudly:
+   it yields a confident "this host is unreachable"
    that then shapes the plan.
    **Ask the user for each invocation rather than probing the filesystem** — binaries vary with
    install method, live outside the repo, and an absent one may simply not be installed *here*
@@ -703,9 +716,23 @@ project guides so the project does not depend on the package's `docs/` after ins
   entries that name models the tool no longer offers or dated pins that an alias would now cover —
   the user decides whether to refresh them.
 
-The generator's provenance check is this Safe Update rule in code: without `--force`,
-`akili routing` refuses to overwrite a fenced section whose body is not what the previous answers
-render, and without `--adopt` it skips an unfenced one.
+**Upgrading a routed project.** With an answers file present, `akili routing --yes` (preview with
+`--dry-run`, then `--json`) re-uses the recorded answers; add only the flags for what the user changes.
+**`--models <host>=…` replaces that host's whole roster**, so a change lists every model the host should
+keep, not only the new one: `--models claude=opus,sonnet,haiku,fable@T1+T3` adds `fable`. Take the kept
+ids from `roster` in the answers file, each with its `@T<n>` placement and `--pin-reason` where it has one.
+Never carry a retired id over: passed by hand it stops counting as packaged, so the host loses its hold.
+
+| What the project has | What the re-run does |
+|---|---|
+| A fence nobody edited | Recognizes it, by the digest in the answers file or, for a file from v2.34.0 to v2.50.0, by the previous rendering: `replaced`, exit 0 |
+| A hand-edited fence, or one from before v2.34.0 that no longer matches | Refuses it without `--force` |
+| An unfenced section | Skips it without `--adopt` |
+| A host with retired packaged models | Holds it: recorded models and wrapper files stay |
+| A host with no retired models | Keeps its roster but derives its tiers again, so a pick can move to another model in that roster. Show the user any pick that moved |
+
+New models reach a recorded host only through `--models`. Existing wrapper files change only with
+`--force`, which also overwrites a hand-edited fence.
 
 Confirm the user's available models before writing concrete identifiers: which tier they run in
 Claude Code (and their plan's rate limits) and which models their OpenCode roster exposes. Ask about
@@ -713,7 +740,7 @@ Claude Code (and their plan's rate limits) and which models their OpenCode roste
 `<CONFIRM SLUG>` placeholders, not a deleted column (see the emit-every-host rule above). Note that
 **rate limits are per-generation, not per-family** — a new top-tier generation draws on its own quota
 rather than inheriting the previous one's pool, so moving T1/T3 onto it neither frees nor inherits
-headroom. If the user carries a **frontier escalation pin** (Step 8C item 4), flag it for
+headroom. If the user carries a **frontier escalation** (the `fable` alias on T1/T3, or a dated pin), flag it for
 re-justification whenever the `opus` alias advances a generation: each generation narrows the gap the
 pin was bought to close, so try the alias at `xhigh`/`max` before renewing the pin.
 
@@ -871,12 +898,12 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   the `agent` block of `opencode.json`, matching the user's OpenCode version; `akili routing` writes
   only the directory form, so the `opencode.json` form is always written by hand) with `model:` set
   to the registry's OpenCode slugs, from the mapping: leader T1 (orchestration judgment), reviewer
-  T3, implementer T2, tester T2 (e.g. leader and reviewer `opencode-go/deepseek-v4-pro`, implementer
+  T3, implementer T2, tester T2 (e.g. leader and reviewer `opencode-go/glm-5.3`, implementer
   `opencode-go/deepseek-v4.1-flash` on the packaged roster). **Leader and Reviewer share the T1/T3
   model** — that is not a break of `author ≠ auditor`, which is enforced between Implementer
-  (`deepseek-v4.1-flash`) and Reviewer (`deepseek-v4-pro`), the two roles the guarantee actually
+  (`deepseek-v4.1-flash`) and Reviewer (`glm-5.3`), the two roles the guarantee actually
   governs. Prefer a Tester on a **different model than the Implementer** (author ≠ tester — e.g.
-  `opencode-go/deepseek-v4-flash`); where the mapping gives both the T2 pick, note it per rule 1.
+  `opencode-go/glm-5.3-flash`); where the mapping gives both the T2 pick, note it per rule 1.
 
   Apply the same **read-only restriction to the Reviewer wrapper only**, for the reason given in the
   Claude Code bullet. OpenCode's mechanism for this has changed across versions — it has been both a
@@ -888,9 +915,11 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
 
 - **Google Antigravity:** create `.agents/agents/akili-<role>/agent.md` for each role whose tier
   pick has a wrapper value (`flash`/`pro`) — `akili-leader/`, `akili-implementer/`, `akili-reviewer/`,
-  `akili-tester/` (the flat form `.agents/agents/<name>.md` is equivalent). A role routed to Argon
-  gets no wrapper and is reported — on the packaged roster the Leader and Reviewer are skipped, and
-  only `akili-implementer/` and `akili-tester/` are written.
+  `akili-tester/` (the flat form `.agents/agents/<name>.md` is equivalent). A role routed to Neon,
+  Carbon or Claude gets no wrapper and is reported — on the packaged roster the Leader and Reviewer
+  (`gemini-4-neon-high`) are skipped, and only `akili-implementer/` and `akili-tester/` are written. Tell
+  the user to run the session on `gemini-4-neon-high`: the unwrapped Reviewer is a generic subagent that
+  inherits the session model, so it differs from the `pro` Implementer and is read-only by instruction.
   **The nesting is required** — Antigravity discovers agents under `.agents/agents/`, so a persona
   left at `.agents/<role>.md` is invisible to it. Same thin wrapper, richer frontmatter:
 
@@ -898,7 +927,7 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   ---
   name: akili-implementer
   description: AKILI Implementer — executes one spec task with strict scope and verification.
-  model: flash
+  model: pro
   subagent: true
   mainAgent: false
   ---
@@ -908,12 +937,12 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
 
   | Field | Why AKILI sets it |
   |---|---|
-  | `model` | `inherit` \| `flash` \| `pro` — the registry's Antigravity column, from the mapping: each role's tier pick (Leader T1, Reviewer T3, Implementer/Tester T2) written as the family it belongs to — a Gemini Flash pick is `flash`; a Gemini 4 Argon pick has no wrapper value, so its role is skipped and reported (on the packaged roster the Leader and Reviewer route to Argon and are skipped; Implementer and Tester are written `flash`) |
+  | `model` | Only `inherit` \| `flash` \| `pro`, never the ID — from the mapping (Leader T1, Reviewer T3, Implementer/Tester T2): a Helium pick is `pro`, a Hydrogen pick is `flash`, a Neon, Carbon or Claude pick has no wrapper value, so its role is skipped. The host fixes the effort for `flash` and `pro`; the tier's rung does not reach the wrapper |
   | `subagent: true` | **Required** for the Leader to reach it via `invoke_subagent`. Without it the wrapper exists and is never invocable |
   | `mainAgent: false` | Keeps Implementer/Reviewer/Tester out of the primary-agent picker — they are only ever dispatched. The Leader keeps `mainAgent: true` |
-  | `tools` | The Reviewer's read-only role stops being an instruction and becomes a **restriction** |
+  | `tools` | When a Reviewer wrapper is written, its read-only role stops being an instruction and becomes a **restriction** |
 
-  **All five hosts restrict the Reviewer; what differs here is the failure mode.** Apply `tools`
+  **Only the Reviewer is restricted, as on every host; what differs here is the failure mode.** Apply `tools`
   to the Reviewer and nowhere else — every other wrapper needs broad tool access — but note that on
   this host a mistake is far more expensive than on the other hosts. The vendor documents that an
   unmapped or misspelled tool name **hangs the subagent process**, so a wrong guess fails silently
@@ -928,7 +957,7 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   project-level ones, so an empty listing says nothing about wrappers written under `.agents/agents/`.
   Verify in-session instead: open the CLI in the project and run **`/agents`**. Tell the user what a
   correct result looks like, because it is counter-intuitive — `akili-leader` appears only when its
-  wrapper was written; on the packaged roster (Leader routed to Argon) no AKILI entry appears, and
+  wrapper was written; on the packaged roster (Leader routed to Neon) no AKILI entry appears, and
   that is expected. That picker selects the *primary* agent, and Implementer / Reviewer / Tester
   carry `mainAgent: false` precisely so they stay out of it. The failure signal is the
   Implementer, Reviewer or Tester listed as a main agent: the roles meant to be dispatch-only are
@@ -944,7 +973,7 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   Read `.agents/reviewer.md` in the project root and adopt it fully as your persona and
   operating contract before doing anything else.
   """
-  model = "<registry Codex column value for T3>"
+  model = "gpt-6.2-sol"
   model_reasoning_effort = "high"
   sandbox_mode = "read-only"
   ```
@@ -956,19 +985,19 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   | `developer_instructions` | **References** `.agents/<role>.md` ("read and follow it verbatim before acting") — never inlines the persona; `.agents/` stays the single source of truth, as on every other host |
   | `model` | Registry's Codex column for the role's tier; Reviewer's model MUST differ from the Implementer's (rule 1 below) |
   | `model_reasoning_effort` | Effort dial default per role: Leader `high`, Reviewer `high`, Implementer `medium`, Tester `medium` — overridable per task by the brief, same as every other host |
-  | `sandbox_mode` | **Reviewer only:** `"read-only"` — the write-axis half of author ≠ auditor (rule 2 below). Codex has no documented per-agent tool allowlist, so the sandbox is the restriction surface; Leader/Implementer/Tester omit the key and inherit |
+  | `sandbox_mode` | **Reviewer only:** `"read-only"`. Write it, but **do not count on it**: the vendor page now lists it among settings that "don't override the parent configuration when placed in a custom agent file" (<https://learn.chatgpt.com/docs/agent-configuration/subagents>, read 2026-12-23). Report this Reviewer as read-only by instruction (rule 2 below). Leader/Implementer/Tester omit the key |
   | `mcp_servers` | Omitted (inherit) |
 
-  Pin: <https://learn.chatgpt.com/docs/agent-configuration/subagents> — `Last verified: 2026-09-16`.
-  The page states the three required fields (`name`, `description`, `developer_instructions`) and
-  lists `model`, `model_reasoning_effort`, `sandbox_mode`, and `mcp_servers` among the "other
-  supported `config.toml` keys"; it names no per-agent tool allowlist.
+  Field list: the same page, `Last verified: 2026-09-16`. It stated the three required fields (`name`,
+  `description`, `developer_instructions`) and listed `model`,
+  `model_reasoning_effort`, `sandbox_mode`, and `mcp_servers` among the "other
+  supported `config.toml` keys"; it named no per-agent tool allowlist.
 
   Effort mapping — AKILI dial → `model_reasoning_effort`: `low`→`low`, `medium`→`medium`,
-  `high`→`high`, `xhigh`→`xhigh`, `max`→`max` (confirmed live 2026-09-17, codex-cli 0.154.0:
+  `high`→`high`, `xhigh`→`xhigh`, `max`→`max`. History, 2026-09-17 (codex-cli 0.154.0):
   `-c model_reasoning_effort=<v>` accepted all six rungs — `low`, `medium`, `high`, `xhigh`, `max`,
   `ultra` — on `gpt-5.6-luna`; `ultra` exists above `max` with no AKILI dial rung mapped to it.
-  Server-side clamping beyond what the CLI accepts is not observable from the CLI. There is no
+  Server-side clamping beyond what the CLI accepts is not observable from the CLI. There was no
   standalone `/reasoning` command (third independent fetch,
   <https://learn.chatgpt.com/docs/cli/slash-commands>, `Last verified: 2026-09-17`).
 
@@ -982,20 +1011,18 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   a contract the constitution text cites as guaranteed — so it is recorded as a dated pin, not a
   spec.
 
-  **`sandbox_mode` — read-only denial observed live 2026-09-17 (codex-cli 0.154.0):** a session run
-  with `sandbox_mode = "read-only"` and asked to create a file was denied — `patch rejected: writing
-  is blocked by read-only sandbox; rejected by user approval settings` — no file was created.
-  Applies per-wrapper, per the pinned subagents page.
-
 - **Cursor:** create project-level `.cursor/agents/akili-leader.md`, `akili-implementer.md`,
   `akili-reviewer.md`, and `akili-tester.md` — Markdown with YAML frontmatter, the same thin-wrapper
-  shape as Claude Code:
+  shape as Claude Code. **The `grok` CLI does not read this folder** (`grok inspect`, grok 2.0.25,
+  2026-12-23): it reads `.grok/agents/`, which AKILI does not write. In that CLI (`agent` starts it too)
+  neither `model` nor `readonly` below applies, so tell the user to check the Reviewer's model themselves.
+  The wrappers serve the apps that do read `.cursor/agents/`:
 
   ```markdown
   ---
   name: akili-reviewer
   description: AKILI Reviewer — independent audit of the Implementer's diff against the spec.
-  model: <registry Cursor column value for T3> [effort=high] <CONFIRM>
+  model: claude-opus-5-6
   readonly: true
   ---
   Read `.agents/reviewer.md` in the project root and adopt it fully as your persona and
@@ -1006,7 +1033,7 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   |---|---|
   | `name` | `akili-<role>` |
   | `description` | One line: when the Leader should delegate to this role |
-  | `model` | The registry's Cursor column for the role's tier — a concrete ID, optionally with a bracket `[effort=<rung>]` parameter (below); the Reviewer's model MUST differ from the Implementer's (rule 1 below) |
+  | `model` | The registry's Cursor column for the role's tier — a concrete ID (whether the editor's Agents Window accepts the `grok models` IDs is unconfirmed; check its picker), with a bracket `[effort=<rung>]` only for a confirmed rung (below); the Reviewer's model MUST differ from the Implementer's (rule 1 below) |
   | `readonly` | **Reviewer only:** `true` — "restricted write permissions (no file edits, no state-changing shell commands)" (<https://cursor.com/docs/context/subagents>, `Last verified: 2026-10-01`); the write-axis half of author ≠ auditor (rule 2 below). Every other wrapper omits the field |
   | `is_background` | Omitted (defaults to `false`) — the Leader waits on the returned report |
   | body | **References** `.agents/<role>.md` — never inlines the persona; `.agents/` stays the single source of truth, as on every other host |
@@ -1014,7 +1041,8 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   **Effort mapping** — AKILI dial → the `model` bracket parameter: `low`→`[effort=low]`,
   `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]` `<CONFIRM>` (the highest rung
   the chosen model exposes on the live picker — never claim a rung beyond what is confirmed there).
-  A model whose picker shows no effort parameter takes no bracket.
+  A model whose picker shows no effort parameter takes no bracket; no packaged Cursor ID has a confirmed
+  rung, so `akili routing` writes none.
 
   **Depth limit.** "The main agent and its direct subagents can launch subagents, but a subagent
   launched by another subagent can't launch further ones" (<https://cursor.com/docs/context/subagents>,
@@ -1025,20 +1053,20 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
   **Precedence over `.claude/agents/`.** "Project subagents take precedence when names conflict.
   When multiple locations contain subagents with the same name, `.cursor/` takes precedence over
   `.claude/` or `.codex/`" (same page) — so a dual-host project keeps both wrapper sets without
-  renaming; the Cursor set always wins in a Cursor session. What Cursor does with the Claude Code
+  renaming; the Cursor set wins in an app that reads it. What Cursor does with the Claude Code
   alias `model: opus` in a `.claude/agents/` wrapper, in a project that has **no** `.cursor/agents/`
   set at all, is `UNVERIFIED — confirm at source before relying on it`.
 
   **`readonly` and verification commands.** The restriction covers "file edits" and
   "state-changing shell commands"; the Reviewer needs neither — the Leader passes the diff and the
-  evidence (`/akili-execute` Step 2.3), exactly as the Claude Code bullet already states. Observed
-  live 2026-10-01 (Cursor CLI): a `readonly: true` subagent runs in Cursor's *ask mode* — it created
+  evidence (`/akili-execute` Step 2.3), exactly as the Claude Code bullet already states. History,
+  2026-10-01 (Cursor CLI): a `readonly: true` subagent ran in Cursor's *ask mode* — it created
   no file and could not run even `ls` ("cannot run non read-only tools"); read-only inspection
-  tools still work. The Reviewer needs no command (the Leader passes diff and evidence), so the
+  tools still worked. The Reviewer needs no command (the Leader passes diff and evidence), so the
   stricter restriction costs nothing.
 
   Pin: <https://cursor.com/docs/context/subagents>, `Last verified: 2026-10-01` (field table,
-  `readonly` quote, precedence quote, depth-limit quote).
+  `readonly` quote, precedence quote, depth-limit quote); those pages now redirect to Grok Build.
 
   **`.agents/` holds four tenants** (one repo, four non-colliding uses of the same directory name):
 
@@ -1064,18 +1092,21 @@ them. Either way, existing wrapper files are skipped unless the user asks to rep
 **Rules:**
 
 1. The Reviewer wrapper's model MUST differ from the Implementer wrapper's model. If the registry
-   collapses them, escalate the Reviewer one tier before writing the wrappers. The Tester wrapper
+   collapses them, escalate the Reviewer one tier before writing the wrappers. Compare it with the
+   Implementer file that will be on disk, including one kept without `--force`: if the two match, skip the
+   Reviewer and name that file. The Tester wrapper
    should also **prefer** a model different from the Implementer's (author ≠ tester — a preference,
    not a hard rule); if they collapse, note it in the summary rather than blocking.
 2. The Reviewer wrapper SHOULD carry the host's read-only restriction, and it is the **only**
    wrapper that carries one. This is the write-axis half of `author ≠ auditor`; rule 1 is the model
    axis. Unlike rule 1 it is not blocking — where the syntax cannot be confirmed, or naming a tool
-   wrong would hang the agent, **omit it and say so**. An omitted restriction leaves the Reviewer
+   wrong would hang the agent, **omit it and say so**; where the host does not honor it in an agent file
+   (Codex `sandbox_mode`), write it and say so. An omitted restriction leaves the Reviewer
    read-only by instruction, which is the status quo and works; an **unreported** omission is the
    real defect, because it is indistinguishable from an enforced one.
 3. Wrappers reference `.agents/<role>.md`; they never duplicate persona content. Editing a persona
-   requires no wrapper change; changing a model requires editing only the wrapper (or re-running
-   this step).
+   requires no wrapper change; changing a model means re-running `akili routing`
+   (`--force` replaces an existing wrapper) or, by hand, editing the wrapper and the registry.
 4. **Mode policy:** Brand-new/Legacy — create the wrappers when accepted. Active AKILI-SPECS —
    never overwrite existing wrapper files; create only missing ones and flag model drift between
    existing wrappers and the current registry.
@@ -1471,9 +1502,9 @@ After drafting or enhancing the documents, generate a short, easy-to-understand 
 - The main technical decisions captured in the TRD
 - The core infrastructure decisions captured in the Infrastructure document
 - The state of `.agents/` (created from defaults, customized to detected stack, or preserved with upgrades) and any customizations applied
-- The `## Model Routing` registry (Step 8C): whether `akili routing` wrote it or **the Fallback was used** (and why — binary absent, or older than `routing`: its `akili help` listed no `routing`); that it was written to the root `AGENTS.md`, which host columns it carries, and any `<CONFIRM SLUG>` placeholders left for the user to fill. When the `--json` result exists, read these from it, never from memory: the hosts configured (`hosts`), the placeholder count per column (`placeholdersByColumn`), every file written or skipped with its token (`writes`; a `note` appears only when there is something to report), each Reviewer's restriction state (`restrictions`), `authorAuditor` per host, and any `stale` ids. When `exitCode` is 1 with a `refused (…)` token on `AGENTS.md`, say plainly that the section was **not** written while the wrappers and the answers file were, and what the user decided (step 3 of Step 8C). After a Fallback run, repeat that a later `akili routing` needs `--force` on the hand-written fence
+- The `## Model Routing` registry (Step 8C): whether `akili routing` wrote it or **the Fallback was used** (and why — binary absent, or older than `routing`: its `akili help` listed no `routing`); that it was written to the root `AGENTS.md`, which host columns it carries, and any `<CONFIRM SLUG>` placeholders left for the user to fill. When the `--json` result exists, read these from it, never from memory: the hosts configured (`hosts`), the placeholder count per column (`placeholdersByColumn`), every file written or skipped with its token (`writes`; a `note` appears only when there is something to report), each Reviewer's restriction state (`restrictions`), `authorAuditor` per host, and any `stale` ids. When `exitCode` is 1 with a `refused (…)` token on `AGENTS.md`, say plainly that the section was **not** written, whether the wrappers and the answers file were (`skipped (fence refused)` on their rows means nothing was), and what the user decided (step 3 of Step 8C). Name each **held** host, its move command, and whether the user ran it. After a Fallback run, repeat that a later `akili routing` needs `--force` on the hand-written fence
 - The `## Skill Map` (Step 8D): which stack skills were mapped, and on what evidence
-- The Step 8E agent wrappers: generated (and for which tool), or declined — and whether the Reviewer wrapper carries the host's **read-only restriction** or is read-only by instruction only (name which, per Step 8E rule 2). On Codex, name the four wrapper files (`.codex/agents/akili-{leader,implementer,reviewer,tester}.toml`), the `model` value each wrapper binds as the mapping yields it — the Reviewer's model differs from the Implementer's (T3 ≠ T2), while the Leader (T1) may share the Reviewer's model and the Tester (T2) the Implementer's — and state plainly that **the Reviewer is read-only by `sandbox_mode`** — Codex's equivalent of Claude Code's `tools` allowlist and Antigravity's `tools` list. On Cursor, name the four wrapper files (`.cursor/agents/akili-{leader,implementer,reviewer,tester}.md`), the `model` value each wrapper binds as the mapping yields it — the Reviewer's model differs from the Implementer's (T3 ≠ T2), while the Leader (T1) may share the Reviewer's model and the Tester (T2) the Implementer's — and state plainly that **the Reviewer is read-only by `readonly: true`**. Also name the `.agents/` four-tenant table (personas / Antigravity wrappers / Codex and Cursor skills / the `akili routing` answers file, defined in Step 8E) so the user knows the layout is collision-free.
+- The Step 8E agent wrappers: generated (and for which tool), or declined — and whether the Reviewer wrapper carries the host's **read-only restriction** or is read-only by instruction only (name which, per Step 8E rule 2). On Codex, name the four wrapper files (`.codex/agents/akili-{leader,implementer,reviewer,tester}.toml`), the `model` value each wrapper binds as the mapping yields it — the Reviewer's model differs from the Implementer's (T3 ≠ T2), while the Leader (T1) may share the Reviewer's model and the Tester (T2) the Implementer's — and state plainly that **the Reviewer is read-only by instruction**: the wrapper carries `sandbox_mode`, but the vendor page says an agent file does not override the parent's, so `restrictions` reading `applied` for Codex means written, not enforced. On Cursor, name the four wrapper files (`.cursor/agents/akili-{leader,implementer,reviewer,tester}.md`), the `model` value each wrapper binds as the mapping yields it — the Reviewer's model differs from the Implementer's (T3 ≠ T2), while the Leader (T1) may share the Reviewer's model and the Tester (T2) the Implementer's — and state plainly that **the Reviewer is read-only by `readonly: true` only in apps that read `.cursor/agents/`**, which the `grok` CLI does not: there, neither the model nor the restriction applies. Also name the `.agents/` four-tenant table (personas / Antigravity wrappers / Codex and Cursor skills / the `akili routing` answers file, defined in Step 8E) so the user knows the layout is collision-free.
 - The Step 8F guardrail hook: scaffolded (noting it is **enforced** on Claude Code, Codex, and the Cursor CLI (observed 2026-10-01; the Cursor IDE is unverified), **instructional** on OpenCode and Antigravity, and that the PASS check is the v1 heuristic), or declined. Name which script location was used for Codex (its own `.codex/hooks/` copy, or the shared `.claude/hooks/akili-tasks-gate.sh`). On Codex, also name the hook-trust state ("hook trusted via `/hooks`: yes/no") — an untrusted hook is scaffolded but inert. On a Cursor-hosted project, name the import-toggle answer (the *Include Third-Party Plugins, Skills, and Other Configs* setting: on / off / unknown), which hook entry exists as a result (the imported `.claude/settings.json` entry alone, or that plus a native `.cursor/hooks.json` entry), and that enforcement there is **enforced on the Cursor CLI** (observed 2026-10-01) — **the Cursor IDE is unverified**.
 - **For Codex projects only:** a one-line check that the combined `AGENTS.md` (constitution summary + `## Model Routing` + `## Skill Map`) stays under Codex's project-doc read limit — the config key to raise if it doesn't is `project_doc_max_bytes` in `config.toml` (`Last verified: 2026-09-16` — <https://learn.chatgpt.com/docs/config-file/config-reference>: "Maximum bytes read from `AGENTS.md` when building project instructions"). The reference page does not state a default byte count in the table itself, so confirm the installed default before telling the user how close they are to it. When `akili routing` wrote the section, its `--json` result carries the section's byte length (`sectionBytes`) — use it for the `## Model Routing` share of the total.
 - Any assumptions and open questions that still need validation
@@ -1502,7 +1533,7 @@ Before presenting the summary, confirm each of these. Report any that fail rathe
 - [ ] `.agents/` contains `leader.md`, `implementer.md`, `reviewer.md`, and `tester.md`.
 - [ ] **CodeGraph was explicitly resolved, not silently skipped** — in Legacy/Discovery mode especially, where it is the difference between synthesizing the baseline from a graph and synthesizing it from `grep` output. Exactly one of: `.codegraph/` exists and was used; the user was offered `codegraph init -i` and **declined**; or the CLI is unavailable. **"Optional" means the user chooses, not that the step may disappear** — an unreported skip is indistinguishable from a considered decision, and Step 9 must name which of the four states applies.
 - [ ] If Step 8E wrappers were generated for **Antigravity**, they live under `.agents/agents/` (not at the root of `.agents/`, where Antigravity cannot see them) and every dispatched role carries `subagent: true`. A wrapper missing either is inert without erroring.
-- [ ] If Step 8E wrappers were generated, the **Reviewer** wrapper's state is named in the summary: either it carries the host's read-only restriction, or it was deliberately omitted (syntax unconfirmable, or a wrong tool name would hang the agent). Verify no *other* wrapper carries one — a restricted Leader, Implementer, or Tester is a broken role, not a stricter one. Both `author ≠ auditor` axes should hold: a Reviewer model different from the Implementer's (rule 1) **and** no write tools (rule 2).
+- [ ] If Step 8E wrappers were generated, the **Reviewer** wrapper's state is named in the summary: either it carries the host's read-only restriction, or it was deliberately omitted (syntax unconfirmable, or a wrong tool name would hang the agent), or it is written but not enforced (Codex `sandbox_mode`; Cursor in the `grok` CLI), or no Reviewer wrapper exists (Antigravity's packaged roster). Verify no *other* wrapper carries one — a restricted Leader, Implementer, or Tester is a broken role, not a stricter one. Both `author ≠ auditor` axes should hold: a Reviewer model different from the Implementer's (rule 1) **and** no write tools (rule 2).
 - [ ] The Step 8F guardrail was **explicitly resolved** — scaffolded (script exists at `.claude/hooks/akili-tasks-gate.sh`, settings entry merged without clobbering existing hooks, cross-host asymmetry named) or declined and said so. If scaffolded into a project whose `.claude/settings.json` was invalid JSON, the step must have stopped rather than written. On a Codex project, the same holds for `.codex/hooks.json`: entry merged without clobbering, script located at `.codex/hooks/akili-tasks-gate.sh` or pointed at an existing `.claude/hooks/` copy, and the step stopped rather than wrote if the file was invalid JSON. On a Cursor project, the step must have asked the import-toggle question, recorded the answer, and written at most one entry **active** on Cursor — the imported `.claude/settings.json` entry alone when the toggle is on (the sole active entry; no native entry is written), or the native `.cursor/hooks.json` entry (`failClosed: true`, pointed at a resolved existing script path) added when the toggle is off or unknown — never two entries active at once; the Step 9 summary names which entry exists and states the gate as **enforced on the Cursor CLI** (observed 2026-10-01), **the Cursor IDE unverified**.
 - [ ] Scan-derived context was injected **per the Step 8B injection-scope table**, not as one bundle copied into all four personas. Two spot-checks settle it: `tester.md` must **not** carry the design-token path (it does not audit tokens), and `leader.md` **must** carry the directory boundaries (it judges task independence against them).
 - [ ] **A `## Model Routing` section exists in `AGENTS.md`, and is not duplicated into a `CLAUDE.md` body** — `docs/model-routing.md` is the packaged reference and is deliberately **not** copied into the project. If the project keeps a `CLAUDE.md`, it carries the registry only through its `@AGENTS.md` import, never as a second copy.

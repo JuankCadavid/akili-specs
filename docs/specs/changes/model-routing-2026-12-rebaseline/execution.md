@@ -70,3 +70,18 @@
 - **Requirements covered:** FR-8 for this file.
 - **Budget note:** 4 of 7 tasks, 6 of 13 rounds, ~262 authored lines of ~400. Prose is reported only (design §12): ~207 lines of ~300. T3's note counted some prose as authored; this figure is measured from the diff.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T5 — `/akili-constitution` Steps 8C and 8E: PASS (2026-12-23)
+
+- **Attempts:** 2. **Files changed:** `.claude/commands/akili-constitution.md` (+125 / -94: Steps 8C and 8E, the Step 9 lines and one checklist line that repeated them); `docs/model-routing.md` (+4 / -3, see *Decisions*).
+- **Examples:** the five fenced wrapper examples in Step 8E are byte-identical to the files the real CLI writes on the packaged roster; on the old text three of the five differed. The OpenCode prose ids match too.
+- **Token states, run with the real CLI:** an untouched v2.50 fixture `replaced`, exit 0, three hosts held; the same with a hand edit `refused (hand-edited fence…)`, exit 1, every other row `skipped (fence refused)`, answers file byte-identical; a fence with a digest and a hand edit is refused while wrappers and answers are written; malformed fence refused with or without `--force`; `skipped (retired models; host held)` on wrapper rows only.
+- **Falsifier:** `gemini-3.8-flash-high` put back in a scratch copy: the sweep lists that one line.
+- **Evidence re-run (Leader, inline), attempts 1 and 2:** `VERIFIED`. 3192 tests, 3192 pass, 0 fail both times; `git diff --check` clean. The Leader also ran the untouched and the hand-edited states: same tokens, exits 0 and 1, answers file unchanged in the second.
+- **Reviewer (`sonnet`), attempt 1:** FAIL, one issue: the text never said that `--models <host>=…` replaces the host's whole roster, and two passages led an agent to pass only the changed id. Executed, `--models claude=fable@T1+T3` left four placeholders and author ≠ auditor `unsatisfiable`. **Attempt 2:** PASS; the new wording followed literally kept every host `ok`.
+- **Decisions made:** the same trap in the runbook of `docs/model-routing.md` (a T4 advisory) was corrected here as a factual fix with one answer, and reviewed with this task. Five statements were dropped on purpose and judged by the Reviewer: the `cursor-agent` symlink note, "no floating alias besides `auto`", the IDE `/model` note, the 2026-09-17 plan-gating observation, and the `sandbox_mode` denial paragraph.
+- **ADVISORY:** when nearly all of a held host's models are retired, the printed move command is the right starting list, and the paragraph does not say so.
+- **spawns:** implementer, not reported by host, ended complete (attempt 2 by message); reviewer, not reported by host, ended fail, then complete.
+- **Requirements covered:** FR-8 for this file; FR-1, FR-6, FR-10, FR-11, FR-12 documented.
+- **Budget note:** 5 of 7 tasks, 8 of 13 rounds, ~387 authored lines of ~400 (command text counts as authored). T6's `AGENTS.md` lines will pass the estimate slightly; that is logged, not a stop (*Budget Tripwire*, *Below the tripwire*).
+- **Gate:** `auto-approved (pre-approved mode)`.

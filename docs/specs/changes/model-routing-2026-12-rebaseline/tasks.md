@@ -91,7 +91,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T5 — `/akili-constitution` Steps 8C and 8E
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T4
+- **Status:** [x] · **Size:** S · **Depends on:** T4
 - **Requirements:** FR-8, FR-1 (upgrade guidance), FR-6, FR-10 to FR-12 (documented)
 - **Design:** §9
 - **Scope:** `.claude/commands/akili-constitution.md` only.

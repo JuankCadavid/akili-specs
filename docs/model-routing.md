@@ -697,12 +697,13 @@ model column.
 |---|---|
 | **Floating alias** (`opus` / `sonnet` / `haiku`, Claude Code) | **Nothing.** The alias auto-resolves to the latest generation of that family — this is exactly what alias-first buys you. Zero edits. |
 | **Concrete slug** (OpenCode `opencode-go/...`, an Antigravity, Codex or Cursor id, or a pin such as `claude-fable-5-2`) | **Change it** — no alias mechanism absorbs the change. Follow the 3 steps below. |
-| **You want to re-map a tier** (promote a new model into T1/T2/T3, e.g. GLM-5.3-Flash → T2) | Re-place the model on the tier (`--models <host>=<id>@T<n>`) — same 3 steps. Treat it as a *promotion to evaluate*, not an auto-swap (does it fit the tier? does it keep author ≠ auditor?). |
+| **You want to re-map a tier** (promote a new model into T1/T2/T3, e.g. GLM-5.3-Flash → T2) | Re-place the model on the tier (`<id>@T<n>` in the host's full `--models` list) — same 3 steps. Treat it as a *promotion to evaluate*, not an auto-swap (does it fit the tier? does it keep author ≠ auditor?). |
 
 **The 3 steps (concrete-slug or re-map case):**
 
-1. **Re-run `akili routing`** with the new model list — `--models <host>=<id>[@T<n>]`, plus
-   `--pin-reason <host>=<id>=<text>` for a dated pin. One run rewrites the fenced `## Model Routing`
+1. **Re-run `akili routing`** with the new model list — `--models <host>=<id>[@T<n>],…`, plus
+   `--pin-reason <host>=<id>=<text>` for a dated pin. The list **replaces the host's whole roster**, so
+   name every model to keep, with its placement, not only the new one. One run rewrites the fenced `## Model Routing`
    section in your **project's** root `AGENTS.md` (not this packaged default; see below) — slugs,
    `Updated: <YYYY-MM>` stamp, and pin-reason footnote — from the same answers it saves to
    `.agents/model-routing.json`. Do not edit inside the fence: the next run refuses it as
