@@ -76,7 +76,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T4 — `docs/model-routing.md` prose
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T3
+- **Status:** [x] · **Size:** M · **Depends on:** T3
 - **Requirements:** FR-8 (every bullet that concerns this file)
 - **Design:** §9; DD-4 to DD-10; F-1, F-2
 - **Scope:** all prose outside the table and pin lines.

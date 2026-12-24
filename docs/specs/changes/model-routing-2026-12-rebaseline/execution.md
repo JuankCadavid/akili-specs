@@ -56,3 +56,17 @@
 - **Requirements covered:** FR-3 to FR-7, FR-11 on the real registry, FR-2 *Routed by v2.50.0*.
 - **Budget note:** 3 of 7 tasks, 4 of 13 rounds, ~270 authored lines of ~400.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T4 — `docs/model-routing.md` prose: PASS (2026-12-23)
+
+- **Attempts:** 2. **Files changed:** `docs/model-routing.md` only (+207 / -258); the registry table and the Pins paragraph are identical to T3's.
+- **Falsifier:** `gemini-helium-medium` changed to `gemini-3.8-flash-medium` in a scratch copy: the sweep lists that one line.
+- **Evidence re-run (Leader, inline), attempts 1 and 2:** `VERIFIED`. 3192 tests, 3192 pass, 0 fail both times; the three consumer test files 39/39; `git diff --check` clean. A second sweep with the Leader's own patterns: every remaining old name is dated history, the Argon paragraph, the current `fable` text, or a true statement about hand edits.
+- **Reviewer (`sonnet`), attempt 1:** FAIL, four issues. (1) "An upgrade never changes your models on its own" is false: a plain re-run derives the tiers of a host with no retired models again, and OpenCode T1 and T3 moved from `deepseek-v4-pro` to `glm-5.3`. (2) `--hosts codex` drops the other recorded hosts. (3) The 64,000 `max_tokens` quote is about compaction summaries. (4) "previous (4.8) generation" is stale. **Attempt 2:** PASS, all closed; (2) executed on the claude fixture.
+- **Issues encountered:** issue 3 was the Leader's error: the brief carried the quote without its context. The page was read again and gives 128,000 for agentic coding.
+- **Decisions made:** the refusal-classifier sentence gained its source (Opus 5.6 guide). "`opus` carries the tightest plan rate limits" predates this spec, has no source here, and is unchanged. The effort curve is labelled "recorded here on 2026-07-24", the date of the commit that added it. Mythos 5 and `gpt-5.3-codex-spark` were removed as unsourced.
+- **ADVISORY:** the Kimi bullet picks "the stronger model" beside "no benchmark score enters it" (DD-8's own reason). A pick that moves between two ids with the same `pro` or `flash` value reports no drift. The runbook's `--models <host>=<id>@T<n>` replaces the host's whole roster (predates this spec).
+- **spawns:** implementer, not reported by host, ended complete; reviewer, not reported by host, ended fail, then complete.
+- **Requirements covered:** FR-8 for this file.
+- **Budget note:** 4 of 7 tasks, 6 of 13 rounds, ~262 authored lines of ~400. Prose is reported only (design §12): ~207 lines of ~300. T3's note counted some prose as authored; this figure is measured from the diff.
+- **Gate:** `auto-approved (pre-approved mode)`.
