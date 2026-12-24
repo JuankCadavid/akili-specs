@@ -3077,7 +3077,8 @@ function readRoutingAnswers(projectDir) {
 // Everything buildPlan reads from disk (design §7 snapshot): AGENTS.md,
 // CLAUDE.md, existing wrapper contents at the five hosts' locations (the
 // OpenCode dir from the answers, else the previous file, else the default),
-// the previous answers, the EOL, and the packaged section template.
+// the previous answers, the EOL, the packaged section template, and the frozen
+// v2.34.0–v2.50.0 template and registry (FR-2 of model-routing-2026-12-rebaseline).
 function takeSnapshot(projectDir, registry, answers, previousAnswers) {
   const agentsMd = readTextOrNull(path.join(projectDir, "AGENTS.md"));
   const existingFiles = new Map();
@@ -3093,13 +3094,18 @@ function takeSnapshot(projectDir, registry, answers, previousAnswers) {
       if (content !== null) existingFiles.set(relPath, content);
     }
   }
+  const templates = path.join(PACKAGE_ROOT, ".claude", "templates");
   return {
     agentsMd,
     claudeMd: readTextOrNull(path.join(projectDir, "CLAUDE.md")),
     existingFiles,
     previousAnswers,
     eol: agentsMd !== null && /\r\n/.test(agentsMd) ? "\r\n" : "\n",
-    sectionTemplate: fs.readFileSync(path.join(PACKAGE_ROOT, ".claude", "templates", "model-routing.section.md"), "utf8"),
+    sectionTemplate: fs.readFileSync(path.join(templates, "model-routing.section.md"), "utf8"),
+    legacy: {
+      sectionTemplate: fs.readFileSync(path.join(templates, "legacy", "model-routing.section.v2.34-2.50.md"), "utf8"),
+      registry: JSON.parse(fs.readFileSync(path.join(templates, "legacy", "model-registry.v2.34-2.50.json"), "utf8")),
+    },
   };
 }
 

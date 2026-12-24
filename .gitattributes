@@ -101,3 +101,10 @@ assets/flow/akili-flow.mjs -text
 .claude/skills/openseo-audit/** -text
 .claude/skills/seo-report/** -text
 .claude/skills/ai-visibility-audit/** -text
+
+# changes/model-routing-2026-12-rebaseline T1, FR-2 / NFR-2 Cross-platform.
+#
+# The frozen v2.34.0–v2.50.0 template and registry are byte copies from
+# 6fa086b, hash-locked by test/routing.test.js; a Windows checkout
+# (core.autocrlf=true) would change the hashes.
+.claude/templates/legacy/** -text

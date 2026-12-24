@@ -7,6 +7,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -376,10 +377,10 @@ test("canonicalAnswers: same answers in another key order and another updatedAt 
 
 // ---- NFR-5: pure core ----
 
-test("bin/routing.js is pure: requires only `path` (and ./persona.js from T3), reads no environment", () => {
+test("bin/routing.js is pure: requires only `path`, `crypto` (hashing) and ./persona.js, reads no environment", () => {
   const src = fs.readFileSync(path.join(ROOT, "bin", "routing.js"), "utf8");
   const requires = [...src.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
-  assert.deepEqual(requires.filter((r) => r !== "path" && r !== "./persona.js"), []);
+  assert.deepEqual(requires.filter((r) => r !== "path" && r !== "crypto" && r !== "./persona.js"), []);
   assert.doesNotMatch(src, /\bprocess\.|Math\.random|Date\.now|new Date\(/);
 });
 
@@ -894,12 +895,228 @@ test("buildPlan stale ids: a mapping id absent from the packaged roster is repor
 test("buildPlan answers file: only §5.2 fields, no run results; sectionBytes = the fenced block's byte length", () => {
   const p = plan();
   const ans = JSON.parse(W(p, ANS_PATH).content || "{}");
-  assert.deepEqual(Object.keys(ans).sort(), ["authorAuditor", "cli", "decisions", "generatedBy", "hosts", "mapping", "roster", "unselectedHosts", "updatedAt", "version", "wrappers"]);
+  assert.deepEqual(Object.keys(ans).sort(), ["authorAuditor", "cli", "decisions", "generatedBy", "hosts", "mapping", "roster", "sectionDigest", "unselectedHosts", "updatedAt", "version", "wrappers"]);
   assert.equal(ans.unselectedHosts, "keep-previous-else-packaged");
   assert.equal(ans.generatedBy, PKG);
   const text = W(p, "AGENTS.md").content || "";
   const block = text.slice(text.indexOf("<!-- akili:section"), text.indexOf(CLOSE) + CLOSE.length);
   assert.equal(p.sectionBytes, Buffer.byteLength(block, "utf8"));
+});
+
+// ---- @akili-spec changes/model-routing-2026-12-rebaseline T1 — FR-1 fence digest ----
+
+const NEXT_TEMPLATE = TEMPLATE.replace("**Criteria first, model second:**", "**Criteria first, model later:**");
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+// The digest of the body on disk, computed here from the file's own lines.
+const diskDigest = (agentsMd) => {
+  const lines = agentsMd.split(/\r\n|\n/);
+  const open = lines.findIndex((l) => l.startsWith("<!-- akili:section id=model-routing"));
+  const body = lines.slice(open + 1, lines.indexOf(CLOSE, open)).join("\n");
+  return "sha256:" + crypto.createHash("sha256").update(body, "utf8").digest("hex");
+};
+const routedOnce = (over = {}) => {
+  const s1 = snapshot(over);
+  return afterApply(plan(claudeAnswers(), s1, SEPT), s1);
+};
+const answersOf = (p) => JSON.parse(W(p, ANS_PATH).content || "{}");
+const withoutDigest = ({ sectionDigest, ...rest }) => rest; // eslint-disable-line no-unused-vars
+
+test("FR-1 regression: package text changed, fence untouched -> `replaced`, exit 0 (LF and CRLF AGENTS.md)", () => {
+  assert.notEqual(NEXT_TEMPLATE, TEMPLATE);
+  for (const eol of ["\n", "\r\n"]) {
+    const s2 = routedOnce({ agentsMd: fixture("agents-no-section.md").replace(/\r?\n/g, eol) });
+    const p = plan(claudeAnswers(), { ...s2, sectionTemplate: NEXT_TEMPLATE }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(eol));
+    assert.equal(p.exitCode, 0);
+    assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content));
+  }
+});
+
+test("FR-1: every written body records its digest (`appended`, `created`, `adopted`, `replaced`, `overwritten`)", () => {
+  const s2 = routedOnce();
+  const edited = { ...s2, agentsMd: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08") };
+  const cases = {
+    appended: plan(),
+    created: plan(claudeAnswers(), snapshot({ agentsMd: null })),
+    adopted: plan(claudeAnswers(), snapshot({ agentsMd: fixture("agents-unfenced.md") }), SEPT, { adopt: true }),
+    replaced: plan(claudeAnswers({ cli: {} }), s2, OCT),
+    overwritten: plan(claudeAnswers({ cli: {} }), edited, OCT, { force: true }),
+  };
+  for (const [token, p] of Object.entries(cases)) {
+    assert.equal(W(p, "AGENTS.md").token, token);
+    assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content), token);
+  }
+});
+
+test("FR-1: a hand edit is refused with the diff although package text also changed; --force -> `overwritten`", () => {
+  const s2 = routedOnce();
+  const edited = { ...s2, agentsMd: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08"), sectionTemplate: NEXT_TEMPLATE };
+  const p = plan(claudeAnswers(), edited, OCT);
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+  assert.match(W(p, "AGENTS.md").diff || "", /^-Updated: 2026-08$/m);
+  assert.equal(p.exitCode, 1);
+  assert.equal(W(plan(claudeAnswers(), edited, OCT, { force: true }), "AGENTS.md").token, "overwritten");
+});
+
+test("FR-1: an edit that only adds blank lines inside the fence is refused (end, start, middle)", () => {
+  const s2 = routedOnce();
+  const edits = {
+    end: s2.agentsMd.replace(CLOSE, `\n\n${CLOSE}`),
+    start: s2.agentsMd.replace("\n## Model Routing\n", "\n\n## Model Routing\n"),
+    middle: s2.agentsMd.replace("### Effort dial\n", "### Effort dial\n\n"),
+  };
+  for (const [where, agentsMd] of Object.entries(edits)) {
+    assert.notEqual(agentsMd, s2.agentsMd, where);
+    assert.equal(W(plan(claudeAnswers({ cli: {} }), { ...s2, agentsMd }, OCT), "AGENTS.md").token, TOKEN_REFUSED_EDIT, where);
+  }
+});
+
+test("FR-1 / DD-2: with a valid digest, a body equal to the current re-render but not to the digest is refused", () => {
+  const s2 = routedOnce();
+  const other = "sha256:" + "0".repeat(64);
+  const p = plan(claudeAnswers({ cli: {} }), { ...s2, previousAnswers: { ...s2.previousAnswers, sectionDigest: other } }, OCT);
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+});
+
+test("FR-1: a digest that is not `sha256:` + 64 lowercase hex counts as absent (re-render fallback decides)", () => {
+  const s2 = routedOnce();
+  const hex = "a".repeat(64);
+  for (const bad of [`sha256:${hex.toUpperCase()}`, `sha256:${hex}0`, `sha256:${hex.slice(1)}`, hex, `sha1:${hex}`, `sha256:${hex}\n`, "", null, 7, [`sha256:${hex}`]]) {
+    const p = plan(claudeAnswers({ cli: {} }), { ...s2, previousAnswers: { ...s2.previousAnswers, sectionDigest: bad } }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(bad));
+    assert.match(String(answersOf(p).sectionDigest), DIGEST_RE);
+  }
+});
+
+test("FR-1 idempotent: a digest alone is recorded once and never moves `updatedAt`; the next run writes nothing", () => {
+  const s2 = routedOnce();
+  const legacy = { ...s2, previousAnswers: withoutDigest(s2.previousAnswers) };
+  const p2 = plan(claudeAnswers(), legacy, OCT);
+  assert.equal(W(p2, "AGENTS.md").token, "unchanged");
+  assert.equal(answersOf(p2).sectionDigest, diskDigest(s2.agentsMd));
+  assert.equal(answersOf(p2).updatedAt, "2026-09-15");
+  const p3 = plan(claudeAnswers(), afterApply(p2, legacy), OCT);
+  assert.ok(p3.writes.every((w) => w.token === "unchanged"), JSON.stringify(p3.writes.map((w) => w.token)));
+  assert.ok(p3.reports.includes("no changes"));
+});
+
+test("FR-1: a refused or skipped fence keeps the previous valid digest, or records none", () => {
+  const s2 = routedOnce();
+  const kept = s2.previousAnswers.sectionDigest;
+  assert.match(String(kept), DIGEST_RE);
+  const fences = {
+    [TOKEN_REFUSED_EDIT]: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08"),
+    "refused (malformed fence)": fixture("agents-malformed.md"),
+    "skipped (unfenced; --adopt to replace)": fixture("agents-unfenced.md"),
+  };
+  for (const [token, agentsMd] of Object.entries(fences)) {
+    const p = plan(claudeAnswers({ cli: {} }), { ...s2, agentsMd }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, token);
+    assert.equal(answersOf(p).sectionDigest, kept, token);
+    const first = plan(claudeAnswers(), snapshot({ agentsMd }));
+    assert.equal(W(first, "AGENTS.md").token, token);
+    assert.equal(W(first, ANS_PATH).token, "created", token);
+    assert.ok(!("sectionDigest" in answersOf(first)), token);
+  }
+});
+
+// ---- FR-2 legacy answers files. test/fixtures/routing-legacy-2.50/ was written
+// by the real CLI at 6fa086b (v2.50.0) over fixtures/routing/agents-no-section.md:
+// `akili routing --hosts … --models … --cli … --wrappers no --yes`, `all-hosts`
+// with every packaged id of claude, opencode, antigravity and codex. The answers
+// file sits beside AGENTS.md because `.agents/` is gitignored.
+
+const LEGACY_DIR = path.join(ROOT, ".claude", "templates", "legacy");
+const LEGACY_FILES = {
+  "model-routing.section.v2.34-2.50.md": "c6dba9327ee4bfb8a7f645c831ecd9a1fbb7273e54d62817c5a653d193c071a7",
+  "model-registry.v2.34-2.50.json": "fc4cb53c03882dfdb362fb2a8e914294ac4b8cbb49c5a7af6551b6e8e8ad22c1",
+};
+const LEGACY_TEXT = Object.fromEntries(Object.keys(LEGACY_FILES).map((f) => [f, fs.readFileSync(path.join(LEGACY_DIR, f), "utf8")]));
+const LEGACY = { sectionTemplate: LEGACY_TEXT["model-routing.section.v2.34-2.50.md"], registry: JSON.parse(LEGACY_TEXT["model-registry.v2.34-2.50.json"]) };
+const LEGACY_FIX = path.join(__dirname, "fixtures", "routing-legacy-2.50");
+const legacyProject = (name, over = {}) => snapshot({
+  agentsMd: fs.readFileSync(path.join(LEGACY_FIX, name, "AGENTS.md"), "utf8"),
+  previousAnswers: JSON.parse(fs.readFileSync(path.join(LEGACY_FIX, name, "model-routing.json"), "utf8")),
+  sectionTemplate: NEXT_TEMPLATE,
+  legacy: LEGACY,
+  ...over,
+});
+// A package whose registry moved too: a note every packaged column renders.
+const NEXT_REGISTRY = JSON.parse(JSON.stringify(REGISTRY));
+NEXT_REGISTRY.hosts.codex.notes.T1 = "next package note";
+const planNext = (snap, opts = {}, over = {}) =>
+  routing.buildPlan({ ...snap.previousAnswers, ...over }, NEXT_REGISTRY, "2.51.0", snap, OCT, opts);
+const TOKEN_FENCE_REFUSED = "skipped (fence refused)";
+
+test("FR-2: the frozen legacy files are the bytes of 6fa086b", () => {
+  for (const [f, sha] of Object.entries(LEGACY_FILES)) {
+    assert.equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(LEGACY_DIR, f))).digest("hex"), sha, f);
+  }
+});
+
+for (const name of ["claude", "all-hosts"]) {
+  test(`FR-2 (${name}): routed by v2.50.0, then upgraded -> \`replaced\`, exit 0, digest recorded (LF and CRLF)`, () => {
+    for (const eol of ["\n", "\r\n"]) {
+      const snap = legacyProject(name);
+      assert.ok(!("sectionDigest" in snap.previousAnswers));
+      const p = planNext({ ...snap, agentsMd: snap.agentsMd.replace(/\n/g, eol) });
+      assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(eol));
+      assert.equal(p.exitCode, 0);
+      assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content));
+    }
+  });
+}
+
+test("FR-2: legacy and hand-edited -> refused, answers and every wrapper left as they were; undoing the edit -> `replaced`", () => {
+  const snap = legacyProject("claude");
+  const wrapper = ".claude/agents/akili-reviewer.md";
+  const existingFiles = new Map([[wrapper, fixture("reviewer-existing.md")]]);
+  const agentsMd = snap.agentsMd.replace("### Effort dial", "### Effort dial (ours)");
+  assert.notEqual(agentsMd, snap.agentsMd);
+  const edited = { ...snap, agentsMd, existingFiles };
+  for (const wrappers of ["yes", "no"]) {
+    const p = planNext(edited, {}, { wrappers });
+    assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+    assert.match(W(p, "AGENTS.md").diff || "", /^-### Effort dial \(ours\)$/m);
+    assert.equal(p.exitCode, 1);
+    assert.deepEqual(p.writes.slice(1).map((w) => [w.relPath, w.token]), [...ROLES.map((r) => `.claude/agents/akili-${r}.md`), ANS_PATH].map((f) => [f, TOKEN_FENCE_REFUSED]));
+    assert.ok(p.writes.every((w) => w.content === null));
+    assert.ok(p.reports.some((l) => /resolve the fence first, or pass --force/.test(l)), JSON.stringify(p.reports));
+    assert.ok(!p.hints.includes(DD9_HINT));
+    assert.equal(W(planNext({ ...afterApply(p, edited), agentsMd: snap.agentsMd }), "AGENTS.md").token, "replaced");
+  }
+  const pf = planNext(edited, { force: true }, { wrappers: "yes" });
+  assert.equal(W(pf, "AGENTS.md").token, "overwritten");
+  assert.equal(W(pf, wrapper).token, "overwritten");
+  assert.match(answersOf(pf).sectionDigest, DIGEST_RE);
+});
+
+test("FR-2: a legacy fence edited only by blank lines is refused", () => {
+  const snap = legacyProject("claude");
+  const p = planNext({ ...snap, agentsMd: snap.agentsMd.replace(CLOSE, `\n${CLOSE}`) });
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+});
+
+test("FR-2: a malformed fence with a legacy answers file writes nothing, and the report does not offer --force (it cannot help)", () => {
+  const p = planNext(legacyProject("claude", { agentsMd: fixture("agents-malformed.md") }));
+  assert.equal(W(p, "AGENTS.md").token, "refused (malformed fence)");
+  assert.ok(p.writes.slice(1).every((w) => w.token === TOKEN_FENCE_REFUSED && w.content === null), JSON.stringify(p.writes.map((w) => w.token)));
+  assert.ok(p.reports.some((l) => /resolve the fence first/.test(l) && !/--force/.test(l)), JSON.stringify(p.reports));
+});
+
+test("FR-2: a snapshot without the legacy files still plans (re-render only)", () => {
+  const snap = legacyProject("claude", { legacy: undefined });
+  assert.equal(W(planNext(snap), "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+  const same = routing.buildPlan({ ...snap.previousAnswers, cli: {} }, REGISTRY, "2.51.0", { ...snap, sectionTemplate: TEMPLATE }, OCT);
+  assert.equal(W(same, "AGENTS.md").token, "replaced");
+});
+
+test("replacer: expectedBody accepts an array; opts.digest overrides it", () => {
+  const text = fixture("agents-fenced-clean.md");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", ["something else", OLD_BODY]).token, "replaced");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", ["something else"]).token, TOKEN_REFUSED_EDIT);
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", null, { digest: diskDigest(text) }).token, "replaced");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", OLD_BODY, { digest: "sha256:" + "0".repeat(64) }).token, TOKEN_REFUSED_EDIT);
 });
 
 test("buildPlan dated id: rendered with a pin marker and its recorded reason (C9)", () => {

@@ -31,7 +31,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T1 — Fence digest and legacy fallback
 
-- **Status:** [ ] · **Size:** M · **Depends on:** none
+- **Status:** [x] · **Size:** M · **Depends on:** none
 - **Requirements:** FR-1 (four scenarios); FR-2 (both); NFR-1, NFR-2, NFR-4
 - **Design:** §3, §4, §5.1, §5.3; DD-1 to DD-3; P-1, P-2, P-3, P-10, P-11
 - **Scope:** `bin/routing.js`, `bin/akili.js` `takeSnapshot`, two legacy files, `.gitattributes`, fixtures made by the real CLI at `6fa086b`, tests.

@@ -87,7 +87,7 @@ With no valid digest, a body SHALL count as untouched when it equals the current
 #### Scenario: Legacy and hand-edited
 - THEN it refuses as today
 - AND the answers file and every wrapper are left as they were, so that undoing the edit and running again reports `replaced`
-- AND a report says to resolve the fence first, or pass `--force`
+- AND a report says to resolve the fence first, or, for a hand edit, pass `--force`
 
 ### FR-3: Packaged tiers
 

@@ -4,6 +4,7 @@
 // file runs main() on load, so nothing in it is unit-testable by require.
 "use strict";
 
+const crypto = require("crypto");
 const path = require("path");
 const { SECTION_OPEN_RE, SECTION_CLOSE_RE } = require("./persona.js");
 
@@ -276,10 +277,11 @@ function sortKeys(value) {
 }
 
 // The answers file's canonical form (§5.2, DD-8): stable JSON, object keys
-// sorted, top-level `updatedAt` excluded — two runs compare equal exactly
-// when every other field is unchanged.
+// sorted, top-level `updatedAt` and `sectionDigest` (state about the fence, not
+// an answer) excluded — two runs compare equal exactly when every other field
+// is unchanged.
 function canonicalAnswers(answers) {
-  const { updatedAt, ...rest } = answers; // eslint-disable-line no-unused-vars
+  const { updatedAt, sectionDigest, ...rest } = answers; // eslint-disable-line no-unused-vars
   return JSON.stringify(sortKeys(rest));
 }
 
@@ -290,6 +292,7 @@ const HEADING_RE = /^## Model Routing\s*$/;
 const H2_RE = /^## /;
 const CODE_FENCE_RE = /^\s*(```|~~~)/;
 const TOKEN_REFUSED_EDIT = "refused (hand-edited fence; --force to regenerate)";
+const TOKEN_FENCE_REFUSED = "skipped (fence refused)";
 
 // Majority line ending, exactly as bin/persona.js:92-95 (detectEol) counts it
 // (P-22). Not imported: persona.js exports only the two fence regexes (DD-2).
@@ -317,6 +320,21 @@ function splitLines(text) {
 // Body as fence content: LF-normalized, no trailing line breaks.
 function normalizeSectionBody(body) {
   return String(body).replace(/\r\n/g, "\n").replace(/\n+$/, "");
+}
+
+// @akili-spec changes/model-routing-2026-12-rebaseline (FR-1, design §5.1)
+// The fence digest: over the LF text exactly as given, so an edit that only
+// adds blank lines changes it.
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+
+function sectionDigest(lfText) {
+  return "sha256:" + crypto.createHash("sha256").update(lfText, "utf8").digest("hex");
+}
+
+// The digest an answers file records, or null when absent or malformed.
+function recordedDigest(answers) {
+  const d = answers ? answers.sectionDigest : undefined;
+  return typeof d === "string" && DIGEST_RE.test(d) ? d : null;
 }
 
 function fencedBlock(body, sinceTag, eol) {
@@ -408,8 +426,10 @@ function unfencedExtent(lines, from) {
 
 // FR-4 / §5.6: write `body` into AGENTS.md's model-routing fence.
 // text: AGENTS.md content, or null when the file does not exist (state d).
-// expectedBody: render(previous answers), or null without an answers file.
-// opts: { force, adopt } — `adopt` is the (b) answer (the TTY prompt or
+// expectedBody: the body, or an array of bodies, that counts as untouched; null
+// without an answers file. Ignored when opts.digest is given: a recorded digest
+// is then the only authority (DD-2).
+// opts: { force, adopt, digest } — `adopt` is the (b) answer (the TTY prompt or
 // `--adopt`), decided by the caller. -> { text, state, token, diff?, notes[] }.
 function replaceFencedSection(text, body, sinceTag, expectedBody, opts = {}) {
   const newBody = normalizeSectionBody(body);
@@ -428,7 +448,10 @@ function replaceFencedSection(text, body, sinceTag, expectedBody, opts = {}) {
     const state = notes.length > 0 ? "f" : "a";
     if (oldBody === newBody) return { text, state, token: "unchanged", notes };
     const replaced = splice(open, close, fencedBlock(newBody, sinceTag, eol));
-    if (expectedBody !== null && expectedBody !== undefined && oldBody === normalizeSectionBody(expectedBody)) {
+    const untouched = opts.digest
+      ? sectionDigest(oldBody) === opts.digest
+      : [].concat(expectedBody).some((b) => b !== null && b !== undefined && oldBody === normalizeSectionBody(b));
+    if (untouched) {
       return { text: replaced, state, token: "replaced", notes };
     }
     const diff = unifiedDiff(oldBody, newBody, "AGENTS.md");
@@ -539,9 +562,14 @@ function placeholdersByColumn(cols) {
 
 const label = (registry, h) => registry.hosts[h].label;
 
+// The dial map v2.34.0 to v2.50.0 rendered. Frozen: the previous rendering
+// (design §5.3) must reproduce those bodies byte for byte.
+const LEGACY_DIAL_MAP = "| Dial | `low` | `medium` | `high` / `xhigh` / `max` |\n|---|---|---|---|\n| Antigravity effort ID | `-low` | `-medium` | `-high` |";
+
 // The eight template placeholders, from an answers object (§5.2). Defensive
 // over an older answers file: a missing field renders as absent.
-function sectionContext(answers, registry) {
+// opts.dialMap replaces the current dial map text.
+function sectionContext(answers, registry, opts = {}) {
   const hosts = answers.hosts || [];
   const mapping = answers.mapping || {};
   const { table, pins, cols } = tableParts(mapping, registry, answers.roster || {});
@@ -573,7 +601,7 @@ function sectionContext(answers, registry) {
     registryTable: table,
     updated: String(answers.updatedAt || "").slice(0, 7),
     pinReasons,
-    antigravityDialMap: "| Dial | `low` | `medium` | `high` / `xhigh` / `max` |\n|---|---|---|---|\n| Antigravity effort ID | `-low` | `-medium` | `-high` |",
+    antigravityDialMap: opts.dialMap || "| Dial | `low` | `medium` | `high` / `xhigh` / `max` |\n|---|---|---|---|\n| Antigravity effort ID | `-low` | `-medium` | `-high` |",
     authorAuditorNotes: ["**Author ≠ auditor per host:**", ""].concat(aaLines).join("\n"),
     // C8: only a confirmed invocation for a selected host; never the suggestion.
     cliInvocationRow: [
@@ -594,8 +622,8 @@ function renderSection(template, ctx) {
   });
 }
 
-function renderBody(answers, registry, template) {
-  return renderSection(template, sectionContext(answers, registry));
+function renderBody(answers, registry, template, opts) {
+  return renderSection(template, sectionContext(answers, registry, opts));
 }
 
 // ---- T3: Step 8E wrappers (design §5.5, FR-5, DD-7) ----
@@ -716,8 +744,9 @@ function perHost(field, answers, prev, hosts) {
 
 // answers: the run's answers (§5.2 fields; `crossHost?` = `--t3-cross-host`).
 // snapshot: { agentsMd, claudeMd, existingFiles: Map<relPath, content>,
-// previousAnswers, sectionTemplate } — the packaged section template rides in
-// the snapshot because this module reads no file (NFR-5). now: a Date.
+// previousAnswers, sectionTemplate, legacy? } — the packaged section template
+// rides in the snapshot because this module reads no file (NFR-5); `legacy` is
+// the frozen { sectionTemplate, registry } of v2.34.0 to v2.50.0. now: a Date.
 // opts: { force, adopt }. Pure: returns the plan; applyPlan writes it.
 function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   const prev = snapshot.previousAnswers || null;
@@ -772,15 +801,33 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   // AGENTS.md — the six states (§5.6).
   const template = snapshot.sectionTemplate;
   const body = renderBody(finalAnswers, registry, template);
-  const expectedBody = prev ? renderBody(prev, registry, template) : null;
+  const digest = recordedDigest(prev);
+  let expectedBody = null;
+  if (prev && !digest) {
+    // FR-2: no digest recorded — accept the re-render or the previous rendering.
+    expectedBody = [renderBody(prev, registry, template)];
+    const legacy = snapshot.legacy;
+    if (legacy) expectedBody.push(renderBody(prev, legacy.registry, legacy.sectionTemplate, { dialMap: LEGACY_DIAL_MAP }));
+  }
   const sinceTag = `v${pkgVersion}`;
   const agentsMd = snapshot.agentsMd === undefined ? null : snapshot.agentsMd;
-  const fence = replaceFencedSection(agentsMd, body, sinceTag, expectedBody, { force: opts.force === true, adopt: opts.adopt === true });
+  const fence = replaceFencedSection(agentsMd, body, sinceTag, expectedBody, { force: opts.force === true, adopt: opts.adopt === true, digest });
+  // FR-1: record only a body that is in AGENTS.md after this run.
+  const inFile = fence.token === "unchanged" || WRITING_TOKENS.includes(fence.token);
+  const nextDigest = inFile ? sectionDigest(normalizeSectionBody(body)) : digest;
+  if (nextDigest) finalAnswers.sectionDigest = nextDigest;
+  // FR-2: without a digest, the recorded answers are what identifies the fence.
+  // Changing them would make the refusal permanent, so nothing is written.
+  const holdAll = prev !== null && !digest && fence.token.startsWith("refused");
   const agentsWrite = { relPath: "AGENTS.md", token: fence.token, content: WRITING_TOKENS.includes(fence.token) ? fence.text : null };
   if (fence.notes.length > 0) agentsWrite.note = fence.notes.join("; ");
   if (fence.diff) agentsWrite.diff = fence.diff;
   writes.push(agentsWrite);
   if (fence.token === "created") hints.push("run /akili-constitution to complete AGENTS.md");
+  if (holdAll) {
+    const force = fence.token === TOKEN_REFUSED_EDIT ? ", or pass --force" : "";
+    reports.push(`AGENTS.md: the fence was refused and ${ANSWERS_PATH} has no fence digest, so nothing was written — resolve the fence first${force}`);
+  }
   const claudeMd = snapshot.claudeMd == null ? "" : String(snapshot.claudeMd).replace(/\r\n/g, "\n");
   if (/^## Model Routing\s*$/m.test(claudeMd)) reports.push("CLAUDE.md carries a Model Routing section — move it to AGENTS.md");
 
@@ -791,6 +838,10 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
     const planned = {};
     for (const role of WRAPPER_ROLES) {
       const w = planWrapper(h, role, mapping[h], decisions[h], registry);
+      if (holdAll) {
+        writes.push({ relPath: w.relPath, token: TOKEN_FENCE_REFUSED, content: null });
+        continue;
+      }
       if (finalAnswers.wrappers === "no") {
         writes.push({ relPath: w.relPath, token: "skipped (wrappers=no)", content: null });
         continue;
@@ -853,7 +904,8 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   // The answers file — never run results (FR-6).
   const answersContent = JSON.stringify(sortKeys(finalAnswers), null, 2) + "\n";
   const prevContent = prev ? JSON.stringify(sortKeys(prev), null, 2) + "\n" : null;
-  if (prevContent === null) writes.push({ relPath: ANSWERS_PATH, token: "created", content: answersContent });
+  if (holdAll) writes.push({ relPath: ANSWERS_PATH, token: TOKEN_FENCE_REFUSED, content: null });
+  else if (prevContent === null) writes.push({ relPath: ANSWERS_PATH, token: "created", content: answersContent });
   else if (prevContent === answersContent) writes.push({ relPath: ANSWERS_PATH, token: "unchanged", content: null });
   else writes.push({ relPath: ANSWERS_PATH, token: "replaced", content: answersContent });
 

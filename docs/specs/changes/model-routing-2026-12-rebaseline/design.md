@@ -44,7 +44,7 @@
 |---|---|
 | Form | `"sha256:<64 lowercase hex>"`; anything else counts as absent |
 | Written over | The normalized body now in `AGENTS.md`, on `created`, `appended`, `replaced`, `adopted`, `overwritten`, `unchanged` |
-| Kept or omitted | On `refused …` and `skipped …`: the previous valid value, else no field. When the fence is `refused …`, an answers file exists and it has no valid digest, nothing else is written either: the answers row and every wrapper row read `skipped (fence refused)`, and a report says to resolve the fence first or pass `--force`. Without an answers file, or with a valid digest, a refused fence behaves as today |
+| Kept or omitted | On `refused …` and `skipped …`: the previous valid value, else no field. When the fence is `refused …`, an answers file exists and it has no valid digest, nothing else is written either: the answers row and every wrapper row read `skipped (fence refused)`, and a report says to resolve the fence first, or, for a hand edit, pass `--force` (`--force` does not repair a malformed fence). Without an answers file, or with a valid digest, a refused fence behaves as today |
 | Compared over | The old lines joined with LF, with no trailing trim, so added blank lines change it |
 | Schema | Extends the closed field list of the archived configurator spec's FR-6. It is state about the fence, not a list of run results |
 
