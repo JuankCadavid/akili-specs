@@ -306,7 +306,7 @@ test("single model under --yes (DD-5): exit 0, wrappers skipped (author ≠ audi
 const ROOT = path.join(__dirname, "..");
 const LEGACY_FIXTURES = path.join(__dirname, "fixtures", "routing-legacy-2.50");
 
-function nextPackage(ctx, word = "later") {
+function nextPackage(ctx, word = "later", hosts = {}) {
   const pkg = path.join(ctx.home, `package-${word}`);
   for (const rel of ["bin", path.join(".claude", "templates")]) fs.cpSync(path.join(ROOT, rel), path.join(pkg, rel), { recursive: true });
   fs.copyFileSync(path.join(ROOT, "package.json"), path.join(pkg, "package.json"));
@@ -319,6 +319,7 @@ function nextPackage(ctx, word = "later") {
   const registryPath = path.join(templates, "model-registry.json");
   const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
   registry.hosts.codex.notes.T1 = `package note ${word}`;
+  for (const [h, next] of Object.entries(hosts)) Object.assign(registry.hosts[h], next);
   fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2) + "\n");
   return path.join(pkg, "bin", "akili.js");
 }
@@ -380,3 +381,57 @@ test("FR-2: legacy and hand-edited -> exit 1, tree byte-identical, report; undoi
     assert.ok(tokenLines(undone.stdout).includes("replaced  AGENTS.md"), undone.stdout);
   });
 });
+
+// T2 — FR-11 through the real CLI, with the registry of requirements FR-3.
+const NEXT_HOSTS = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "routing-next-hosts.json"), "utf8"));
+const moveLine = (stdout, l) => (stdout.split(/\r?\n/).find((x) => x.startsWith(`${l}: held — `)) || "").match(/move with: (akili routing .* --yes) \(add --force/)?.[1];
+// Through a shell, as a user would paste it; only `akili` is replaced.
+function runPasted(ctx, command, bin) {
+  const env = Object.assign({}, process.env, { HOME: ctx.home, USERPROFILE: ctx.home });
+  return spawnSync(command.replace(/^akili/, `"${process.execPath}" "${bin}"`), { shell: true, cwd: ctx.project, env, input: "", encoding: "utf8", timeout: 10000 });
+}
+
+// `$` and an apostrophe need POSIX quoting; cmd.exe has none.
+for (const reason of ["eval parity, kept = yes"].concat(process.platform === "win32" ? [] : ["it's the $HOME `baseline` \"v1\""])) {
+  test(`FR-11: the all-hosts upgrade is held, wrapper files untouched, a second run prints \`no changes\`; each printed command moves its host (pin reason: ${reason})`, () => {
+    withProject((ctx) => {
+      seedLegacy(ctx, "all-hosts");
+      const answersFile = path.join(ctx.project, ".agents", "model-routing.json");
+      const seeded = readAnswers(ctx);
+      const mine = { id: "mine-2025-05-14", source: "user", tiers: ["T1", "T6"], reason };
+      seeded.roster.codex.push(mine);
+      fs.writeFileSync(answersFile, JSON.stringify(seeded, null, 2) + "\n");
+      const wrapper = path.join(ctx.project, ".codex", "agents", "akili-implementer.toml");
+      fs.mkdirSync(path.dirname(wrapper), { recursive: true });
+      fs.writeFileSync(wrapper, 'model = "gpt-5.6-luna"\n');
+      const bin = nextPackage(ctx, "later", NEXT_HOSTS);
+
+      const r = run(ctx, ["--wrappers", "yes", "--yes"], bin);
+      assert.equal(r.status, 0, r.stderr);
+      const lines = tokenLines(r.stdout);
+      assert.ok(lines.includes("replaced  AGENTS.md"), r.stdout);
+      assert.ok(lines.includes("skipped (retired models; host held)  .codex/agents/akili-implementer.toml"), r.stdout);
+      assert.equal(fs.readFileSync(wrapper, "utf8"), 'model = "gpt-5.6-luna"\n');
+      for (const h of ["opencode", "antigravity", "codex"]) assert.deepEqual(readAnswers(ctx).mapping[h], seeded.mapping[h], h);
+      const before = tree(ctx.project);
+      const again = run(ctx, ["--yes"], bin);
+      assert.match(again.stdout, /^no changes$/m);
+      assert.deepEqual(tree(ctx.project), before);
+
+      const expected = { OpenCode: ["opencode", "opencode-go/glm-5.3"], Antigravity: ["antigravity", "gemini-4-neon-high"], Codex: ["codex", "mine-2025-05-14"] };
+      for (const [l, [h, t1]] of Object.entries(expected)) {
+        const command = moveLine(r.stdout, l);
+        assert.ok(command, `${l}: no command in\n${r.stdout}`);
+        const moved = runPasted(ctx, command, bin);
+        assert.equal(moved.status, 0, `${command}\n${moved.stderr}`);
+        assert.equal(moveLine(stripAnsi(moved.stdout), l), undefined);
+        assert.equal(readAnswers(ctx).mapping[h].T1.primary, t1);
+        assert.equal(readAnswers(ctx).authorAuditor[h], "ok");
+        assert.deepEqual(readAnswers(ctx).roster[h].filter((e) => e.source === "packaged").map((e) => e.id), NEXT_HOSTS[h].models.map((m) => m.id));
+      }
+      assert.deepEqual(readAnswers(ctx).roster.codex.at(-1), mine);
+      assert.equal(readAnswers(ctx).mapping.codex.T2.primary, "gpt-6-luna");
+      assert.doesNotMatch(run(ctx, ["--yes"], bin).stdout, /held|stale\?/);
+    });
+  });
+}

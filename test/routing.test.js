@@ -1743,3 +1743,231 @@ test("buildPlan (j) belt and braces: a mapping the derivation lets through with 
   assert.equal(W(p, ".cursor/agents/akili-implementer.md").token, "created");
   assert.equal(modelLine(W(p, ".cursor/agents/akili-implementer.md").content), "model: m[effort=medium]");
 });
+
+// ===========================================================================
+// @akili-spec changes/model-routing-2026-12-rebaseline T2 — FR-10, FR-11, FR-12 /
+// design §5.4, §5.5: the upgrade to a registry that retired ids. The next
+// registry is the packaged one with the three hosts of requirements FR-3
+// (test/fixtures/routing-next-hosts.json); the previous answers were written by
+// the real v2.50.0 CLI.
+// ===========================================================================
+
+const RETIRING = JSON.parse(JSON.stringify(REGISTRY));
+for (const [h, next] of Object.entries(JSON.parse(fixtureNext()))) Object.assign(RETIRING.hosts[h], next);
+function fixtureNext() {
+  return fs.readFileSync(path.join(__dirname, "fixtures", "routing-next-hosts.json"), "utf8");
+}
+const NEXT_IDS = (h) => RETIRING.hosts[h].models.map((m) => m.id);
+const HELD_HOSTS = ["opencode", "antigravity", "codex"];
+const TOKEN_HELD = "skipped (retired models; host held)";
+const wrapperOf = (h, role) => RETIRING.hosts[h].wrapper.location.replace("<role>", role);
+const legacyAll = (over = {}) => legacyProject("all-hosts", over);
+const planRetiring = (snap, opts = {}, over = {}) =>
+  routing.buildPlan({ ...snap.previousAnswers, ...over }, RETIRING, "2.51.0", snap, OCT, opts);
+const heldLine = (p, h) => p.reports.filter((l) => l.startsWith(`${REGISTRY.hosts[h].label}: held — `));
+
+for (const h of HELD_HOSTS) {
+  test(`FR-11 (${h}): a plain re-run after the upgrade keeps the recorded column and author ≠ auditor, and plans no wrapper write`, () => {
+    const snap = legacyAll();
+    const before = snap.previousAnswers;
+    for (const force of [false, true]) {
+      const p = planRetiring(snap, { force }, { wrappers: "yes" });
+      const after = answersOf(p);
+      assert.deepEqual(after.mapping[h], before.mapping[h]);
+      assert.equal(after.authorAuditor[h], "ok");
+      assert.deepEqual(after.decisions[h], before.decisions[h]);
+      assert.deepEqual(ROLES.map((r) => W(p, wrapperOf(h, r)).token), ROLES.map(() => TOKEN_HELD), `force ${force}`);
+      assert.ok(ROLES.every((r) => W(p, wrapperOf(h, r)).content === null));
+      assert.equal(p.exitCode, 0);
+      assert.equal(heldLine(p, h).length, 1, JSON.stringify(p.reports));
+    }
+  });
+}
+
+test("FR-11 / FR-2: the all-hosts upgrade adds no placeholder, holds only the hosts with retired packaged ids, and a second run prints `no changes`", () => {
+  const snap = legacyAll();
+  const p = planRetiring(snap);
+  assert.equal(W(p, "AGENTS.md").token, "replaced");
+  // The counts of the v2.50.0 columns.
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 6 });
+  assert.deepEqual(p.authorAuditor, { claude: "ok", opencode: "ok", antigravity: "ok", codex: "ok", cursor: "ok" });
+  assert.deepEqual(p.reports.filter((l) => /: held — /.test(l)).map((l) => l.split(":")[0]), ["OpenCode", "Antigravity", "Codex"]);
+  assert.equal(cellsOf(rowOf(W(p, "AGENTS.md").content, "T2 Coder"))[4], "`gpt-5.6-luna`");
+  const again = planRetiring(afterApply(p, snap));
+  assert.ok(again.writes.every((w) => w.content === null), JSON.stringify(again.writes));
+  assert.ok(again.reports.includes("no changes"));
+  assert.equal(heldLine(again, "codex").length, 1);
+});
+
+test("FR-11 / design §6: `skipped (wrappers=no)` wins over the hold, `skipped (fence refused)` over both", () => {
+  const snap = legacyAll();
+  const tokens = (p) => [...new Set(ROLES.map((r) => W(p, wrapperOf("codex", r)).token))];
+  assert.deepEqual(tokens(planRetiring(snap)), ["skipped (wrappers=no)"]);
+  assert.deepEqual(tokens(planRetiring(snap, {}, { wrappers: "yes" })), [TOKEN_HELD]);
+  const edited = legacyAll({ agentsMd: snap.agentsMd.replace("### Effort dial", "### Effort dial (ours)") });
+  for (const wrappers of ["yes", "no"]) assert.deepEqual(tokens(planRetiring(edited, {}, { wrappers })), [TOKEN_FENCE_REFUSED]);
+});
+
+test("FR-11: a cross-host flag, tool names and an agent directory given for a held host are reported as not applied; the CLI answer is stored", () => {
+  const snap = legacyAll();
+  const p = planRetiring(snap, {}, {
+    crossHost: { codex: "claude" },
+    cli: { ...snap.previousAnswers.cli, codex: "cx" },
+    decisions: { antigravity: { antigravityTools: ["read_file"] }, opencode: { agentDir: "elsewhere" } },
+  });
+  assert.equal(answersOf(p).authorAuditor.codex, "ok");
+  assert.equal(answersOf(p).cli.codex, "cx");
+  assert.deepEqual(answersOf(p).decisions.opencode, snap.previousAnswers.decisions.opencode);
+  for (const [l, flag] of [["Codex", "--t3-cross-host"], ["Antigravity", "--antigravity-tools"], ["OpenCode", "--opencode-agent-dir"]]) {
+    assert.ok(p.reports.includes(`${l}: ${flag} not applied — the host is held`), JSON.stringify(p.reports));
+  }
+  assert.ok(!planRetiring(snap).reports.some((l) => /not applied/.test(l)));
+  // A recorded dispatch is in force, so repeating it is not "not applied".
+  const crossed = { ...snap.previousAnswers, authorAuditor: { ...snap.previousAnswers.authorAuditor, codex: "cross-host: claude" } };
+  const pc = planRetiring({ ...snap, previousAnswers: crossed }, {}, { crossHost: { codex: "claude" } });
+  assert.equal(pc.authorAuditor.codex, "cross-host: claude");
+  assert.ok(!pc.reports.some((l) => /not applied/.test(l)), JSON.stringify(pc.reports));
+});
+
+test("FR-11: a host whose retired ids are all `source: \"user\"` is not held; nor is one without a complete recorded mapping", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const roster = { ...prev.roster, codex: [U("gpt-5.6-terra", ["T1", "T3"]), U("gpt-5.6-luna", ["T2"])] };
+  const user = planRetiring({ ...snap, previousAnswers: { ...prev, roster } }, {}, { wrappers: "yes" });
+  assert.equal(heldLine(user, "codex").length, 0);
+  assert.equal(W(user, wrapperOf("codex", "implementer")).token, "created");
+  assert.equal(answersOf(user).mapping.codex.T5.primary, "<CONFIRM SLUG>");
+  const { T6, ...five } = prev.mapping.codex; // eslint-disable-line no-unused-vars
+  for (const codex of [undefined, five]) {
+    // With a digest: an incomplete mapping cannot be re-rendered to identify the fence.
+    const p = planRetiring({ ...snap, previousAnswers: { ...prev, sectionDigest: diskDigest(snap.agentsMd), mapping: { ...prev.mapping, codex } } });
+    assert.equal(heldLine(p, "codex").length, 0);
+    assert.equal(p.authorAuditor.codex, "unsatisfiable"); // derives as today
+    assert.equal(heldLine(p, "opencode").length, 1);
+  }
+});
+
+// ---- FR-10 ----
+
+test("FR-10: every retired packaged id of the merged roster is reported once, unselected hosts included; user ids never", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const line = (id) => `stale? ${id} not in packaged roster (2026-12-23)`;
+  const retired = {
+    opencode: ["opencode-go/deepseek-v4-flash", "opencode-go/deepseek-v4-flash-vision-exp", "opencode-go/mimo-v2.5"],
+    antigravity: ["gemini-4-argon-high", "gemini-3.8-flash-high", "gemini-3.8-flash-medium", "gemini-3.8-flash-low"],
+    codex: ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"],
+  };
+  const all = Object.values(retired).flat().map(line);
+  assert.deepEqual(planRetiring(snap).stale, all);
+  assert.deepEqual(planRetiring(snap, {}, { hosts: ["claude"] }).stale, all);
+  // Astra serves no tier, so only the roster names it; as a user id it is not reported.
+  const codex = prev.roster.codex.map((e) => (e.id === "gpt-6-astra" ? U(e.id, ["T1"]) : e));
+  const user = planRetiring({ ...snap, previousAnswers: { ...prev, roster: { ...prev.roster, codex } } });
+  assert.deepEqual(user.stale, all.filter((l) => !l.includes("astra")));
+});
+
+// ---- FR-12 ----
+
+const FREE_PLUS = RETIRING.hosts.antigravity.models.filter((m) => m.wrapperModel).map((m) => P(m.id));
+const AG = (role) => wrapperOf("antigravity", role);
+
+test("FR-12 (Free/Plus upgrade): a Reviewer that would share the kept Implementer file's model is skipped, naming the file and --force; --force writes both", () => {
+  const existing = md("implementer", ["model: flash", "subagent: true", "mainAgent: false"]);
+  const answers = { version: 1, hosts: ["antigravity"], roster: { antigravity: FREE_PLUS }, cli: {}, wrappers: "yes", decisions: {} };
+  const run = (force, content = existing) =>
+    routing.buildPlan(answers, RETIRING, PKG, snapshot({ existingFiles: new Map([[AG("implementer"), content]]) }), SEPT, { force });
+  const kept = run(false);
+  assert.equal(W(kept, AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)");
+  assert.equal(W(kept, AG("reviewer")).content, null);
+  assert.equal(W(kept, AG("implementer")).token, "skipped (exists; --force to replace)");
+  assert.ok(kept.reports.some((l) => l.startsWith("Antigravity Reviewer skipped") && l.includes(AG("implementer")) && l.includes("--force")), JSON.stringify(kept.reports));
+  for (const spelled of ["model: 'flash'", "model: flash # ours"]) {
+    assert.equal(W(run(false, existing.replace("model: flash", spelled)), AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)", spelled);
+  }
+  const forced = run(true);
+  assert.deepEqual(["implementer", "reviewer"].map((r) => [W(forced, AG(r)).token, modelLine(W(forced, AG(r)).content)]), [["overwritten", "model: pro"], ["created", "model: flash"]]);
+});
+
+test("FR-12: the kept file decides, not the planned Implementer; --force is not offered when the Implementer has no planned wrapper", () => {
+  // The planned models are equal (see the belt-and-braces test) but the file on disk differs.
+  const reg = JSON.parse(JSON.stringify(REGISTRY));
+  reg.hosts.cursor.models.push({ id: "m", label: "m", alias: false, dated: false, effortRungs: ["medium"] });
+  const roster = [U("m", ["T1", "T2", "T5"]), U("m[effort=medium]", ["T3"])];
+  const files = new Map([[".cursor/agents/akili-implementer.md", md("implementer", ["model: other"])]]);
+  const p = routing.buildPlan({ version: 1, hosts: ["cursor"], roster: { cursor: roster }, cli: {}, wrappers: "yes", decisions: {} }, reg, PKG, snapshot({ existingFiles: files }), SEPT);
+  assert.equal(W(p, ".cursor/agents/akili-reviewer.md").token, "created");
+  // T2 = Neon binds no wrapper, so the old Implementer file stays even with --force.
+  const ag = { version: 1, hosts: ["antigravity"], roster: { antigravity: [U("gemini-4-neon-high", ["T2"]), U("gemini-4-hydrogen-high", ["T3"])] }, cli: {}, wrappers: "yes", decisions: {} };
+  const stays = routing.buildPlan(ag, RETIRING, PKG, snapshot({ existingFiles: new Map([[AG("implementer"), md("implementer", ["model: flash"])]]) }), SEPT, { force: true });
+  assert.equal(W(stays, AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)");
+  const line = stays.reports.find((l) => l.startsWith("Antigravity Reviewer skipped")) || "";
+  assert.ok(line.includes(AG("implementer")) && !line.includes("--force"), line);
+});
+
+// ---- FR-11: the printed command, read back by the CLI's own grammar ----
+
+const commandOf = (p, h) => (heldLine(p, h)[0] || "").match(/move with: (akili routing .* --yes) \(add --force to replace existing wrapper files\)$/)?.[1] || "";
+
+test("FR-11: the printed command lists every packaged id, then the user entries with their tiers, then their pin reasons shell-quoted", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const withCodex = (extra) => planRetiring({ ...snap, previousAnswers: { ...prev, roster: { ...prev.roster, codex: [...extra, ...prev.roster.codex] } } });
+  assert.equal(commandOf(planRetiring(snap), "codex"), "akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna --yes");
+  assert.equal(commandOf(planRetiring(snap), "antigravity"), `akili routing --models antigravity=${NEXT_IDS("antigravity").join(",")} --yes`);
+  // A user placement on an id that is packaged now comes last, so it wins.
+  assert.equal(
+    commandOf(withCodex([U("gpt-6-luna", ["T5"]), U("mine-2025-05-14", ["T1", "T3"], "eval parity")]), "codex"),
+    'akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna,gpt-6-luna@T5,mine-2025-05-14@T1+T3 --pin-reason "codex=mine-2025-05-14=eval parity" --yes',
+  );
+  assert.ok(commandOf(withCodex([U("m[effort=high]", ["T1"], "it's $5")]), "codex").endsWith(",m[effort=high]@T1\" --pin-reason 'codex=m[effort=high]=it'\\''s $5' --yes"));
+});
+
+// ---- FR-11: the wizard ----
+
+const collectRetiring = (args, previous, s) =>
+  routing.collectAnswers(args, previous, RETIRING, s.io, { isTTY: true }).catch((e) => ({ thrown: e.message }));
+const enters = (n) => Array.from({ length: n }, () => "");
+
+test("FR-11 wizard: Enter on every prompt keeps each held host's column; the table marks it held; nothing asks to repair it", async () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const s = scriptedIo(enters(15));
+  const r = await collectRetiring({}, prev, s);
+  // hosts, five rosters, five invocations, tool names, agent directory, wrappers, confirm.
+  assert.equal(s.asked.length, 15, s.asked.slice(15).map(firstLine).join("\n"));
+  assert.equal(firstLine(s.asked[14]), Q.confirm);
+  assert.match(s.asked[5 - 1], /\n {2}\[ \] 1\) GPT-6\.3 Astra \(gpt-6\.3-astra\)/);
+  assert.match(s.asked[5 - 1], /\n {2}\[x\] 7\) gpt-5\.6-terra \(retired\)\n/);
+  const table = s.asked[14];
+  assert.match(table, /\nCodex \(held — retired models; author ≠ auditor: ok\)\n {2}T1 {2}gpt-5\.6-terra {2}\(fallback gpt-5\.6-sol\)/);
+  assert.match(table, /\nClaude Code \(author ≠ auditor: ok\)\n/);
+  assert.deepEqual(r.answers.roster, prev.roster);
+  const p = routing.buildPlan(r.answers, RETIRING, "2.51.0", snap, OCT);
+  for (const h of HELD_HOSTS) assert.deepEqual(answersOf(p).mapping[h], prev.mapping[h]);
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 6 });
+});
+
+test("FR-11 wizard: unchecking the retired ids and checking new ones moves the host", async () => {
+  const snap = legacyAll();
+  const s = scriptedIo(["1,2,3,4", "", ""]);
+  const r = await collectRetiring({ hosts: "codex", cli: ["codex=codex"] }, snap.previousAnswers, s);
+  assert.deepEqual(r.answers.roster.codex, NEXT_IDS("codex").map(P));
+  assert.match(s.asked[2], /\nCodex \(author ≠ auditor: ok\)\n {2}T1 {2}gpt-6\.2-sol /);
+  const p = routing.buildPlan(r.answers, RETIRING, "2.51.0", snap, OCT);
+  assert.equal(heldLine(p, "codex").length, 0);
+  assert.equal(answersOf(p).mapping.codex.T2.primary, "gpt-6-luna");
+});
+
+test("FR-11 wizard: the adjust step offers only hosts that are not held, and says which are", async () => {
+  const prev = legacyAll().previousAnswers;
+  const only = scriptedIo(["", "", "t", "a"]);
+  const r = await collectRetiring({ hosts: "codex", cli: ["codex=codex"] }, prev, only);
+  assert.match(firstLine(only.asked[3]), /^Held, not adjustable here: Codex /);
+  assert.match(only.asked[3], /\nDerived tier table:\n/);
+  assert.deepEqual(r.answers.roster.codex, prev.roster.codex);
+  const both = scriptedIo(["", "", "", "t", "1", "5", "2", "a"]);
+  const r2 = await collectRetiring({ hosts: "codex,claude", cli: ["codex=codex", "claude=claude"] }, prev, both);
+  assert.match(both.asked[4], /^Adjust which host\? \(held, not listed: Codex\)\n {2}1\) Claude Code\n> $/);
+  assert.deepEqual(r2.answers.roster.claude[1], U("sonnet", ["T5"]));
+});

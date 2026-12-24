@@ -46,7 +46,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T2 — Upgrade safety: held host, Reviewer check, stale pass
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1
+- **Status:** [x] · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-10, FR-11 (four scenarios), FR-12; FR-2 "MUST NOT add a placeholder"
 - **Design:** §5.4, §5.5, §6; DD-13; P-10
 - **Scope:** `bin/routing.js` `buildPlan`, `promptRoster`, `tableText` and the wizard's adjust and author ≠ auditor steps; tests in `test/routing.test.js` and `test/routing-io.test.js`. Retired ids come from a registry clone here; T3 re-runs the same tests on the real registry.

@@ -26,3 +26,18 @@
 - **Decisions made:** spec edit, `design.md` §5.1 and `requirements.md` FR-2: `--force` is offered only for a hand edit, because it does not repair a malformed fence.
 - **Budget note:** 1 of 7 tasks, 1 of 13 rounds, ~82 authored lines of ~400.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T2 — Upgrade safety: held host, Reviewer check, stale pass: PASS (2026-12-23)
+
+- **Attempts:** 1. **Files changed:** `bin/routing.js`, `test/routing.test.js`, `test/routing-io.test.js`, `test/fixtures/routing-next-hosts.json` (new).
+- **Red before code:** held Antigravity T1: expected `gemini-4-argon-high`, actual `<CONFIRM SLUG>`; Codex: expected `gpt-5.6-terra`, actual `<CONFIRM SLUG>`; OpenCode T1: expected `deepseek-v4-pro`, actual `glm-5.3`. FR-12: expected `skipped (author ≠ auditor unsatisfiable)`, actual `created`. Wizard, Enter throughout: expected 15 questions, actual 16. The printed-command and CLI tests were written with the code, so only the falsifiers prove them.
+- **Falsifiers (scratch copies):** 12 mutations, all red, the hold removed once per host (7, 7 and 9 fail), planned Implementer only (2), user ids reported (3), retired ids unchecked (2), user entries dropped (3), reason unquoted (3).
+- **Evidence re-run (Leader, inline):** `VERIFIED`. Full suite 3182 tests, 3182 pass, 0 fail (3166 + 16); `git diff --check` clean.
+- **Reviewer (`sonnet`):** PASS. The printed command moved a held Codex host with a quoted, multi-symbol pin reason in a real shell.
+- **ADVISORY:** (reliability) the printed command has no `--hosts`, so it fails after a run that chose an unrecorded host and wrote nothing. (resilience) single-quoted reasons are POSIX only. (risk) two author = auditor cases are outside FR-12: a kept Implementer with no `model:` line, and a kept Reviewer equal to a newly written Implementer.
+- **Issues encountered:** an answers file with no digest and an incomplete mapping throws while the fence is re-rendered. It predates this spec and is a follow-up.
+- **spawns:** implementer, not reported by host, ended complete; reviewer, not reported by host, ended complete.
+- **Requirements covered:** FR-10, FR-11, FR-12, FR-2 placeholder clause.
+- **Decisions made:** `--antigravity-tools` and `--opencode-agent-dir` on a held host are also reported as not applied.
+- **Budget note:** 2 of 7 tasks, 2 of 13 rounds, ~165 authored lines of ~400.
+- **Gate:** `auto-approved (pre-approved mode)`.

@@ -293,6 +293,7 @@ const H2_RE = /^## /;
 const CODE_FENCE_RE = /^\s*(```|~~~)/;
 const TOKEN_REFUSED_EDIT = "refused (hand-edited fence; --force to regenerate)";
 const TOKEN_FENCE_REFUSED = "skipped (fence refused)";
+const TOKEN_HELD = "skipped (retired models; host held)";
 
 // Majority line ending, exactly as bin/persona.js:92-95 (detectEol) counts it
 // (P-22). Not imported: persona.js exports only the two fence regexes (DD-2).
@@ -718,10 +719,60 @@ function renderWrapper(host, role, mapping, decisions, registry) {
   return w.content === undefined ? null : { relPath: w.relPath, content: w.content };
 }
 
-// The `model` value a wrapper file declares (YAML `model:` or TOML `model =`).
+// The `model` value a wrapper file declares (YAML `model:` or TOML `model =`),
+// without quotes or a trailing comment: the file may be hand-edited.
 function declaredModel(content) {
   const m = String(content).match(/^model\s*[:=]\s*(.*?)\s*$/m);
-  return m ? m[1].replace(/^"(.*)"$/, "$1") : "(none)";
+  return m ? m[1].replace(/\s+#.*$/, "").replace(/^(["'])(.*)\1$/, "$2") : "(none)";
+}
+
+// ---- Held host (design §5.4 of model-routing-2026-12-rebaseline, FR-11, DD-13) ----
+// @akili-spec changes/model-routing-2026-12-rebaseline
+
+// `source: "packaged"` ids of a roster that the host's `models[]` no longer holds.
+function retiredIds(entries, hostRegistry) {
+  return (entries || []).filter((e) => e.source === "packaged" && !hostRegistry.models.some((m) => m.id === e.id)).map((e) => e.id);
+}
+
+// The one "held" decision, for buildPlan and the wizard: a roster with retired
+// packaged ids and a complete recorded mapping keeps that recorded routing.
+// -> { mapping, authorAuditor, decisions } as recorded, or null.
+function heldRouting(host, entries, previous, registry) {
+  const recorded = (field) => ((previous || {})[field] || {})[host];
+  const mapping = recorded("mapping");
+  const complete = Boolean(mapping) && TIERS.every((t) => mapping[t] && typeof mapping[t].primary === "string" && typeof mapping[t].fallback === "string");
+  if (!complete || retiredIds(entries, registry.hosts[host]).length === 0) return null;
+  return { mapping, authorAuditor: recorded("authorAuditor"), decisions: recorded("decisions") || {} };
+}
+
+// One shell argument. Double quotes when they are enough: cmd.exe knows no
+// other. Single quotes for text a double-quoted string would expand.
+function shellArg(v) {
+  if (/^[A-Za-z0-9_@%+=:,./-]+$/.test(v)) return v;
+  return /["$`\\!]/.test(v) ? `'${v.replace(/'/g, "'\\''")}'` : `"${v}"`;
+}
+
+// The command that moves a held host to the packaged roster. User entries come
+// last (the last entry for an id wins), each with its tiers and pin reason.
+function moveCommand(host, entries, hostRegistry) {
+  const packaged = hostRegistry.models.filter((m) => m.id !== null).map((m) => m.id);
+  const user = entries.filter((e) => e.source === "user");
+  const args = ["--models", `${host}=${packaged.concat(user.map((e) => `${e.id}@${e.tiers.join("+")}`)).join(",")}`];
+  for (const e of entries) {
+    if (e.reason && (e.source === "user" || packaged.includes(e.id))) args.push("--pin-reason", `${host}=${e.id}=${e.reason}`);
+  }
+  return `akili routing ${args.map(shellArg).join(" ")} --yes`;
+}
+
+// Flags a hold sets aside: given for this run, different from what is recorded.
+function notApplied(host, answers, held, hostRegistry) {
+  const cross = (answers.crossHost || {})[host];
+  const given = (answers.decisions || {})[host] || {};
+  const out = [];
+  if (cross && held.authorAuditor !== `cross-host: ${cross}`) out.push("--t3-cross-host");
+  if (given.antigravityTools && given.antigravityTools.join() !== (held.decisions.antigravityTools || []).join()) out.push("--antigravity-tools");
+  if (given.agentDir && given.agentDir !== (held.decisions.agentDir || path.posix.dirname(hostRegistry.wrapper.location))) out.push("--opencode-agent-dir");
+  return out;
 }
 
 // ---- T3: buildPlan (design §7, DD-1, DD-8, DD-11) ----
@@ -756,7 +807,17 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   const mapping = perHost("mapping", answers, prev, hosts);
   const authorAuditor = perHost("authorAuditor", answers, prev, hosts);
   const decisions = perHost("decisions", answers, prev, hosts);
+  const heldHosts = {};
   for (const h of hosts) {
+    const held = heldRouting(h, roster[h], prev, registry);
+    if (held) {
+      heldHosts[h] = held;
+      mapping[h] = held.mapping;
+      decisions[h] = held.decisions;
+      if (held.authorAuditor === undefined) delete authorAuditor[h];
+      else authorAuditor[h] = held.authorAuditor;
+      continue;
+    }
     const recorded = (answers.authorAuditor || {})[h];
     const crossHost = (answers.crossHost || {})[h] || (typeof recorded === "string" && recorded.startsWith("cross-host: ") ? recorded.slice(12) : undefined);
     const d = deriveTiers(roster[h] || [], registry.hosts[h], { crossHost, selectedHosts: hosts, hostKey: h, crossHostT6Owner: registry.crossHost.T6 });
@@ -836,6 +897,10 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   for (const h of hosts) {
     const hl = label(registry, h);
     const planned = {};
+    if (heldHosts[h]) {
+      reports.push(`${hl}: held — its roster has retired models; move with: ${moveCommand(h, roster[h], registry.hosts[h])} (add --force to replace existing wrapper files)`);
+      for (const flag of notApplied(h, answers, heldHosts[h], registry.hosts[h])) reports.push(`${hl}: ${flag} not applied — the host is held`);
+    }
     for (const role of WRAPPER_ROLES) {
       const w = planWrapper(h, role, mapping[h], decisions[h], registry);
       if (holdAll) {
@@ -844,6 +909,10 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
       }
       if (finalAnswers.wrappers === "no") {
         writes.push({ relPath: w.relPath, token: "skipped (wrappers=no)", content: null });
+        continue;
+      }
+      if (heldHosts[h]) {
+        writes.push({ relPath: w.relPath, token: TOKEN_HELD, content: null });
         continue;
       }
       if (authorAuditor[h] === "unsatisfiable") {
@@ -861,12 +930,17 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
       }
       // Belt and braces (§5.5, T12): Step 8E Rule 1 is a MUST — never write a
       // Reviewer whose rendered `model` equals the Implementer's, whatever
-      // the derivation let through.
+      // the derivation let through. FR-12: the Implementer compared is the file
+      // that will exist after the run, so a kept file decides, not the plan.
       if (role === "reviewer") {
         const impl = planWrapper(h, "implementer", mapping[h], decisions[h], registry);
-        if (impl.content !== undefined && impl.model === w.model) {
+        const onDisk = files.get(impl.relPath);
+        const kept = onDisk !== undefined && (impl.content === undefined || (opts.force !== true && onDisk !== impl.content));
+        const implModel = kept ? declaredModel(onDisk) : impl.content === undefined ? undefined : impl.model;
+        if (implModel === w.model) {
+          const fix = impl.content === undefined ? "change or remove that file" : "pass --force to replace it";
           writes.push({ relPath: w.relPath, token: "skipped (author ≠ auditor unsatisfiable)", content: null });
-          reports.push(`${hl} Reviewer skipped: its wrapper model ${w.model} equals the Implementer's`);
+          reports.push(`${hl} Reviewer skipped: its wrapper model ${w.model} equals the Implementer's${kept ? ` in the kept file ${impl.relPath} — ${fix}` : ""}`);
           continue;
         }
       }
@@ -909,17 +983,16 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   else if (prevContent === answersContent) writes.push({ relPath: ANSWERS_PATH, token: "unchanged", content: null });
   else writes.push({ relPath: ANSWERS_PATH, token: "replaced", content: answersContent });
 
-  // Stale ids (§5.4 mode policy): packaged-sourced ids the roster no longer ships.
+  // Stale ids (§5.4 mode policy, FR-10): packaged-sourced ids the roster no
+  // longer ships, from every host's roster and then its mapping, each once.
   const stale = [];
   for (const h of HOST_KEYS) {
-    if (!mapping[h]) continue;
     const packaged = registry.hosts[h].models.map((m) => m.id);
     const userIds = (roster[h] || []).filter((e) => e.source === "user").map((e) => e.id);
-    for (const t of TIERS) {
-      for (const id of [mapping[h][t].primary, mapping[h][t].fallback]) {
-        const line = `stale? ${id} not in packaged roster (${registry.hosts[h].lastVerified})`;
-        if (isId(id) && !packaged.includes(id) && !userIds.includes(id) && !stale.includes(line)) stale.push(line);
-      }
+    const mapped = mapping[h] ? TIERS.flatMap((t) => [mapping[h][t].primary, mapping[h][t].fallback]) : [];
+    for (const id of retiredIds(roster[h], registry.hosts[h]).concat(mapped)) {
+      const line = `stale? ${id} not in packaged roster (${registry.hosts[h].lastVerified})`;
+      if (isId(id) && !packaged.includes(id) && !userIds.includes(id) && !stale.includes(line)) stale.push(line);
     }
   }
 
@@ -1179,7 +1252,8 @@ async function fillReason(io, entry, packagedModel, reasons) {
 }
 
 // The per-host roster question: packaged ids, previous user ids (pre-checked,
-// never re-typed — FR-6), Cursor-style families (type an id), *other*. A typed
+// never re-typed — FR-6), retired packaged ids (pre-checked, so Enter keeps the
+// host held — FR-11), Cursor-style families (type an id), *other*. A typed
 // id outside the packaged roster gets its placement question, then its reason
 // if dated. -> { entries } | { error }.
 async function promptRoster(io, host, registry, current, reasons) {
@@ -1191,7 +1265,7 @@ async function promptRoster(io, host, registry, current, reasons) {
     options.push({ text: modelOptionText(m, prior), entry: prior || { id: m.id, source: "packaged" } });
   }
   for (const e of current) {
-    if (!packaged.some((m) => m.id === e.id)) options.push({ text: `${e.id} (your id${e.source === "user" ? `, placed ${e.tiers.join("+")}` : ""})`, entry: e });
+    if (!packaged.some((m) => m.id === e.id)) options.push({ text: `${e.id} (${e.source === "user" ? `your id, placed ${e.tiers.join("+")}` : "retired"})`, entry: e });
   }
   for (const m of hr.models.filter((x) => x.id === null)) options.push({ text: `${m.label} — type its id`, family: m });
   options.push({ text: "other (type id)", other: true });
@@ -1255,11 +1329,13 @@ function deriveFor(host, entries, registry, hosts, crossHost) {
   return deriveTiers(entries, registry.hosts[host], { crossHost: crossHost[host], selectedHosts: hosts, hostKey: host, crossHostT6Owner: registry.crossHost.T6 });
 }
 
-function tableText(hosts, roster, registry, crossHost) {
+// A held host (FR-11) shows its recorded mapping, marked as held.
+function tableText(hosts, roster, registry, crossHost, previous) {
   const out = ["Derived tier table:"];
   for (const h of hosts) {
-    const d = deriveFor(h, roster[h], registry, hosts, crossHost);
-    out.push(`${label(registry, h)} (author ≠ auditor: ${d.authorAuditor})`);
+    const held = heldRouting(h, roster[h], previous, registry);
+    const d = held || deriveFor(h, roster[h], registry, hosts, crossHost);
+    out.push(`${label(registry, h)} (${held ? "held — retired models; " : ""}author ≠ auditor: ${d.authorAuditor})`);
     for (const t of TIERS) {
       const c = d.mapping[t];
       out.push(`  ${t}  ${c.primary}  (fallback ${c.fallback})${c.note ? `  — ${c.note}` : ""}`);
@@ -1294,7 +1370,8 @@ function hostFlagGiven(models, host) {
 //   6. wrappers — "Bind the personas with native wrappers (Step 8E)? [Y/n]"
 //                                                                    (--wrappers; --yes -> yes)
 //   7. derived tier table + [A]ccept / [t] adjust a tier / [q] quit  (--yes skips 7 and 8)
-//      `t` -> host (when more than one) -> tier -> model; T3 = T2 rejected
+//      `t` -> host (when more than one) -> tier -> model; T3 = T2 rejected;
+//      a held host (retired models, FR-11) is not offered here or in step 8
 //   8. per host still `unsatisfiable` after accept: add a model / dispatch
 //      T3 cross-host / leave it; a change re-shows step 7          (--t3-cross-host)
 // Without a TTY nothing is asked: answers still missing after flags and the
@@ -1465,21 +1542,31 @@ async function collectAnswers(args, previous, registry, io, opts = {}) {
   // 7. confirm (+ adjust), 8. unsatisfiable hosts
   if (!yes) {
     const left = new Set();
+    // Rosters of held hosts do not change after step 2, so this holds for the loop.
+    const held = hosts.filter((h) => heldRouting(h, roster[h], prev, registry));
+    const adjustable = hosts.filter((h) => !held.includes(h));
+    const heldLabels = held.map((h) => label(registry, h)).join(", ");
+    let notice = "";
     for (;;) {
-      const r = await askValid(io, `${tableText(hosts, roster, registry, crossHost)}\n[A]ccept / [t] adjust a tier / [q] quit\n> `, "a", (s) => {
+      const r = await askValid(io, `${notice}${tableText(hosts, roster, registry, crossHost, prev)}\n[A]ccept / [t] adjust a tier / [q] quit\n> `, "a", (s) => {
         const v = s.toLowerCase();
         if (v === "" || v === "a" || v === "accept") return { value: "a" };
         if (v === "t" || v === "q") return { value: v };
         return { error: `\`${s}\`: answer a, t or q` };
       });
       if (r.error) return { error: `confirm: ${r.error}` };
+      notice = "";
       if (r.value === "q") return { quit: true };
       if (r.value === "t") {
-        let h = hosts[0];
+        if (adjustable.length === 0) {
+          notice = `Held, not adjustable here: ${heldLabels} — replace the retired models in the roster question, or run the command printed at the end.\n`;
+          continue;
+        }
+        let h = adjustable[0];
         if (hosts.length > 1) {
-          const pick = await promptOne(io, "Adjust which host?", hosts.map((x) => label(registry, x)));
+          const pick = await promptOne(io, `Adjust which host?${held.length > 0 ? ` (held, not listed: ${heldLabels})` : ""}`, adjustable.map((x) => label(registry, x)));
           if (pick.error) return pick;
-          h = hosts[pick.value];
+          h = adjustable[pick.value];
         }
         const d = deriveFor(h, roster[h], registry, hosts, crossHost);
         const packagedIds = registry.hosts[h].models.filter((m) => m.id !== null).map((m) => m.id);
@@ -1489,7 +1576,7 @@ async function collectAnswers(args, previous, registry, io, opts = {}) {
         continue;
       }
       let changed = false;
-      for (const h of hosts) {
+      for (const h of adjustable) {
         if (left.has(h) || deriveFor(h, roster[h], registry, hosts, crossHost).authorAuditor !== "unsatisfiable") continue;
         const hl = label(registry, h);
         const way = await promptOne(io, `${hl}: author ≠ auditor NOT satisfied — the Reviewer cannot differ from the Implementer`, ["add a model", "dispatch T3 cross-host", `leave it (no wrappers for ${hl})`]);
