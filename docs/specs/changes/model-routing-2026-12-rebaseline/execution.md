@@ -122,3 +122,20 @@
 - A kept Implementer wrapper with no `model:` line, and a kept Reviewer equal to a newly written Implementer, are outside FR-12.
 - The printed move command has no `--hosts`, so it fails after a dry run that chose a host the answers file does not record.
 - P-8 (which Codex plans include Terra) and P-15 (whether the editor accepts the `grok models` ids in a wrapper) stay `UNVERIFIED`.
+
+## Validation corrections (2026-12-23)
+
+`/akili-validate` returned FAIL on two sentences of `docs/model-routing.md`, code and data clean. The Leader re-read each source, then corrected the text. Every fix is a single-answer fact: no requirement, decision, task or risk changes.
+
+| Finding | Correction | Source re-read |
+|---|---|---|
+| F-1 | Fable 5.2 default effort is `medium` in Claude Code, `high` on the API; price and context cite the models overview | code.claude.com model-config; platform.claude.com models overview |
+| F-2 | Neon and Carbon have lower rungs that are not packaged; `design.md` §7 corrected too | `agy models` |
+| W-1 | The DeepSeek 2x multiplier cites the Go models list | opencode.ai/inference/go/v1/models |
+| W-2 | Paid Go models share one allowance | opencode.ai/docs/go |
+| W-3 | Fable 5.2 and Opus 5.6 both need 30-day retention unless the organization qualifies | platform.claude.com data retention |
+
+**More follow-ups, outside this spec:**
+- Grok Build runs "a compatible model" when a subagent's model is not available; the task card shows which one ran. On Plus this can replace the packaged Reviewer.
+- Its docs give `composer-2.5[fast=false]` for the standard variant and do not say which variant the bare id bills as.
+- GPT-6.1 Terra needs Codex CLI 0.159.0 or later.

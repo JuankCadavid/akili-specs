@@ -129,9 +129,9 @@ below.
 | **T5 Fast-Cheap** | `haiku` | `opencode-go/hy4-flash` ($100/mo) | Gemini Helium (Low) — `gemini-helium-low` | Luna | `composer-2.5` | `sonnet` (Claude Code) · `opencode-go/qwen3.8-flash` (OpenCode) · `gemini-4-hydrogen-low` (Antigravity) · `gemini-helium` (Cursor) |
 | **T6 Multimodal** | `sonnet` (vision) | `opencode-go/kimi-k3.1-pro` ($60/mo) | Gemini Neon (High) — `gemini-4-neon-high` `<CONFIRM ID>` vision | Terra — prefer cross-host dispatch | `gemini-helium` | `opus` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-helium-high` (Antigravity) · `gpt-6.2-sol` (Codex) · `grok-4.7` (Cursor) |
 
-**Each OpenCode cell carries that model's own monthly dollar allowance on Go** — the plan page sets
-it per model, not per plan, so there is no single cap to assume. T4's two models have a 1M context
-window, and T6's two accept images. **Pins:** Claude Code aliases ←
+**The dollar figure in an OpenCode cell is what the Go plan covers in a month if you use only that
+model.** Paid models share one allowance, so the figures do not add up. T4's two models have a 1M
+context window, and T6's two accept images. **Pins:** Claude Code aliases ←
 <https://code.claude.com/docs/en/model-config> (**Last verified: 2026-12-23**); OpenCode ids and
 allowances ← <https://opencode.ai/docs/go> and <https://opencode.ai/inference/go/v1/models>
 (**Last verified: 2026-12-23**); Antigravity IDs ← `agy models` (**Last verified: 2026-12-23**);
@@ -142,9 +142,9 @@ plan-gating paragraph below; Cursor IDs ← `grok models` (grok 2.0.25, signed i
 multi-vendor roster: the Plus plan has only Grok and Composer models, and third-party ones need
 Premium or above.
 
-**The dollar figures are allowances per model per month, not request counts.** At most 20 % of an
-allowance can be spent in 5 hours and 50 % in a week, and DeepSeek models carry a 2x multiplier in
-peak hours (<https://opencode.ai/docs/go>, **Last verified: 2026-12-23**).
+**The dollar figures are not request counts.** At most 20 % of the allowance can be spent in 5 hours
+and 50 % in a week (<https://opencode.ai/docs/go>), and DeepSeek models carry a 2x multiplier in peak
+hours (<https://opencode.ai/inference/go/v1/models>). **Last verified: 2026-12-23** for both.
 
 **The Antigravity column names concrete effort-IDs, confirmed against the live roster.** Its picker
 moves faster than this document, so every ID above is re-read from `agy models` rather than assumed
@@ -259,9 +259,11 @@ editor's Agents Window accepts the same IDs in a wrapper's `model:` is unconfirm
 
 ### Frontier escalation tier (opt-in, never a default)
 
-Claude **Fable 5.2** sits above Opus. Claude Code's `fable` alias resolves to it, at **$8 / $40** per
-1M in/out, 2x the $4 / $20 of Opus 5.6, with a 1M context window and default effort `high`
-(<https://code.claude.com/docs/en/model-config>, **Last verified: 2026-12-23**). It is **never a
+Claude **Fable 5.2** sits above Opus. Claude Code's `fable` alias resolves to it, with default effort
+`medium` there (<https://code.claude.com/docs/en/model-config>) and `high` on the API. It costs
+**$8 / $40** per 1M in/out, 2x the $4 / $20 of Opus 5.6, and has a 1M context window
+(<https://platform.claude.com/docs/en/about-claude/models/overview>). **Last verified: 2026-12-23**
+for both. It is **never a
 default** and **never in T2** (the high-volume fan-out): it only earns its cost where token volume is
 low and the decision gates the whole run, which is T1 (Architect + the execute/test Leader) and T3.
 
@@ -278,8 +280,10 @@ it — and escalate only if a concrete spec demonstrably fails there.
 - **Turn it on** with `akili routing --models claude=opus,sonnet,haiku,fable@T1+T3 --yes`.
 - **Pin `claude-fable-5-2` only to freeze that version**, and record why. A pin brings back the
   maintenance the alias spares you.
-- **Keep the fallback to `opus`.** Fable requires 30-day retention, so it does not fit a
-  zero-data-retention project. Two notes recorded for Fable 5, not re-read for 5.2: turns can take
+- **Keep the fallback to `opus`.** Under zero data retention, check first: Fable 5.2 and Opus 5.6
+  both require 30-day retention unless the organization qualifies
+  (<https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>, **Last verified:
+  2026-12-23**). Two notes recorded for Fable 5, not re-read for 5.2: turns can take
   minutes, and over-prescribed `.agents/*` personas can *reduce* its output quality.
 
 **Refusal classifiers are no longer a Fable-only concern.** Current-generation Opus ships elevated
@@ -312,8 +316,8 @@ and `akili routing` writes this same map into each project:
 |---|---|---|---|---|
 | Antigravity suffix | `-low` | `-medium` | `-high` | `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen; `-high` for every other family |
 
-The columns name rungs, not availability: Neon has only `-high` and `-xhigh`, and Carbon is packaged
-only as `-high`. The dial applies to a model you select yourself, not to a `flash` or `pro` wrapper,
+The columns name rungs, not what is packaged: Neon is packaged only as `-high` and `-xhigh`, and
+Carbon only as `-high`; `agy models` lists their lower rungs too. The dial applies to a model you select yourself, not to a `flash` or `pro` wrapper,
 whose effort the host fixes. Confirm the exact ID with `agy models` at Step 8C.
 
 **Cursor binds effort as a bracket on the model ID** (`[effort=<rung>]`) in the Step 8E wrapper: `low`

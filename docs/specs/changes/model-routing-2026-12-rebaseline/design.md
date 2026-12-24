@@ -92,7 +92,7 @@ No new flag or exit code. Two new skip tokens: `skipped (fence refused)` and `sk
 
 ## 7. Dial map text
 
-Header `| Dial | low | medium | high | xhigh / max |`, each rung backticked. Last cell for the packaged registry: `` `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen; `-high` for every other family ``. Families appear in `models[]` order. The other columns name rungs, not availability: Neon has only `-high` and `-xhigh`, Carbon only `-high` here, and the doc says so. With none: `` `-high` (no family serves `-xhigh`) ``.
+Header `| Dial | low | medium | high | xhigh / max |`, each rung backticked. Last cell for the packaged registry: `` `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen; `-high` for every other family ``. Families appear in `models[]` order. The other columns name rungs, not what is packaged: Neon is packaged only as `-high` and `-xhigh`, Carbon only as `-high`, and the doc says so (corrected at validation: `agy models` lists their lower rungs too). With none: `` `-high` (no family serves `-xhigh`) ``.
 
 ## 8. Frontend / UX
 
