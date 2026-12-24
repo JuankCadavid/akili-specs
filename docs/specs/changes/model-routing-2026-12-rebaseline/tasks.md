@@ -119,7 +119,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T7 — CHANGELOG and full gate
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T6
+- **Status:** [x] · **Size:** S · **Depends on:** T6
 - **Requirements:** FR-9, NFR-1 to NFR-4
 - **Design:** §9
 - **Scope:** `CHANGELOG.md` `[Unreleased]`.

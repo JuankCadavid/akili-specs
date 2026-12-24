@@ -100,3 +100,25 @@
 - **Requirements covered:** FR-8 for these files; FR-10 documented.
 - **Budget note:** 6 of 7 tasks, 9 of 13 rounds, ~390 authored lines of ~400; prose ~280 of ~300 reported.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T7 — CHANGELOG and full gate: PASS (2026-12-23)
+
+- **Attempts:** 2. **Files changed:** `CHANGELOG.md` (+17, additions only, under `[Unreleased]`).
+- **Evidence re-run (Leader, inline):** `VERIFIED`. Attempt 1: 3192 tests, 3192 pass; `verify:cli` 0; `pack:dry-run` 0 with both legacy files listed; `install --tool all --dry-run` into a scratch home 0, no legacy file in its output; `git diff --check` clean; `doctor --tool all` exits 1 on this machine because the global install is an older version (14 missing, 61 differ), and the Implementer's run against a fresh scratch install exits 0. Attempt 2: 3192 of 3192, released sections byte-identical.
+- **Reviewer (`sonnet`), attempt 1:** FAIL, two overclaims (KZ-002): the fence fix does not cover sections written before v2.34.0, and a re-run alone does not move a host that is not held. **Attempt 2:** PASS; the Implementer narrowed five more sentences on the reread.
+- **Decisions made:** NFR-1 reworded, meaning kept: no network read is *added* to `akili routing`. The CLI's own update check runs before most commands in a terminal, so "no network read" was never literally true.
+- **spawns:** implementer, not reported by host, ended complete (attempt 2 by message); reviewer, not reported by host, ended fail, then complete.
+- **Requirements covered:** FR-9, NFR-1 to NFR-4.
+- **Budget note:** 7 of 7 tasks, 11 of 13 rounds, ~390 authored lines of ~400.
+- **Gate:** `auto-approved (pre-approved mode)`.
+
+## Summary
+
+7 of 7 tasks PASS: 3 on the first attempt (T1, T2, T6), 4 on the second (T3, T4, T5, T7). No HALT, Pivot, waiver, skip or tripwire. Suite: 3146 tests at `6fa086b`, 3192 now, 0 fail.
+
+**Follow-ups, outside this spec:**
+- `codex` `sandbox_mode` in an agent file does not override the parent (F-1); the `grok` CLI does not read `.cursor/agents/` (F-2).
+- An answers file with no digest and one tier missing from a recorded mapping ends in a `TypeError`; 6fa086b does too.
+- A kept Implementer wrapper with no `model:` line, and a kept Reviewer equal to a newly written Implementer, are outside FR-12.
+- The printed move command has no `--hosts`, so it fails after a dry run that chose a host the answers file does not record.
+- P-8 (which Codex plans include Terra) and P-15 (whether the editor accepts the `grok models` ids in a wrapper) stay `UNVERIFIED`.

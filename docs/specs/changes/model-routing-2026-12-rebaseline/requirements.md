@@ -215,7 +215,7 @@ A Reviewer wrapper SHALL NOT be written when its `model` equals the `model` of t
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | No new dependency and no network read in `akili routing` |
+| NFR-1 | No new dependency, and no network read added to `akili routing`. The CLI's own update check, which runs before most commands in a terminal, is unchanged |
 | NFR-2 | Works on Linux, macOS and Windows with Node 18 and 22, CRLF included |
 | NFR-3 | `npm test`, `npm run verify:cli`, `npm run pack:dry-run`, `git diff --check` pass |
 | NFR-4 | Legacy snapshot files are packed and never installed into a target |
