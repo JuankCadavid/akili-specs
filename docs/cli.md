@@ -248,7 +248,7 @@ Every command closes with a clear end-of-run summary:
 | `--skills-only` | install, update, doctor | Only install or check skills |
 | `--fix` | doctor | Automatically repair and copy missing files |
 | `--hosts <a,b>` | routing | Hosts to configure: `claude`, `opencode`, `antigravity`, `codex`, `cursor` |
-| `--models <host>=<id>[@T<n>[+T<m>]],...` | routing | Models for one host (repeatable; last per host wins) |
+| `--models <host>=<id>[@T<n>[+T<m>]],...` | routing | Models for one host, replacing its whole recorded roster (repeatable; last per host wins) |
 | `--cli <host>=<binary>` | routing | Confirmed CLI invocation for a host (repeatable) |
 | `--wrappers yes\|no` | routing | Write native agent wrappers (Step 8E); `--yes` without it means `yes` |
 | `--t3-cross-host <host>=<other>` | routing | Dispatch a host's Reviewer (T3) to another host (repeatable) |
@@ -597,17 +597,22 @@ leaves `<CONFIRM>` in the CLI-invocation row, no `--wrappers` under `--yes` mean
 The routing options are listed under [Options](#options) (Applies To `routing`). Grammar the table
 cannot hold:
 
-- **`--models`** takes one host per flag; the last flag for a host wins. An id outside the packaged
+- **`--hosts`** on a re-run is omitted or names every recorded host: a host left out keeps its registry
+  column, but later runs no longer manage it.
+- **`--models`** takes one host per flag; the last flag for a host wins. It replaces that host's whole
+  roster, so list every model to keep, not only the new one. An id outside the packaged
   roster needs its tiers (`@T1+T3`); `@` is reserved inside ids; the same id on T2 and T3 is an error,
   because the Reviewer could never differ from the Implementer.
 - **`--pin-reason`** is required for a packaged id marked dated, or a user id carrying a date stamp
   (`YYYYMMDD` or `YYYY-MM-DD`); it becomes a footnote under the registry table.
-- **`--force`** overwrites existing wrappers **and** regenerates a hand-edited fence. **`--dry-run`**
+- **`--force`** overwrites existing wrappers **and** regenerates a hand-edited fence; it
+  neither repairs a malformed fence nor moves a held host. **`--dry-run`**
   prefixes every file line (and the `would create N dirs` line) with `[dry-run]`, prints the registry
   table, and writes nothing; report lines such as `no changes`, the diff, and the table print
   unprefixed.
 - **`--json`** prints the plan result (files and tokens, placeholders per column, `authorAuditor`,
-  Reviewer restrictions, the section's byte length) and nothing else on stdout — what Step 8C reads.
+  Reviewer restrictions, the section's byte length, `stale`, `reports`, `hints`) and nothing else on
+  stdout — what Step 8C reads.
 
 ### `AGENTS.md` states
 
@@ -616,8 +621,8 @@ The section lives inside an AKILI-owned fence, `<!-- akili:section id=model-rout
 
 | State | Detected when | Token |
 |---|---|---|
-| Fenced, clean | The fenced body is what the previous answers render | `replaced`, or `unchanged` when the new body is byte-equal |
-| Fenced, hand-edited | The fenced body differs from that render (or no answers file exists) **and** from this run's render | `refused (hand-edited fence; --force to regenerate)` (diff printed); `overwritten` with `--force` |
+| Fenced, clean | The fenced body is the one `akili routing` last wrote (see [Provenance](#provenance---force-and---adopt)) | `replaced`, or `unchanged` when the new body is byte-equal |
+| Fenced, hand-edited | The fenced body is neither that one (or no answers file exists) nor this run's render | `refused (hand-edited fence; --force to regenerate)` (diff printed); `overwritten` with `--force` |
 | Unfenced | A `## Model Routing` heading outside any fence | TTY: diff, then adopt or skip. No TTY: `adopted` with `--adopt`, else `skipped (unfenced; --adopt to replace)` |
 | Absent | No such section | `appended` |
 | No `AGENTS.md` | The file is missing | `created`, with the hint `run /akili-constitution to complete AGENTS.md` |
@@ -630,24 +635,36 @@ written: if it carries the section, the run prints
 
 Every planned file prints one line, `<token>  <path>`. Wrapper tokens: `created`, `unchanged`,
 `overwritten`, `skipped (exists; --force to replace)` (with `— model drift: file says X, mapping says
-Y` when the existing wrapper names another model), `skipped (wrappers=no)`, and
-`skipped (author ≠ auditor unsatisfiable)`. The answers file is `created`, `unchanged`, or
-`replaced`. A run in which every file is `unchanged` or `skipped`
+Y` when the existing wrapper names another model), `skipped (wrappers=no)`,
+`skipped (author ≠ auditor unsatisfiable)`, `skipped (retired models; host held)`, and
+`skipped (fence refused)`. The answers file is `created`, `unchanged`, `replaced`, or
+`skipped (fence refused)`. A run in which every file is `unchanged` or `skipped`
 prints `no changes`.
 
-**Exit code.** Any `refused (…)` line exits 1; every other outcome exits 0. A refusal on `AGENTS.md`
-does **not** roll back the other writes: the wrappers and `.agents/model-routing.json` are still
-written. Resolve the fence (`--force`, or fix the malformed markers) and re-run.
+**Exit code.** Any `refused (…)` line exits 1; every other outcome exits 0. What a refusal on
+`AGENTS.md` does to the other files depends on `.agents/model-routing.json` before the run:
+
+| Answers file | Wrappers and answers file |
+|---|---|
+| Absent, or with a valid `sectionDigest` | Handled as in any run, each with its own token |
+| Present without a valid `sectionDigest` | Nothing is written: every row reads `skipped (fence refused)` |
+
+Resolve the fence (undo the edit or pass `--force`; fix malformed markers by hand) and re-run.
 
 ### Provenance, `--force`, and `--adopt`
 
-A fenced body that is not what your previous answers render is treated as a hand edit and refused,
-so a customized registry is never silently overwritten. Two cases reach that refusal without anyone
-editing by hand:
+`sectionDigest` in `.agents/model-routing.json` is the SHA-256 of the fenced body the CLI last left in
+`AGENTS.md`. A body that matches it is untouched, so an `akili-specs` upgrade reports `replaced` without
+`--force`. With no valid digest (a file from v2.34.0 to v2.50.0), the body is compared with what the
+recorded answers render now and what they rendered in those versions. Any other body is refused as a
+hand edit, so a customized registry is never silently overwritten. Three cases reach that refusal
+without anyone editing by hand:
 
-- **After an `akili-specs` upgrade** that changes the packaged template or roster, the next run
-  renders the old answers differently, so the fence reads as hand-edited. Read the printed diff, then
-  re-run with `--force`.
+- **A fence from before v2.34.0** that no longer matches. Read the printed diff, then re-run with
+  `--force`.
+- **After running v2.50.0 or earlier on a newer answers file.** That version refuses the fence but
+  rewrites the file without the digest. The next run of this version still recognizes the fence if it
+  was last written in the same month; otherwise its `Updated:` line differs, and it needs `--force`.
 - **After the Step 8C inline fallback**, which writes the fence but no answers file, the first
   `akili routing` run reads the fence as unknown provenance and needs `--force` — unless the
   hand-written body already equals the new render, which is `unchanged`.
@@ -655,9 +672,30 @@ editing by hand:
 To own the table yourself instead, remove the fence markers: the section then reads as unfenced, and
 the run skips it unless you adopt it.
 
+### Retired models and held hosts
+
+For each recorded model that the current package retired, a run prints
+`stale? <id> not in packaged roster (<date>)`. It covers unselected hosts too, never an id you added.
+
+| Selected host | What a re-run does |
+|---|---|
+| Has a retired model, and all six tiers recorded | **Held**: its column, author ≠ auditor value and wrapper files stay as they are, and the run prints the command that moves it |
+| Has a retired model, but not all six tiers recorded | Derives its tiers from the models left |
+| Has none | Derives its tiers again from its recorded roster, so a pick can move to another model in it |
+
+```text
+Codex: held — its roster has retired models; move with: akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna --yes (add --force to replace existing wrapper files)
+```
+
+The command lists the host's whole packaged roster plus the ids you added; drop any model your plan
+lacks. A pin reason that contains `"`, `$`, `` ` ``, `\` or `!` is printed in POSIX single quotes: on
+cmd.exe, quote it again yourself. See [Upgrading an existing project](model-routing.md#upgrading-an-existing-project).
+
 ### Wrappers per host
 
 Written only with `--wrappers yes`, and only for a host whose Reviewer differs from its Implementer.
+The Reviewer is compared with the Implementer file that will be on disk after the run: when a file kept
+without `--force` names the same model, the Reviewer is skipped and the report names that file.
 Roles map to tiers as Leader T1, Implementer T2, Reviewer T3, Tester T2. A host whose Reviewer is
 dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 
@@ -665,13 +703,15 @@ dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 |---|---|---|---|---|
 | Claude Code | `.claude/agents/akili-<role>.md` | `tools: Read, Grep, Glob` | none | Step 8E, Claude Code bullet (no vendor URL) |
 | OpenCode | `.opencode/agent/akili-<role>.md` (`--opencode-agent-dir` overrides) | none — reported `read-only by instruction` on every run that writes it | none | Step 8E, OpenCode bullet (no vendor URL) |
-| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper (`model: flash`; an Argon pick writes no wrapper, its role is skipped and reported); the effort lives in the registry id | Step 8E, Antigravity bullet (no vendor URL) |
-| Codex | `.codex/agents/akili-<role>.toml` | `sandbox_mode = "read-only"` | `model_reasoning_effort` | <https://learn.chatgpt.com/docs/agent-configuration/subagents>, `Last verified: 2026-09-16` |
+| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper: `model: pro` for a Helium pick, `model: flash` for a Hydrogen pick, at the effort the host fixes; a Neon, Carbon or Claude pick writes no wrapper, its role is skipped and reported | Step 8E, Antigravity bullet (no vendor URL) |
+| Codex | `.codex/agents/akili-<role>.toml` | `sandbox_mode = "read-only"`, which the vendor page no longer honors in an agent file (read 2026-12-23): read-only by instruction | `model_reasoning_effort` | <https://learn.chatgpt.com/docs/agent-configuration/subagents>, `Last verified: 2026-09-16` |
 | Cursor | `.cursor/agents/akili-<role>.md` | `readonly: true` | `[effort=<rung>]` bracket, only for a confirmed rung | <https://cursor.com/docs/context/subagents>, `Last verified: 2026-10-01` |
 
 - **OpenCode, v1 limit:** only the agent-directory form is written. The `opencode.json` `agent`
   block stays manual (the Step 8E fallback), and no Reviewer restriction is written — its shape is
   unconfirmed.
+- **Cursor (now Grok Build):** the `grok` CLI does not read `.cursor/agents/`, so there neither the model
+  nor `readonly` applies (see [Enforced routing](model-routing.md#enforced-routing-tool-native-agent-bindings)).
 - **Cursor effort bracket:** written only when the roster entry's confirmed effort rungs contain the
   role's rung (Leader and Reviewer `high`, the others `medium`); otherwise the bracket is omitted and
   the summary says `effort bracket omitted — rung unconfirmed`.

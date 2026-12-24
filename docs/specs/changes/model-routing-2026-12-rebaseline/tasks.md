@@ -106,7 +106,7 @@ Serial. T2 lands before the registry changes, so no commit can degrade a project
 
 ### T6 — `docs/commands/akili-constitution.md`, `docs/cli.md`, `AGENTS.md`
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T5
+- **Status:** [x] · **Size:** S · **Depends on:** T5
 - **Requirements:** FR-8, FR-10 (documented)
 - **Design:** §9
 - **Scope:** those three files.

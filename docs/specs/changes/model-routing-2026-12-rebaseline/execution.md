@@ -85,3 +85,18 @@
 - **Requirements covered:** FR-8 for this file; FR-1, FR-6, FR-10, FR-11, FR-12 documented.
 - **Budget note:** 5 of 7 tasks, 8 of 13 rounds, ~387 authored lines of ~400 (command text counts as authored). T6's `AGENTS.md` lines will pass the estimate slightly; that is logged, not a stop (*Budget Tripwire*, *Below the tripwire*).
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T6 — `docs/commands/akili-constitution.md`, `docs/cli.md`, `AGENTS.md`: PASS (2026-12-23)
+
+- **Attempts:** 1. **Files changed:** `docs/cli.md` (+61 / -21), `docs/commands/akili-constitution.md` (+5 / -5), `AGENTS.md` (+3 / -3).
+- **Falsifier:** one `gemini-3.8-flash-high` pick restored in a scratch copy: the sweep lists it.
+- **Executed:** every behaviour sentence in *Routing (`akili routing`)* of `docs/cli.md`, on fixture copies, and the older-package case with the CLI from `git archive 6fa086b`. Not executed: a fence from before v2.34.0 (no fixture) and the cmd.exe quoting note (no Windows here).
+- **Evidence re-run (Leader, inline):** `VERIFIED`. 3192 tests, 3192 pass, 0 fail; `git diff --check` clean.
+- **Reviewer (`sonnet`):** PASS. Refusals, held hosts, `stale?`, the older-package paragraph and the examples executed again with the same results.
+- **Issues encountered:** (1) the Leader's brief said that after an older package drops the digest, the next run recognizes the fence. Executed, that holds only when the fence was written in the same month; the doc states both cases. (2) An answers file with no digest and one tier missing from a recorded mapping ends in a `TypeError`; 6fa086b crashes the same way. Follow-up, not fixed here.
+- **Decisions made:** after the PASS the Leader added "(read 2026-12-23)" to the Codex row of the wrappers table, because its neighbour date (2026-09-16) made the claim look older (Reviewer advisory 1). One date, no change of meaning; T7's full gate covers it.
+- **ADVISORY:** the docs page gives the Terra and Luna command without the guide's `--hosts` and `--force` notes; `docs/cli.md` does not say that the wizard asks no repair question for a held host; one row of the states table reads awkwardly.
+- **spawns:** implementer, not reported by host, ended complete; reviewer, not reported by host, ended complete.
+- **Requirements covered:** FR-8 for these files; FR-10 documented.
+- **Budget note:** 6 of 7 tasks, 9 of 13 rounds, ~390 authored lines of ~400; prose ~280 of ~300 reported.
+- **Gate:** `auto-approved (pre-approved mode)`.
