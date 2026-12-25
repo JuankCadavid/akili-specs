@@ -7,6 +7,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -16,6 +17,51 @@ const ROOT = path.join(__dirname, "..");
 const REGISTRY_PATH = path.join(ROOT, ".claude", "templates", "model-registry.json");
 const REGISTRY = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
 const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
+
+// The packaged roster, typed from requirements FR-3 and design §5.2 of
+// changes/model-routing-2026-12-rebaseline, never read from the JSON under test.
+const oc = (id) => `opencode-go/${id}`;
+const MODEL_IDS = {
+  claude: ["opus", "sonnet", "haiku"],
+  opencode: ["glm-5.3", "deepseek-v4-pro", "deepseek-v4.1-flash", "glm-5.3-flash", "mimo-v2.6-flash", "hy4-flash", "qwen3.8-flash", "kimi-k3.1-pro"].map(oc),
+  antigravity: [
+    "gemini-4-neon-high", "gemini-4-neon-xhigh",
+    "gemini-helium-high", "gemini-helium-medium", "gemini-helium-low", "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high", "gemini-4-hydrogen-medium", "gemini-4-hydrogen-low", "gemini-4-hydrogen-xhigh",
+    "gemini-4-carbon-high", "claude-sonnet-5-5-high",
+  ],
+  codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
+  cursor: ["grok-4.7", "composer-2.5", "claude-opus-5-6", "claude-sonnet-5-6", "gpt-6.2-sol", "gemini-helium"],
+};
+// Tier -> [primary, first fallback, ...].
+const FR3 = {
+  claude: { T1: ["opus", "sonnet"], T2: ["sonnet", "haiku"], T3: ["opus", "sonnet"], T4: ["sonnet", "opus"], T5: ["haiku", "sonnet"], T6: ["sonnet", "opus"] },
+  opencode: {
+    T1: ["glm-5.3", "deepseek-v4-pro"].map(oc),
+    T2: ["deepseek-v4.1-flash", "glm-5.3-flash"].map(oc),
+    T3: ["glm-5.3", "deepseek-v4-pro"].map(oc),
+    T4: ["deepseek-v4.1-flash", "mimo-v2.6-flash"].map(oc),
+    T5: ["hy4-flash", "qwen3.8-flash"].map(oc),
+    T6: ["kimi-k3.1-pro", "glm-5.3-flash"].map(oc),
+  },
+  antigravity: {
+    T1: ["gemini-4-neon-high", "gemini-4-carbon-high", "gemini-helium-high"],
+    T2: ["gemini-helium-medium", "gemini-4-hydrogen-medium"],
+    T3: ["gemini-4-neon-high", "claude-sonnet-5-5-high", "gemini-4-carbon-high", "gemini-4-hydrogen-high"],
+    T4: ["gemini-helium-high", "gemini-4-hydrogen-high"],
+    T5: ["gemini-helium-low", "gemini-4-hydrogen-low"],
+    T6: ["gemini-4-neon-high", "gemini-helium-high", "<CONFIRM ID>"],
+  },
+  codex: {
+    T1: ["gpt-6.2-sol", "gpt-6.1-terra"], T2: ["gpt-6-luna", "gpt-6.1-terra"], T3: ["gpt-6.2-sol", "gpt-6.1-terra"],
+    T4: ["gpt-6.2-sol", "gpt-6.1-terra"], T5: ["gpt-6-luna"], T6: ["gpt-6.1-terra", "gpt-6.2-sol"],
+  },
+  cursor: {
+    T1: ["grok-4.7", "claude-opus-5-6"], T2: ["composer-2.5", "grok-4.7"], T3: ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
+    T4: ["grok-4.7", "claude-sonnet-5-6"], T5: ["composer-2.5", "gemini-helium"], T6: ["gemini-helium", "grok-4.7"],
+  },
+};
+const cloneRegistry = () => JSON.parse(JSON.stringify(REGISTRY));
 
 // ---- parseHosts (FR-2) ----
 
@@ -203,23 +249,68 @@ test("deriveTiers: FR-3 full Claude Code roster -> the scenario's primaries and 
   assert.equal(r.authorAuditor, "ok");
 });
 
-test("deriveTiers: for every host, the full packaged roster derives the packaged column (head, second ?? —)", () => {
-  for (const host of Object.keys(REGISTRY.hosts)) {
-    const r = derive(host, fullRoster(host));
-    const pref = REGISTRY.hosts[host].tierPreference;
-    for (const t of TIERS) {
-      assert.equal(r.mapping[t].primary, pref[t][0], `${host} ${t} primary`);
-      assert.equal(r.mapping[t].fallback, pref[t][1] === undefined ? "—" : pref[t][1], `${host} ${t} fallback`);
-    }
-    assert.equal(r.authorAuditor, host === "cursor" ? "unsatisfiable" : "ok", `${host} authorAuditor`);
+test("FR-3: for every host, the full packaged roster derives the table of requirements FR-3, author ≠ auditor `ok`", () => {
+  assert.deepEqual(Object.keys(REGISTRY.hosts), Object.keys(FR3));
+  for (const host of Object.keys(FR3)) {
+    const r = derive(host, MODEL_IDS[host].map(P));
+    assert.deepEqual(cells(r.mapping), Object.fromEntries(TIERS.map((t) => [t, [FR3[host][t][0], FR3[host][t][1] || "—"]])), host);
+    assert.equal(r.authorAuditor, "ok", host);
   }
 });
 
-test("deriveTiers: a placeholder second entry survives as the fallback (Codex T4/T6, Antigravity T6), Cursor stays all-placeholder", () => {
-  const codex = derive("codex", fullRoster("codex")).mapping;
-  assert.deepEqual([codex.T4.primary, codex.T4.fallback], ["gpt-5.6-terra", "<CONFIRM SLUG>"]);
-  assert.deepEqual([codex.T6.primary, codex.T6.fallback], ["gpt-5.6-terra", "<CONFIRM SLUG>"]);
-  assert.equal(derive("antigravity", fullRoster("antigravity")).mapping.T6.fallback, "<CONFIRM ID>");
+test("FR-3 / design §5.2: models[], the whole fallback order, dates and pins; no retired id", () => {
+  for (const host of Object.keys(FR3)) {
+    const h = REGISTRY.hosts[host];
+    assert.deepEqual(h.models.map((m) => m.id), MODEL_IDS[host], host);
+    assert.deepEqual(h.tierPreference, FR3[host], host);
+    assert.equal(h.lastVerified, "2026-12-23", host);
+  }
+  const ids = Object.values(REGISTRY.hosts).flatMap((h) => h.models.map((m) => m.id));
+  assert.deepEqual(ids.filter((id) => /argon|gemini-3\.8-flash|gpt-5\.6|deepseek-v4-flash|mimo-v2\.5/.test(id)), []);
+  assert.deepEqual(Object.fromEntries(Object.entries(REGISTRY.hosts).map(([h, r]) => [h, r.pin])), {
+    claude: "https://code.claude.com/docs/en/model-config",
+    opencode: "https://opencode.ai/docs/go",
+    antigravity: "https://antigravity.google/docs/models",
+    codex: "https://learn.chatgpt.com/docs/agent-configuration/subagents",
+    cursor: "https://docs.grok.com/build/agents-window/subagents",
+  });
+});
+
+test("FR-4 / design §5.2: Helium binds `pro`, Hydrogen `flash`, nothing else has a wrapper value; plan-gated ids and families", () => {
+  const bound = (id) => (id.startsWith("gemini-helium-") ? "pro" : id.startsWith("gemini-4-hydrogen-") ? "flash" : undefined);
+  for (const m of REGISTRY.hosts.antigravity.models) assert.equal(m.wrapperModel, bound(m.id), m.id);
+  const gated = (h) => REGISTRY.hosts[h].models.filter((m) => m.planGated).map((m) => m.id);
+  assert.deepEqual(gated("codex"), ["gpt-6.3-astra", "gpt-6.2-sol"]);
+  assert.deepEqual(gated("cursor"), ["claude-opus-5-6", "claude-sonnet-5-6", "gpt-6.2-sol", "gemini-helium"]);
+  const families = (h) => REGISTRY.hosts[h].models.map((m) => m.family);
+  assert.deepEqual(families("codex"), ["Astra", "Sol", "Terra", "Luna"]);
+  assert.deepEqual(families("cursor"), ["Grok", "Composer", "Claude Opus", "Claude Sonnet", "GPT Sol", "Gemini Helium"]);
+  assert.deepEqual([...new Set(families("antigravity"))], ["Gemini Neon", "Gemini Helium", "Gemini Hydrogen", "Gemini Carbon", "Claude Sonnet"]);
+});
+
+test("FR-4: Free and Plus (Helium and Hydrogen only) -> T1 Helium, T3 Hydrogen, ok; Implementer wrapper `pro`, Reviewer `flash`", () => {
+  const roster = MODEL_IDS.antigravity.filter((id) => /helium|hydrogen/.test(id)).map(P);
+  assert.equal(roster.length, 8);
+  const r = derive("antigravity", roster);
+  assert.equal(r.mapping.T1.primary, "gemini-helium-high");
+  assert.equal(r.mapping.T3.primary, "gemini-4-hydrogen-high");
+  assert.equal(r.authorAuditor, "ok");
+  assert.match(routing.renderWrapper("antigravity", "implementer", r.mapping, {}, REGISTRY).content, /^model: pro$/m);
+  assert.match(routing.renderWrapper("antigravity", "reviewer", r.mapping, {}, REGISTRY).content, /^model: flash$/m);
+});
+
+test("FR-4: Antigravity without Sonnet -> T3 Neon, fallback Carbon; Cursor without third-party models -> T3 Grok, T2 Composer, ok", () => {
+  const ag = derive("antigravity", MODEL_IDS.antigravity.filter((id) => !id.startsWith("claude-")).map(P));
+  assert.deepEqual(cells(ag.mapping).T3, ["gemini-4-neon-high", "gemini-4-carbon-high"]);
+  const cu = derive("cursor", [P("grok-4.7"), P("composer-2.5")]);
+  assert.deepEqual([cu.mapping.T3.primary, cu.mapping.T2.primary, cu.authorAuditor], ["grok-4.7", "composer-2.5", "ok"]);
+});
+
+test("deriveTiers: a placeholder second entry survives as the fallback (registry clone); a Cursor host without models stays all-placeholder", () => {
+  const reg = cloneRegistry();
+  reg.hosts.codex.tierPreference.T4 = ["gpt-6.2-sol", "<CONFIRM SLUG>"];
+  const m = routing.deriveTiers([P("gpt-6.2-sol"), P("gpt-6-luna")], reg.hosts.codex, { selectedHosts: ["codex"], hostKey: "codex", crossHostT6Owner: "antigravity" }).mapping;
+  assert.deepEqual([m.T4.primary, m.T4.fallback], ["gpt-6.2-sol", "<CONFIRM SLUG>"]);
   const cursor = derive("cursor", []);
   assert.deepEqual(cells(cursor.mapping).T3, ["<CONFIRM SLUG>", "—"]);
   assert.match(cursor.mapping.T3.note, /^author ≠ auditor NOT satisfied — add a model or dispatch T3 cross-host/);
@@ -294,8 +385,8 @@ test("deriveTiers: fixed per-tier notes from the registry are appended (full Cla
 });
 
 test("deriveTiers: empty T4 -> T2's pick + `no long-context model selected`", () => {
-  const r = derive("antigravity", [P("gemini-3.8-flash-medium"), P("gemini-4-argon-high")]);
-  assert.deepEqual(r.mapping.T4, { primary: "gemini-3.8-flash-medium", fallback: "—", note: "no long-context model selected" });
+  const r = derive("antigravity", [P("gemini-helium-medium"), P("gemini-4-neon-high")]);
+  assert.deepEqual(r.mapping.T4, { primary: "gemini-helium-medium", fallback: "—", note: "no long-context model selected" });
 });
 
 test("deriveTiers: empty T6 -> `<CONFIRM>`; note names the packaged owner when unselected / selected / is the host", () => {
@@ -304,18 +395,18 @@ test("deriveTiers: empty T6 -> `<CONFIRM>`; note names the packaged owner when u
   const selected = derive("claude", [P("haiku")], { selectedHosts: ["claude", "antigravity"] }).mapping.T6;
   assert.equal(selected.note, "→ cross-host dispatch: antigravity (selected); (vision)");
   const owner = derive("opencode", [P("opencode-go/glm-5.3")], { crossHostT6Owner: "opencode" }).mapping.T6;
-  assert.deepEqual(owner, { primary: "<CONFIRM>", fallback: "—", note: "no vision model selected; (32,500 @ $15; **Exp**)" });
+  assert.deepEqual(owner, { primary: "<CONFIRM>", fallback: "—", note: "no vision model selected" });
 });
 
 test("deriveTiers: empty T1/T5 -> `<CONFIRM SLUG>`; empty T3 -> T2's pick in the registry, unsatisfiable", () => {
-  const r = derive("opencode", [P("opencode-go/deepseek-v4.1-flash"), P("opencode-go/deepseek-v4-flash-vision-exp")]);
+  const r = derive("opencode", [P("opencode-go/deepseek-v4.1-flash"), P("opencode-go/kimi-k3.1-pro")]);
   assert.deepEqual(cells(r.mapping), {
     T1: ["<CONFIRM SLUG>", "—"],
     T2: ["opencode-go/deepseek-v4.1-flash", "—"],
     T3: ["opencode-go/deepseek-v4.1-flash", "—"],
-    T4: ["opencode-go/deepseek-v4.1-flash", "<CONFIRM>"],
+    T4: ["opencode-go/deepseek-v4.1-flash", "—"],
     T5: ["<CONFIRM SLUG>", "—"],
-    T6: ["opencode-go/deepseek-v4-flash-vision-exp", "—"],
+    T6: ["opencode-go/kimi-k3.1-pro", "—"],
   });
   assert.equal(r.authorAuditor, "unsatisfiable");
 });
@@ -330,13 +421,23 @@ test("deriveTiers: empty T2 -> `<CONFIRM SLUG>`, so T3 cannot be checked ≠ T2 
 
 // T9 (T8 pivot, §5.3 step 6 as amended): the fixed per-tier note describes the
 // packaged default, so it is never appended to a `source: "user"` primary.
-test("deriveTiers: Cursor user ids on every tier -> no fixed `… family` note on any cell", () => {
+test("deriveTiers: Cursor user ids on every tier -> no fixed note on any cell", () => {
   const r = derive("cursor", [
     U("claude-opus-4-6", ["T1", "T3"]),
     U("composer-2", ["T2", "T5"]),
     U("claude-sonnet-4-6", ["T4", "T6"]),
   ]);
-  for (const t of TIERS) assert.doesNotMatch(r.mapping[t].note, /family/, `cursor ${t} note`);
+  assert.match(derive("cursor", MODEL_IDS.cursor.map(P)).mapping.T3.note, /third-party models need Premium or above/);
+  for (const t of TIERS) assert.equal(r.mapping[t].note, "", `cursor ${t} note`);
+});
+
+test("deriveTiers: a packaged note stays true on a partial roster — no `$` figure, no \"different vendor\" (OpenCode without GLM, Cursor Grok + Composer)", () => {
+  const rosters = { opencode: MODEL_IDS.opencode.filter((id) => !id.includes("glm")), cursor: ["grok-4.7", "composer-2.5"] };
+  for (const [host, ids] of Object.entries(rosters)) {
+    const { mapping } = derive(host, ids.map(P));
+    const wrong = TIERS.filter((t) => /\$|different vendor/.test(mapping[t].note)).map((t) => `${host} ${t} ${mapping[t].primary}: ${mapping[t].note}`);
+    assert.deepEqual(wrong, []);
+  }
 });
 
 test("deriveTiers: a dated user id on Claude T1 -> T1 note drops `alias — always latest`; packaged T3 keeps its note", () => {
@@ -376,10 +477,10 @@ test("canonicalAnswers: same answers in another key order and another updatedAt 
 
 // ---- NFR-5: pure core ----
 
-test("bin/routing.js is pure: requires only `path` (and ./persona.js from T3), reads no environment", () => {
+test("bin/routing.js is pure: requires only `path`, `crypto` (hashing) and ./persona.js, reads no environment", () => {
   const src = fs.readFileSync(path.join(ROOT, "bin", "routing.js"), "utf8");
   const requires = [...src.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
-  assert.deepEqual(requires.filter((r) => r !== "path" && r !== "./persona.js"), []);
+  assert.deepEqual(requires.filter((r) => r !== "path" && r !== "crypto" && r !== "./persona.js"), []);
   assert.doesNotMatch(src, /\bprocess\.|Math\.random|Date\.now|new Date\(/);
 });
 
@@ -619,16 +720,19 @@ test("renderRegistryTable: no mapping -> 7 columns, packaged default cells, Fall
   const t1 = cellsOf(lines[2]);
   assert.equal(t1[0], "**T1 Architect**");
   assert.equal(t1[1], "`opus` *(alias — always latest)*");
-  assert.equal(t1[2], "`opencode-go/deepseek-v4-pro` (5,200 @ $15)");
-  assert.equal(t1[5], "`<CONFIRM SLUG>` Claude Opus family");
-  for (const f of ["`sonnet` (Claude Code)", "`opencode-go/glm-5.3` (OpenCode)", "`gpt-5.6-sol` (Codex)"]) assert.ok(t1[6].includes(f), f);
+  assert.equal(t1[2], "`opencode-go/glm-5.3`");
+  assert.equal(t1[3], "`gemini-4-neon-high`");
+  assert.equal(t1[4], "`gpt-6.2-sol` Astra where the plan allows");
+  assert.equal(t1[5], "`grok-4.7`");
+  assert.equal(cellsOf(lines[7])[3], "`gemini-4-neon-high` `<CONFIRM ID>` vision");
+  for (const f of ["`sonnet` (Claude Code)", "`opencode-go/deepseek-v4-pro` (OpenCode)", "`gpt-6.1-terra` (Codex)", "`claude-opus-5-6` (Cursor)"]) assert.ok(t1[6].includes(f), f);
 });
 
 test("renderRegistryTable: a host with a mapping renders it; the others keep packaged defaults (C3)", () => {
   const t = routing.renderRegistryTable({ claude: deriveFor("claude", [{ id: "opus", source: "packaged" }, { id: "sonnet", source: "packaged" }]) }, REGISTRY, {});
   assert.equal(cellsOf(rowOf(t, "T5 Fast-Cheap"))[1], "`sonnet`");
   assert.ok(!cellsOf(rowOf(t, "T2 Coder"))[6].includes("(Claude Code)"));
-  assert.equal(cellsOf(rowOf(t, "T2 Coder"))[4], "`gpt-5.6-luna`");
+  assert.equal(cellsOf(rowOf(t, "T2 Coder"))[4], "`gpt-6-luna`");
 });
 
 // ---- renderWrapper: five host shapes, four roles (FR-5, §5.5) ----
@@ -643,7 +747,7 @@ test("renderWrapper Claude Code: md-yaml, aliases from the mapping, Reviewer-onl
 
 test("renderWrapper OpenCode: slugs, no Reviewer restriction, agent dir overridable", () => {
   const m = deriveFor("opencode", packagedRoster("opencode"));
-  const want = { leader: "opencode-go/deepseek-v4-pro", implementer: "opencode-go/deepseek-v4.1-flash", reviewer: "opencode-go/deepseek-v4-pro", tester: "opencode-go/deepseek-v4.1-flash" };
+  const want = { leader: "opencode-go/glm-5.3", implementer: "opencode-go/deepseek-v4.1-flash", reviewer: "opencode-go/glm-5.3", tester: "opencode-go/deepseek-v4.1-flash" };
   for (const role of ROLES) {
     assert.deepEqual(routing.renderWrapper("opencode", role, m, {}, REGISTRY), { relPath: `.opencode/agent/akili-${role}.md`, content: md(role, [`model: ${want[role]}`]) }, role);
   }
@@ -652,40 +756,40 @@ test("renderWrapper OpenCode: slugs, no Reviewer restriction, agent dir overrida
 
 test("renderWrapper Antigravity: wrapperModel, subagent, mainAgent Leader-only, `tools` only when confirmed", () => {
   const m = deriveFor("antigravity", packagedRoster("antigravity"));
-  // Packaged roster: Argon (T1/T3) carries no wrapperModel, so Leader and Reviewer have no wrapper.
+  // Packaged roster: Neon (T1/T3) carries no wrapperModel, so Leader and Reviewer have no wrapper.
   const want = {
     leader: null,
-    implementer: ["model: flash", "subagent: true", "mainAgent: false"],
+    implementer: ["model: pro", "subagent: true", "mainAgent: false"],
     reviewer: null,
-    tester: ["model: flash", "subagent: true", "mainAgent: false"],
+    tester: ["model: pro", "subagent: true", "mainAgent: false"],
   };
   for (const role of ROLES) {
     const expected = want[role] ? { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, want[role]) } : null;
     assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, REGISTRY), expected, role);
   }
-  // Registry clone (test (j) seam): Argon given wrapperModel `pro` exercises the wrapper-bearing Leader/Reviewer rendering.
+  // Registry clone (test (j) seam): Neon given wrapperModel `flash` exercises the wrapper-bearing Leader/Reviewer rendering.
   const reg = JSON.parse(JSON.stringify(REGISTRY));
-  reg.hosts.antigravity.models.find((e) => e.id === "gemini-4-argon-high").wrapperModel = "pro";
-  const wantPro = {
-    leader: ["model: pro", "subagent: true", "mainAgent: true"],
-    reviewer: ["model: pro", "subagent: true", "mainAgent: false"],
+  reg.hosts.antigravity.models.find((e) => e.id === "gemini-4-neon-high").wrapperModel = "flash";
+  const wantFlash = {
+    leader: ["model: flash", "subagent: true", "mainAgent: true"],
+    reviewer: ["model: flash", "subagent: true", "mainAgent: false"],
   };
   for (const role of ["leader", "reviewer"]) {
-    assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, reg), { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, wantPro[role]) }, role);
+    assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, reg), { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, wantFlash[role]) }, role);
   }
   assert.equal(
     routing.renderWrapper("antigravity", "reviewer", m, { antigravityTools: ["view_file", "grep_search"] }, reg).content,
-    md("reviewer", [...wantPro.reviewer, "tools:", "  - view_file", "  - grep_search"]),
+    md("reviewer", [...wantFlash.reviewer, "tools:", "  - view_file", "  - grep_search"]),
   );
 });
 
 test("renderWrapper Codex: TOML, triple-quoted developer_instructions, effort per role, Reviewer sandbox", () => {
   const m = deriveFor("codex", packagedRoster("codex"));
   const want = {
-    leader: toml("leader", "gpt-5.6-terra", "high"),
-    implementer: toml("implementer", "gpt-5.6-luna", "medium"),
-    reviewer: toml("reviewer", "gpt-5.6-terra", "high", ['sandbox_mode = "read-only"']),
-    tester: toml("tester", "gpt-5.6-luna", "medium"),
+    leader: toml("leader", "gpt-6.2-sol", "high"),
+    implementer: toml("implementer", "gpt-6-luna", "medium"),
+    reviewer: toml("reviewer", "gpt-6.2-sol", "high", ['sandbox_mode = "read-only"']),
+    tester: toml("tester", "gpt-6-luna", "medium"),
   };
   for (const role of ROLES) {
     assert.deepEqual(routing.renderWrapper("codex", role, m, {}, REGISTRY), { relPath: `.codex/agents/akili-${role}.toml`, content: want[role] }, role);
@@ -705,11 +809,17 @@ test("renderWrapper Cursor: Reviewer `readonly: true`; bracket only for a confir
   assert.equal(routing.renderWrapper("cursor", "leader", m, {}, reg).content, md("leader", ["model: claude-opus-4-7"]));
 });
 
+test("FR-6: the packaged Cursor roster writes four wrappers, the Reviewer with `readonly: true`, none with an effort bracket", () => {
+  const m = deriveFor("cursor", MODEL_IDS.cursor.map(P));
+  const want = { leader: ["model: grok-4.7"], implementer: ["model: composer-2.5"], reviewer: ["model: claude-opus-5-6", "readonly: true"], tester: ["model: composer-2.5"] };
+  for (const role of ROLES) assert.equal(routing.renderWrapper("cursor", role, m, {}, REGISTRY)?.content, md(role, want[role]), role);
+});
+
 test("renderWrapper: null for a cross-host Reviewer, a placeholder tier, an Antigravity id without wrapperModel", () => {
   const cross = deriveFor("claude", [{ id: "sonnet", source: "packaged" }], { crossHost: "antigravity" });
   assert.equal(routing.renderWrapper("claude", "reviewer", cross, {}, REGISTRY), null);
   assert.equal(routing.renderWrapper("cursor", "leader", deriveFor("cursor", CURSOR_ROSTER.slice(1)), {}, REGISTRY), null);
-  const agy = deriveFor("antigravity", [{ id: "gemini-3.8-flash-medium", source: "packaged" }, { id: "claude-sonnet-5-5-high", source: "packaged" }]);
+  const agy = deriveFor("antigravity", [{ id: "gemini-helium-medium", source: "packaged" }, { id: "claude-sonnet-5-5-high", source: "packaged" }]);
   assert.equal(agy.T3.primary, "claude-sonnet-5-5-high");
   assert.equal(routing.renderWrapper("antigravity", "reviewer", agy, {}, REGISTRY), null);
 });
@@ -849,16 +959,16 @@ test("buildPlan restrictions and effort: omitted + reported (OpenCode, Antigravi
   for (const line of [
     "OpenCode Reviewer: read-only by instruction (restriction shape unconfirmed — Step 8E rule 2)",
     "Cursor: effort bracket omitted — rung unconfirmed",
-    "Codex Tester: same model as the Implementer (`gpt-5.6-luna`, T2 primary) — Step 8E default; Rule 1 allows it",
+    "Codex Tester: same model as the Implementer (`gpt-6-luna`, T2 primary) — Step 8E default; Rule 1 allows it",
   ]) assert.ok(reports.includes(line), line);
-  // Argon (T1/T3) has no wrapper model: no Leader/Reviewer wrapper, so `/agents` lists no `akili-leader` and the line is not emitted (FR-3).
+  // Neon (T1/T3) has no wrapper model: no Leader/Reviewer wrapper, so `/agents` lists no `akili-leader` and the line is not emitted (FR-3).
   assert.ok(!reports.some((l) => l.includes("`/agents`")), JSON.stringify(reports));
-  for (const role of ["Leader", "Reviewer"]) assert.ok(reports.some((l) => l.startsWith(`Antigravity ${role}: no wrapper`)), `${role} no wrapper line`);
+  for (const role of ["Leader", "Reviewer"]) assert.ok(reports.some((l) => l.startsWith(`Antigravity ${role}: no wrapper — \`gemini-4-neon-high\``)), `${role} no wrapper line`);
   assert.ok(!reports.some((l) => l.startsWith("Antigravity Reviewer: read-only")), "no Reviewer wrapper, so no read-only line");
   assert.ok(W(p, ".agents/agents/akili-reviewer/agent.md").content == null, "no Reviewer wrapper content");
-  // Registry clone (test (j) seam): Argon given wrapperModel `pro` restores the wrapper-bearing Antigravity branches.
+  // Registry clone (test (j) seam): Neon given wrapperModel `flash` restores the wrapper-bearing Antigravity branches.
   const reg = JSON.parse(JSON.stringify(REGISTRY));
-  reg.hosts.antigravity.models.find((m) => m.id === "gemini-4-argon-high").wrapperModel = "pro";
+  reg.hosts.antigravity.models.find((m) => m.id === "gemini-4-neon-high").wrapperModel = "flash";
   const pc = routing.buildPlan(answers, reg, PKG, snapshot(), SEPT);
   for (const line of [
     "Antigravity Reviewer: read-only by instruction (tools omitted — names unconfirmed)",
@@ -874,8 +984,8 @@ test("buildPlan restrictions and effort: omitted + reported (OpenCode, Antigravi
   assert.equal(JSON.parse(W(pt, ANS_PATH).content || "{}").decisions.antigravity.restriction, "applied");
 });
 
-test("buildPlan placeholdersByColumn: the packaged default carries 10 (OpenCode 1, Antigravity 1, Codex 2, Cursor 6 — P-27)", () => {
-  assert.deepEqual(plan().placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 6 });
+test("buildPlan placeholdersByColumn: the packaged default carries 1 (Antigravity T6)", () => {
+  assert.deepEqual(plan().placeholdersByColumn, { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0 });
 });
 
 test("buildPlan stale ids: a mapping id absent from the packaged roster is reported, never edited", () => {
@@ -886,7 +996,7 @@ test("buildPlan stale ids: a mapping id absent from the packaged roster is repor
   opencode.T1 = { primary: "opencode-go/old-model", fallback: "—", note: "" };
   const answers = claudeAnswers({ mapping: { opencode }, roster: { claude: packagedRoster("claude"), opencode: [{ id: "opencode-go/old-model", source: "packaged" }] } });
   const p = plan(answers, s2, OCT);
-  assert.deepEqual(p.stale, ["stale? opencode-go/old-model not in packaged roster (2026-09-17)"]);
+  assert.deepEqual(p.stale, ["stale? opencode-go/old-model not in packaged roster (2026-12-23)"]);
   assert.equal(W(p, "AGENTS.md").token, "replaced");
   assert.equal(cellsOf(rowOf(W(p, "AGENTS.md").content, "T1 Architect"))[2], "`opencode-go/old-model`");
 });
@@ -894,12 +1004,259 @@ test("buildPlan stale ids: a mapping id absent from the packaged roster is repor
 test("buildPlan answers file: only §5.2 fields, no run results; sectionBytes = the fenced block's byte length", () => {
   const p = plan();
   const ans = JSON.parse(W(p, ANS_PATH).content || "{}");
-  assert.deepEqual(Object.keys(ans).sort(), ["authorAuditor", "cli", "decisions", "generatedBy", "hosts", "mapping", "roster", "unselectedHosts", "updatedAt", "version", "wrappers"]);
+  assert.deepEqual(Object.keys(ans).sort(), ["authorAuditor", "cli", "decisions", "generatedBy", "hosts", "mapping", "roster", "sectionDigest", "unselectedHosts", "updatedAt", "version", "wrappers"]);
   assert.equal(ans.unselectedHosts, "keep-previous-else-packaged");
   assert.equal(ans.generatedBy, PKG);
   const text = W(p, "AGENTS.md").content || "";
   const block = text.slice(text.indexOf("<!-- akili:section"), text.indexOf(CLOSE) + CLOSE.length);
   assert.equal(p.sectionBytes, Buffer.byteLength(block, "utf8"));
+});
+
+// ---- @akili-spec changes/model-routing-2026-12-rebaseline T1 — FR-1 fence digest ----
+
+const NEXT_TEMPLATE = TEMPLATE.replace("**Criteria first, model second:**", "**Criteria first, model later:**");
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+// The digest of the body on disk, computed here from the file's own lines.
+const diskDigest = (agentsMd) => {
+  const lines = agentsMd.split(/\r\n|\n/);
+  const open = lines.findIndex((l) => l.startsWith("<!-- akili:section id=model-routing"));
+  const body = lines.slice(open + 1, lines.indexOf(CLOSE, open)).join("\n");
+  return "sha256:" + crypto.createHash("sha256").update(body, "utf8").digest("hex");
+};
+const routedOnce = (over = {}) => {
+  const s1 = snapshot(over);
+  return afterApply(plan(claudeAnswers(), s1, SEPT), s1);
+};
+const answersOf = (p) => JSON.parse(W(p, ANS_PATH).content || "{}");
+const withoutDigest = ({ sectionDigest, ...rest }) => rest; // eslint-disable-line no-unused-vars
+
+test("FR-1 regression: package text changed, fence untouched -> `replaced`, exit 0 (LF and CRLF AGENTS.md)", () => {
+  assert.notEqual(NEXT_TEMPLATE, TEMPLATE);
+  for (const eol of ["\n", "\r\n"]) {
+    const s2 = routedOnce({ agentsMd: fixture("agents-no-section.md").replace(/\r?\n/g, eol) });
+    const p = plan(claudeAnswers(), { ...s2, sectionTemplate: NEXT_TEMPLATE }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(eol));
+    assert.equal(p.exitCode, 0);
+    assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content));
+  }
+});
+
+test("FR-1: every written body records its digest (`appended`, `created`, `adopted`, `replaced`, `overwritten`)", () => {
+  const s2 = routedOnce();
+  const edited = { ...s2, agentsMd: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08") };
+  const cases = {
+    appended: plan(),
+    created: plan(claudeAnswers(), snapshot({ agentsMd: null })),
+    adopted: plan(claudeAnswers(), snapshot({ agentsMd: fixture("agents-unfenced.md") }), SEPT, { adopt: true }),
+    replaced: plan(claudeAnswers({ cli: {} }), s2, OCT),
+    overwritten: plan(claudeAnswers({ cli: {} }), edited, OCT, { force: true }),
+  };
+  for (const [token, p] of Object.entries(cases)) {
+    assert.equal(W(p, "AGENTS.md").token, token);
+    assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content), token);
+  }
+});
+
+test("FR-1: a hand edit is refused with the diff although package text also changed; --force -> `overwritten`", () => {
+  const s2 = routedOnce();
+  const edited = { ...s2, agentsMd: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08"), sectionTemplate: NEXT_TEMPLATE };
+  const p = plan(claudeAnswers(), edited, OCT);
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+  assert.match(W(p, "AGENTS.md").diff || "", /^-Updated: 2026-08$/m);
+  assert.equal(p.exitCode, 1);
+  assert.equal(W(plan(claudeAnswers(), edited, OCT, { force: true }), "AGENTS.md").token, "overwritten");
+});
+
+test("FR-1: an edit that only adds blank lines inside the fence is refused (end, start, middle)", () => {
+  const s2 = routedOnce();
+  const edits = {
+    end: s2.agentsMd.replace(CLOSE, `\n\n${CLOSE}`),
+    start: s2.agentsMd.replace("\n## Model Routing\n", "\n\n## Model Routing\n"),
+    middle: s2.agentsMd.replace("### Effort dial\n", "### Effort dial\n\n"),
+  };
+  for (const [where, agentsMd] of Object.entries(edits)) {
+    assert.notEqual(agentsMd, s2.agentsMd, where);
+    assert.equal(W(plan(claudeAnswers({ cli: {} }), { ...s2, agentsMd }, OCT), "AGENTS.md").token, TOKEN_REFUSED_EDIT, where);
+  }
+});
+
+test("FR-1 / DD-2: with a valid digest, a body equal to the current re-render but not to the digest is refused", () => {
+  const s2 = routedOnce();
+  const other = "sha256:" + "0".repeat(64);
+  const p = plan(claudeAnswers({ cli: {} }), { ...s2, previousAnswers: { ...s2.previousAnswers, sectionDigest: other } }, OCT);
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+});
+
+test("FR-1: a digest that is not `sha256:` + 64 lowercase hex counts as absent (re-render fallback decides)", () => {
+  const s2 = routedOnce();
+  const hex = "a".repeat(64);
+  for (const bad of [`sha256:${hex.toUpperCase()}`, `sha256:${hex}0`, `sha256:${hex.slice(1)}`, hex, `sha1:${hex}`, `sha256:${hex}\n`, "", null, 7, [`sha256:${hex}`]]) {
+    const p = plan(claudeAnswers({ cli: {} }), { ...s2, previousAnswers: { ...s2.previousAnswers, sectionDigest: bad } }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(bad));
+    assert.match(String(answersOf(p).sectionDigest), DIGEST_RE);
+  }
+});
+
+test("FR-1 idempotent: a digest alone is recorded once and never moves `updatedAt`; the next run writes nothing", () => {
+  const s2 = routedOnce();
+  const legacy = { ...s2, previousAnswers: withoutDigest(s2.previousAnswers) };
+  const p2 = plan(claudeAnswers(), legacy, OCT);
+  assert.equal(W(p2, "AGENTS.md").token, "unchanged");
+  assert.equal(answersOf(p2).sectionDigest, diskDigest(s2.agentsMd));
+  assert.equal(answersOf(p2).updatedAt, "2026-09-15");
+  const p3 = plan(claudeAnswers(), afterApply(p2, legacy), OCT);
+  assert.ok(p3.writes.every((w) => w.token === "unchanged"), JSON.stringify(p3.writes.map((w) => w.token)));
+  assert.ok(p3.reports.includes("no changes"));
+});
+
+test("FR-1: a refused or skipped fence keeps the previous valid digest, or records none", () => {
+  const s2 = routedOnce();
+  const kept = s2.previousAnswers.sectionDigest;
+  assert.match(String(kept), DIGEST_RE);
+  const fences = {
+    [TOKEN_REFUSED_EDIT]: s2.agentsMd.replace("Updated: 2026-09", "Updated: 2026-08"),
+    "refused (malformed fence)": fixture("agents-malformed.md"),
+    "skipped (unfenced; --adopt to replace)": fixture("agents-unfenced.md"),
+  };
+  for (const [token, agentsMd] of Object.entries(fences)) {
+    const p = plan(claudeAnswers({ cli: {} }), { ...s2, agentsMd }, OCT);
+    assert.equal(W(p, "AGENTS.md").token, token);
+    assert.equal(answersOf(p).sectionDigest, kept, token);
+    const first = plan(claudeAnswers(), snapshot({ agentsMd }));
+    assert.equal(W(first, "AGENTS.md").token, token);
+    assert.equal(W(first, ANS_PATH).token, "created", token);
+    assert.ok(!("sectionDigest" in answersOf(first)), token);
+  }
+});
+
+// ---- FR-2 legacy answers files. test/fixtures/routing-legacy-2.50/ was written
+// by the real CLI at 6fa086b (v2.50.0) over fixtures/routing/agents-no-section.md:
+// `akili routing --hosts … --models … --cli … --wrappers no --yes`, `all-hosts`
+// with every packaged id of claude, opencode, antigravity and codex. The answers
+// file sits beside AGENTS.md because `.agents/` is gitignored.
+
+const LEGACY_DIR = path.join(ROOT, ".claude", "templates", "legacy");
+const LEGACY_FILES = {
+  "model-routing.section.v2.34-2.50.md": "c6dba9327ee4bfb8a7f645c831ecd9a1fbb7273e54d62817c5a653d193c071a7",
+  "model-registry.v2.34-2.50.json": "fc4cb53c03882dfdb362fb2a8e914294ac4b8cbb49c5a7af6551b6e8e8ad22c1",
+};
+const LEGACY_TEXT = Object.fromEntries(Object.keys(LEGACY_FILES).map((f) => [f, fs.readFileSync(path.join(LEGACY_DIR, f), "utf8")]));
+const LEGACY = { sectionTemplate: LEGACY_TEXT["model-routing.section.v2.34-2.50.md"], registry: JSON.parse(LEGACY_TEXT["model-registry.v2.34-2.50.json"]) };
+const LEGACY_FIX = path.join(__dirname, "fixtures", "routing-legacy-2.50");
+const legacyProject = (name, over = {}) => snapshot({
+  agentsMd: fs.readFileSync(path.join(LEGACY_FIX, name, "AGENTS.md"), "utf8"),
+  previousAnswers: JSON.parse(fs.readFileSync(path.join(LEGACY_FIX, name, "model-routing.json"), "utf8")),
+  legacy: LEGACY,
+  ...over,
+});
+// The upgrade: this package's template and registry over the v2.50.0 answers.
+const planNext = (snap, opts = {}, over = {}) =>
+  routing.buildPlan({ ...snap.previousAnswers, ...over }, REGISTRY, "2.51.0", snap, OCT, opts);
+const TOKEN_FENCE_REFUSED = "skipped (fence refused)";
+
+test("FR-2: the frozen legacy files are the bytes of 6fa086b", () => {
+  for (const [f, sha] of Object.entries(LEGACY_FILES)) {
+    assert.equal(crypto.createHash("sha256").update(fs.readFileSync(path.join(LEGACY_DIR, f))).digest("hex"), sha, f);
+  }
+});
+
+for (const name of ["claude", "all-hosts"]) {
+  test(`FR-2 (${name}): routed by v2.50.0, then upgraded -> \`replaced\`, exit 0, digest recorded (LF and CRLF)`, () => {
+    for (const eol of ["\n", "\r\n"]) {
+      const snap = legacyProject(name);
+      assert.ok(!("sectionDigest" in snap.previousAnswers));
+      const p = planNext({ ...snap, agentsMd: snap.agentsMd.replace(/\n/g, eol) });
+      assert.equal(W(p, "AGENTS.md").token, "replaced", JSON.stringify(eol));
+      assert.equal(p.exitCode, 0);
+      assert.equal(answersOf(p).sectionDigest, diskDigest(W(p, "AGENTS.md").content));
+    }
+  });
+}
+
+test("FR-2: legacy and hand-edited -> refused, answers and every wrapper left as they were; undoing the edit -> `replaced`", () => {
+  const snap = legacyProject("claude");
+  const wrapper = ".claude/agents/akili-reviewer.md";
+  const existingFiles = new Map([[wrapper, fixture("reviewer-existing.md")]]);
+  const agentsMd = snap.agentsMd.replace("### Effort dial", "### Effort dial (ours)");
+  assert.notEqual(agentsMd, snap.agentsMd);
+  const edited = { ...snap, agentsMd, existingFiles };
+  for (const wrappers of ["yes", "no"]) {
+    const p = planNext(edited, {}, { wrappers });
+    assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+    assert.match(W(p, "AGENTS.md").diff || "", /^-### Effort dial \(ours\)$/m);
+    assert.equal(p.exitCode, 1);
+    assert.deepEqual(p.writes.slice(1).map((w) => [w.relPath, w.token]), [...ROLES.map((r) => `.claude/agents/akili-${r}.md`), ANS_PATH].map((f) => [f, TOKEN_FENCE_REFUSED]));
+    assert.ok(p.writes.every((w) => w.content === null));
+    assert.ok(p.reports.some((l) => /resolve the fence first, or pass --force/.test(l)), JSON.stringify(p.reports));
+    assert.ok(!p.hints.includes(DD9_HINT));
+    assert.equal(W(planNext({ ...afterApply(p, edited), agentsMd: snap.agentsMd }), "AGENTS.md").token, "replaced");
+  }
+  const pf = planNext(edited, { force: true }, { wrappers: "yes" });
+  assert.equal(W(pf, "AGENTS.md").token, "overwritten");
+  assert.equal(W(pf, wrapper).token, "overwritten");
+  assert.match(answersOf(pf).sectionDigest, DIGEST_RE);
+});
+
+test("FR-2: a legacy fence edited only by blank lines is refused", () => {
+  const snap = legacyProject("claude");
+  const p = planNext({ ...snap, agentsMd: snap.agentsMd.replace(CLOSE, `\n${CLOSE}`) });
+  assert.equal(W(p, "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+});
+
+test("FR-2: a malformed fence with a legacy answers file writes nothing, and the report does not offer --force (it cannot help)", () => {
+  const p = planNext(legacyProject("claude", { agentsMd: fixture("agents-malformed.md") }));
+  assert.equal(W(p, "AGENTS.md").token, "refused (malformed fence)");
+  assert.ok(p.writes.slice(1).every((w) => w.token === TOKEN_FENCE_REFUSED && w.content === null), JSON.stringify(p.writes.map((w) => w.token)));
+  assert.ok(p.reports.some((l) => /resolve the fence first/.test(l) && !/--force/.test(l)), JSON.stringify(p.reports));
+});
+
+test("FR-2: a snapshot without the legacy files still plans (re-render only)", () => {
+  const snap = legacyProject("claude", { legacy: undefined });
+  assert.equal(W(planNext(snap), "AGENTS.md").token, TOKEN_REFUSED_EDIT);
+  const s2 = routedOnce();
+  assert.equal(W(planNext({ ...s2, previousAnswers: withoutDigest(s2.previousAnswers) }, {}, { cli: {} }), "AGENTS.md").token, "replaced");
+});
+
+// ---- FR-5 effort dial (design §7) ----
+
+const dialRows = (text) => String(text).split("\n").filter((l) => /^\| (Dial|Antigravity effort ID) \|/.test(l));
+const DIAL_HEAD = "| Dial | `low` | `medium` | `high` | `xhigh` / `max` |";
+const dialOf = (reg) => dialRows(W(routing.buildPlan(claudeAnswers(), reg, PKG, snapshot(), SEPT), "AGENTS.md").content);
+
+test("FR-5: the dial map names the packaged families that serve `-xhigh`, in roster order", () => {
+  assert.deepEqual(dialOf(REGISTRY), [DIAL_HEAD, "| Antigravity effort ID | `-low` | `-medium` | `-high` | `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen; `-high` for every other family |"]);
+});
+
+test("FR-5: a registry clone that gives Carbon an `xhigh` id lists it; a clone without any `xhigh` id says so", () => {
+  const more = cloneRegistry();
+  more.hosts.antigravity.models.push({ id: "gemini-4-carbon-xhigh", label: "Gemini Carbon (XHigh)", family: "Gemini Carbon", alias: false, dated: false, effortRungs: ["xhigh"] });
+  assert.equal(dialOf(more)[1], "| Antigravity effort ID | `-low` | `-medium` | `-high` | `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen, Gemini Carbon; `-high` for every other family |");
+  const none = cloneRegistry();
+  none.hosts.antigravity.models = none.hosts.antigravity.models.filter((m) => !m.id.endsWith("-xhigh"));
+  assert.equal(dialOf(none)[1], "| Antigravity effort ID | `-low` | `-medium` | `-high` | `-high` (no family serves `-xhigh`) |");
+});
+
+test("FR-2 / FR-5: the previous rendering keeps the frozen three-rung dial map, so the v2.50.0 fence is recognized while the new one is written", () => {
+  const snap = legacyProject("claude");
+  assert.deepEqual(dialRows(snap.agentsMd), ["| Dial | `low` | `medium` | `high` / `xhigh` / `max` |", "| Antigravity effort ID | `-low` | `-medium` | `-high` |"]);
+  const p = planNext(snap);
+  assert.equal(W(p, "AGENTS.md").token, "replaced", "the legacy rendering did not use the frozen dial map");
+  assert.equal(dialRows(W(p, "AGENTS.md").content)[0], DIAL_HEAD);
+});
+
+// ---- FR-7 section template ----
+
+test("FR-7: the template names the current families and the `fable` alias, and no retired model", () => {
+  for (const word of ["Gemini Neon", "Gemini Helium", "Gemini Hydrogen", "Gemini Carbon", "`gpt-6.1-terra`", "`gpt-6-luna`", "Grok Build", "`fable`", "`claude-fable-5-2`"]) assert.ok(TEMPLATE.includes(word), word);
+  assert.doesNotMatch(TEMPLATE, /argon|gemini 3|gpt-5|claude-fable-5(?!-2)/i);
+});
+
+test("replacer: expectedBody accepts an array; opts.digest overrides it", () => {
+  const text = fixture("agents-fenced-clean.md");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", ["something else", OLD_BODY]).token, "replaced");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", ["something else"]).token, TOKEN_REFUSED_EDIT);
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", null, { digest: diskDigest(text) }).token, "replaced");
+  assert.equal(routing.replaceFencedSection(text, NEW_BODY, "v9.9.9", OLD_BODY, { digest: "sha256:" + "0".repeat(64) }).token, TOKEN_REFUSED_EDIT);
 });
 
 test("buildPlan dated id: rendered with a pin marker and its recorded reason (C9)", () => {
@@ -941,8 +1298,8 @@ function scriptedIo(replies, selects) {
   return result;
 }
 const firstLine = (q) => String(q).split("\n")[0];
-const collect = (args, previous, s, isTTY = true) =>
-  routing.collectAnswers(args, previous, REGISTRY, s.io, { isTTY }).catch((e) => ({ thrown: e.message }));
+const collect = (args, previous, s, isTTY = true, registry = REGISTRY) =>
+  routing.collectAnswers(args, previous, registry, s.io, { isTTY }).catch((e) => ({ thrown: e.message }));
 // The equivalent non-interactive run: flags only, --yes, no TTY, an io that must never be asked.
 async function fromFlags(args) {
   const s = scriptedIo([]);
@@ -968,7 +1325,7 @@ const Q = {
   pick: (t) => `${t} — pick a model:`,
   unsat: (l) => `${l}: author ≠ auditor NOT satisfied — the Reviewer cannot differ from the Implementer`,
 };
-const CODEX_IDS = ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"];
+const CODEX_IDS = MODEL_IDS.codex;
 
 // ---- promptMultiSelect ----
 
@@ -1262,9 +1619,11 @@ test("collectAnswers: FR-1 Claude Code + Cursor with three typed ids deep-equals
   assert.deepEqual(r.answers.roster.cursor, [U("c-one", ["T1", "T3"]), U("c-two", ["T2", "T5"]), U("c-three", ["T3"])]);
 });
 
-test("collectAnswers: a Cursor family option leads to typing one id for that family", async () => {
+test("collectAnswers: a family without an id (registry clone) leads to typing one id for that family", async () => {
+  const reg = cloneRegistry();
+  reg.hosts.cursor.models = ["Claude Opus", "Composer"].map((family) => ({ id: null, label: `${family} family`, family, alias: false, dated: false, effortRungs: null }));
   const s = scriptedIo(["1,2", "cur-opus", "1,3", "cur-composer", "2,5", "", "", ""]);
-  const r = await collect({ hosts: "cursor" }, null, s);
+  const r = await collect({ hosts: "cursor" }, null, s, true, reg);
   assert.deepEqual(s.asked.slice(1, 5).map(firstLine), ["Cursor — model id for Claude Opus family", Q.place("cur-opus"), "Cursor — model id for Composer family", Q.place("cur-composer")]);
   assert.match(s.asked[0], /\[ \] 1\) Claude Opus family — type its id/);
   assert.deepEqual(r.answers.roster.cursor, [U("cur-opus", ["T1", "T3"]), U("cur-composer", ["T2", "T5"])]);
@@ -1371,7 +1730,7 @@ test("collectAnswers: adjust works on any selected host and any tier (host quest
   const s = scriptedIo(["t", "2", "5", "1", "a"]);
   const r = await collect({ hosts: "claude,codex", models: ["claude=opus,sonnet,haiku", `codex=${CODEX_IDS.join(",")}`], cli: ["claude=claude", "codex=codex"], wrappers: "yes" }, null, s);
   assert.deepEqual(s.asked.map(firstLine), [Q.confirm, "Adjust which host?", Q.tier, Q.pick("T5"), Q.confirm]);
-  assert.deepEqual(r.answers.roster.codex[0], U("gpt-6-astra", ["T5"]));
+  assert.deepEqual(r.answers.roster.codex[0], U("gpt-6.3-astra", ["T5"]));
 });
 
 test("promptTierAdjust: placing a tier moves it off another user placement; a packaged id emptied of tiers reverts to packaged", async () => {
@@ -1453,32 +1812,32 @@ test("collectAnswers: `q` at the confirm quits with nothing collected", async ()
 
 // ---- T12: author ≠ auditor compared on the bound wrapper model (validation FAIL FR-3) ----
 
-test("deriveTiers (f): Antigravity `gemini-3.8-flash-medium` + `gemini-3.8-flash-high@T3` -> both bind `flash`, unsatisfiable", () => {
-  const r = derive("antigravity", [P("gemini-3.8-flash-medium"), U("gemini-3.8-flash-high", ["T3"])]);
+test("deriveTiers (f): Antigravity `gemini-helium-medium` + `gemini-helium-high@T3` -> both bind `pro`, unsatisfiable", () => {
+  const r = derive("antigravity", [P("gemini-helium-medium"), U("gemini-helium-high", ["T3"])]);
   assert.equal(r.authorAuditor, "unsatisfiable");
   assert.ok(r.mapping.T3.note.includes("author ≠ auditor NOT satisfied"), r.mapping.T3.note);
 });
 
-test("deriveTiers (g): Antigravity `gemini-3.8-flash-medium` + `gemini-4-argon-high@T3` -> distinct wrapper models, ok", () => {
-  const r = derive("antigravity", [P("gemini-3.8-flash-medium"), U("gemini-4-argon-high", ["T3"])]);
+test("deriveTiers (g): Antigravity `gemini-helium-medium` + `gemini-4-neon-high@T3` -> distinct wrapper models, ok", () => {
+  const r = derive("antigravity", [P("gemini-helium-medium"), U("gemini-4-neon-high", ["T3"])]);
   assert.equal(r.authorAuditor, "ok");
-  assert.equal(r.mapping.T3.primary, "gemini-4-argon-high");
+  assert.equal(r.mapping.T3.primary, "gemini-4-neon-high");
   assert.ok(!r.mapping.T3.note.includes("author ≠ auditor NOT satisfied"), r.mapping.T3.note);
 });
 
-const REASON_SHARED = "T3 = T2 rejected: `gemini-3.8-flash-high` binds wrapper model `flash`, the same as the Implementer's (T2 `gemini-3.8-flash-medium`) — the Reviewer must run on a different model (author ≠ auditor)";
+const REASON_SHARED = "T3 = T2 rejected: `gemini-helium-high` binds wrapper model `pro`, the same as the Implementer's (T2 `gemini-helium-medium`) — the Reviewer must run on a different model (author ≠ auditor)";
 
 test("promptTierAdjust (h): a T3 pick sharing T2's wrapper model is rejected with a one-line reason and re-asked", async () => {
-  const roster = [P("gemini-3.8-flash-medium"), P("gemini-3.8-flash-high"), P("gemini-4-argon-high")];
+  const roster = [P("gemini-helium-medium"), P("gemini-helium-high"), P("gemini-4-neon-high")];
   const mapping = deriveFor("antigravity", roster);
   const s = scriptedIo(["3", "2", "3"]);
   const r = await routing.promptTierAdjust(s.io, mapping, roster, { packagedIds: roster.map((e) => e.id), hostRegistry: REGISTRY.hosts.antigravity });
   assert.equal(s.asked.length, 3, "expected a rejection, got acceptance");
   assert.equal(firstLine(s.asked[2]), REASON_SHARED);
-  assert.equal(r.id, "gemini-4-argon-high");
+  assert.equal(r.id, "gemini-4-neon-high");
   // The wizard passes the host's registry: the same rejection through collectAnswers.
   const w = scriptedIo(["-", "t", "3", "2", "3", "a"]); // `-`: Antigravity's Reviewer tool-names question first
-  await collect({ hosts: "antigravity", models: ["antigravity=gemini-3.8-flash-medium,gemini-3.8-flash-high,gemini-4-argon-high"], cli: ["antigravity=agy"], wrappers: "yes" }, null, w);
+  await collect({ hosts: "antigravity", models: ["antigravity=gemini-helium-medium,gemini-helium-high,gemini-4-neon-high"], cli: ["antigravity=agy"], wrappers: "yes" }, null, w);
   assert.equal(firstLine(w.asked[4]), REASON_SHARED);
 });
 
@@ -1488,8 +1847,8 @@ const modelLine = (content) => {
 };
 
 test("buildPlan (i): for every host's full packaged roster, the Reviewer wrapper's `model` differs from the Implementer's", () => {
-  // Cursor ships no packaged ids; Antigravity's Reviewer tier (T3 = Argon) has no wrapper model, so it is not written at all (FR-5).
-  const written = { claude: true, opencode: true, antigravity: "none", codex: true, cursor: false };
+  // Antigravity's Reviewer tier (T3 = Neon) has no wrapper model, so it is not written at all (FR-6).
+  const written = { claude: true, opencode: true, antigravity: "none", codex: true, cursor: true };
   assert.deepEqual(Object.keys(REGISTRY.hosts), Object.keys(written));
   const rosters = Object.keys(REGISTRY.hosts).map((h) => [h, packagedRoster(h)]).concat([["cursor", CURSOR_ROSTER]]);
   for (const [h, roster] of rosters) {
@@ -1499,12 +1858,10 @@ test("buildPlan (i): for every host's full packaged roster, the Reviewer wrapper
     const rev = W(p, loc.replace("<role>", "reviewer"));
     if (written[h] === "none") {
       assert.ok(rev.token === undefined && rev.content == null, `${h} reviewer: not written, got ${rev.token}`);
-      assert.ok((p.reports || []).includes("Antigravity Reviewer: no wrapper — `gemini-4-argon-high` has no Antigravity wrapper model (flash | pro)"), JSON.stringify(p.reports));
+      assert.ok((p.reports || []).includes("Antigravity Reviewer: no wrapper — `gemini-4-neon-high` has no Antigravity wrapper model (flash | pro)"), JSON.stringify(p.reports));
       continue;
     }
-    const expectWritten = roster === CURSOR_ROSTER || written[h];
-    assert.equal(rev.token, expectWritten ? "created" : "skipped (author ≠ auditor unsatisfiable)", `${h} reviewer`);
-    if (!expectWritten) continue;
+    assert.equal(rev.token, "created", `${h} reviewer`);
     assert.equal(impl.token, "created", `${h} implementer`);
     assert.ok(modelLine(rev.content) && modelLine(impl.content), `${h} model lines`);
     assert.notEqual(modelLine(rev.content), modelLine(impl.content), `${h}: reviewer ${modelLine(rev.content)} vs implementer ${modelLine(impl.content)}`);
@@ -1525,4 +1882,220 @@ test("buildPlan (j) belt and braces: a mapping the derivation lets through with 
   assert.ok(p.reports.includes("Cursor Reviewer skipped: its wrapper model m[effort=medium] equals the Implementer's"), JSON.stringify(p.reports));
   assert.equal(W(p, ".cursor/agents/akili-implementer.md").token, "created");
   assert.equal(modelLine(W(p, ".cursor/agents/akili-implementer.md").content), "model: m[effort=medium]");
+});
+
+// ===========================================================================
+// @akili-spec changes/model-routing-2026-12-rebaseline T2 — FR-10, FR-11, FR-12 /
+// design §5.4, §5.5: the upgrade to a registry that retired ids. The previous
+// answers were written by the real v2.50.0 CLI.
+// ===========================================================================
+
+const HELD_HOSTS = ["opencode", "antigravity", "codex"];
+const TOKEN_HELD = "skipped (retired models; host held)";
+const wrapperOf = (h, role) => REGISTRY.hosts[h].wrapper.location.replace("<role>", role);
+const legacyAll = (over = {}) => legacyProject("all-hosts", over);
+const heldLine = (p, h) => p.reports.filter((l) => l.startsWith(`${REGISTRY.hosts[h].label}: held — `));
+
+for (const h of HELD_HOSTS) {
+  test(`FR-11 (${h}): a plain re-run after the upgrade keeps the recorded column and author ≠ auditor, and plans no wrapper write`, () => {
+    const snap = legacyAll();
+    const before = snap.previousAnswers;
+    for (const force of [false, true]) {
+      const p = planNext(snap, { force }, { wrappers: "yes" });
+      const after = answersOf(p);
+      assert.deepEqual(after.mapping[h], before.mapping[h]);
+      assert.equal(after.authorAuditor[h], "ok");
+      assert.deepEqual(after.decisions[h], before.decisions[h]);
+      assert.deepEqual(ROLES.map((r) => W(p, wrapperOf(h, r)).token), ROLES.map(() => TOKEN_HELD), `force ${force}`);
+      assert.ok(ROLES.every((r) => W(p, wrapperOf(h, r)).content === null));
+      assert.equal(p.exitCode, 0);
+      assert.equal(heldLine(p, h).length, 1, JSON.stringify(p.reports));
+    }
+  });
+}
+
+test("FR-11 / FR-2: the all-hosts upgrade adds no placeholder, holds only the hosts with retired packaged ids, and a second run prints `no changes`", () => {
+  const snap = legacyAll();
+  const p = planNext(snap);
+  assert.equal(W(p, "AGENTS.md").token, "replaced");
+  // The held columns keep their v2.50.0 counts; Cursor (user ids, not held) loses its six.
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 });
+  assert.deepEqual(p.authorAuditor, { claude: "ok", opencode: "ok", antigravity: "ok", codex: "ok", cursor: "ok" });
+  assert.deepEqual(p.reports.filter((l) => /: held — /.test(l)).map((l) => l.split(":")[0]), ["OpenCode", "Antigravity", "Codex"]);
+  assert.equal(cellsOf(rowOf(W(p, "AGENTS.md").content, "T2 Coder"))[4], "`gpt-5.6-luna`");
+  const again = planNext(afterApply(p, snap));
+  assert.ok(again.writes.every((w) => w.content === null), JSON.stringify(again.writes));
+  assert.ok(again.reports.includes("no changes"));
+  assert.equal(heldLine(again, "codex").length, 1);
+});
+
+test("FR-11 / design §6: `skipped (wrappers=no)` wins over the hold, `skipped (fence refused)` over both", () => {
+  const snap = legacyAll();
+  const tokens = (p) => [...new Set(ROLES.map((r) => W(p, wrapperOf("codex", r)).token))];
+  assert.deepEqual(tokens(planNext(snap)), ["skipped (wrappers=no)"]);
+  assert.deepEqual(tokens(planNext(snap, {}, { wrappers: "yes" })), [TOKEN_HELD]);
+  const edited = legacyAll({ agentsMd: snap.agentsMd.replace("### Effort dial", "### Effort dial (ours)") });
+  for (const wrappers of ["yes", "no"]) assert.deepEqual(tokens(planNext(edited, {}, { wrappers })), [TOKEN_FENCE_REFUSED]);
+});
+
+test("FR-11: a cross-host flag, tool names and an agent directory given for a held host are reported as not applied; the CLI answer is stored", () => {
+  const snap = legacyAll();
+  const p = planNext(snap, {}, {
+    crossHost: { codex: "claude" },
+    cli: { ...snap.previousAnswers.cli, codex: "cx" },
+    decisions: { antigravity: { antigravityTools: ["read_file"] }, opencode: { agentDir: "elsewhere" } },
+  });
+  assert.equal(answersOf(p).authorAuditor.codex, "ok");
+  assert.equal(answersOf(p).cli.codex, "cx");
+  assert.deepEqual(answersOf(p).decisions.opencode, snap.previousAnswers.decisions.opencode);
+  for (const [l, flag] of [["Codex", "--t3-cross-host"], ["Antigravity", "--antigravity-tools"], ["OpenCode", "--opencode-agent-dir"]]) {
+    assert.ok(p.reports.includes(`${l}: ${flag} not applied — the host is held`), JSON.stringify(p.reports));
+  }
+  assert.ok(!planNext(snap).reports.some((l) => /not applied/.test(l)));
+  // A recorded dispatch is in force, so repeating it is not "not applied".
+  const crossed = { ...snap.previousAnswers, authorAuditor: { ...snap.previousAnswers.authorAuditor, codex: "cross-host: claude" } };
+  const pc = planNext({ ...snap, previousAnswers: crossed }, {}, { crossHost: { codex: "claude" } });
+  assert.equal(pc.authorAuditor.codex, "cross-host: claude");
+  assert.ok(!pc.reports.some((l) => /not applied/.test(l)), JSON.stringify(pc.reports));
+});
+
+test("FR-11: a host whose retired ids are all `source: \"user\"` is not held; nor is one without a complete recorded mapping", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const roster = { ...prev.roster, codex: [U("gpt-5.6-terra", ["T1", "T3"]), U("gpt-5.6-luna", ["T2"])] };
+  const user = planNext({ ...snap, previousAnswers: { ...prev, roster } }, {}, { wrappers: "yes" });
+  assert.equal(heldLine(user, "codex").length, 0);
+  assert.equal(W(user, wrapperOf("codex", "implementer")).token, "created");
+  assert.equal(answersOf(user).mapping.codex.T5.primary, "<CONFIRM SLUG>");
+  const { T6, ...five } = prev.mapping.codex; // eslint-disable-line no-unused-vars
+  for (const codex of [undefined, five]) {
+    // With a digest: an incomplete mapping cannot be re-rendered to identify the fence.
+    const p = planNext({ ...snap, previousAnswers: { ...prev, sectionDigest: diskDigest(snap.agentsMd), mapping: { ...prev.mapping, codex } } });
+    assert.equal(heldLine(p, "codex").length, 0);
+    assert.equal(p.authorAuditor.codex, "unsatisfiable"); // derives as today
+    assert.equal(heldLine(p, "opencode").length, 1);
+  }
+});
+
+// ---- FR-10 ----
+
+test("FR-10: every retired packaged id of the merged roster is reported once, unselected hosts included; user ids never", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const line = (id) => `stale? ${id} not in packaged roster (2026-12-23)`;
+  const retired = {
+    opencode: ["opencode-go/deepseek-v4-flash", "opencode-go/deepseek-v4-flash-vision-exp", "opencode-go/mimo-v2.5"],
+    antigravity: ["gemini-4-argon-high", "gemini-3.8-flash-high", "gemini-3.8-flash-medium", "gemini-3.8-flash-low"],
+    codex: ["gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"],
+  };
+  const all = Object.values(retired).flat().map(line);
+  assert.deepEqual(planNext(snap).stale, all);
+  assert.deepEqual(planNext(snap, {}, { hosts: ["claude"] }).stale, all);
+  // Astra serves no tier, so only the roster names it; as a user id it is not reported.
+  const codex = prev.roster.codex.map((e) => (e.id === "gpt-6-astra" ? U(e.id, ["T1"]) : e));
+  const user = planNext({ ...snap, previousAnswers: { ...prev, roster: { ...prev.roster, codex } } });
+  assert.deepEqual(user.stale, all.filter((l) => !l.includes("astra")));
+});
+
+// ---- FR-12 ----
+
+const FREE_PLUS = MODEL_IDS.antigravity.filter((id) => /helium|hydrogen/.test(id)).map(P);
+const AG = (role) => wrapperOf("antigravity", role);
+
+test("FR-12 (Free/Plus upgrade): a Reviewer that would share the kept Implementer file's model is skipped, naming the file and --force; --force writes both", () => {
+  const existing = md("implementer", ["model: flash", "subagent: true", "mainAgent: false"]);
+  const answers = { version: 1, hosts: ["antigravity"], roster: { antigravity: FREE_PLUS }, cli: {}, wrappers: "yes", decisions: {} };
+  const run = (force, content = existing) =>
+    routing.buildPlan(answers, REGISTRY, PKG, snapshot({ existingFiles: new Map([[AG("implementer"), content]]) }), SEPT, { force });
+  const kept = run(false);
+  assert.equal(W(kept, AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)");
+  assert.equal(W(kept, AG("reviewer")).content, null);
+  assert.equal(W(kept, AG("implementer")).token, "skipped (exists; --force to replace)");
+  assert.ok(kept.reports.some((l) => l.startsWith("Antigravity Reviewer skipped") && l.includes(AG("implementer")) && l.includes("--force")), JSON.stringify(kept.reports));
+  for (const spelled of ["model: 'flash'", "model: flash # ours"]) {
+    assert.equal(W(run(false, existing.replace("model: flash", spelled)), AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)", spelled);
+  }
+  const forced = run(true);
+  assert.deepEqual(["implementer", "reviewer"].map((r) => [W(forced, AG(r)).token, modelLine(W(forced, AG(r)).content)]), [["overwritten", "model: pro"], ["created", "model: flash"]]);
+});
+
+test("FR-12: the kept file decides, not the planned Implementer; --force is not offered when the Implementer has no planned wrapper", () => {
+  // The planned models are equal (see the belt-and-braces test) but the file on disk differs.
+  const reg = JSON.parse(JSON.stringify(REGISTRY));
+  reg.hosts.cursor.models.push({ id: "m", label: "m", alias: false, dated: false, effortRungs: ["medium"] });
+  const roster = [U("m", ["T1", "T2", "T5"]), U("m[effort=medium]", ["T3"])];
+  const files = new Map([[".cursor/agents/akili-implementer.md", md("implementer", ["model: other"])]]);
+  const p = routing.buildPlan({ version: 1, hosts: ["cursor"], roster: { cursor: roster }, cli: {}, wrappers: "yes", decisions: {} }, reg, PKG, snapshot({ existingFiles: files }), SEPT);
+  assert.equal(W(p, ".cursor/agents/akili-reviewer.md").token, "created");
+  // T2 = Neon binds no wrapper, so the old Implementer file stays even with --force.
+  const ag = { version: 1, hosts: ["antigravity"], roster: { antigravity: [U("gemini-4-neon-high", ["T2"]), U("gemini-4-hydrogen-high", ["T3"])] }, cli: {}, wrappers: "yes", decisions: {} };
+  const stays = routing.buildPlan(ag, REGISTRY, PKG, snapshot({ existingFiles: new Map([[AG("implementer"), md("implementer", ["model: flash"])]]) }), SEPT, { force: true });
+  assert.equal(W(stays, AG("reviewer")).token, "skipped (author ≠ auditor unsatisfiable)");
+  const line = stays.reports.find((l) => l.startsWith("Antigravity Reviewer skipped")) || "";
+  assert.ok(line.includes(AG("implementer")) && !line.includes("--force"), line);
+});
+
+// ---- FR-11: the printed command, read back by the CLI's own grammar ----
+
+const commandOf = (p, h) => (heldLine(p, h)[0] || "").match(/move with: (akili routing .* --yes) \(add --force to replace existing wrapper files\)$/)?.[1] || "";
+
+test("FR-11: the printed command lists every packaged id, then the user entries with their tiers, then their pin reasons shell-quoted", () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const withCodex = (extra) => planNext({ ...snap, previousAnswers: { ...prev, roster: { ...prev.roster, codex: [...extra, ...prev.roster.codex] } } });
+  assert.equal(commandOf(planNext(snap), "codex"), "akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna --yes");
+  assert.equal(commandOf(planNext(snap), "antigravity"), `akili routing --models antigravity=${MODEL_IDS.antigravity.join(",")} --yes`);
+  // A user placement on an id that is packaged now comes last, so it wins.
+  assert.equal(
+    commandOf(withCodex([U("gpt-6-luna", ["T5"]), U("mine-2025-05-14", ["T1", "T3"], "eval parity")]), "codex"),
+    'akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna,gpt-6-luna@T5,mine-2025-05-14@T1+T3 --pin-reason "codex=mine-2025-05-14=eval parity" --yes',
+  );
+  assert.ok(commandOf(withCodex([U("m[effort=high]", ["T1"], "it's $5")]), "codex").endsWith(",m[effort=high]@T1\" --pin-reason 'codex=m[effort=high]=it'\\''s $5' --yes"));
+});
+
+// ---- FR-11: the wizard ----
+
+const enters = (n) => Array.from({ length: n }, () => "");
+
+test("FR-11 wizard: Enter on every prompt keeps each held host's column; the table marks it held; nothing asks to repair it", async () => {
+  const snap = legacyAll();
+  const prev = snap.previousAnswers;
+  const s = scriptedIo(enters(15));
+  const r = await collect({}, prev, s);
+  // hosts, five rosters, five invocations, tool names, agent directory, wrappers, confirm.
+  assert.equal(s.asked.length, 15, s.asked.slice(15).map(firstLine).join("\n"));
+  assert.equal(firstLine(s.asked[14]), Q.confirm);
+  assert.match(s.asked[5 - 1], /\n {2}\[ \] 1\) GPT-6\.3 Astra \(gpt-6\.3-astra\)/);
+  assert.match(s.asked[5 - 1], /\n {2}\[x\] 7\) gpt-5\.6-terra \(retired\)\n/);
+  const table = s.asked[14];
+  assert.match(table, /\nCodex \(held — retired models; author ≠ auditor: ok\)\n {2}T1 {2}gpt-5\.6-terra {2}\(fallback gpt-5\.6-sol\)/);
+  assert.match(table, /\nClaude Code \(author ≠ auditor: ok\)\n/);
+  assert.deepEqual(r.answers.roster, prev.roster);
+  const p = routing.buildPlan(r.answers, REGISTRY, "2.51.0", snap, OCT);
+  for (const h of HELD_HOSTS) assert.deepEqual(answersOf(p).mapping[h], prev.mapping[h]);
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 });
+});
+
+test("FR-11 wizard: unchecking the retired ids and checking new ones moves the host", async () => {
+  const snap = legacyAll();
+  const s = scriptedIo(["1,2,3,4", "", ""]);
+  const r = await collect({ hosts: "codex", cli: ["codex=codex"] }, snap.previousAnswers, s);
+  assert.deepEqual(r.answers.roster.codex, MODEL_IDS.codex.map(P));
+  assert.match(s.asked[2], /\nCodex \(author ≠ auditor: ok\)\n {2}T1 {2}gpt-6\.2-sol /);
+  const p = routing.buildPlan(r.answers, REGISTRY, "2.51.0", snap, OCT);
+  assert.equal(heldLine(p, "codex").length, 0);
+  assert.equal(answersOf(p).mapping.codex.T2.primary, "gpt-6-luna");
+});
+
+test("FR-11 wizard: the adjust step offers only hosts that are not held, and says which are", async () => {
+  const prev = legacyAll().previousAnswers;
+  const only = scriptedIo(["", "", "t", "a"]);
+  const r = await collect({ hosts: "codex", cli: ["codex=codex"] }, prev, only);
+  assert.match(firstLine(only.asked[3]), /^Held, not adjustable here: Codex /);
+  assert.match(only.asked[3], /\nDerived tier table:\n/);
+  assert.deepEqual(r.answers.roster.codex, prev.roster.codex);
+  const both = scriptedIo(["", "", "", "t", "1", "5", "2", "a"]);
+  const r2 = await collect({ hosts: "codex,claude", cli: ["codex=codex", "claude=claude"] }, prev, both);
+  assert.match(both.asked[4], /^Adjust which host\? \(held, not listed: Codex\)\n {2}1\) Claude Code\n> $/);
+  assert.deepEqual(r2.answers.roster.claude[1], U("sonnet", ["T5"]));
 });

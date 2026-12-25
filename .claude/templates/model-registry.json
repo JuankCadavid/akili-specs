@@ -7,8 +7,8 @@
     "claude": {
       "label": "Claude Code",
       "cliSuggestion": "claude",
-      "lastVerified": "2026-09",
-      "pin": null,
+      "lastVerified": "2026-12-23",
+      "pin": "https://code.claude.com/docs/en/model-config",
       "wrapper": {
         "location": ".claude/agents/akili-<role>.md",
         "shape": "md-yaml",
@@ -38,7 +38,7 @@
     "opencode": {
       "label": "OpenCode",
       "cliSuggestion": "opencode",
-      "lastVerified": "2026-09-17",
+      "lastVerified": "2026-12-23",
       "pin": "https://opencode.ai/docs/go",
       "wrapper": {
         "location": ".opencode/agent/akili-<role>.md",
@@ -47,37 +47,30 @@
         "effortField": "none"
       },
       "models": [
+        { "id": "opencode-go/glm-5.3", "label": "GLM 5.3", "alias": false, "dated": false, "effortRungs": null },
         { "id": "opencode-go/deepseek-v4-pro", "label": "DeepSeek V4 Pro", "alias": false, "dated": false, "effortRungs": null },
         { "id": "opencode-go/deepseek-v4.1-flash", "label": "DeepSeek V4.1 Flash", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "opencode-go/deepseek-v4-flash", "label": "DeepSeek V4 Flash", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "opencode-go/deepseek-v4-flash-vision-exp", "label": "DeepSeek V4 Flash Vision (Exp)", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "opencode-go/glm-5.3", "label": "GLM 5.3", "alias": false, "dated": false, "effortRungs": null },
         { "id": "opencode-go/glm-5.3-flash", "label": "GLM 5.3 Flash", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "opencode-go/mimo-v2.5", "label": "MiMo V2.5", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "opencode-go/qwen3.8-flash", "label": "Qwen3.8 Flash", "alias": false, "dated": false, "effortRungs": null }
+        { "id": "opencode-go/mimo-v2.6-flash", "label": "MiMo V2.6 Flash", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "opencode-go/hy4-flash", "label": "Hy4 Flash", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "opencode-go/qwen3.8-flash", "label": "Qwen3.8 Flash", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "opencode-go/kimi-k3.1-pro", "label": "Kimi K3.1 Pro", "alias": false, "dated": false, "effortRungs": null }
       ],
       "tierPreference": {
-        "T1": ["opencode-go/deepseek-v4-pro", "opencode-go/glm-5.3"],
-        "T2": ["opencode-go/deepseek-v4.1-flash", "opencode-go/deepseek-v4-flash", "opencode-go/glm-5.3-flash"],
-        "T3": ["opencode-go/deepseek-v4-pro"],
-        "T4": ["opencode-go/deepseek-v4.1-flash", "opencode-go/mimo-v2.5", "<CONFIRM>"],
-        "T5": ["opencode-go/deepseek-v4-flash", "opencode-go/qwen3.8-flash"],
-        "T6": ["opencode-go/deepseek-v4-flash-vision-exp"]
+        "T1": ["opencode-go/glm-5.3", "opencode-go/deepseek-v4-pro"],
+        "T2": ["opencode-go/deepseek-v4.1-flash", "opencode-go/glm-5.3-flash"],
+        "T3": ["opencode-go/glm-5.3", "opencode-go/deepseek-v4-pro"],
+        "T4": ["opencode-go/deepseek-v4.1-flash", "opencode-go/mimo-v2.6-flash"],
+        "T5": ["opencode-go/hy4-flash", "opencode-go/qwen3.8-flash"],
+        "T6": ["opencode-go/kimi-k3.1-pro", "opencode-go/glm-5.3-flash"]
       },
-      "notes": {
-        "T1": "(5,200 @ $15)",
-        "T2": "(32,500 @ $15; 4x promo → 130,000 @ $60 through 2026-09-20)",
-        "T3": "(5,200 @ $15) *(≠ T2)*",
-        "T4": "`<CONFIRM>` context window (32,500 @ $15)",
-        "T5": "(65,000 @ $30)",
-        "T6": "(32,500 @ $15; **Exp**)"
-      }
+      "notes": {}
     },
     "antigravity": {
       "label": "Antigravity",
       "cliSuggestion": "agy",
-      "lastVerified": "2026-10-18",
-      "pin": null,
+      "lastVerified": "2026-12-23",
+      "pin": "https://antigravity.google/docs/models",
       "wrapper": {
         "location": ".agents/agents/akili-<role>/agent.md",
         "shape": "agy-yaml",
@@ -85,29 +78,35 @@
         "effortField": "in-id"
       },
       "models": [
-        { "id": "gemini-4-argon-high", "label": "Gemini 4 Argon (High)", "alias": false, "dated": false, "effortRungs": ["high"] },
-        { "id": "gemini-3.8-flash-high", "label": "Gemini 3.8 Flash (High)", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["high"] },
-        { "id": "gemini-3.8-flash-medium", "label": "Gemini 3.8 Flash (Medium)", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["medium"] },
-        { "id": "gemini-3.8-flash-low", "label": "Gemini 3.8 Flash (Low)", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["low"] },
-        { "id": "claude-sonnet-5-5-high", "label": "Claude Sonnet 5.5 (High)", "alias": false, "dated": false, "effortRungs": ["high"] }
+        { "id": "gemini-4-neon-high", "label": "Gemini Neon (High)", "family": "Gemini Neon", "alias": false, "dated": false, "effortRungs": ["high"] },
+        { "id": "gemini-4-neon-xhigh", "label": "Gemini Neon (XHigh)", "family": "Gemini Neon", "alias": false, "dated": false, "effortRungs": ["xhigh"] },
+        { "id": "gemini-helium-high", "label": "Gemini Helium (High)", "family": "Gemini Helium", "alias": false, "dated": false, "wrapperModel": "pro", "effortRungs": ["high"] },
+        { "id": "gemini-helium-medium", "label": "Gemini Helium (Medium)", "family": "Gemini Helium", "alias": false, "dated": false, "wrapperModel": "pro", "effortRungs": ["medium"] },
+        { "id": "gemini-helium-low", "label": "Gemini Helium (Low)", "family": "Gemini Helium", "alias": false, "dated": false, "wrapperModel": "pro", "effortRungs": ["low"] },
+        { "id": "gemini-helium-xhigh", "label": "Gemini Helium (XHigh)", "family": "Gemini Helium", "alias": false, "dated": false, "wrapperModel": "pro", "effortRungs": ["xhigh"] },
+        { "id": "gemini-4-hydrogen-high", "label": "Gemini Hydrogen (High)", "family": "Gemini Hydrogen", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["high"] },
+        { "id": "gemini-4-hydrogen-medium", "label": "Gemini Hydrogen (Medium)", "family": "Gemini Hydrogen", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["medium"] },
+        { "id": "gemini-4-hydrogen-low", "label": "Gemini Hydrogen (Low)", "family": "Gemini Hydrogen", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["low"] },
+        { "id": "gemini-4-hydrogen-xhigh", "label": "Gemini Hydrogen (XHigh)", "family": "Gemini Hydrogen", "alias": false, "dated": false, "wrapperModel": "flash", "effortRungs": ["xhigh"] },
+        { "id": "gemini-4-carbon-high", "label": "Gemini Carbon (High)", "family": "Gemini Carbon", "alias": false, "dated": false, "effortRungs": ["high"] },
+        { "id": "claude-sonnet-5-5-high", "label": "Claude Sonnet 5.5 (High)", "family": "Claude Sonnet", "alias": false, "dated": false, "effortRungs": ["high"] }
       ],
       "tierPreference": {
-        "T1": ["gemini-4-argon-high"],
-        "T2": ["gemini-3.8-flash-medium"],
-        "T3": ["gemini-4-argon-high", "claude-sonnet-5-5-high"],
-        "T4": ["gemini-3.8-flash-high"],
-        "T5": ["gemini-3.8-flash-low"],
-        "T6": ["gemini-3.8-flash-high", "<CONFIRM ID>"]
+        "T1": ["gemini-4-neon-high", "gemini-4-carbon-high", "gemini-helium-high"],
+        "T2": ["gemini-helium-medium", "gemini-4-hydrogen-medium"],
+        "T3": ["gemini-4-neon-high", "claude-sonnet-5-5-high", "gemini-4-carbon-high", "gemini-4-hydrogen-high"],
+        "T4": ["gemini-helium-high", "gemini-4-hydrogen-high"],
+        "T5": ["gemini-helium-low", "gemini-4-hydrogen-low"],
+        "T6": ["gemini-4-neon-high", "gemini-helium-high", "<CONFIRM ID>"]
       },
       "notes": {
-        "T3": "*(≠ T2 family)*",
-        "T6": "vision"
+        "T6": "`<CONFIRM ID>` vision"
       }
     },
     "codex": {
       "label": "Codex",
       "cliSuggestion": "codex — commands invoked as `$akili-<name>`",
-      "lastVerified": "2026-09-16",
+      "lastVerified": "2026-12-23",
       "pin": "https://learn.chatgpt.com/docs/agent-configuration/subagents",
       "wrapper": {
         "location": ".codex/agents/akili-<role>.toml",
@@ -116,30 +115,30 @@
         "effortField": "toml-key"
       },
       "models": [
-        { "id": "gpt-6-astra", "label": "GPT-6 Astra", "family": "Astra", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
-        { "id": "gpt-5.6-sol", "label": "GPT-5.6 Sol", "family": "Sol", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
-        { "id": "gpt-5.6-terra", "label": "GPT-5.6 Terra", "family": "Terra", "alias": false, "dated": false, "effortRungs": null },
-        { "id": "gpt-5.6-luna", "label": "GPT-5.6 Luna", "family": "Luna", "alias": false, "dated": false, "effortRungs": ["low", "medium", "high", "xhigh", "max", "ultra"] }
+        { "id": "gpt-6.3-astra", "label": "GPT-6.3 Astra", "family": "Astra", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gpt-6.2-sol", "label": "GPT-6.2 Sol", "family": "Sol", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gpt-6.1-terra", "label": "GPT-6.1 Terra", "family": "Terra", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "gpt-6-luna", "label": "GPT-6 Luna", "family": "Luna", "alias": false, "dated": false, "effortRungs": ["low", "medium", "high", "xhigh", "max"] }
       ],
       "tierPreference": {
-        "T1": ["gpt-5.6-terra", "gpt-5.6-sol"],
-        "T2": ["gpt-5.6-luna"],
-        "T3": ["gpt-5.6-terra", "gpt-5.6-sol"],
-        "T4": ["gpt-5.6-terra", "<CONFIRM SLUG>"],
-        "T5": ["gpt-5.6-luna"],
-        "T6": ["gpt-5.6-terra", "<CONFIRM SLUG>"]
+        "T1": ["gpt-6.2-sol", "gpt-6.1-terra"],
+        "T2": ["gpt-6-luna", "gpt-6.1-terra"],
+        "T3": ["gpt-6.2-sol", "gpt-6.1-terra"],
+        "T4": ["gpt-6.2-sol", "gpt-6.1-terra"],
+        "T5": ["gpt-6-luna"],
+        "T6": ["gpt-6.1-terra", "gpt-6.2-sol"]
       },
       "notes": {
-        "T1": "Sol where the plan allows",
-        "T3": "*(≠ Luna)*; Sol where the plan allows",
+        "T1": "Astra where the plan allows",
+        "T3": "Astra where the plan allows",
         "T6": "prefer cross-host dispatch"
       }
     },
     "cursor": {
       "label": "Cursor",
       "cliSuggestion": "agent — commands invoked as `/akili-<name>`",
-      "lastVerified": "2026-10-01",
-      "pin": "https://cursor.com/docs/context/subagents",
+      "lastVerified": "2026-12-23",
+      "pin": "https://docs.grok.com/build/agents-window/subagents",
       "wrapper": {
         "location": ".cursor/agents/akili-<role>.md",
         "shape": "md-yaml",
@@ -147,28 +146,23 @@
         "effortField": "bracket"
       },
       "models": [
-        { "id": null, "label": "Claude Opus family", "family": "Claude Opus", "alias": false, "dated": false, "effortRungs": null },
-        { "id": null, "label": "Composer family", "family": "Composer", "alias": false, "dated": false, "effortRungs": null },
-        { "id": null, "label": "GPT-5.6 Sol/Terra family", "family": "GPT-5.6 Sol/Terra", "alias": false, "dated": false, "effortRungs": null },
-        { "id": null, "label": "Claude Sonnet family", "family": "Claude Sonnet", "alias": false, "dated": false, "effortRungs": null },
-        { "id": null, "label": "Composer (Fast) family", "family": "Composer (Fast)", "alias": false, "dated": false, "effortRungs": null },
-        { "id": null, "label": "Gemini 3.8 Flash family", "family": "Gemini 3.8 Flash", "alias": false, "dated": false, "effortRungs": null }
+        { "id": "grok-4.7", "label": "Grok 4.7", "family": "Grok", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "composer-2.5", "label": "Composer 2.5", "family": "Composer", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "claude-opus-5-6", "label": "Claude Opus 5.6", "family": "Claude Opus", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "claude-sonnet-5-6", "label": "Claude Sonnet 5.6", "family": "Claude Sonnet", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gpt-6.2-sol", "label": "GPT-6.2 Sol", "family": "GPT Sol", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gemini-helium", "label": "Gemini Helium", "family": "Gemini Helium", "alias": false, "dated": false, "effortRungs": null, "planGated": true }
       ],
       "tierPreference": {
-        "T1": ["<CONFIRM SLUG>"],
-        "T2": ["<CONFIRM SLUG>"],
-        "T3": ["<CONFIRM SLUG>"],
-        "T4": ["<CONFIRM SLUG>"],
-        "T5": ["<CONFIRM SLUG>"],
-        "T6": ["<CONFIRM SLUG>"]
+        "T1": ["grok-4.7", "claude-opus-5-6"],
+        "T2": ["composer-2.5", "grok-4.7"],
+        "T3": ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
+        "T4": ["grok-4.7", "claude-sonnet-5-6"],
+        "T5": ["composer-2.5", "gemini-helium"],
+        "T6": ["gemini-helium", "grok-4.7"]
       },
       "notes": {
-        "T1": "Claude Opus family",
-        "T2": "Composer family (Cursor-native)",
-        "T3": "GPT-5.6 Sol/Terra family *(≠ T2 — different vendor)*",
-        "T4": "Claude Sonnet family (1M context)",
-        "T5": "Composer (Fast) family",
-        "T6": "Gemini 3.8 Flash family (vision)"
+        "T3": "*(≠ T2; third-party models need Premium or above)*"
       }
     }
   }
