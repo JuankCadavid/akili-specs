@@ -1,0 +1,126 @@
+"use strict";
+// @akili-spec changes/model-routing-remote-sync
+// The documents and `akili help` name what the code uses (FR-9). Names and
+// limits are read from the modules, the module source or a real offline CLI
+// run. This proves the names agree, not that the prose around them is right.
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { spawnSync } = require("child_process");
+
+const ROOT = path.join(__dirname, "..");
+const SOURCE = require("../bin/registry-source");
+const { MAX_BYTES } = require("../bin/registry-fetch");
+const { validateRegistry, publishableProblems } = require("../bin/model-registry");
+const { HOST_KEYS } = require("../bin/routing");
+
+const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8").replace(/\r\n/g, "\n");
+
+// From the heading line to the next heading of the same or a higher level.
+function section(file, heading) {
+  const text = read(...file.split("/"));
+  const start = text.indexOf(`\n${heading}\n`);
+  assert.notEqual(start, -1, `${file}: no heading "${heading}"`);
+  const rest = text.slice(start + heading.length + 2);
+  const end = rest.search(new RegExp(`^#{1,${heading.indexOf(" ")}} `, "m"));
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+// One offline run of the real CLI. It accepts both offline spellings and the
+// URL flag, so a renamed flag fails here.
+function offlineRun(t, args) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "akili-contract-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const env = { ...process.env, HOME: root, USERPROFILE: root };
+  delete env[SOURCE.OFFLINE_ENV];
+  const run = spawnSync(process.execPath, [path.join(ROOT, "bin", "akili.js"), ...args], { cwd: root, env, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  return run.stdout;
+}
+
+const ROUTE = ["routing", "--hosts", "claude", "--models", "claude=opus,sonnet,haiku", "--cli", "claude=claude",
+  "--wrappers", "yes", "--yes", "--dry-run", "--json"];
+const FLAGS = ["--registry-url", "--offline", "--no-remote"];
+const sourceText = () => read("bin", "registry-source.js");
+const found = (re) => [...new Set([...sourceText().matchAll(re)].map((m) => m[1]))].sort();
+const remoteValues = () => found(/result\(\w+, \w+, "([a-z-]+)"/g);
+const sourceValues = () => found(/source: "([a-z]+)"/g);
+
+function reportFields(t) {
+  const url = ["--registry-url", "http://127.0.0.1:1/x.json"];
+  const [a, b] = ["--offline", "--no-remote"].map((flag) => JSON.parse(offlineRun(t, [...ROUTE, ...url, flag])).registry);
+  assert.deepEqual(a, b);
+  assert.equal(a.remote, "offline");
+  return Object.keys(a);
+}
+
+const token = (name) => new RegExp(`(?<![\\w-])${name.replace(/[.]/g, "\\.")}(?![\\w-])`);
+const names = (text, name, where) => assert.match(text, token(name), `${where} does not name ${name}`);
+const quoted = (text, name, where) => assert.ok(text.includes(`\`${name}\``), `${where} does not name \`${name}\``);
+
+const DOCS = {
+  "docs/model-routing.md": () => section("docs/model-routing.md", "## Remote registry contract"),
+  "docs/cli.md": () => section("docs/cli.md", "## Routing (`akili routing`)"),
+};
+
+for (const [file, contract] of Object.entries(DOCS)) {
+  test(`${file} names the URL, flags, variables, cache file and limits the code uses`, () => {
+    const text = contract();
+    quoted(text, SOURCE.DEFAULT_URL, file);
+    for (const name of [...FLAGS, SOURCE.URL_ENV, SOURCE.OFFLINE_ENV, SOURCE.CACHE_FILE]) names(text, name, file);
+    names(text, `${SOURCE.DEADLINE_MS / 1000} s`, file);
+    names(text, `${MAX_BYTES / 1024} KiB`, file);
+  });
+
+  test(`${file} names every registry report field and value`, (t) => {
+    const text = contract();
+    assert.deepEqual(remoteValues(), ["failed", "not-newer", "offline", "used"]);
+    assert.deepEqual(sourceValues(), ["cache", "packaged", "remote"]);
+    // The one table that starts at the `source` row's header: its rows are the report fields.
+    const table = text.split("\n\n").find((block) => block.includes("\n| `source` |"));
+    assert.ok(table, `${file} has no table of report fields`);
+    const rows = table.slice(table.indexOf("|---|")).split("\n").filter((line) => line.startsWith("| `"));
+    assert.deepEqual(rows.map((line) => line.split("`")[1]), reportFields(t), `${file} report field rows`);
+    const row = (field) => rows.find((line) => line.startsWith(`| \`${field}\` |`));
+    for (const value of remoteValues()) quoted(row("remote"), value, `${file} \`remote\` row`);
+    for (const value of sourceValues()) quoted(row("source"), value, `${file} \`source\` row`);
+  });
+}
+
+test("docs/cli.md options table has a row for each registry flag", () => {
+  const rows = section("docs/cli.md", "## Options").split("\n").filter((line) => line.startsWith("| `--"));
+  for (const flag of FLAGS) assert.ok(rows.some((r) => token(flag).test(r.split("|")[1])), `docs/cli.md options: no row for ${flag}`);
+});
+
+test("akili help names the URL, flags, variables, cache file and report", (t) => {
+  const help = offlineRun(t, ["help"]);
+  for (const name of [SOURCE.DEFAULT_URL, ...FLAGS, SOURCE.URL_ENV, SOURCE.OFFLINE_ENV, SOURCE.CACHE_FILE, "registry:"]) {
+    assert.ok(help.includes(name), `akili help does not name ${name}`);
+  }
+});
+
+test("Step 8C names the registry object, its fields and the source line", (t) => {
+  const step = section(".claude/commands/akili-constitution.md", "### Step 8C: Scaffold Model Routing");
+  for (const name of ["registry", "registry:", ...reportFields(t)]) quoted(step, name, "Step 8C");
+});
+
+// The excerpt shows one host; the other four have the same shape.
+test("docs/model-routing.md excerpt is a valid, publishable document once the hosts are filled in", () => {
+  const block = DOCS["docs/model-routing.md"]().match(/```json\n([\s\S]*?)\n```/);
+  assert.ok(block, "no JSON excerpt in the contract section");
+  const excerpt = JSON.parse(block[1]);
+  assert.deepEqual(Object.keys(excerpt.hosts), ["claude"]);
+  const hosts = Object.fromEntries(HOST_KEYS.map((key) => [key, excerpt.hosts.claude]));
+  const full = { ...excerpt, hosts };
+  assert.deepEqual(validateRegistry(full), []);
+  assert.deepEqual(publishableProblems(full), []);
+  const packaged = JSON.parse(read(".claude", "templates", "model-registry.json"));
+  const known = (value, like, where) => {
+    for (const key of Object.keys(value)) assert.ok(like.includes(key), `${where}.${key} is not a contract field`);
+  };
+  known(excerpt, Object.keys(packaged), "excerpt");
+  known(excerpt.hosts.claude, Object.keys(packaged.hosts.claude), "hosts.claude");
+});

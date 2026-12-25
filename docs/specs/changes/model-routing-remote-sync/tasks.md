@@ -94,7 +94,7 @@ T1 → T4 export script → T5
 
 ### T5 — Contract, CLI and process docs; closing gate
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T3, T4
+- **Status:** [x] · **Size:** M · **Depends on:** T3, T4
 - **Requirements:** FR-9; the docs row of the defect table
 - **Design:** §9, §14; DD-11 to DD-13; P-12
 - **Scope:** `docs/model-routing.md`, `docs/cli.md`, `.claude/commands/akili-constitution.md` Step 8C (and its page under `docs/commands/` if it lists the JSON fields), `docs/release-checklist.md`, `AGENTS.md` file map, `CHANGELOG.md` `[Unreleased]`, `test/model-routing-contract.test.js`.

@@ -505,8 +505,8 @@ it works from the same questions in the same order. Each answer becomes a flag:
 
 | # | Ask | Flag |
 |---|---|---|
-| 1 | Which hosts the project uses — Claude Code, OpenCode, Antigravity, Codex, Cursor (now Grok Build; the host key stays `cursor`). Ask about **all five**, even when the user works in only one today: an unselected host keeps its registry column — its recorded one, else the packaged defaults or `<CONFIRM SLUG>` placeholders — never a dropped column | `--hosts claude,opencode,antigravity,codex,cursor` (the selected ones). On a re-run, omit it or name **every recorded host**: later runs no longer manage a host left out |
-| 2 | Per selected host, in host order: the models the user can actually run there — plan and rate limits on Claude Code, the OpenCode roster, `agy models` on Antigravity, the `/model` roster **and account plan** on Codex, `grok models` on Cursor (the Fallback's item 4 names each). For an id outside the packaged roster: which tiers (T1–T6) it serves. For a dated id: why it is pinned (the alias-first rule) | `--models <host>=<id>[@T<n>[+T<m>]],…` (one per host); `--pin-reason <host>=<id>=<text>` per dated id |
+| 1 | Which hosts the project uses — Claude Code, OpenCode, Antigravity, Codex, Cursor (now Grok Build; the host key stays `cursor`). Ask about **all five**, even when the user works in only one today: an unselected host keeps its registry column — its recorded one, else the defaults of the registry in use or `<CONFIRM SLUG>` placeholders — never a dropped column | `--hosts claude,opencode,antigravity,codex,cursor` (the selected ones). On a re-run, omit it or name **every recorded host**: later runs no longer manage a host left out |
+| 2 | Per selected host, in host order: the models the user can actually run there — plan and rate limits on Claude Code, the OpenCode roster, `agy models` on Antigravity, the `/model` roster **and account plan** on Codex, `grok models` on Cursor (the Fallback's item 4 names each). For an id outside the roster of the registry in use: which tiers (T1–T6) it serves. For a dated id: why it is pinned (the alias-first rule) | `--models <host>=<id>[@T<n>[+T<m>]],…` (one per host); `--pin-reason <host>=<id>=<text>` per dated id |
 | 3 | Per selected host: the CLI invocation (`claude`, `opencode`, `agy`, `codex`, `agent`). **Ask; never probe the filesystem.** An unconfirmed invocation gets no flag and renders `<CONFIRM>` | `--cli <host>=<binary>` |
 | 4 | Antigravity only: the Reviewer's tool names, **confirmed against the installed binary** (Step 8E). Unconfirmed → no flag; the restriction is omitted and reported | `--antigravity-tools <a,b>` |
 | 5 | OpenCode only: the agent directory, when not `.opencode/agent` | `--opencode-agent-dir <path>` |
@@ -522,7 +522,7 @@ not resolving at all, means the **Fallback**, and you compose no routing command
 lists `routing`, show the derived table with the same command plus `--yes --dry-run` (no `--json`):
 without a TTY the CLI requires `--yes` even for a preview (it otherwise exits 1 with an
 `ERROR: stdin is not a TTY and answers are still missing: --yes …` line), and `--dry-run` still writes
-nothing — it prints the tier table and the planned writes. Once the user accepts, run the command
+nothing in the project — it prints the tier table and the planned writes. Once the user accepts, run the command
 for real:
 
 ```bash
@@ -537,7 +537,7 @@ is read only on the first.
 
 | Branch | Probe (`akili help`) | What you see | Do |
 |---|---|---|---|
-| **CLI present, knows `routing`** | Lists `routing` | One JSON object on stdout: `dryRun`, `exitCode`, `hosts`, `writes[]` (`relPath`, `token`, and `note` only when there is something to report), `restrictions`, `authorAuditor`, `placeholdersByColumn`, `sectionBytes`, `stale`, `reports`, `hints` | Keep it for Step 9. Act on the tokens in the next table |
+| **CLI present, knows `routing`** | Lists `routing` | One JSON object on stdout: `dryRun`, `exitCode`, `hosts`, `writes[]` (`relPath`, `token`, and `note` only when there is something to report), `restrictions`, `authorAuditor`, `placeholdersByColumn`, `sectionBytes`, `stale`, `reports`, `hints`, `registry` | Keep it for Step 9. Act on the tokens in the next table |
 | **CLI present, predates `routing`** | Runs, but lists no `routing` | Nothing to read — compose no command. If one ran anyway, this binary exits 1 with `ERROR: Unknown option '--project'` on stderr for the composed command (its strict parser rejects the first routing flag before reaching the command name), or `ERROR: Unknown command: routing` for a bare `akili routing` | Run the **Fallback**. Tell the user a newer `akili-specs` package provides the command |
 | **CLI absent** | The shell cannot resolve `akili` | Nothing to read | Run the **Fallback** |
 
@@ -545,6 +545,12 @@ On a binary whose `akili help` lists `routing`, any other `ERROR:` line (a usage
 CLI rejects) is not a fallback trigger: fix the flags from the message and re-run. On a binary whose
 help lacks `routing`, no flag fix helps — `Unknown option '--project'` is that binary's answer to
 every composed routing command; run the Fallback.
+
+**The registry in use.** A run takes model data from the newest valid registry (remote file, user
+cache or package) and checks `--models` ids against it. Tell the user which one: the preview's
+`registry:` line, or the `registry` object (`source`, `revision`, `updatedAt`, `url`, `remote`,
+`reason`). Relay `reports[]` as written, including new models and the warning that the registry may
+be older. When an id is not in that registry, ask for a corrected id (or its tiers) and re-run.
 
 | `AGENTS.md` token | Meaning | Do |
 |---|---|---|
@@ -573,7 +579,7 @@ A role with no row in `writes[]` (dispatched cross-host, or a pick with no wrapp
 `reports[]`. The answers file otherwise reads `created`, `replaced` or `unchanged`: nothing to do.
 
 **`stale[]` and held hosts.** Each `stale[]` line, `stale? <id> not in packaged roster (<date>)`, names a
-packaged model the current package retired, on any recorded host, selected or not; ids the user added are
+packaged model the registry in use retired, on any recorded host, selected or not; ids the user added are
 never listed. Report them, never edit them. A selected host whose roster has one is **held** when all six
 of its tiers are recorded (otherwise it derives from the models left): column, author ≠ auditor value and
 wrapper files stay as they are, and `reports[]` carries
@@ -728,7 +734,7 @@ Never carry a retired id over: passed by hand it stops counting as packaged, so 
 | A fence nobody edited | Recognizes it, by the digest in the answers file or, for a file from v2.34.0 to v2.50.0, by the previous rendering: `replaced`, exit 0 |
 | A hand-edited fence, or one from before v2.34.0 that no longer matches | Refuses it without `--force` |
 | An unfenced section | Skips it without `--adopt` |
-| A host with retired packaged models | Holds it: recorded models and wrapper files stay |
+| A host with retired models | Holds it: recorded models and wrapper files stay |
 | A host with no retired models | Keeps its roster but derives its tiers again, so a pick can move to another model in that roster. Show the user any pick that moved |
 
 New models reach a recorded host only through `--models`. Existing wrapper files change only with

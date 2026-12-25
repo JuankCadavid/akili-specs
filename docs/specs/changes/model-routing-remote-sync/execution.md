@@ -56,3 +56,16 @@
 - **For T5:** a fenced `AGENTS.md` without its answers file is refused after any newer registry, as it already is after a package upgrade; the Antigravity T6 cell differs between the packaged file (placeholder kept, DD-10) and a published one; `stale?` keeps saying "packaged roster".
 - **ADVISORY, recorded:** the new terminal test does not save its transcript to `AKILI_PTY_LOG_DIR`.
 - **Review rounds:** 2 (total 6). Gate: `auto-approved (pre-approved mode)`.
+
+## T5 — Contract, CLI and process docs · PASS (attempt 2)
+
+- **Files:** `docs/model-routing.md`, `docs/cli.md`, `.claude/commands/akili-constitution.md`, `docs/release-checklist.md`, `AGENTS.md`, `CHANGELOG.md`, `test/model-routing-contract.test.js`.
+- **Skills:** `cognitive-doc-design`.
+- **Red run (base documents, scratch copy):** 7 of 8 red, for example `docs/model-routing.md: no heading "## Remote registry contract"`. The help test passed at base because T3 wrote the help text.
+- **Falsifiers:** 60 of 60 name mutations red (URL, flags, variables, file, limits, fields, values), each surface.
+- **Attempt 1:** Reviewer **FAIL**, four false sentences: `not-newer` on a tie with the cache; the stderr line without its `--json` condition; "a newer cache is used"; a wrong high revision "only" replaced by a higher one. About 75 files built from the documented rules behaved as documented.
+- **Attempt 2 (prose):** the four fixed, plus others of the same kind found by naming the case that would make each sentence false. Reviewer: **PASS**.
+- **Evidence:** 3390 of 3390 (Leader re-run on both attempts, six shards: `VERIFIED`); `verify:cli`, `pack:dry-run`, install dry-run exit 0; the package holds the three new modules and neither `dist/` nor the export script.
+- **FR-5 and FR-7:** a `--models` id only the remote knows ends in the existing usage error when the fetch fails. This is the exit code of an offline run, which FR-5's scenario and FR-7 require.
+- **ADVISORY, recorded:** the "fenced `AGENTS.md` without answers file" row names only a newer registry, and the same refusal can follow a fallback to an older one; an uneven line break; `(packaged default)` in the `AGENTS.md` T6 line also appears when `crossHost.T6` came from a remote file (`bin/routing.js` unchanged by design); the pricing check also accepts one space after the currency sign (stricter than FR-8).
+- **Review rounds:** 2 (total 8). Gate: `auto-approved (pre-approved mode)`.
