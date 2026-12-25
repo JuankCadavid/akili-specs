@@ -14,7 +14,7 @@
 
 ### T1 — Document the endpoint and add the example entry
 
-- **Status:** [ ] · **Size:** S · **Depends on:** none
+- **Status:** [x] · **Size:** S · **Depends on:** none
 - **Requirements:** FR-1, FR-2, FR-3, FR-4 (every clause), NFR-1
 - **Design:** §4, §5; DD-1, DD-2, DD-3; P-1 to P-10
 - **Scope:** the five files in design §4, and no others.
