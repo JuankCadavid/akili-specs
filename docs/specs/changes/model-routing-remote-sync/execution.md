@@ -44,3 +44,15 @@
 - **Decision:** `url` is also `null` for a URL that is not HTTP(S), so a password in an opaque path is never printed. Design §5 amended to say so; no requirement changes meaning.
 - **ADVISORY, recorded:** a body that grows past 256 KiB when re-serialized is cached but never read back; the "no cache read offline" clause is proven by result, not by watching file access; no committed test of a successful HTTPS fetch; one duplicated case in "remote not newer"; `https://localhost` may redirect to `http://127.0.0.1` (contract text, T5).
 - **Review rounds:** 1 (total 4). Gate: `auto-approved (pre-approved mode)`.
+
+## T3 — CLI wiring, flags and report · PASS (attempt 2)
+
+- **Files:** `bin/akili.js`; `test/routing-remote.test.js`, `test/fixtures/routing/pty-remote-cli.exp`, `test/fixtures/routing/record-update-check.js`; one `AKILI_OFFLINE` line each in `test/routing-io.test.js`, `test/routing-pty.test.js`, `test/routing-rebaseline-coverage.test.js`. No existing assertion changed.
+- **Skills:** `tdd`.
+- **Red run:** *newer remote*: expected `['registry: remote · revision 2 · 2027-01-01T00:00:00Z']`, actual `[]`. Tests whose first red was `Unknown option` are not counted; the falsifiers are their evidence.
+- **Attempt 1:** 3381 of 3381; Leader re-run `VERIFIED` (three shards). 20 mutations red. Reviewer: **FAIL**, one issue: the hostile test could not see a remote `cliSuggestion`, because only the interactive question reads it. Shipped code was correct; the gate was hollow.
+- **Attempt 2 (tests, and two help lines re-wrapped):** an interactive case on a real terminal, each mechanic mutated separately, and the unselected-column clause of FR-4. 3382 of 3382, Node 18 16 of 16; Leader re-run `VERIFIED` (six shards). Reviewer: **PASS**; both earlier surviving mutants now red; 12 simultaneous runs without a flake.
+- **Note:** a preload with `require("https")` first tripped `test/modern-web-guidance.test.js`; it moved to `test/fixtures/routing/`, like `no-rawmode.js`. The guard is unchanged. A harness check also refused one of the Implementer's shell edits as a false alarm about removal; the same in-scope edits were made with the edit tool.
+- **For T5:** a fenced `AGENTS.md` without its answers file is refused after any newer registry, as it already is after a package upgrade; the Antigravity T6 cell differs between the packaged file (placeholder kept, DD-10) and a published one; `stale?` keeps saying "packaged roster".
+- **ADVISORY, recorded:** the new terminal test does not save its transcript to `AKILI_PTY_LOG_DIR`.
+- **Review rounds:** 2 (total 6). Gate: `auto-approved (pre-approved mode)`.

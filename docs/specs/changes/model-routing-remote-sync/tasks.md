@@ -62,7 +62,7 @@ T1 → T4 export script → T5
 
 ### T3 — CLI wiring, flags and report
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2
+- **Status:** [x] · **Size:** M · **Depends on:** T2
 - **Requirements:** FR-2 rejection end to end; FR-3 *Hostile mechanics* end to end; FR-4 (URL precedence, new host, recorded host, older registry, custom URL); FR-5 same result as offline and process end; FR-6 (update check, `--no-remote`, and the `AKILI_OFFLINE` values `0`, `false` and empty included); FR-7 (all); FR-9 help text; NFR-1, NFR-4, NFR-5, NFR-6
 - **Design:** §3, §6 *Added reports* and *Text line*, §8, §9; DD-6, DD-11 to DD-13; P-1 to P-4, P-6, P-9, P-10, P-13, P-14
 - **Scope:** `bin/akili.js` (options, help text, `runRouting`, `main`); `test/routing-remote.test.js`; `AKILI_OFFLINE=1` in the environment of existing tests that start the routing CLI. No other change to an existing test.
