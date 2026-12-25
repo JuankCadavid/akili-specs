@@ -90,3 +90,31 @@ test("the CHANGELOG records the endpoint, the entry and the corrected row", () =
     assert.ok(newest.includes(fact), `CHANGELOG entry does not state: ${fact}`);
   }
 });
+
+// ---- Added in /akili-test: clauses the author tests did not prove ----
+
+test("FR-1 BUT: the section never presents the endpoint as planned", () => {
+  // The README sentence is about another service, so it is left out here.
+  const s = section().split("\n").filter((l) => !l.includes("`README.md`")).join("\n");
+  assert.doesNotMatch(s, /planned|upcoming|coming soon|not yet|not live/i);
+  assert.match(s, /It is live, public and\s+read-only/);
+});
+
+test("FR-1: the section states the status codes, caching, authentication and error behavior", () => {
+  const s = section();
+  assert.match(s, /`OPTIONS` \(204\)/);
+  assert.match(s, /`Cache-Control: no-store`/);
+  assert.match(s, /^\| Authentication \| None \|$/m);
+  assert.match(s, /unknown host or tier returns `isError: true`/);
+});
+
+test("FR-3 AND IT MUST: the existing example entries are unchanged and the file holds no secret", () => {
+  const { "akili-methodology": _, ...others } = example.mcpServers;
+  const aws = { AWS_PROFILE: "<finops-readonly-profile>", AWS_REGION: "us-east-1", FASTMCP_LOG_LEVEL: "ERROR" };
+  assert.deepEqual(others, {
+    gsc: { command: "npx", args: ["-y", "@mikusnuz/gsc-mcp"], env: { GSC_SERVICE_ACCOUNT_KEY_PATH: "/absolute/path/to/service-account.json" } },
+    "aws-pricing": { command: "uvx", args: ["awslabs.aws-pricing-mcp-server@latest"], env: aws },
+    "billing-cost-management": { command: "uvx", args: ["awslabs.billing-cost-management-mcp-server@latest"], env: aws },
+  });
+  assert.doesNotMatch(read(".mcp.json.example"), /\b\d{12}\b|arn:aws|AKIA[0-9A-Z]{16}|Bearer |PRIVATE KEY/);
+});
