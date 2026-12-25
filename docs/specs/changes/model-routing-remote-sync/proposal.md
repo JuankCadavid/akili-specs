@@ -89,7 +89,7 @@ Decisions taken under pre-approval:
 | `--offline` ignores the cache too | The brief asks for deterministic runs; a cache differs per machine |
 | `AKILI_OFFLINE=1` is added as the environment form of `--offline` | CI and this repository's own tests need it without editing each command |
 | The cache belongs to one URL | A cache from a custom registry must not feed a default run |
-| `--dry-run` does not write the cache | "Writes nothing" stays true |
+| `--dry-run` may write the per-user cache, never the project | Changed at design (DD-6): the preview and the run that applies it must see the same registry |
 | Order: higher `revision`, then later `updatedAt`, then packaged over remote over cache | A full tie is resolved the same way every time |
 
 ## 12. Risks, Dependencies, And Open Questions
