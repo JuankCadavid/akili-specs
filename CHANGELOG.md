@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Notes
+
+- No unreleased changes yet.
+
+## [2.51.0] - 2026-12-25
+
 ### Added
 
 - **`/akili-security` gains an optional LLM assessment with garak (minor).** When a repository has an LLM surface, the command can run a bounded [garak](https://github.com/NVIDIA/garak) check against an endpoint you control after the audit validates, behind its own gate; no earlier approval counts. Hits get their own `llm-observed` verdict, severity and remediation, kept apart from `confirmed` records. It is optional and adds no new dependency: garak (NVIDIA, Apache-2.0) is not bundled, never installed by AKILI, and AKILI-SPECS is not affiliated with it. AKILI verified the recipe by reading garak v0.18.0 source and never executed it end to end. Page: [docs/commands/akili-security.md](docs/commands/akili-security.md).
@@ -35,6 +41,10 @@ These are changes to existing commands and personas, not new ones: `/akili-propo
 - **`akili routing` no longer takes an untouched section written by v2.34.0 or later for a hand edit after an upgrade.** This needs the project's `.agents/model-routing.json`; the next bullet has the one exception. It compared the fenced section in `AGENTS.md` with a fresh render, so any release that changed the packaged text or table would have been refused with exit 1. `.agents/model-routing.json` now records `sectionDigest`, the SHA-256 of the section the CLI last left there, and a match is replaced without `--force`. Files from v2.34.0 to v2.50.0 have no digest and are recognized by their previous rendering. A section written before v2.34.0 may still be refused: read the diff and re-run with `--force`. A real hand edit is still refused; when the file has no digest, that refusal now writes nothing at all.
 - **Do not run v2.50.0 or earlier on a newer answers file.** It drops `sectionDigest`, and a later run may then need `--force`.
 - **A planned Reviewer wrapper is checked against the Implementer file that stays on disk.** When an Implementer wrapper kept without `--force` names the Reviewer's model, the Reviewer wrapper is skipped and the report names that file. Before, only the planned model was compared, so both could end up on one model.
+
+### Contributors
+
+- No external contributions in this release. Thanks to everyone following the repository.
 
 ## [2.50.0] - 2026-12-20
 

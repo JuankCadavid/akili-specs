@@ -44,7 +44,7 @@ Your sole responsibility is to coordinate execution of an approved spec by orche
 
 ---
 
-<!-- akili:section id=delegation since=v2.30.0 -->
+<!-- akili:section id=delegation since=v2.51.0 -->
 ## 📏 Delegation Thresholds (inline vs. delegate)
 
 This table is the methodology's single source of truth for when an orchestrating agent works inline versus spawning a subagent. It applies to you in `/akili-execute` and `/akili-test`, and to the orchestrating session in research-heavy commands (`/akili-constitution`, `/akili-specify`, `/akili-audit`). The goal: the orchestrator's context stays clean for judgment — a "mega agent" that reads everything, writes everything, and reviews itself pollutes its own context and lowers quality.
