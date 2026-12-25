@@ -1,6 +1,6 @@
 # Proposal: Document the Live Methodology MCP Endpoint
 
-**Answer first:** the read-only AKILI methodology MCP endpoint and the registry JSON behind it are live, but this repository documents neither as live. Document the endpoint in `docs/model-routing.md`, add a ready-to-copy entry to `.mcp.json.example`, and correct the stale "Not yet" row.
+**Answer first:** the read-only AKILI methodology MCP endpoint and the registry JSON behind it are live, but this repository does not document the endpoint, and the registry contract still says the JSON is not hosted. Document the endpoint in `docs/model-routing.md`, add a ready-to-copy entry to `.mcp.json.example`, and correct the stale "Not yet" row.
 
 ## 1. Document Control
 
@@ -38,7 +38,7 @@ One section gives the URL, transport, tools, resource and connection steps. The 
 
 - `docs/model-routing.md`: new endpoint section; the `Hosted today?` row.
 - `.mcp.json.example`: `akili-methodology` entry and a sentence in the `//` note.
-- `docs/cli.md`: the *Packaged Resources* row that describes `.mcp.json.example`.
+- `docs/cli.md`: the two places that describe `.mcp.json.example`.
 - `CHANGELOG.md`, and one test that keeps the documents and the example in agreement.
 
 ## 6. Non-Goals

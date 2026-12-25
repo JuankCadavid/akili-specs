@@ -37,11 +37,11 @@ Scope and non-goals: `proposal.md` §5 and §6. Stakeholders: MCP client users a
 
 - GIVEN a reader with an MCP client
 - WHEN they open the section
-- THEN it states the URL, the transport (stateless Streamable HTTP, JSON-RPC 2.0, protocol `2025-03-26`), the server name and version, and that it is read-only
+- THEN it states the URL, the transport (stateless Streamable HTTP, JSON-RPC 2.0), the protocol versions (`2025-03-26` by default; `2024-11-05`, `2025-06-18` and `2025-11-25` when the client asks for one of them), the server name and version, and that it is read-only
 - AND it states the HTTP behavior: `POST` and `OPTIONS`; `GET` gives 405 with `Allow: POST, OPTIONS`; CORS `*`; `X-Robots-Tag: noindex`
 - AND it lists `get_model_routing` (`host` optional), `recommend_model` (`host` and `tier` required) and `get_registry_metadata` (no parameters) with what each returns, including `source` with `url`, `revision` and `updatedAt`
 - AND it lists the resource `akili://methodology/model-routing.json` as `application/json`
-- AND it gives a client connection example
+- AND it gives a client connection example whose JSON is the same entry as in `.mcp.json.example`
 - BUT it must NOT describe the endpoint as planned, or claim that `akili routing` uses it
 
 ### FR-2: The hosted row is true
@@ -63,7 +63,7 @@ Scope and non-goals: `proposal.md` §5 and §6. Stakeholders: MCP client users a
 
 ### FR-4: The change is recorded
 
-`CHANGELOG.md` `[Unreleased]` SHALL state the three changes. Released sections MUST stay unchanged.
+`CHANGELOG.md` `[Unreleased]` SHALL state the endpoint documentation, the example entry and the corrected row. Released sections MUST stay unchanged.
 
 ## 6. Non-Functional Requirements
 
@@ -74,7 +74,7 @@ Scope and non-goals: `proposal.md` §5 and §6. Stakeholders: MCP client users a
 | Defect class | Gate |
 |---|---|
 | The section, the example file and the documented JSON disagree | `test/mcp-endpoint-docs.test.js` |
-| A stale "Not yet" or a damaged contract | The same test; `test/model-routing-contract.test.js`; `git diff` of *Consumer duties* |
+| A stale "Not yet" or a damaged contract | The same test; `test/model-routing-contract.test.js`; `git diff` of *Consumer duties* and of the released `CHANGELOG.md` sections |
 | Documented behavior differs from production | No offline test. Substitute: live requests at execution, quoted in `execution.md`. Later drift is an accepted risk, dated in the text |
 
 ## 8. Requirement ID Index
