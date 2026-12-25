@@ -7,4 +7,17 @@
 | Implementer / Reviewer | Sonnet / Opus, general-purpose agents seeded with `.agents/` personas (no Step 8E wrappers in this repository) |
 | Personas | `doctor --agents`: current; Leader `delegation` is custom-edited by the maintainer |
 | Budget | 5 tasks · 520 authored lines (stop at 781) · 9 review rounds (stop at 14) |
+| Budget base | `72bcd49` |
 | Approval Mode | `pre-approved`; each task's continue gate is `auto-approved (pre-approved mode)` unless noted |
+
+## T1 — Registry contract module and metadata · PASS (attempt 2)
+
+- **Files:** `bin/model-registry.js`, `test/model-registry.test.js`, `.claude/templates/model-registry.json` (`revision` 1, `updatedAt`).
+- **Skills:** `tdd`. `software-architect` dropped: the design had settled its decisions.
+- **Red run (stubbed functions):** 78 of 81 red on assertions, for example `rejects version (version 2)`: actual `[]`, expected `['version']`; `packaged registry: carries revision and updatedAt`: `undefined !== 1`.
+- **Attempt 1:** 297 of 297 pass. Re-run by the Leader: `VERIFIED`. Reviewer: **FAIL**, one issue: the "non-empty" half of the `models` rule had no test, and removing it stayed green, against "one test per rule". The Implementer's claim that every rule removal went red was wrong for that rule, because its mutation removed the whole check.
+- **Leader error corrected:** the attempt 1 brief told `toPublishable` to drop models without a string id, which the design does not ask for. Withdrawn; such a model now fails the export.
+- **Attempt 2:** rejection for an empty list, exact-limit accept tests, one rejection per missing host and tier, more date and time cases. 139 split mutations, all red. 324 of 324 pass; Leader re-run `VERIFIED` (291 + 33). Reviewer: **PASS**, with its own 37 mutations all red.
+- **Decisions:** `updatedAt` requires seconds, `Z`, and at most 3 fraction digits (documented by T5).
+- **ADVISORY, recorded:** `toPublishable` throws on hostile input, so `--check` must not call it (in T4's brief); report only the first problem (in T2's brief); an id named `constructor` meets a plain-object lookup in `routing.js`, which a typed id can already do today; `5USD`, `$` with several spaces and prices inside keys are not caught; a single-space label is accepted.
+- **Review rounds:** 2. Gate: `auto-approved (pre-approved mode)`.

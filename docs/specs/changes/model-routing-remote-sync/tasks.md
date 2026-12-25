@@ -30,7 +30,7 @@ T1 → T4 export script → T5
 
 ### T1 — Registry contract module and metadata
 
-- **Status:** [ ] · **Size:** M · **Depends on:** none
+- **Status:** [x] · **Size:** M · **Depends on:** none
 - **Requirements:** FR-1 (both scenarios); FR-2 (all); the merge rule of FR-3; the freshness rule of FR-4; the publishable projection and pricing rule of FR-8; NFR-2
 - **Design:** §4, §6 (`validateRegistry`, `compareRegistries`, `mergeRegistry`, `toPublishable`, `publishableProblems`); DD-1, DD-4, DD-10; P-5, P-7, P-8
 - **Scope:** `bin/model-registry.js` (pure: no file, network or process access); `revision: 1` and `updatedAt` in the packaged registry; `test/model-registry.test.js` with the content lock.
