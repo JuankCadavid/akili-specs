@@ -13,3 +13,6 @@ cdk.out/
 
 # Maintainer sync script staging (changes/nestjs-official-skills, FR-2)
 .nestjs-sync/
+
+# Output of `npm run export:model-routing` (changes/model-routing-remote-sync, FR-8)
+dist/

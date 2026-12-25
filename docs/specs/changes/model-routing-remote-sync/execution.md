@@ -21,3 +21,14 @@
 - **Decisions:** `updatedAt` requires seconds, `Z`, and at most 3 fraction digits (documented by T5).
 - **ADVISORY, recorded:** `toPublishable` throws on hostile input, so `--check` must not call it (in T4's brief); report only the first problem (in T2's brief); an id named `constructor` meets a plain-object lookup in `routing.js`, which a typed id can already do today; `5USD`, `$` with several spaces and prices inside keys are not caught; a single-space label is accepted.
 - **Review rounds:** 2. Gate: `auto-approved (pre-approved mode)`.
+
+## T4 — Export and check script · PASS (attempt 1)
+
+- **Files:** `scripts/export-model-routing.js`, `test/export-model-routing.test.js`, `package.json`, `.gitignore`, `.github/workflows/ci.yml` (one syntax-check line). Ran beside T2 on separate files.
+- **Skills:** `tdd`.
+- **Red run:** at the base, `npm error Missing script: "export:model-routing"`; with a stub, 15 of 15 red, for example *Export cannot be valid*: expected exit 1, actual 0.
+- **Evidence:** 15 of 15 pass; export then `--check` exit 0; two removals listed (Antigravity T6 candidate and note); no `dist/` in the package; 213 consumer tests pass. Leader re-run: `VERIFIED` (15 of 15, export, check).
+- **Falsifiers:** all three red (exit 1 with the T6 problem; pricing tests; "writes nothing").
+- **Reviewer:** **PASS**; 12 of 13 own mutations red. The survivor, a pricing-only note, is covered in `test/model-registry.test.js` ("publish: removes pricing notes and pricing-named fields").
+- **ADVISORY, recorded:** a malformed packaged file can print a stack trace instead of a problem line (still exit 1, nothing written); "prints each problem" is proven through the shared printing function.
+- **Review rounds:** 1 (total 3). Gate: `auto-approved (pre-approved mode)`.

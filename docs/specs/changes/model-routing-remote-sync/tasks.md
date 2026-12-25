@@ -78,7 +78,7 @@ T1 → T4 export script → T5
 
 ### T4 — Export and check script
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T1
+- **Status:** [x] · **Size:** S · **Depends on:** T1
 - **Requirements:** FR-8 (all scenarios)
 - **Design:** §4, §6; DD-10
 - **Scope:** `scripts/export-model-routing.js` (`--out <file>`, default `dist/model-routing.json`; `--check <file>`), `package.json` script, `.gitignore`, a `node --check` line in the CI syntax step, `test/export-model-routing.test.js`.
