@@ -8,6 +8,7 @@
 | Budget (design §12) | 5 tasks · ~520 authored code lines (tests ~1,300 and docs ~240 reported apart) · 9 review rounds |
 | PR strategy | One PR into `dev`; opening it is the owner's action. Review order: `bin/model-registry.js`, `bin/registry-fetch.js`, `bin/registry-source.js`, `bin/akili.js`, script, docs |
 | `skip-eligible` tasks | none |
+| Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-25. No task is `skip-eligible` |
 
 ## 2. Order
 
@@ -62,13 +63,13 @@ T1 → T4 export script → T5
 ### T3 — CLI wiring, flags and report
 
 - **Status:** [ ] · **Size:** M · **Depends on:** T2
-- **Requirements:** FR-3 *Hostile mechanics* end to end; FR-4 (URL precedence, recorded host, older registry, custom URL); FR-5 process end; FR-6 (update check included); FR-7 (all); NFR-1, NFR-4, NFR-5, NFR-6
+- **Requirements:** FR-2 rejection end to end; FR-3 *Hostile mechanics* end to end; FR-4 (URL precedence, new host, recorded host, older registry, custom URL); FR-5 same result as offline and process end; FR-6 (update check, `--no-remote`, and the `AKILI_OFFLINE` values `0`, `false` and empty included); FR-7 (all); FR-9 help text; NFR-1, NFR-4, NFR-5, NFR-6
 - **Design:** §3, §6 *Added reports* and *Text line*, §8, §9; DD-6, DD-11 to DD-13; P-1 to P-4, P-6, P-9, P-10, P-13, P-14
 - **Scope:** `bin/akili.js` (options, help text, `runRouting`, `main`); `test/routing-remote.test.js`; `AKILI_OFFLINE=1` in the environment of existing tests that start the routing CLI. No other change to an existing test.
 - **Backend route:** lead `software-architect`; support `none — project conventions`; test-first
 - **Verification:** `node --test test/routing-remote.test.js test/routing-io.test.js test/routing-pty.test.js test/routing-rebaseline-coverage.test.js test/docs-overview-contract.test.js`, then the full suite in shards.
 - **Falsifier:** pass the remote registry on unmerged → the hostile test goes red. Await the child without the deadline → the stuck-lookup subprocess test goes red. Keep the update check in offline mode → its test goes red. Drop each added report → its scenario test goes red.
-- **Red run:** observed at `2ca52a1`: `akili routing --offline` → `ERROR: Unknown option '--offline'`.
+- **Red run:** at `2ca52a1` there is no `registry:` line and a newer registry named by `AKILI_MODEL_REGISTRY_URL` changes nothing, because nothing reads that variable (P-9). The Implementer quotes the assertion-level red.
 - **Disqualifier:** a red caused by the unknown option instead of the behavior; an update-check test run without a terminal, where the check never happens.
 - **Consumers:** `/akili-constitution` Step 8C and Step 9, `docs/cli.md` (→ T5); `test/routing-io.test.js`, `test/routing.test.js`; `test/fixtures/routing/*.exp` environments.
 - **Review:** `full`. Compatibility of every existing run.
@@ -117,8 +118,9 @@ T1 → T4 export script → T5
 | FR-4 recorded host, BUT · older registry · custom URL command · URL precedence | T3 |
 | FR-5 cache fallback · no usable cache · never ends · transport, AND IT MUST · cache write | T2 |
 | FR-5 same files and exit code as offline · process ends | T3 |
-| FR-6 packaged only, BUT no request or cache | T2; update check T3 |
+| FR-6 packaged only, BUT no request or cache | T2; update check, both flags and the variable's values T3 |
 | FR-7 text · JSON, BUT, AND IT MUST · usage error | T3 |
 | FR-8 export, BUT, AND IT MUST · cannot be valid · check | T4 on T1 |
-| FR-9 | T5 |
+| FR-9 help text | T3 |
+| FR-9 docs, Step 8C, CHANGELOG | T5 |
 | NFR-1 T2, T3 · NFR-2 T1, T2 · NFR-3 T2 · NFR-4, NFR-5, NFR-6 T3 | |

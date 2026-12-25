@@ -39,3 +39,9 @@ J-1, J-2, J-3: resolved, both judges. Defects caused by the delta:
 | R-3 The "older registry" report misses a stale cache | A D-3 | warning | Trigger widened; custom-URL limit documented |
 | R-4 No design for the stderr line on a usage error | A D-4, B D-2 | warning | Design §6 |
 | R-5 Glossary, P-6 count | A D-5, B D-3, B D-4 | suggestion | Corrected |
+
+## Final scoped re-judgment (delta `0c92c97..e35bfd5`)
+
+R-1 to R-5: resolved, both judges. The kill design was executed on Node 18, 20 and 22 (macOS; not on Windows). No severe defect. Warnings and suggestions on `tasks.md` ownership, the T3 red run, the parent's read cap, an orphaned child and two listings were applied as text corrections.
+
+**JUDGMENT: APPROVED ✅**

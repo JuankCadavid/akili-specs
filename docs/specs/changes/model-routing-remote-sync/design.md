@@ -10,6 +10,7 @@
 | Architecturally significant | Yes, in one respect: the first network input that shapes generated files. NFRs are in `requirements.md` §7 |
 | Stack skills | `none — project conventions` |
 | Backend route | lead `software-architect` (trust boundary, fallback); support `error-handling-patterns`, `none — project conventions` |
+| Phase 2 gate | `auto-approved (pre-approved mode)`, 2026-12-25, after `JUDGMENT: APPROVED` (`judgment.md`) |
 
 ## 2. Executive Summary
 
@@ -44,7 +45,7 @@ flowchart LR
 | `scripts/export-model-routing.js` | New; `package.json` script `export:model-routing` |
 | `.claude/templates/model-registry.json` | `revision: 1`, `updatedAt` |
 | `.gitignore` | `dist/` |
-| `test/model-registry.test.js`, `test/registry-source.test.js`, `test/routing-remote.test.js`, `test/export-model-routing.test.js` | New |
+| `test/model-registry.test.js`, `test/registry-source.test.js`, `test/routing-remote.test.js`, `test/export-model-routing.test.js`, `test/model-routing-contract.test.js` | New |
 | Test files that start the routing CLI | `AKILI_OFFLINE=1` in the environment |
 
 ## 5. Data Model
@@ -76,7 +77,7 @@ flowchart LR
 | `publishableProblems(value)` | `validateRegistry` plus pricing, plus presence of the mechanics |
 | `resolveRegistry({ packaged, flagUrl, env, offline, cachePath, writeFile, userAgent, deadlineMs })` | Resolves to the result of §5. Never rejects |
 
-**Request.** The child reads the URL from stdin, so it never shows in a process list, and prints `{ body }` or `{ reason }`. The parent starts it with the current Node binary, reads at most the size limit plus overhead, and kills it (`SIGKILL`) when the total timer ends. `GET` through Node's `https` (or `http` for loopback), with `Accept: application/json` and `User-Agent: akili-specs/<version>`. `agent: false`, so no socket is kept alive. The parent's timer covers child start, lookup, connection, redirects and body. Every response that is not used is destroyed. A child that cannot start, dies or prints anything else is a failed remote.
+**Request.** The child reads the URL from stdin, so it never shows in a process list, and prints `{ body }` or `{ reason }`. The parent starts it with the current Node binary, reads at most six times the size limit plus a fixed overhead (JSON escaping grows the body; the child enforces the 256 KiB limit on received bytes), and kills it (`SIGKILL`) when the total timer ends. `GET` through Node's `https` (or `http` for loopback), with `Accept: application/json` and `User-Agent: akili-specs/<version>`. `agent: false`, so no socket is kept alive. The child also ends itself with `SIGKILL` one second after the parent's deadline, so it cannot outlive a dead parent. The parent's timer covers child start, lookup, connection, redirects and body. Every response that is not used is destroyed. A child that cannot start, dies or prints anything else is a failed remote.
 
 **Text line.** `registry: <source> · revision <n> · <updatedAt>`, followed by ` (<reason>)` when the remote was not used.
 
@@ -115,7 +116,7 @@ None. In interactive runs the line prints before the first question.
 - `docs/cli.md`: the `--dry-run` line ("write nothing" means the project), options table, routing flags, `--json` list, "Packaged data, not installed resources".
 - `docs/model-routing.md`: new contract section; the "single editable source" paragraph gains the revision rule.
 - `docs/release-checklist.md`: raise the revision; export and publish the file after a release that changes it.
-- `AGENTS.md`: file map lines for the two modules and the script.
+- `AGENTS.md`: file map lines for the three modules and the script.
 
 ## 10. Design Decisions
 
