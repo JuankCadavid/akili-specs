@@ -564,7 +564,7 @@ and its rules are in [Remote registry contract](model-routing.md#remote-registry
 
 | Topic | Behavior |
 |---|---|
-| URL | `--registry-url <url>`, else `AKILI_MODEL_REGISTRY_URL`, else `https://akili.com.co/methodology/model-routing.json` (not hosted yet, so default runs fall back) |
+| URL | `--registry-url <url>`, else `AKILI_MODEL_REGISTRY_URL`, else `https://akili.com.co/methodology/model-routing.json` (live) |
 | Newest | Higher `revision`, then later `updatedAt`; on a full tie packaged, then remote, then cache |
 | Limits | HTTPS (loopback HTTP for local servers), 4 s in total, 256 KiB |
 | Cache | `~/.akili-specs-model-registry.json`, a good remote file of one URL |

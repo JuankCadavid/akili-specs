@@ -8,7 +8,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
-- **A default `akili routing` run now makes a network request (minor).** It fetches the model registry from `https://akili.com.co/methodology/model-routing.json`. Turn it off with `--offline` or `--no-remote` (the same switch), or set `AKILI_OFFLINE` to any value except empty, `0` or `false`; offline mode reads the packaged registry only and makes no request at all. A failed fetch is not an error: the run falls back to a cache of the same URL that is newer than the packaged registry, else to the packaged one; only an input that needs the remote registry can then fail. The file is not hosted yet, so default runs fall back for now. Existing answers files, flags and exit codes are unchanged.
+- **A default `akili routing` run now makes a network request (minor).** It fetches the model registry from `https://akili.com.co/methodology/model-routing.json`. Turn it off with `--offline` or `--no-remote` (the same switch), or set `AKILI_OFFLINE` to any value except empty, `0` or `false`; offline mode reads the packaged registry only and makes no request at all. A failed fetch is not an error: the run falls back to a cache of the same URL that is newer than the packaged registry, else to the packaged one; only an input that needs the remote registry can then fail. The file is live at that URL. Existing answers files, flags and exit codes are unchanged.
 
 ### Added
 
