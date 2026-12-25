@@ -1,0 +1,71 @@
+{
+  "authorAuditor": {
+    "claude": "ok"
+  },
+  "cli": {
+    "claude": "claude"
+  },
+  "decisions": {
+    "claude": {
+      "restriction": "applied"
+    }
+  },
+  "generatedBy": "2.50.0",
+  "hosts": [
+    "claude"
+  ],
+  "mapping": {
+    "claude": {
+      "T1": {
+        "fallback": "sonnet",
+        "note": "*(alias — always latest)*",
+        "primary": "opus"
+      },
+      "T2": {
+        "fallback": "haiku",
+        "note": "",
+        "primary": "sonnet"
+      },
+      "T3": {
+        "fallback": "sonnet",
+        "note": "*(must differ from T2)*",
+        "primary": "opus"
+      },
+      "T4": {
+        "fallback": "opus",
+        "note": "(long context)",
+        "primary": "sonnet"
+      },
+      "T5": {
+        "fallback": "sonnet",
+        "note": "",
+        "primary": "haiku"
+      },
+      "T6": {
+        "fallback": "opus",
+        "note": "(vision)",
+        "primary": "sonnet"
+      }
+    }
+  },
+  "roster": {
+    "claude": [
+      {
+        "id": "opus",
+        "source": "packaged"
+      },
+      {
+        "id": "sonnet",
+        "source": "packaged"
+      },
+      {
+        "id": "haiku",
+        "source": "packaged"
+      }
+    ]
+  },
+  "unselectedHosts": "keep-previous-else-packaged",
+  "updatedAt": "2026-12-23",
+  "version": 1,
+  "wrappers": "no"
+}

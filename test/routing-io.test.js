@@ -47,10 +47,10 @@ function withProject(fn, agentsFixture) {
   }
 }
 
-function run(ctx, args) {
+function run(ctx, args, bin = AKILI_BIN) {
   const env = Object.assign({}, process.env, { HOME: ctx.home, USERPROFILE: ctx.home });
   const started = process.hrtime.bigint();
-  const r = spawnSync(process.execPath, [AKILI_BIN, "routing", ...args], {
+  const r = spawnSync(process.execPath, [bin, "routing", ...args], {
     cwd: ctx.project,
     env,
     input: "",
@@ -299,3 +299,158 @@ test("single model under --yes (DD-5): exit 0, wrappers skipped (author ≠ audi
     assert.ok(!fs.existsSync(path.join(ctx.project, ".claude")));
   }, "agents-no-section.md");
 });
+
+// @akili-spec changes/model-routing-2026-12-rebaseline T1 — FR-1 / FR-2 through
+// the real CLI. "The next package" is a copy of this one with changed template
+// text and a changed registry note; the FR-2 upgrades run this package as it is.
+const ROOT = path.join(__dirname, "..");
+const LEGACY_FIXTURES = path.join(__dirname, "fixtures", "routing-legacy-2.50");
+
+function nextPackage(ctx, word) {
+  const pkg = path.join(ctx.home, `package-${word}`);
+  for (const rel of ["bin", path.join(".claude", "templates")]) fs.cpSync(path.join(ROOT, rel), path.join(pkg, rel), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "package.json"), path.join(pkg, "package.json"));
+  const templates = path.join(pkg, ".claude", "templates");
+  const section = path.join(templates, "model-routing.section.md");
+  const text = fs.readFileSync(section, "utf8");
+  const changed = text.replace("**Criteria first, model second:**", `**Criteria first, model ${word}:**`);
+  assert.notEqual(changed, text);
+  fs.writeFileSync(section, changed);
+  const registryPath = path.join(templates, "model-registry.json");
+  const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+  registry.hosts.codex.notes.T1 = `package note ${word}`;
+  fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2) + "\n");
+  return path.join(pkg, "bin", "akili.js");
+}
+
+function seedLegacy(ctx, name, edit = (t) => t) {
+  fs.mkdirSync(path.join(ctx.project, ".agents"));
+  fs.copyFileSync(path.join(LEGACY_FIXTURES, name, "model-routing.json"), path.join(ctx.project, ".agents", "model-routing.json"));
+  fs.writeFileSync(path.join(ctx.project, "AGENTS.md"), edit(fs.readFileSync(path.join(LEGACY_FIXTURES, name, "AGENTS.md"), "utf8")));
+}
+
+const readAnswers = (ctx) => JSON.parse(fs.readFileSync(path.join(ctx.project, ".agents", "model-routing.json"), "utf8"));
+
+test("FR-1 regression: routed once, then package text changed -> `replaced  AGENTS.md`, exit 0; the next run prints `no changes`", () => {
+  withProject((ctx) => {
+    // Neither package renders the frozen v2.50.0 text, so only the digest can
+    // identify the fence.
+    assert.equal(run(ctx, CLAUDE_FULL, nextPackage(ctx, "later")).status, 0);
+    const next = nextPackage(ctx, "last");
+    const r = run(ctx, ["--yes"], next);
+    assert.ok(tokenLines(r.stdout).includes("replaced  AGENTS.md"), r.stdout);
+    assert.equal(r.status, 0, r.stderr);
+    const before = tree(ctx.project);
+    const again = run(ctx, ["--yes"], next);
+    assert.match(again.stdout, /^no changes$/m);
+    assert.deepEqual(tree(ctx.project), before);
+  }, "agents-no-section.md");
+});
+
+// Placeholder cells per column after the upgrade. The v2.50.0 table held
+// 0 / 1 / 1 / 2 / 6 in both fixtures; the held hosts of `all-hosts` keep theirs.
+const UPGRADED_PLACEHOLDERS = {
+  claude: { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0 },
+  "all-hosts": { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 },
+};
+for (const [name, placeholders] of Object.entries(UPGRADED_PLACEHOLDERS)) {
+  test(`FR-2 (${name}): a project routed by v2.50.0 upgrades with --yes -> \`replaced\`, exit 0, digest recorded, no new placeholder; the second run prints \`no changes\` (LF and CRLF)`, () => {
+    for (const eol of ["\n", "\r\n"]) {
+      withProject((ctx) => {
+        seedLegacy(ctx, name, (t) => t.replace(/\n/g, eol));
+        const recorded = readAnswers(ctx).authorAuditor;
+        const r = run(ctx, ["--yes", "--json"]);
+        assert.equal(r.status, 0, r.stdout + r.stderr);
+        const j = JSON.parse(r.stdout);
+        assert.equal(j.writes.find((w) => w.relPath === "AGENTS.md").token, "replaced", JSON.stringify(eol));
+        assert.deepEqual(j.placeholdersByColumn, placeholders);
+        assert.deepEqual(j.authorAuditor, recorded);
+        assert.match(String(readAnswers(ctx).sectionDigest), /^sha256:[0-9a-f]{64}$/);
+        const before = tree(ctx.project);
+        assert.equal(before["AGENTS.md"].replace(/\r\n/g, "").includes("\n"), eol === "\n", "line endings kept");
+        const again = run(ctx, ["--yes"]);
+        assert.equal(again.status, 0, again.stderr);
+        assert.match(again.stdout, /^no changes$/m);
+        assert.deepEqual(tree(ctx.project), before);
+      });
+    }
+  });
+}
+
+test("FR-2: legacy and hand-edited -> exit 1, tree byte-identical, report; undoing the edit -> `replaced`", () => {
+  withProject((ctx) => {
+    seedLegacy(ctx, "claude", (t) => t.replace("### Effort dial", "### Effort dial (ours)"));
+    const before = tree(ctx.project);
+    const r = run(ctx, ["--wrappers", "yes", "--yes"]);
+    assert.equal(r.status, 1, r.stdout);
+    assert.deepEqual(tree(ctx.project), before);
+    const lines = tokenLines(r.stdout);
+    assert.ok(lines.includes("refused (hand-edited fence; --force to regenerate)  AGENTS.md"), r.stdout);
+    for (const f of [...CLAUDE_ROLES.map((role) => `.claude/agents/akili-${role}.md`), ".agents/model-routing.json"]) assert.ok(lines.includes(`skipped (fence refused)  ${f}`), r.stdout);
+    assert.match(r.stdout, /resolve the fence first, or pass --force/);
+    const agents = path.join(ctx.project, "AGENTS.md");
+    fs.writeFileSync(agents, fs.readFileSync(agents, "utf8").replace("### Effort dial (ours)", "### Effort dial"));
+    const undone = run(ctx, ["--wrappers", "yes", "--yes"]);
+    assert.equal(undone.status, 0, undone.stderr);
+    assert.ok(tokenLines(undone.stdout).includes("replaced  AGENTS.md"), undone.stdout);
+  });
+});
+
+// T2 — FR-11 through the real CLI. Packaged ids typed from requirements FR-3
+// and design §5.2.
+const PACKAGED = {
+  opencode: "glm-5.3 deepseek-v4-pro deepseek-v4.1-flash glm-5.3-flash mimo-v2.6-flash hy4-flash qwen3.8-flash kimi-k3.1-pro".split(" ").map((id) => `opencode-go/${id}`),
+  antigravity: ("gemini-4-neon-high gemini-4-neon-xhigh gemini-helium-high gemini-helium-medium gemini-helium-low gemini-helium-xhigh "
+    + "gemini-4-hydrogen-high gemini-4-hydrogen-medium gemini-4-hydrogen-low gemini-4-hydrogen-xhigh gemini-4-carbon-high claude-sonnet-5-5-high").split(" "),
+  codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
+};
+const moveLine = (stdout, l) => (stdout.split(/\r?\n/).find((x) => x.startsWith(`${l}: held — `)) || "").match(/move with: (akili routing .* --yes) \(add --force/)?.[1];
+// Through a shell, as a user would paste it; only `akili` is replaced.
+function runPasted(ctx, command) {
+  const env = Object.assign({}, process.env, { HOME: ctx.home, USERPROFILE: ctx.home });
+  return spawnSync(command.replace(/^akili/, `"${process.execPath}" "${AKILI_BIN}"`), { shell: true, cwd: ctx.project, env, input: "", encoding: "utf8", timeout: 10000 });
+}
+
+// `$` and an apostrophe need POSIX quoting; cmd.exe has none.
+for (const reason of ["eval parity, kept = yes"].concat(process.platform === "win32" ? [] : ["it's the $HOME `baseline` \"v1\""])) {
+  test(`FR-11: the all-hosts upgrade is held, wrapper files untouched, a second run prints \`no changes\`; each printed command moves its host (pin reason: ${reason})`, () => {
+    withProject((ctx) => {
+      seedLegacy(ctx, "all-hosts");
+      const answersFile = path.join(ctx.project, ".agents", "model-routing.json");
+      const seeded = readAnswers(ctx);
+      const mine = { id: "mine-2025-05-14", source: "user", tiers: ["T1", "T6"], reason };
+      seeded.roster.codex.push(mine);
+      fs.writeFileSync(answersFile, JSON.stringify(seeded, null, 2) + "\n");
+      const wrapper = path.join(ctx.project, ".codex", "agents", "akili-implementer.toml");
+      fs.mkdirSync(path.dirname(wrapper), { recursive: true });
+      fs.writeFileSync(wrapper, 'model = "gpt-5.6-luna"\n');
+
+      const r = run(ctx, ["--wrappers", "yes", "--yes"]);
+      assert.equal(r.status, 0, r.stderr);
+      const lines = tokenLines(r.stdout);
+      assert.ok(lines.includes("replaced  AGENTS.md"), r.stdout);
+      assert.ok(lines.includes("skipped (retired models; host held)  .codex/agents/akili-implementer.toml"), r.stdout);
+      assert.equal(fs.readFileSync(wrapper, "utf8"), 'model = "gpt-5.6-luna"\n');
+      for (const h of ["opencode", "antigravity", "codex"]) assert.deepEqual(readAnswers(ctx).mapping[h], seeded.mapping[h], h);
+      const before = tree(ctx.project);
+      const again = run(ctx, ["--yes"]);
+      assert.match(again.stdout, /^no changes$/m);
+      assert.deepEqual(tree(ctx.project), before);
+
+      const expected = { OpenCode: ["opencode", "opencode-go/glm-5.3"], Antigravity: ["antigravity", "gemini-4-neon-high"], Codex: ["codex", "mine-2025-05-14"] };
+      for (const [l, [h, t1]] of Object.entries(expected)) {
+        const command = moveLine(r.stdout, l);
+        assert.ok(command, `${l}: no command in\n${r.stdout}`);
+        const moved = runPasted(ctx, command);
+        assert.equal(moved.status, 0, `${command}\n${moved.stderr}`);
+        assert.equal(moveLine(stripAnsi(moved.stdout), l), undefined);
+        assert.equal(readAnswers(ctx).mapping[h].T1.primary, t1);
+        assert.equal(readAnswers(ctx).authorAuditor[h], "ok");
+        assert.deepEqual(readAnswers(ctx).roster[h].filter((e) => e.source === "packaged").map((e) => e.id), PACKAGED[h]);
+      }
+      assert.deepEqual(readAnswers(ctx).roster.codex.at(-1), mine);
+      assert.equal(readAnswers(ctx).mapping.codex.T2.primary, "gpt-6-luna");
+      assert.doesNotMatch(run(ctx, ["--yes"]).stdout, /held|stale\?/);
+    });
+  });
+}

@@ -1,0 +1,325 @@
+{
+  "authorAuditor": {
+    "antigravity": "ok",
+    "claude": "ok",
+    "codex": "ok",
+    "cursor": "ok",
+    "opencode": "ok"
+  },
+  "cli": {
+    "antigravity": "agy",
+    "claude": "claude",
+    "codex": "codex",
+    "cursor": "agent",
+    "opencode": "opencode"
+  },
+  "decisions": {
+    "antigravity": {
+      "restriction": "omitted: names unconfirmed"
+    },
+    "claude": {
+      "restriction": "applied"
+    },
+    "codex": {
+      "restriction": "applied"
+    },
+    "cursor": {
+      "effortBracket": "omitted: rung unconfirmed",
+      "restriction": "applied"
+    },
+    "opencode": {
+      "agentDir": ".opencode/agent",
+      "restriction": "omitted: restriction shape unconfirmed"
+    }
+  },
+  "generatedBy": "2.50.0",
+  "hosts": [
+    "claude",
+    "opencode",
+    "antigravity",
+    "codex",
+    "cursor"
+  ],
+  "mapping": {
+    "antigravity": {
+      "T1": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gemini-4-argon-high"
+      },
+      "T2": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gemini-3.8-flash-medium"
+      },
+      "T3": {
+        "fallback": "claude-sonnet-5-5-high",
+        "note": "*(≠ T2 family)*",
+        "primary": "gemini-4-argon-high"
+      },
+      "T4": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gemini-3.8-flash-high"
+      },
+      "T5": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gemini-3.8-flash-low"
+      },
+      "T6": {
+        "fallback": "<CONFIRM ID>",
+        "note": "vision",
+        "primary": "gemini-3.8-flash-high"
+      }
+    },
+    "claude": {
+      "T1": {
+        "fallback": "sonnet",
+        "note": "*(alias — always latest)*",
+        "primary": "opus"
+      },
+      "T2": {
+        "fallback": "haiku",
+        "note": "",
+        "primary": "sonnet"
+      },
+      "T3": {
+        "fallback": "sonnet",
+        "note": "*(must differ from T2)*",
+        "primary": "opus"
+      },
+      "T4": {
+        "fallback": "opus",
+        "note": "(long context)",
+        "primary": "sonnet"
+      },
+      "T5": {
+        "fallback": "sonnet",
+        "note": "",
+        "primary": "haiku"
+      },
+      "T6": {
+        "fallback": "opus",
+        "note": "(vision)",
+        "primary": "sonnet"
+      }
+    },
+    "codex": {
+      "T1": {
+        "fallback": "gpt-5.6-sol",
+        "note": "Sol where the plan allows",
+        "primary": "gpt-5.6-terra"
+      },
+      "T2": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gpt-5.6-luna"
+      },
+      "T3": {
+        "fallback": "gpt-5.6-sol",
+        "note": "*(≠ Luna)*; Sol where the plan allows",
+        "primary": "gpt-5.6-terra"
+      },
+      "T4": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "gpt-5.6-terra"
+      },
+      "T5": {
+        "fallback": "—",
+        "note": "",
+        "primary": "gpt-5.6-luna"
+      },
+      "T6": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "prefer cross-host dispatch",
+        "primary": "gpt-5.6-terra"
+      }
+    },
+    "cursor": {
+      "T1": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-one"
+      },
+      "T2": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-two"
+      },
+      "T3": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-three"
+      },
+      "T4": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-one"
+      },
+      "T5": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-two"
+      },
+      "T6": {
+        "fallback": "<CONFIRM SLUG>",
+        "note": "",
+        "primary": "c-three"
+      }
+    },
+    "opencode": {
+      "T1": {
+        "fallback": "opencode-go/glm-5.3",
+        "note": "(5,200 @ $15)",
+        "primary": "opencode-go/deepseek-v4-pro"
+      },
+      "T2": {
+        "fallback": "opencode-go/deepseek-v4-flash",
+        "note": "(32,500 @ $15; 4x promo → 130,000 @ $60 through 2026-09-20)",
+        "primary": "opencode-go/deepseek-v4.1-flash"
+      },
+      "T3": {
+        "fallback": "—",
+        "note": "(5,200 @ $15) *(≠ T2)*",
+        "primary": "opencode-go/deepseek-v4-pro"
+      },
+      "T4": {
+        "fallback": "opencode-go/mimo-v2.5",
+        "note": "`<CONFIRM>` context window (32,500 @ $15)",
+        "primary": "opencode-go/deepseek-v4.1-flash"
+      },
+      "T5": {
+        "fallback": "opencode-go/qwen3.8-flash",
+        "note": "(65,000 @ $30)",
+        "primary": "opencode-go/deepseek-v4-flash"
+      },
+      "T6": {
+        "fallback": "—",
+        "note": "(32,500 @ $15; **Exp**)",
+        "primary": "opencode-go/deepseek-v4-flash-vision-exp"
+      }
+    }
+  },
+  "roster": {
+    "antigravity": [
+      {
+        "id": "gemini-4-argon-high",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-3.8-flash-high",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-3.8-flash-medium",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-3.8-flash-low",
+        "source": "packaged"
+      },
+      {
+        "id": "claude-sonnet-5-5-high",
+        "source": "packaged"
+      }
+    ],
+    "claude": [
+      {
+        "id": "opus",
+        "source": "packaged"
+      },
+      {
+        "id": "sonnet",
+        "source": "packaged"
+      },
+      {
+        "id": "haiku",
+        "source": "packaged"
+      }
+    ],
+    "codex": [
+      {
+        "id": "gpt-6-astra",
+        "source": "packaged"
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "source": "packaged"
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "source": "packaged"
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "source": "packaged"
+      }
+    ],
+    "cursor": [
+      {
+        "id": "c-one",
+        "source": "user",
+        "tiers": [
+          "T1",
+          "T4"
+        ]
+      },
+      {
+        "id": "c-two",
+        "source": "user",
+        "tiers": [
+          "T2",
+          "T5"
+        ]
+      },
+      {
+        "id": "c-three",
+        "source": "user",
+        "tiers": [
+          "T3",
+          "T6"
+        ]
+      }
+    ],
+    "opencode": [
+      {
+        "id": "opencode-go/deepseek-v4-pro",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/deepseek-v4.1-flash",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/deepseek-v4-flash",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/deepseek-v4-flash-vision-exp",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/glm-5.3",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/glm-5.3-flash",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/mimo-v2.5",
+        "source": "packaged"
+      },
+      {
+        "id": "opencode-go/qwen3.8-flash",
+        "source": "packaged"
+      }
+    ]
+  },
+  "unselectedHosts": "keep-previous-else-packaged",
+  "updatedAt": "2026-12-23",
+  "version": 1,
+  "wrappers": "no"
+}

@@ -103,13 +103,13 @@ This is the single editable source of truth. Phases reference **tiers**; only th
 models. When the packaged defaults change, edit this table together with
 `.claude/templates/model-registry.json` (the roster `akili routing` reads — a drift test fails when
 the two disagree); a project changes its own models by re-running `akili routing`, or by removing
-the fence and editing its table by hand. *Registry updated: 2026-10.*
+the fence and editing its table by hand. *Registry updated: 2026-12.*
 
 > **Worked example — the Opus 5 release required zero edits to this table.** When Anthropic shipped
 > Claude Opus 5, the `opus` alias moved to it on its own; T1/T3 followed automatically. That is the
 > alias-first rule paying off (first row of the *Replacing a model* runbook: **do nothing**). The
-> same held when Opus 5.5 shipped: the alias moved again, and this table again needed zero edits —
-> a second confirmation of the rule, not a one-off. What a new generation *does* require is
+> same held for Opus 5.5 and again for Opus 5.6, which `opus` resolves to as of 2026-12-23
+> (<https://code.claude.com/docs/en/model-config>). What a new generation *does* require is
 > re-reading the **Effort dial** and the behavioural notes below — the tier mapping survives model
 > churn, but the per-task effort defaults and the prompt-level guardrails do not.
 
@@ -120,33 +120,31 @@ when you deliberately need to freeze a version, and record why next to the pin. 
 concrete (no alias mechanism), which is why they carry the Fallback column and the drift check
 below.
 
-| Tier | Claude Code | OpenCode Go (requests/month @ that model's own limit — plan page monthly column) | Antigravity (family · effort ID) | Codex | Cursor (family · effort param) | Fallback |
+| Tier | Claude Code | OpenCode Go (monthly allowance on Go) | Antigravity (family · effort ID) | Codex | Cursor (model ID) | Fallback |
 |---|---|---|---|---|---|---|
-| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/deepseek-v4-pro` (5,200 @ $15) | Gemini 4 Argon (High) — `gemini-4-argon-high` | Terra; Sol where the plan allows | Claude Opus family `<CONFIRM SLUG>` | `opencode-go/glm-5.3` / `sonnet` |
-| **T2 Coder** | `sonnet` | `opencode-go/deepseek-v4.1-flash` (32,500 @ $15; 4x promo → 130,000 @ $60 through 2026-09-20) | Gemini 3.8 Flash (Medium) — `gemini-3.8-flash-medium` | Luna | Composer family (Cursor-native) `<CONFIRM SLUG>` | `opencode-go/deepseek-v4-flash` (65,000 @ $30) / `opencode-go/glm-5.3-flash` (31,580 @ $60) / `haiku` |
-| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/deepseek-v4-pro` (5,200 @ $15) *(≠ T2)* | Gemini 4 Argon (High) — `gemini-4-argon-high` *(≠ T2 family)* | Terra *(≠ Luna)*; Sol where the plan allows | GPT-5.6 Sol/Terra family *(≠ T2 — different vendor)* `<CONFIRM SLUG>` | `claude-sonnet-5-5-high` on Antigravity where exposed / `sonnet` |
-| **T4 Context-Ingest** | `sonnet` (long context) | `opencode-go/deepseek-v4.1-flash` `<CONFIRM>` context window (32,500 @ $15) | Gemini 3.8 Flash (High) | Terra `<CONFIRM SLUG>` | Claude Sonnet family (1M context) `<CONFIRM SLUG>` | `opencode-go/mimo-v2.5` (150,400 @ $60) / `opus` |
-| **T5 Fast-Cheap** | `haiku` | `opencode-go/deepseek-v4-flash` (65,000 @ $30) | Gemini 3.8 Flash (Low) — `gemini-3.8-flash-low` | Luna | Composer (Fast) family `<CONFIRM SLUG>` | `opencode-go/qwen3.8-flash` (27,000 @ $30) / `sonnet` |
-| **T6 Multimodal** | `sonnet` (vision) | `opencode-go/deepseek-v4-flash-vision-exp` (32,500 @ $15; **Exp**) | Gemini 3.8 Flash (High) `<CONFIRM ID>` vision | Terra `<CONFIRM SLUG>` — prefer cross-host dispatch | Gemini 3.8 Flash family (vision) `<CONFIRM SLUG>` | `opus` |
+| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `grok-4.7` | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `gemini-4-carbon-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-opus-5-6` (Cursor) |
+| **T2 Coder** | `sonnet` | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (Medium) — `gemini-helium-medium` | Luna | `composer-2.5` | `haiku` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-4-hydrogen-medium` (Antigravity) · `gpt-6.1-terra` (Codex) · `grok-4.7` (Cursor) |
+| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `claude-sonnet-5-5-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `gpt-6.2-sol` (Cursor) |
+| **T4 Context-Ingest** | `sonnet` (long context) | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (High) — `gemini-helium-high` | Sol | `grok-4.7` | `opus` (Claude Code) · `opencode-go/mimo-v2.6-flash` (OpenCode) · `gemini-4-hydrogen-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-sonnet-5-6` (Cursor) |
+| **T5 Fast-Cheap** | `haiku` | `opencode-go/hy4-flash` ($100/mo) | Gemini Helium (Low) — `gemini-helium-low` | Luna | `composer-2.5` | `sonnet` (Claude Code) · `opencode-go/qwen3.8-flash` (OpenCode) · `gemini-4-hydrogen-low` (Antigravity) · `gemini-helium` (Cursor) |
+| **T6 Multimodal** | `sonnet` (vision) | `opencode-go/kimi-k3.1-pro` ($60/mo) | Gemini Neon (High) — `gemini-4-neon-high` `<CONFIRM ID>` vision | Terra — prefer cross-host dispatch | `gemini-helium` | `opus` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-helium-high` (Antigravity) · `gpt-6.2-sol` (Codex) · `grok-4.7` (Cursor) |
 
-**Each OpenCode cell carries its own per-model monthly dollar limit and its own requests-per-month
-figure** — the plan page sets the limit per model, not per plan, so there is no single cap to
-assume. `opencode-go/deepseek-v4-flash` is T2's higher-volume alternative: 65,000 requests/month at
-its $30 limit against `deepseek-v4.1-flash`'s 32,500 at $15. **Pins:** OpenCode figures ← plan page
-<https://opencode.ai/docs/go>
-(**Last verified: 2026-09-17**); Antigravity IDs ← `agy models` (**Last verified: 2026-10-18**);
-Codex families ← <https://learn.chatgpt.com/docs/models> (existing pin, **Last verified:
-2026-09-16**) + the T7 plan-gating paragraph below (existing); Cursor families ←
-<https://cursor.com/docs/models> (**Last verified: 2026-10-01**) — no floating alias besides `auto`
-(`~/.cursor/cli-config.json` shows `"aliases": []` on the selected model, observed 2026-10-01); the
-roster is multi-vendor.
+**The dollar figure in an OpenCode cell is what the Go plan covers in a month if you use only that
+model.** Paid models share one allowance, so the figures do not add up. T4's two models have a 1M
+context window, and T6's two accept images. **Pins:** Claude Code aliases ←
+<https://code.claude.com/docs/en/model-config> (**Last verified: 2026-12-23**); OpenCode ids and
+allowances ← <https://opencode.ai/docs/go> and <https://opencode.ai/inference/go/v1/models>
+(**Last verified: 2026-12-23**); Antigravity IDs ← `agy models` (**Last verified: 2026-12-23**);
+Codex families ← <https://learn.chatgpt.com/docs/models> (**Last verified: 2026-12-23**), with the
+plan-gating paragraph below; Cursor IDs ← `grok models` (grok 2.0.25, signed in with cursor.com) and
+<https://docs.grok.com/build/agents-window/subagents>, plan limits ←
+<https://docs.grok.com/build/agents-window/models-and-pricing> (**Last verified: 2026-12-23**) — a
+multi-vendor roster: the Plus plan has only Grok and Composer models, and third-party ones need
+Premium or above.
 
-**The figures above are the plan page's *requests-per-month* column, re-read on 2026-09-17 — not
-the *requests-per-5-hour* column.** The two are easy to conflate (same table, adjacent columns) and
-differ by roughly 5×, so a monthly figure sourced from a screenshot of only the 5-hour column would
-understate every quota. `deepseek-v4.1-flash` additionally carries a temporary 4x promotional
-multiplier on the page (`$15` → `$60`, ending **2026-09-20**); the cell above pins the durable $15
-baseline and notes the expiring promo separately rather than defaulting to it.
+**The dollar figures are not request counts.** At most 20 % of the allowance can be spent in 5 hours
+and 50 % in a week (<https://opencode.ai/docs/go>), and DeepSeek models carry a 2x multiplier in peak
+hours (<https://opencode.ai/inference/go/v1/models>). **Last verified: 2026-12-23** for both.
 
 **The Antigravity column names concrete effort-IDs, confirmed against the live roster.** Its picker
 moves faster than this document, so every ID above is re-read from `agy models` rather than assumed
@@ -156,26 +154,27 @@ command. T6's vision path carries `<CONFIRM ID>` because the roster does not lab
 vision-specific — see *Cross-host dispatch* for confirming the vision path per project rather than
 assuming this column is automatically the strongest for it.
 
-**The Codex column also names families, not slugs — same rule, a different reason.** Codex ships
-versioned model names (`gpt-6-astra`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`) rather than a
-floating alias like `opus`, so pinning today's dated slug here would drift the day a new generation
-ships. The table instead names the tier family — **Astra**, **Sol**, **Terra**, **Luna**, in
-descending capability/cost order per the pinned page — and defers the exact dated slug to the
-project's own `/model` roster, confirmed at `/akili-constitution` Step 8C exactly like the
-Antigravity roster. **Last verified: 2026-09-16** against <https://learn.chatgpt.com/docs/models>.
-Two cells (T4, T6) carry `<CONFIRM SLUG>` because that page states no context-window or
-vision/multimodal capability for any Codex model — not because a name is missing from the roster.
-T7 of the Codex install spec's live validation gathered no context-window or vision-capability
-evidence for any Codex model either, so both `<CONFIRM SLUG>` cells stay as placeholders.
+**The Codex column names families, not slugs — same rule, a different reason.** Codex ships versioned
+names (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`) rather than a floating alias
+like `opus`, so the table names the family and the project confirms the slug on its own `/model`
+roster at `/akili-constitution` Step 8C. The slugs come from the vendor page
+(<https://learn.chatgpt.com/docs/models>, **Last verified: 2026-12-23**), not from a live roster.
+GPT-5.6 Sol and Terra left the picker on 2026-12-02.
 
-**Plan gating, confirmed live 2026-09-17 (codex-cli 0.154.0, ChatGPT-account login):** only
-`gpt-5.6-terra` and `gpt-5.6-luna` were accepted; `gpt-6-astra` and `gpt-5.6-sol` both returned "The
-'\<model\>' model is not supported when using Codex with a ChatGPT account." The registry's
-defaults — Terra for T1/T3/T4/T6, Luna for T2/T5 — are exactly the pair such an account can select;
-**Sol as the T1/T3 upgrade is plan-gated**, so confirm the account's own `/model` roster at
-`/akili-constitution` Step 8C before writing a Sol wrapper slug. Author ≠ auditor holds on such
-accounts with the default pairing itself — Reviewer `gpt-5.6-terra` ≠ Implementer `gpt-5.6-luna` —
-with no upgrade required.
+**Plan gating: Sol and Astra depend on the account.** The page lists Sol for Plus, Pro, Business,
+Enterprise and Edu; which plans include Terra is unconfirmed, so check `/model`. If the account
+rejects Sol, route to Terra (T1, T3, T4, T6) and Luna (T2, T5), which keeps author ≠ auditor:
+
+```bash
+akili routing --models codex=gpt-6.1-terra,gpt-6-luna --yes
+```
+
+If the project does not route Codex yet, add `--hosts` with every recorded host plus `codex` (for
+example `--hosts claude,codex`): a host left out is no longer managed by later runs. The same holds
+for any `--models` command here. Add `--force` to replace existing wrapper files.
+
+*History, 2026-09-17 (codex-cli 0.154.0, ChatGPT-account login):* `gpt-5.6-terra` and
+`gpt-5.6-luna` were accepted, `gpt-6-astra` and `gpt-5.6-sol` were rejected.
 
 ### Why these models
 
@@ -190,8 +189,8 @@ live orchestrator and **not** task decomposition. This concentrates the scarce t
 architecture, task decomposition, orchestration judgment, and audit — the low-volume, high-leverage
 decisions — while the high-volume execution (Implementers, Testers) stays on the `sonnet` workhorse. Because these are aliases, the mapping survives model generations
 unchanged (e.g. when the top family moves from one generation to the next, `opus` follows it).
-Users on plans that expose a frontier model above Opus (Fable 5 / Mythos 5) can pin it for T1/T3 —
-see **Frontier escalation tier** below.
+A frontier model above Opus is available through the `fable` alias for T1/T3 — see
+**Frontier escalation tier** below.
 
 **Rate limits are per-generation, not per-family.** A new Opus generation draws on its **own**
 quota rather than inheriting the previous generation's pool — Opus 5, for instance, did not share
@@ -200,143 +199,104 @@ pool nor inherits it: check the new generation's limits before shifting volume o
 "reserve the top tier for T1/T3" rule holds regardless — it is about *where the budget earns its
 cost*, not about which pool the budget comes from.
 
-**OpenCode Go.** The strongest open models anchor the highest-leverage tiers:
+**OpenCode Go.** The pick is volume at each model's own limit: monthly allowance ÷ list price. No
+benchmark score enters it. Ids, allowances, context windows and image input were read on 2026-12-23
+from the two OpenCode pins above; confirm them against your own OpenCode configuration.
 
-The single published metric this registry re-baselines on is **requests per month at each model's
-own dollar limit** (**Last verified: 2026-09-17**, <https://opencode.ai/docs/go>); no benchmark
-score enters the pick. `deepseek-v4-flash` is the
-higher-volume alternative to T2's `deepseek-v4.1-flash`: 65,000 requests/month at its $30 limit
-against 32,500 at $15.
+- **GLM 5.3 → T1 Architect, T3 Auditor.** A $200 allowance at $1.40 input, against $15 at $0.66 for
+  DeepSeek V4 Pro (the fallback): about six times the volume. It also puts the auditor on a different
+  vendor from the DeepSeek author.
+- **DeepSeek V4.1 Flash → T2 Coder, T4 Context-Ingest.** $100 allowance, 1M context window.
+- **Hy4 Flash → T5 Fast-Cheap.** $100 allowance.
+- **Kimi K3.1 Pro → T6 Multimodal.** $60 allowance, accepts images. V4.1 Flash accepts them too, but
+  T6 is low volume and rewards the stronger model.
+- **Fallbacks for T2, T4, T5 and T6 come from another vendor** than the default, so one vendor's
+  outage has an escape.
 
-- **DeepSeek V4 Pro → T1 Architect, T3 Auditor.** 5,200 requests/month at the $15 limit — the same
-  model anchors both tiers; author ≠ auditor holds by role (Implementer vs. Reviewer), not by a
-  second OpenCode family, matching the Codex paragraph below.
-- **DeepSeek V4.1 Flash → T2 Coder, T4 Context-Ingest.** 32,500 requests/month at the $15 limit.
-  The page currently runs a temporary 4x promotion to the $60 limit (130,000 requests/month) that
-  ends **2026-09-20**; pin the durable $15 figure, not the expiring one. `<CONFIRM>` on T4's context
-  window — the page states no figure for it.
-- **DeepSeek V4 Flash → T5 Fast-Cheap.** 65,000 requests/month at the $30 limit — also T2's
-  higher-volume alternative, named above.
-- **DeepSeek V4 Flash Vision Exp → T6 Multimodal (Exp).** 32,500 requests/month at the $15 limit.
-  "Exp" here names a **plan-listed model with a published quota and config slug** — a different
-  standing than an unlisted research preview (see `gpt-5.3-codex-spark` in the Codex paragraph
-  below); still, for real UI/UX design work prefer *Cross-host dispatch* to Claude Code (`sonnet`,
-  vision) or Antigravity (Gemini 3.8 Flash (High) `<CONFIRM ID>`, vision).
-- **Single-vendor column, non-DeepSeek Fallback.** Every default above is DeepSeek — DD-2: Pro ≠
-  Flash already keeps author ≠ auditor structural, at a fraction of the per-request cost of
-  spreading defaults across vendors "for diversity." The Fallback column keeps `opencode-go/glm-5.3`
-  (1,080/mo @ $15), `opencode-go/glm-5.3-flash` (31,580/mo @ $60), `opencode-go/mimo-v2.5`
-  (150,400/mo @ $60), and `opencode-go/qwen3.8-flash` (27,000/mo @ $30) so a DeepSeek outage has a
-  non-DeepSeek escape.
+**Antigravity.** **Gemini Neon** takes T1, T3 and T6, and **Gemini Helium** takes the volume tiers T2,
+T4 and T5 (`agy models`, agy 1.6.3, **Last verified: 2026-12-23**). Carbon, Hydrogen and Claude Sonnet
+5.5 are the fallbacks. T6 keeps `<CONFIRM ID>` because Antigravity's own page does not say which
+models take images.
 
-*(GLM 5.1 → 5.2 was the prior worked example for the* Replacing a model *runbook below; this
-re-baseline is the current one.)*
+| Models | Antigravity plans (<https://antigravity.google/docs/models>, **Last verified: 2026-12-23**) |
+|---|---|
+| Helium, Hydrogen | All plans |
+| Neon, Carbon | Paid Pro and device trials, Ultra, Enterprise |
+| Claude Sonnet 5.5 | Non-trial paid Pro, Ultra, Enterprise |
+| Argon | Enterprise only |
 
-All OpenCode Go slugs and figures are re-read from the
-[OpenCode Go model list](https://opencode.ai/docs/go) (**Last verified: 2026-09-17**). Confirm them
-against your own OpenCode configuration and adjust if your roster differs.
+On a plan with only Helium and Hydrogen, list only those ids in `--models`: T1 becomes Helium, T3
+becomes Hydrogen, and author ≠ auditor holds.
 
-**Antigravity.** The roster (`agy models`, **Last verified: 2026-10-18**) now lists **Gemini 4
-Argon** as its top model. This table routes it to **T1 Architect** and **T3 Auditor**
-(`gemini-4-argon-high`); T2, T4, T5 and T6 stay on **Gemini 3.8 Flash**, with the effort rung
-carried in the ID itself (`gemini-3.8-flash-high` / `-medium` / `-low`; see *Effort dial* below for
-the AKILI-rung mapping) rather than as a separate dial, since that is what the host actually
-exposes. Argon is a different family from the T2 Flash coder, so author ≠ auditor is satisfied when the session runs on `gemini-4-argon-high` (see *Argon is not a wrapper tier* below).
-Where a plan exposes it, **Claude Sonnet 5.5 (High)** (`claude-sonnet-5-5-high`, confirmed in the
-same roster) is the T3 fallback. T6's vision path carries `<CONFIRM ID>` because the roster does not
-label a model vision-specific; confirm the exact ID per project.
+**A wrapper names `flash` or `pro`, never a model id, and the host fixes the effort.** A subagent's
+`model` accepts only `inherit`, `flash` and `pro`. In a live probe on 2026-12-23, `pro` ran
+`gemini-helium-tiered-xhigh` and `flash` ran `gemini-4-hydrogen-tiered-high`, so Helium ids bind `pro`
+and Hydrogen ids bind `flash`; the tier's own rung (Medium for T2) does not reach the wrapper. The
+vendor page does not state this binding, so it can change. Neon, Carbon and Claude ids have no wrapper
+value (on 2026-10-18 `agy plugin validate` rejected all 16 candidate values it was given), so on the
+packaged roster the Leader and Reviewer wrappers are skipped with a reason. Run the session on
+`gemini-4-neon-high`: an unwrapped Reviewer is a generic subagent that inherits the session model, so
+it differs from the `pro` Implementer. It is then read-only by instruction, not by `tools`.
 
-**Argon is not a wrapper tier.** An Antigravity wrapper's `model:` accepts only `inherit`, `flash`
-or `pro`; `agy plugin validate` (2026-10-18) rejected all 16 candidate values it was given
-with `Invalid model tier`, including every Argon spelling tried (`argon`, `Argon`, `gemini-4-argon`,
-`gemini-4-argon-high`, `gemini-4`), and which model `pro` runs on is unconfirmed. The Argon entry therefore
-carries no `wrapperModel`, and the Leader and Reviewer, which route to Argon, are skipped with a
-reason instead of being written with an unconfirmed value. The Implementer and Tester keep their
-`flash` wrappers. To keep author ≠ auditor, run the session on `gemini-4-argon-high`: an unwrapped
-Reviewer is a generic subagent that inherits the session model, so it runs on Argon, not on the
-`flash` Implementer. It is read-only by instruction rather than by a `tools` restriction. If a
-`model: pro` subagent is confirmed live to run Gemini 4 Argon, Argon may carry `wrapperModel: pro`,
-which restores the Leader and Reviewer wrappers and the `tools` restriction.
+**Argon is no longer a pick; use Carbon.** Antigravity's page lists it for Enterprise only, and
+Google's model page says "`gemini-4-argon` is deprecated and is no longer available to select in
+Google AI Studio." Since 2026-12-15, API requests to it from existing projects route to
+`gemini-4-carbon`, and new projects cannot call it (<https://aistudio.google.com/docs/models>,
+**Last verified: 2026-12-23**).
 
-**Upgrading an existing Antigravity project.** Re-run `akili routing` with
-`--models antigravity=gemini-4-argon-high,gemini-3.8-flash-high,gemini-3.8-flash-medium,gemini-3.8-flash-low,claude-sonnet-5-5-high`.
-A plain re-run from the answers file drops the retired ids and degrades to author ≠ auditor NOT
-satisfied, with all four wrappers skipped.
+**Codex.** **Sol → T1, T3, T4** (its default window is 500,000 tokens), **Luna → T2, T5**, **Terra →
+T6**, because the page credits it with "visual understanding". Sources and plan limits are in the two
+Codex paragraphs above. Author ≠ auditor holds by role (Sol ≠ Luna) inside one vendor; if that reads
+as too thin, send the Reviewer to another host. For real UI/UX design work prefer *Cross-host
+dispatch* to Claude Code (`sonnet`, vision) or Antigravity (Gemini Neon, `<CONFIRM ID>`).
 
-**Codex.** The split stays inside one vendor's roster rather than crossing labs, so it leans on the
-pinned page's own capability language. **Terra → T1 Architect, T3 Auditor, T4 Context-Ingest, T6
-Multimodal** (T4/T6 `<CONFIRM SLUG>`): the page describes it as "balanced … everyday work," and it
-is one of the two models selectable on a ChatGPT-account plan (see the plan-gating paragraph
-above) — `<CONFIRM SLUG>` on T4/T6 because the page states no context-window or vision/multimodal
-figure for any Codex model. **Sol** is named as the **plan-permitting upgrade** for T1/T3 — the
-page's "most capable GPT-5.6 model for complex coding, computer use, research, and cybersecurity" —
-where the account plan allows it; **Astra is removed from the defaults** entirely (plan-gated, per
-above). **Luna → T2 Coder, T5 Fast-Cheap**: stated plainly as "fast and affordable." Author ≠
-auditor holds here by *role* (Terra ≠ Luna), not by a second top-tier family — the pinned page names
-no second current-generation flagship the way a cross-lab pin would — so if that ever reads as too
-thin, escalate the Reviewer's `model_reasoning_effort` (see *Enforced routing*) rather than leaving
-T2 = T3. **T6 Multimodal defaults to Terra, `<CONFIRM SLUG>`**: the pinned page names no
-vision/multimodal capability for any Codex model, so prefer *Cross-host dispatch* to Claude Code
-(`sonnet`, vision) or Antigravity (Gemini 3.8 Flash (High) `<CONFIRM ID>`, vision) for real UI/UX
-design work — confirm the exact vision path per project rather than assuming one column is
-strongest. The page also lists a fifth model, `gpt-5.3-codex-spark` — a text-only research preview
-"optimized for near-instant, real-time coding iteration" — left out of the tier table because a
-research preview is not a routing default, though it is worth trying by hand for a fast Implementer
-loop once it stabilizes.
+**Cursor (now Grok Build).** The product's docs and CLI are now Grok Build; AKILI's host key and
+column stay `cursor`. The roster spans vendors, so **author ≠ auditor can cross vendors inside a
+single host**: Composer writes, Claude Opus audits, Grok takes T1 and T4. The Plus plan has only Grok
+and Composer models; on it, route `--models cursor=grok-4.7,composer-2.5`, which puts the Reviewer on
+Grok. The IDs come from `grok models` (grok 2.0.25, **Last verified: 2026-12-23**). Whether the
+editor's Agents Window accepts the same IDs in a wrapper's `model:` is unconfirmed, so check its picker.
 
-**Cursor.** The roster spans vendors rather than staying inside one lab's family tree, so **author ≠
-auditor can be satisfied across vendors inside a single host** — pin the Reviewer to a GPT-5.6
-family slug against an Implementer on the Composer family, the same structural guarantee the Codex
-paragraph above gets from role alone, here from vendor difference as well. Which models a given
-account can pick is not stated on the models page, so the project confirms its own slugs on its live
-`/model` picker rather than trusting a name carried over from this table. **T6's vision
-path** routes either to the Gemini family already inside Cursor or to cross-host dispatch, same
-choice as the Antigravity/Codex columns above. Every Cursor cell in the tier table carries
-`<CONFIRM SLUG>` until confirmed and pinned this way — the proposed pairing (Opus / Composer /
-Sol-Terra / Sonnet / Composer Fast / Gemini 3.8 Flash) names families only, never a slug.
+### Frontier escalation tier (opt-in, never a default)
 
-### Frontier escalation tier (opt-in — pin, not alias)
+Claude **Fable 5.2** sits above Opus. Claude Code's `fable` alias resolves to it, with default effort
+`medium` there (<https://code.claude.com/docs/en/model-config>) and `high` on the API. It costs
+**$8 / $40** per 1M in/out, 2x the $4 / $20 of Opus 5.6, and has a 1M context window
+(<https://platform.claude.com/docs/en/about-claude/models/overview>). **Last verified: 2026-12-23**
+for both. It is **never a
+default** and **never in T2** (the high-volume fan-out): it only earns its cost where token volume is
+low and the decision gates the whole run, which is T1 (Architect + the execute/test Leader) and T3.
 
-A frontier model *above* Opus — Claude **Fable 5** (`claude-fable-5`), or **Mythos 5**
-(`claude-mythos-5`) on Project Glasswing — can be pinned for the highest-leverage slots as an
-**opt-in ceiling for genuinely hard specs**. It is **never a default** and **never in T2** (the
-high-volume fan-out): at ~2× Opus pricing (**$10 / $50** per 1M in/out vs `opus` at $5 / $25), it
-only earns its cost where token volume is low and the decision gates the whole run — T1 (Architect +
-the execute/test Leader) and T3 (Auditor).
+**Each Opus generation raises the bar for escalating.** Treat escalation as a decision to
+**re-justify on every generation**, not a standing configuration: try the current `opus` at `xhigh` or
+`max` first — this trial **is** the measured-gain case *Opus specifics* asks for, not an exception to
+it — and escalate only if a concrete spec demonstrably fails there.
 
-**Each Opus generation raises the bar for escalating.** Opus 5 closed much of the gap on exactly the
-work this tier existed for — deep reasoning, long-horizon agentic runs, and bug-finding — at half
-Fable's price. Treat escalation as a decision to **re-justify on every generation**, not a standing
-configuration: try the current `opus` at `xhigh` or `max` first — this trial **is** the measured-gain
-case *Opus specifics* asks for before reaching for `xhigh`/`max`, not an exception to it — and pin
-the frontier model only if a concrete spec demonstrably fails there. A pin inherited from a previous
-generation is a pin worth re-testing.
-
-| Slot | Default (alias) | Frontier escalation pin | Fallback |
+| Slot | Default (alias) | Frontier escalation | Fallback |
 |---|---|---|---|
-| **T1 Architect / Leader** | `opus` | `claude-fable-5` *(pin — record the reason)* | `opus` |
-| **T3 Auditor** | `opus` *(≠ T2)* | `claude-fable-5`, or a different-lab slug | `opus` / `sonnet` |
+| **T1 Architect / Leader** | `opus` | `fable` *(record the reason)* | `opus` |
+| **T3 Auditor** | `opus` *(≠ T2)* | `fable`, or a different-lab slug | `opus` / `sonnet` |
 
-Two things follow from Fable having **no floating alias**:
-
-- **It is a dated pin — record the reason** (per the alias-first rule), and it re-inherits the
-  concrete-slug maintenance the aliases spare you. `/akili-audit`'s drift check watches it; the
-  *Replacing a model* runbook below is how you swap it when a newer frontier model ships.
-- **Always give it a Fallback to `opus`**, because Fable carries operational constraints the Opus
-  alias does not: **no zero-data-retention** (requires 30-day retention — unavailable to ZDR
-  projects); **minutes-long turns** (budget HITL gates and progress narration accordingly); and
-  **less prescriptive prompting** (over-prescribed `.agents/*` personas can *reduce* Fable output
-  quality — loosen them when routing a role to Fable).
+- **Turn it on** with `akili routing --models claude=opus,sonnet,haiku,fable@T1+T3 --yes`.
+- **Pin `claude-fable-5-2` only to freeze that version**, and record why. A pin brings back the
+  maintenance the alias spares you.
+- **Keep the fallback to `opus`.** Under zero data retention, check first: Fable 5.2 and Opus 5.6
+  both require 30-day retention unless the organization qualifies
+  (<https://platform.claude.com/docs/en/manage-claude/api-and-data-retention>, **Last verified:
+  2026-12-23**). Two notes recorded for Fable 5, not re-read for 5.2: turns can take
+  minutes, and over-prescribed `.agents/*` personas can *reduce* its output quality.
 
 **Refusal classifiers are no longer a Fable-only concern.** Current-generation Opus ships elevated
-bio/cyber safeguards of its own and can decline a request outright, so a security-adjacent spec may
+bio/cyber safeguards of its own and can decline a request outright (`stop_reason: "refusal"`, [Opus 5.6
+guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6),
+read 2026-12-23), so a security-adjacent spec may
 stall the Implementer or Reviewer on **either** tier. Plan for it at the methodology level rather
 than treating it as an escalation-only risk: when a spec is security-adjacent, say so in the task
 brief, and treat a declined task as a **Pivot Protocol** case (record it in `execution.md` and
 escalate to the user) — never as a Reviewer `FAIL` to be reworked, since rework cannot fix a refusal.
 
-**Cross-family author ≠ auditor.** Fable pairs well with a *different-lab* auditor — pin the
-Implementer/Leader on `claude-fable-5` and the Reviewer on a Kimi/DeepSeek OpenCode slug (or
+**Cross-family author ≠ auditor.** A *different-lab* auditor pairs well with a Claude author: keep the
+Implementer on `sonnet` and dispatch the Reviewer to a GLM, Kimi or DeepSeek OpenCode slug (or
 vice-versa). Different training lineages mean different blind spots, making the independent review
 genuinely stronger than same-family-different-size.
 
@@ -349,33 +309,25 @@ dynamic** — the same T2 `sonnet` should run a trivial rename at `low` and a co
 **Leader**, alongside its skill selection (same master-builder judgment — which tier, which skill,
 how hard it thinks).
 
-**Antigravity maps the dial onto its three effort IDs, not a separate setting.** The roster exposes
-effort as distinct IDs (`-high` / `-medium` / `-low`) rather than a dial the way Codex's
-`model_reasoning_effort` does, so the AKILI dial collapses onto them:
+**Antigravity carries effort in the ID, not in a separate setting.** The dial maps onto the suffix,
+and `akili routing` writes this same map into each project:
 
-| AKILI dial | Antigravity ID suffix |
-|---|---|
-| `low` | `-low` |
-| `medium` | `-medium` |
-| `high`, `xhigh`, `max` | `-high` (the roster exposes three rungs; the top three collapse) |
+| Dial | low | medium | high | xhigh / max |
+|---|---|---|---|---|
+| Antigravity suffix | `-low` | `-medium` | `-high` | `-xhigh` for Gemini Neon, Gemini Helium, Gemini Hydrogen; `-high` for every other family |
 
-Referenced from `/akili-constitution` Step 8C when confirming the exact ID with `agy models`.
+The columns name rungs, not what is packaged: Neon is packaged only as `-high` and `-xhigh`, and
+Carbon only as `-high`; `agy models` lists their lower rungs too. The dial applies to a model you select yourself, not to a `flash` or `pro` wrapper,
+whose effort the host fixes. Confirm the exact ID with `agy models` at Step 8C.
 
-**Cursor binds effort as a bracket parameter on the model ID**, written in the Step 8E wrapper
-(`[effort=<rung>]`) rather than as a separate field or call-time flag. The mapping:
+**Cursor binds effort as a bracket on the model ID** (`[effort=<rung>]`) in the Step 8E wrapper: `low`
+and `medium` map to themselves, and `high` / `xhigh` / `max` map to `[effort=high]` `<CONFIRM>`. A
+model whose picker shows no effort parameter takes no bracket. No packaged Cursor ID has a confirmed
+rung, so `akili routing` writes no bracket for them. The syntax was read on 2026-10-01 at
+<https://cursor.com/docs/context/subagents>; those pages now redirect to Grok Build.
 
-| AKILI dial | `model` parameter |
-|---|---|
-| `low` | `[effort=low]` |
-| `medium` | `[effort=medium]` |
-| `high` / `xhigh` / `max` | `[effort=high]` `<CONFIRM>` — the highest rung the chosen model exposes on the live picker |
-
-Models whose picker shows no effort parameter take no bracket. Pins:
-<https://cursor.com/docs/context/subagents>, <https://cursor.com/docs/models>
-(**Last verified: 2026-10-01**).
-
-**Why it matters — the intelligence↔cost curve is steeply diminishing at the top.** Measured on a
-representative model (GPT-5.6 Sol, Artificial Analysis Intelligence Index):
+**Why it matters — the intelligence↔cost curve is steeply diminishing at the top.** Historical
+measurement, recorded here on 2026-07-24 (GPT-5.6 Sol, Artificial Analysis Intelligence Index):
 
 | Effort | Intelligence | Cost/task | vs. `max` |
 |---|---|---|---|
@@ -384,8 +336,8 @@ representative model (GPT-5.6 Sol, Artificial Analysis Intelligence Index):
 | `high` | 56 | $0.45 | −3 pts, −57% cost |
 | `medium` | 54 | $0.31 | **−5 pts (−8%), −70% cost** |
 
-`medium`/`high` captures ~90–95% of the intelligence at ~30–45% of the cost; running everything at
-`max`/`xhigh` pays a large premium for a few points. Reserve `xhigh`/`max` for genuinely hard work.
+There, `medium`/`high` captured ~90–95% of the intelligence at ~30–45% of the cost; `max`/`xhigh` paid
+a large premium for a few points. Reserve `xhigh`/`max` for genuinely hard work.
 
 **Effort policy — by task signal:**
 
@@ -411,15 +363,11 @@ Where a model family deviates from these defaults, see *Sonnet specifics* / *Opu
 effort defaults do not.** The table above is calibrated for AKILI's shape: tasks arrive *already
 decomposed and spec-bounded* from `/akili-specify`, which is exactly the case where a mid-range
 effort holds up. Vendor guidance for a frontier model is written for the opposite case — one
-open-ended agentic request with no spec. For Claude Opus 5.5, the published starting point for that
-case is now **`medium`** ([Prompting Claude Opus
-5.5](https://platform.claude.com/docs/es/build-with-claude/prompt-engineering/prompting-claude-opus-5-5),
-fetched 2026-09-29); the previous generation's published starting points were higher, and they are
-now history, not current guidance. The old reconciliation held AKILI's defaults *below* the vendor's
-on purpose; with the vendor now at `medium` too, that gap no longer exists to be justified.
-What it leaves open is whether AKILI's own T1/T3 `high` default, set under the previous generation,
-still earns its cost — that question **awaits the sweep** below rather than a same-generation
-assumption. The reconciliation:
+open-ended agentic request with no spec. For Claude Opus 5.6 that starting point is **`medium`**, its
+default ([Prompting Claude Opus
+5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6),
+read 2026-12-23). Whether AKILI's own T1/T3 `high` default still earns its cost **awaits the sweep**
+below. The reconciliation:
 
 - **Sweep, don't assume.** On a new generation, run the same spec at `medium`, `high`, and `xhigh`
   and keep the cheapest level whose Reviewer outcome holds. Effort defaults inherited from a
@@ -444,10 +392,10 @@ one level on the retry (attempt 1 `medium` → attempt 2 `high` → attempt 3 `x
 when it already failed) and it targets the usual cause (under-thinking, not missing instructions).
 
 **Tier ↔ effort interaction — don't `max` a cheaper tier.** Maxing a lower tier erodes its cost
-advantage. Historical illustration from the **previous (4.8) generation** — kept because the numbers
+advantage. Historical illustration from the **4.8 generation** — kept because the numbers
 were measured, not because that ladder is current: Sonnet 5 at `max` (53 intel / $1.53) approached
 Opus 4.8 at `max` (56 intel / $1.80) — near-Opus price for below-Opus intelligence. The rule the
-figures demonstrate is stable across generations (the current `opus` alias resolves to Opus 5.5): if
+figures demonstrate is stable across generations: if
 you find yourself wanting a cheaper tier at `max`, escalate the **tier** (to `opus` at
 `high`/`medium`) instead of the effort.
 
@@ -456,18 +404,15 @@ it scopes work to exactly what was asked. If you see shallow reasoning on a hard
 the effort, don't prompt around it**. `high` is the default sweet spot; give `max_tokens` headroom
 at `xhigh`/`max` (thinking consumes the budget — too tight truncates with `stop_reason: max_tokens`).
 
-**Opus specifics.** Opus 5.5's published starting point is **`medium`**, and the vendor states that
-`medium` already matches the previous generation's `high` on out-of-the-box performance — Opus 5.5
-thinks more per turn than Opus 5 did at the same effort name. Reserve `xhigh`/`max` for a task where
-the higher level's quality gain has actually been **measured**, not assumed from the generation
-change — the *Frontier escalation tier* trial above is exactly that measurement. To get the model to
-think less, **lower the effort level first**, before trying to prompt it into less thinking. Effort
-level names are **not portable across generations**: a level carried over from a previous generation
-is a guess, not a calibration. Give `max_tokens` headroom at `xhigh`/`max` — thinking counts against
-that budget, and too tight a ceiling truncates with `stop_reason: max_tokens`. Source: [Prompting
-Claude Opus
-5.5](https://platform.claude.com/docs/es/build-with-claude/prompt-engineering/prompting-claude-opus-5-5),
-fetched 2026-09-29.
+**Opus specifics.** Start Opus 5.6 at **`medium`**. Effort names are **not portable across
+generations**: "A level doesn't produce the same amount of thinking as it does on Claude Opus 5.5, so
+test several on your own tasks, including `low`." The guide does not say when to use `xhigh` or `max`;
+AKILI reserves them for a task where the gain has been **measured** — the *Frontier escalation tier*
+trial above is exactly that measurement. On output room it says: "For agentic coding, set
+`max_tokens` to 128,000 and stream the response." Thinking counts toward that limit.
+Source: the Opus 5.6 guide linked above, read 2026-12-23. The Opus 5.5 guide,
+fetched 2026-09-29, added that to get less thinking you **lower the effort level first**, before
+prompting for it.
 
 **AKILI-measured: none yet (2026-09-29)** — update this line once the first AKILI sweep (*Sweep,
 don't assume*, above) confirms or revises the `medium` starting point on a real spec.
@@ -536,9 +481,9 @@ personas there:
 |---|---|---|
 | Claude Code | `.claude/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level) | Alias from the registry (`model: sonnet`, `model: opus`, `model: haiku`) |
 | OpenCode | Project agent config (`.opencode/agent/*.md` or the `agent` block of `opencode.json`, per your OpenCode version) | Provider slug from the registry (`model: opencode-go/deepseek-v4.1-flash`) |
-| Antigravity | `.agents/agents/akili-{leader,implementer,reviewer,tester}/agent.md` (project-level; flat `.agents/agents/<name>.md` is equivalent) | `model:` from the registry's Antigravity column — `inherit` / `flash` / `pro`; an Argon pick has no wrapper value, so its role is skipped (see *Argon is not a wrapper tier* above) |
+| Antigravity | `.agents/agents/akili-{leader,implementer,reviewer,tester}/agent.md` (project-level; flat `.agents/agents/<name>.md` is equivalent) | `model:` `pro` for a Helium pick, `flash` for a Hydrogen pick, never the ID; a Neon, Carbon or Claude pick has no wrapper value, so its role is skipped (see *Why these models* above) |
 | Codex | `.codex/agents/akili-{leader,implementer,reviewer,tester}.toml` (project-level) | `model =` from the registry's Codex column, plus `model_reasoning_effort =` — see below |
-| Cursor | `.cursor/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level; Cursor also reads `.claude/agents/` and `.codex/agents/`, and on a same-name clash `.cursor/` takes precedence) | `model:` a concrete ID from the registry's Cursor column, optionally with `[effort=…]`; the Reviewer wrapper alone adds `readonly: true` — see below |
+| Cursor | `.cursor/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level; the `grok` CLI does not read this folder — see below) | `model:` a concrete ID from the registry's Cursor column, with `[effort=…]` only for a confirmed rung; the Reviewer wrapper alone adds `readonly: true` — see below |
 
 **Antigravity binds more than the model — and the nesting is not optional.** Two corrections to
 what this document previously stated. First, agents are discovered under **`.agents/agents/`**, so a
@@ -567,7 +512,9 @@ agent to read and fully adopt the corresponding `.agents/<role>.md` persona. The
 generic subagents seeded with the persona content when they don't.
 
 **author ≠ auditor becomes structural:** `akili-reviewer` is pinned to a different model than
-`akili-implementer` in the wrapper files themselves — no human discipline required.
+`akili-implementer` in the wrapper files themselves — no human discipline required. `akili routing`
+compares the Reviewer with the Implementer file that will be on disk after the run, including one kept
+because `--force` was not given; if the two models match, it skips the Reviewer and names that file.
 
 **Codex binds effort as a native wrapper field, not a runtime instruction.**
 `.codex/agents/akili-<role>.toml` carries `model_reasoning_effort` alongside `model` — the second
@@ -582,29 +529,28 @@ the AKILI effort dial onto the field directly:
 | `xhigh` | `xhigh` |
 | `max` | `max` |
 
-**Confirmed live 2026-09-17 (codex-cli 0.154.0):** `-c model_reasoning_effort=<v>` accepted all six
-rungs — `low`, `medium`, `high`, `xhigh`, `max`, `ultra` — on `gpt-5.6-luna`. The models page's own
-UI enum (`Low`/`Medium`/`High`/`Extra High`/`Max`/`Ultra` — **Last verified: 2026-09-16**,
-<https://learn.chatgpt.com/docs/models>) is confirmed accurate; AKILI's five-rung dial maps
-`max`→`max`, and `ultra` exists above it with no AKILI rung mapped to it (server-side clamping
-beyond what the CLI accepts is not observable from the CLI). **There is no standalone `/reasoning`
-command** — the CLI's `/model` command "choose[s] the active model (and reasoning effort, when
-available)" in one prompt (**Last verified: 2026-09-17** — third independent fetch,
-<https://learn.chatgpt.com/docs/cli/slash-commands>).
-The Reviewer wrapper alone also sets `sandbox_mode = "read-only"` — Codex has no documented per-agent
-tool allow-list, so the sandbox is the second structural guarantee of author ≠ auditor, paralleling
-Antigravity's `tools` allow-list above. Pin: <https://learn.chatgpt.com/docs/agent-configuration/subagents>
-— **Last verified: 2026-09-16**. **Confirmed live 2026-09-17 (codex-cli 0.154.0):** a session run with
-`sandbox_mode = "read-only"` and asked to create a file was denied — `patch rejected: writing is
-blocked by read-only sandbox; rejected by user approval settings`.
+*History, 2026-09-17 (codex-cli 0.154.0):* `-c model_reasoning_effort=<v>` accepted all six rungs —
+`low`, `medium`, `high`, `xhigh`, `max`, `ultra` — on `gpt-5.6-luna`. AKILI maps no rung to `ultra`.
+There was no standalone `/reasoning` command: `/model` "choose[s] the active model (and reasoning
+effort, when available)" in one prompt (<https://learn.chatgpt.com/docs/cli/slash-commands>, read
+2026-09-17).
 
-**Cursor binds the Reviewer's structural guarantee through a `readonly` field, not a sandbox mode.**
-Set `readonly: true` on the Reviewer wrapper alone — the subagents page states this means
-"restricted write permissions (no file edits, no state-changing shell commands)", the same shape as
-Antigravity's `tools` allow-list and Codex's read-only sandbox above. **Depth limit:** "the main
+**Do not count on `sandbox_mode` to make the Codex Reviewer read-only.** `akili routing` still writes
+`sandbox_mode = "read-only"` in the Reviewer wrapper, but the vendor page now lists it among settings
+that "don't override the parent configuration when placed in a custom agent file"
+(<https://learn.chatgpt.com/docs/agent-configuration/subagents>, read 2026-12-23). Treat that Reviewer
+as read-only by instruction. The denied write observed on 2026-09-17 (codex-cli 0.154.0) came from a
+whole session run with that sandbox, not from an agent file.
+
+**Cursor binds the Reviewer's guarantee through a `readonly` field, but only where the wrapper is
+read.** The `grok` CLI reads `.grok/agents/`, not `.cursor/agents/` (`grok inspect`, grok 2.0.25,
+2026-12-23), and AKILI writes only the second. In that CLI neither the model binding nor `readonly`
+applies, so check the Reviewer's model yourself. For the apps that do read the folder, the subagents
+page as read on 2026-10-01 (<https://cursor.com/docs/context/subagents>) said that `readonly: true`
+means "restricted write permissions (no file edits, no state-changing shell commands)", that
+`.cursor/` wins a name clash with `.claude/agents/` and `.codex/agents/`, and that "the main
 agent and its direct subagents can launch subagents, but a subagent launched by another subagent
-can't launch further ones" — the one-level ceiling the Leader's spawn step assumes. Pins:
-<https://cursor.com/docs/context/subagents> (**Last verified: 2026-10-01**).
+can't launch further ones" — the one-level ceiling the Leader's spawn step assumes.
 **`UNVERIFIED — confirm at source before relying on it`:** what Cursor does with a Claude Code alias
 (`model: opus`) in a `.claude/agents/` wrapper when no `.cursor/agents/` set exists for the project.
 
@@ -648,7 +594,7 @@ product name is not reliably the command.
 | OpenCode | `opencode` |
 | Antigravity | **`agy`** — not `antigravity`, not `ag` |
 | Codex | `codex` — invocation is `$akili-<name>` (skills, not slash commands) |
-| Cursor | `agent` (<https://cursor.com/docs/cli/overview>, **Last verified: 2026-10-01**) — installed alongside `cursor-agent` (observed locally via `which cursor-agent agent`, 2026-10-01; the installer's doctor probes `cursor-agent`) — commands are skills invoked `/akili-<name>` ("Skills can also be manually invoked by typing `/` in Agent chat", <https://cursor.com/docs/context/skills>, **Last verified: 2026-10-01**), **not** `cursor` |
+| Cursor (Grok Build) | `agent` or `grok` — both start grok 2.0.25 (2026-12-23); **not** `cursor`. Commands are skills invoked `/akili-<name>` (<https://cursor.com/docs/context/skills>, read 2026-10-01). The installer's doctor probes `cursor-agent` |
 
 Antigravity is the case that proves the rule: sessions have repeatedly concluded the CLI *does not
 exist* after searching for the product name, and then had to walk it back. The failure is
@@ -754,13 +700,14 @@ model column.
 | Your registry entry | What to do when a newer model ships |
 |---|---|
 | **Floating alias** (`opus` / `sonnet` / `haiku`, Claude Code) | **Nothing.** The alias auto-resolves to the latest generation of that family — this is exactly what alias-first buys you. Zero edits. |
-| **Concrete slug** (OpenCode `opencode-go/...`, a dated Claude pin, or `claude-fable-5`) | **Change it** — no alias mechanism absorbs the change. Follow the 3 steps below. |
-| **You want to re-map a tier** (promote a new model into T1/T2/T3, e.g. GLM-5.3-Flash → T2) | Re-place the model on the tier (`--models <host>=<id>@T<n>`) — same 3 steps. Treat it as a *promotion to evaluate*, not an auto-swap (does it fit the tier? does it keep author ≠ auditor?). |
+| **Concrete slug** (OpenCode `opencode-go/...`, an Antigravity, Codex or Cursor id, or a pin such as `claude-fable-5-2`) | **Change it** — no alias mechanism absorbs the change. Follow the 3 steps below. |
+| **You want to re-map a tier** (promote a new model into T1/T2/T3, e.g. GLM-5.3-Flash → T2) | Re-place the model on the tier (`<id>@T<n>` in the host's full `--models` list) — same 3 steps. Treat it as a *promotion to evaluate*, not an auto-swap (does it fit the tier? does it keep author ≠ auditor?). |
 
 **The 3 steps (concrete-slug or re-map case):**
 
-1. **Re-run `akili routing`** with the new model list — `--models <host>=<id>[@T<n>]`, plus
-   `--pin-reason <host>=<id>=<text>` for a dated pin. One run rewrites the fenced `## Model Routing`
+1. **Re-run `akili routing`** with the new model list — `--models <host>=<id>[@T<n>],…`, plus
+   `--pin-reason <host>=<id>=<text>` for a dated pin. The list **replaces the host's whole roster**, so
+   name every model to keep, with its placement, not only the new one. One run rewrites the fenced `## Model Routing`
    section in your **project's** root `AGENTS.md` (not this packaged default; see below) — slugs,
    `Updated: <YYYY-MM>` stamp, and pin-reason footnote — from the same answers it saves to
    `.agents/model-routing.json`. Do not edit inside the fence: the next run refuses it as
@@ -779,10 +726,23 @@ model column.
 - `docs/model-routing.md` (this file) is the **default new projects inherit**. Editing it does *not*
   change projects already scaffolded.
 - The fenced `## Model Routing` section in each project's root `AGENTS.md` is **what actually governs
-  that project**, and `akili routing` is its writer. When you upgrade the AKILI package and its
-  template or roster changes, the next `akili routing` run renders your saved answers differently and
-  refuses the fence as hand-edited, printing the diff: read it, then re-run with `--force` to adopt
-  the new render, or leave the section as it is.
+  that project**, and `akili routing` is its writer.
+
+### Upgrading an existing project
+
+**Re-run `akili routing --yes`, then run the `--models` command it prints for each held host.**
+
+| What you have | What the re-run does |
+|---|---|
+| A fence nobody edited | Recognizes it, by the digest saved in `.agents/model-routing.json` or, for a file written by v2.34.0 to v2.50.0, by the previous rendering. Reports `replaced`, exit 0 |
+| A hand-edited fence, or one from before v2.34.0 that no longer matches | Refuses with the diff, exit 1. Undo the edit, or pass `--force` to overwrite it |
+| A host with retired packaged models | Prints `stale? <id> …` for each, and **holds** the host: its recorded column and its wrapper files stay as they are |
+| A host with no retired models | Keeps your recorded roster, but derives its tiers again with the new package's preferences: a pick can move to another model in that roster. Kept wrapper files then report `model drift` |
+
+- **New models arrive only through `--models`** (or the wizard's roster question, where you uncheck
+  the retired ids and check new ones). The printed command lists the host's whole packaged roster and
+  keeps the ids you added, so drop from it any model your plan lacks.
+- **Existing wrapper files change only with `--force`**, which also overwrites a hand-edited fence.
 
 ## How to apply per tool
 
@@ -800,26 +760,21 @@ model column.
   command's model checkpoint. With Step 8E bindings in place, the execute/test triad
   routes itself (Implementer on `sonnet`, Reviewer on `opus`, Leader = your session).
 - **OpenCode:** select the `opencode-go/...` model for each phase per the registry, or use the
-  Step 8E agent bindings. Run the **Leader session on the T1 slug** (`opencode-go/deepseek-v4-pro`),
-  and keep the Reviewer/validator on that same T3 slug (`opencode-go/deepseek-v4-pro`) — different
-  from the Implementer (`opencode-go/deepseek-v4.1-flash`).
-- **Codex:** switch model and reasoning effort together with `/model` before a phase — there is no
-  separate `/reasoning` command; `/model` "choose[s] the active model (and reasoning effort, when
-  available)" in one prompt (**Last verified: 2026-09-16**,
-  <https://learn.chatgpt.com/docs/cli/slash-commands>). Use it to pick the registry's T1 family
-  (**Terra**) at `high` effort for `/akili-propose`, `/akili-validate`, and the `/akili-execute` /
-  `/akili-test` **Leader session** — confirm the account's own roster at Step 8C, since Sol upgrades
-  T1/T3 only where the plan allows it. With Step 8E wrappers in place, the execute/test triad routes
-  itself from `.codex/agents/akili-*.toml` (Implementer on **Luna**, Reviewer on **Terra**, both
-  with their own `model_reasoning_effort`) — the Leader session is the one seat you still set by
-  hand.
-- **Cursor:** switch with `/model` in the `agent` CLI — "You can select a model for the CLI using the /model slash command." (**Last verified: 2026-10-01**,
-  <https://cursor.com/docs/cli/reference/configuration>); in the IDE, `/model`
-  `UNVERIFIED — confirm at source before relying on it` — the IDE's model picker is the known switch.
-  Use the CLI `/model` or the IDE picker before running a phase you drive by hand. With Step 8E wrappers under `.cursor/agents/`
-  in place, the execute/test triad routes itself (model + optional `[effort=…]` per role, Reviewer
-  `readonly: true`) — the Leader session is the one seat you still set by hand, same as the other
-  hosts above.
+  Step 8E agent bindings. Run the **Leader session on the T1 slug** (`opencode-go/glm-5.3`), and keep
+  the Reviewer/validator on that same T3 slug — different from the Implementer
+  (`opencode-go/deepseek-v4.1-flash`).
+- **Codex:** `/model` sets the model and the reasoning effort in one prompt (read 2026-09-17, see
+  *Enforced routing*). Pick **Sol** at `high` for `/akili-propose`, `/akili-validate`, and the
+  `/akili-execute` / `/akili-test` **Leader session**, or **Terra** where the account rejects Sol.
+  With Step 8E wrappers in place, the triad routes itself from `.codex/agents/akili-*.toml`
+  (Implementer on **Luna**, Reviewer on **Sol**, each with its own `model_reasoning_effort`) — the
+  Leader session is the one seat you still set by hand.
+- **Cursor (Grok Build):** switch with `/model` in the CLI ("You can select a model for the CLI using
+  the /model slash command.", <https://cursor.com/docs/cli/reference/configuration>, read 2026-10-01)
+  or with the IDE's model picker; `/model` inside the IDE is
+  `UNVERIFIED — confirm at source before relying on it`. Step 8E wrappers under `.cursor/agents/`
+  route the triad only in apps that read that folder, which the `grok` CLI does not (see *Enforced
+  routing*).
 
 ## Cross-tool safety
 

@@ -45,13 +45,13 @@ Updated: {{updated}}
 
 {{pinReasons}}
 
-**Antigravity** names the family and effort ID: Gemini 3.8 Flash for the volume tiers, Gemini 3.1 Pro as the T3 auditor, confirmed with `agy models`. Dial → ID map:
+**Antigravity** names the family and effort ID: Gemini Neon for T1, T3 and T6, Gemini Helium for the volume tiers, with Gemini Carbon, Gemini Hydrogen and Claude Sonnet as fallbacks; confirm with `agy models`. Dial → ID map:
 
 {{antigravityDialMap}}
 
-**Codex** names a tier family (Astra, Sol, Terra, Luna); the exact slug for the wrapper's `model =` is confirmed against the project's own `/model` roster **and account plan** — Astra and Sol are plan-gated. Where they are gated, keep author ≠ auditor with Reviewer `gpt-5.6-terra` ≠ Implementer `gpt-5.6-luna`.
+**Codex** names a tier family (Astra, Sol, Terra, Luna); the exact slug for the wrapper's `model =` is confirmed against the project's own `/model` roster **and account plan** — Astra and Sol are plan-gated. Where they are gated, keep author ≠ auditor with Reviewer `gpt-6.1-terra` ≠ Implementer `gpt-6-luna`.
 
-**Cursor** names a tier family, not a slug — the roster is multi-vendor with no floating alias besides `auto`. Confirm the exact ID against the `/model` picker in the `agent` CLI; an effort parameter maps the dial as `low`→`[effort=low]`, `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]` `<CONFIRM>`; a model whose picker shows no effort parameter takes no bracket.
+**Cursor**'s docs and CLI are now Grok Build. The roster is multi-vendor: Grok and Composer, plus Claude, GPT and Gemini models that need a Premium plan or above. Confirm the exact ID with `grok models`; an effort parameter maps the dial as `low`→`[effort=low]`, `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]` `<CONFIRM>`; a model that shows no effort parameter in its `/model` picker takes no bracket.
 
 **Every host column stays, including hosts this session is not running in** — the registry belongs to the project, not to the session that wrote it. An unknown roster is a `<CONFIRM SLUG>` placeholder, never a dropped column.
 
@@ -67,7 +67,7 @@ To change models, re-run `akili routing` — it regenerates only this fenced sec
 
 {{regenerateHint}}
 
-**Rate limits are per-generation, not per-family:** a new top-tier generation draws on its own quota, so moving T1/T3 onto it neither frees nor inherits headroom. **A frontier escalation pin** (e.g. `claude-fable-5` on T1/T3) is re-justified whenever the `opus` alias advances a generation: try the alias at `xhigh`/`max` before renewing the pin, and record the reason for the pin.
+**Rate limits are per-generation, not per-family:** a new top-tier generation draws on its own quota, so moving T1/T3 onto it neither frees nor inherits headroom. **A frontier escalation pin** (the `fable` alias on T1/T3) is never a default, and is re-justified whenever the `opus` alias advances a generation: try `opus` at `xhigh`/`max` first, and record the reason. Use `claude-fable-5-2` only to freeze a version.
 
 ### Effort dial
 
