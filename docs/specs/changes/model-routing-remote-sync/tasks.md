@@ -46,7 +46,7 @@ T1 → T4 export script → T5
 
 ### T2 — Remote, cache and selection
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1
+- **Status:** [x] · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-4 *Newer remote* (selection and cache), *Remote not newer*; FR-5 (all); FR-6 (no request, no cache access); URL privacy of FR-7; NFR-1, NFR-2, NFR-3
 - **Design:** §5, §6 `resolveRegistry` and *Request*, §7; DD-2 to DD-5, DD-7 to DD-9
 - **Scope:** `bin/registry-source.js`, `bin/registry-fetch.js`, `test/registry-source.test.js`.

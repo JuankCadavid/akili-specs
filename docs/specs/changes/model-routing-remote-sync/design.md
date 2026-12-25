@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | `source` | `remote`, `cache`, `packaged` |
 | `revision`, `updatedAt` | Of the effective registry |
-| `url` | Origin and path only; `null` offline or when the URL cannot be parsed |
+| `url` | Origin and path only; `null` offline, or when the URL cannot be parsed or is not HTTP(S) |
 | `remote` | `used`, `not-newer`, `failed`, `offline` |
 | `reason` | `null` when `used`; otherwise a short fixed phrase |
 

@@ -32,3 +32,15 @@
 - **Reviewer:** **PASS**; 12 of 13 own mutations red. The survivor, a pricing-only note, is covered in `test/model-registry.test.js` ("publish: removes pricing notes and pricing-named fields").
 - **ADVISORY, recorded:** a malformed packaged file can print a stack trace instead of a problem line (still exit 1, nothing written); "prints each problem" is proven through the shared printing function.
 - **Review rounds:** 1 (total 3). Gate: `auto-approved (pre-approved mode)`.
+
+## T2 — Remote, cache and selection · PASS (attempt 1)
+
+- **Files:** `bin/registry-fetch.js` (98 lines), `bin/registry-source.js` (153), `test/registry-source.test.js` (613).
+- **Skills:** `tdd`, `error-handling-patterns`.
+- **Red run (stubs):** 23 of 24 red; `newer remote is used, …`: expected `remote: 'used'`, `source: 'remote'`, actual `remote: 'offline'`, `source: 'packaged'`.
+- **Evidence:** 37 of 37 on Node 22.23.4 and 18.20.8. Leader re-run on both: `VERIFIED`. No cache file appeared in the real home directory.
+- **Falsifiers:** all four red. About 60 mutants; the survivors are guards with no observable effect.
+- **Reviewer:** **PASS**. Extra probes: look-alike hosts and odd `Location` values refused; response text never reaches a reason; a hanging server ends at 4004 ms; no leftover process; HTTPS success works on loopback with a throwaway certificate.
+- **Decision:** `url` is also `null` for a URL that is not HTTP(S), so a password in an opaque path is never printed. Design §5 amended to say so; no requirement changes meaning.
+- **ADVISORY, recorded:** a body that grows past 256 KiB when re-serialized is cached but never read back; the "no cache read offline" clause is proven by result, not by watching file access; no committed test of a successful HTTPS fetch; one duplicated case in "remote not newer"; `https://localhost` may redirect to `http://127.0.0.1` (contract text, T5).
+- **Review rounds:** 1 (total 4). Gate: `auto-approved (pre-approved mode)`.
