@@ -16,6 +16,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
+process.env.AKILI_OFFLINE = "1"; // every CLI run here inherits it: no registry fetch
 const AKILI_BIN = path.join(__dirname, "..", "bin", "akili.js");
 const FIXTURES_DIR = path.join(__dirname, "fixtures", "routing");
 const NO_RAWMODE = path.join(FIXTURES_DIR, "no-rawmode.js");

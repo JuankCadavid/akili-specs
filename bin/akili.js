@@ -10,6 +10,8 @@ const { execFileSync } = require("child_process");
 const { parsePersona, sectionStates, resultExitCode, applyFix, migratePersona } = require("./persona.js");
 const { scanSkillMap, RETIRED_SKILLS } = require("./skill-map.js"); // @akili-spec changes/nestjs-official-skills T4
 const { compareEntry, formatDiffers } = require("./install-compare.js");
+// @akili-spec changes/model-routing-remote-sync
+const { DEFAULT_URL, URL_ENV, OFFLINE_ENV, CACHE_FILE, isOffline, resolveRegistry, formatReport } = require("./registry-source.js");
 
 // Spawn a CLI without a shell on POSIX. On Windows, package-manager bins are
 // .cmd shims, and patched Node (CVE-2024-27980) throws EINVAL when spawning
@@ -265,6 +267,12 @@ Routing options (akili routing; flags pre-answer the wizard):
   --json               Print the plan result as JSON on stdout (nothing else)
   --project <path>     Project directory. Default: current directory
   --force / --dry-run  With routing: overwrite wrappers and a hand-edited fence / print the plan only
+  --registry-url <url> Model registry to fetch. Default: $${URL_ENV} if set, else
+                       ${DEFAULT_URL}
+  --offline, --no-remote  Packaged registry only: no network or registry cache (also ${OFFLINE_ENV}=1)
+                       Otherwise the newest valid of remote, package and cache
+                       (~/${CACHE_FILE}) is used; a failed fetch
+                       falls back. The registry: line (--json: registry) says which.
 
 Examples:
   akili init
@@ -287,6 +295,7 @@ Examples:
   akili routing
   akili routing --hosts claude --models claude=opus,sonnet,haiku --cli claude=claude --wrappers yes --yes --json
   akili routing --dry-run
+  akili routing --offline
 `);
 }
 
@@ -356,6 +365,9 @@ function getArgs() {
     adopt: { type: "boolean", default: false },
     json: { type: "boolean", default: false },
     project: { type: "string" },
+    "registry-url": { type: "string" },
+    offline: { type: "boolean", default: false },
+    "no-remote": { type: "boolean", default: false }, // the same switch as --offline
   };
 
   try {
@@ -438,6 +450,8 @@ function getArgs() {
       opencodeAgentDir: values["opencode-agent-dir"],
       pinReason: values["pin-reason"],
       yes: values.yes,
+      registryUrl: values["registry-url"],
+      offline: values.offline || values["no-remote"],
       adopt: values.adopt,
       json: values.json,
       project: values.project,
@@ -3159,7 +3173,7 @@ function printRoutingSummary(plan, lines, args) {
 
 // --json (U1, FR-8): the plan result the constitution's Step 9 reads — no
 // content bodies, and the --dry-run fact as a field, not a token prefix.
-function printRoutingJson(plan, args) {
+function printRoutingJson(plan, args, registryReport) {
   const restrictions = {};
   for (const h of plan.answers.hosts) restrictions[h] = (plan.answers.decisions[h] || {}).restriction;
   const out = {
@@ -3174,6 +3188,7 @@ function printRoutingJson(plan, args) {
     stale: plan.stale,
     reports: plan.reports,
     hints: args.dryRun ? [] : plan.hints,
+    registry: registryReport,
   };
   process.stdout.write(JSON.stringify(out, null, 2) + "\n");
 }
@@ -3296,11 +3311,45 @@ function makeRoutingIo(args) {
   return io;
 }
 
+// @akili-spec changes/model-routing-remote-sync — the reports that depend on
+// where the registry came from (design §6); routing.js does not know that.
+function registryReports(plan, args, previous, packaged, registry, registryReport) {
+  const out = [];
+  // A recorded roster is never extended (DD-12): name what it could add.
+  for (const host of plan.answers.hosts) {
+    if (!previous?.roster?.[host]) continue;
+    const roster = (plan.answers.roster[host] || []).map((e) => e.id);
+    const shipped = packaged.hosts[host].models.map((m) => m.id);
+    const added = registry.hosts[host].models.map((m) => m.id).filter((id) => !shipped.includes(id) && !roster.includes(id));
+    if (added.length > 0) {
+      out.push(`${registry.hosts[host].label}: new in this registry: ${added.join(", ")}. To use them, add them to the host's full --models list`);
+    }
+  }
+  // DD-13: a held host with no remote answer may only mean an older registry.
+  if (plan.stale.length > 0 && ["offline", "failed"].includes(registryReport.remote)) {
+    out.push("The registry used may be older than the one that recorded these models; run online before using a printed move command");
+  }
+  if (args.registryUrl !== undefined && plan.reports.some((r) => r.includes("akili routing "))) {
+    out.push("Add the same --registry-url to the `akili routing` command above");
+  }
+  return out;
+}
+
 async function runRouting(args) {
   const projectDir = path.resolve(args.project || process.cwd());
   if (!fs.existsSync(projectDir) || !fs.statSync(projectDir).isDirectory()) fail(`--project: ${projectDir} is not a directory`);
-  const registry = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, ".claude", "templates", "model-registry.json"), "utf8"));
+  const packaged = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, ".claude", "templates", "model-registry.json"), "utf8"));
   const previous = readRoutingAnswers(projectDir);
+  const { registry, report } = await resolveRegistry({
+    packaged,
+    flagUrl: args.registryUrl,
+    env: process.env,
+    offline: args.offline,
+    cachePath: path.join(os.homedir(), CACHE_FILE),
+    writeFile: atomicWriteFileSync,
+    userAgent: `akili-specs/${currentVersion}`,
+  });
+  if (!args.json) console.log(formatReport(report));
   // W6 / NFR-2: without a TTY on stdin, collectAnswers never asks and returns
   // a usage error when answers are still missing.
   const isTTY = process.stdin.isTTY === true;
@@ -3308,7 +3357,11 @@ async function runRouting(args) {
   const io = makeRoutingIo(args);
   try {
     const collected = await routing.collectAnswers(args, previous, registry, io, { isTTY });
-    if (collected.error) fail(collected.error);
+    if (collected.error) {
+      // FR-7: with --json this is the only place a failed fetch would show.
+      if (args.json && report.remote === "failed") console.error(formatReport(report));
+      fail(collected.error);
+    }
     if (collected.quit) return;
     const snapshot = takeSnapshot(projectDir, registry, collected.answers, previous);
     const build = (adopt) => routing.buildPlan(collected.answers, registry, currentVersion, snapshot, new Date(), { force: args.force, adopt });
@@ -3322,9 +3375,10 @@ async function runRouting(args) {
       const reply = String(await io.ask("AGENTS.md has an unfenced ## Model Routing section — [a]dopt / [s]kip?", "s")).trim().toLowerCase();
       if (reply === "a" || reply === "adopt") plan = build(true);
     }
+    plan.reports.push(...registryReports(plan, args, previous, packaged, registry, report));
     checkRoutingPaths(plan, projectDir);
     const lines = applyPlan(plan, args, projectDir);
-    if (args.json) printRoutingJson(plan, args);
+    if (args.json) printRoutingJson(plan, args, report);
     else printRoutingSummary(plan, lines, args);
     if (plan.exitCode !== 0) process.exitCode = plan.exitCode;
   } catch (e) {
@@ -3352,7 +3406,10 @@ async function main() {
   // routing --json: stdout carries the JSON plan result and nothing else (U1).
   const routingJson = args.command === "routing" && args.json;
 
-  if (!routingJson) await checkForUpdates();
+  // @akili-spec changes/model-routing-remote-sync — FR-6: offline routing makes no request at all.
+  const offlineRouting = args.command === "routing" && isOffline(args.offline, process.env);
+
+  if (!routingJson && !offlineRouting) await checkForUpdates();
 
   if (args.command !== "help" && args.command !== "list" && args.command !== "init" && !routingJson) {
     printBanner();

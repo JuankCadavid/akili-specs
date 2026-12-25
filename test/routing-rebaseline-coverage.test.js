@@ -49,6 +49,7 @@ function tmpDir(t, prefix) {
 
 function scratchEnv(home) {
   return Object.assign({}, process.env, {
+    AKILI_OFFLINE: "1", // no registry fetch
     HOME: home,
     USERPROFILE: home,
     CODEX_HOME: path.join(home, ".codex"),

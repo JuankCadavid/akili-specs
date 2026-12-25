@@ -1,0 +1,28 @@
+# changes/model-routing-remote-sync T3 — FR-3 on a real pty: the one reader of
+# `cliSuggestion` is the interactive "CLI invocation" question, so --cli and
+# --yes are left out and Enter accepts both offered defaults.
+# argv: node bin project home log  (the pty transcript goes to <log>)
+# The registry URL comes from the caller's environment; exits with the CLI's code.
+set timeout 20
+set node [lindex $argv 0]
+set bin [lindex $argv 1]
+set proj [lindex $argv 2]
+set home [lindex $argv 3]
+log_user 0
+log_file -a -noappend [lindex $argv 4]
+set env(HOME) $home
+set env(USERPROFILE) $home
+set env(TERM) "xterm-256color"
+proc fail {what} { send_log "\n<<TIMEOUT: $what>>\n"; exit 2 }
+
+spawn $node $bin routing --project $proj --hosts claude --models claude=nova,opus,sonnet,haiku --wrappers yes
+expect_after {
+  timeout { fail "unmatched wait" }
+  eof { fail "early eof" }
+}
+expect -re {CLI invocation \[[^\]]*\][^\n]*\n(?:[^\n]*\n)*?> }
+send "\r"
+expect -re {\[A\]ccept / \[t\] adjust a tier / \[q\] quit[^\n]*\n> }
+send "\r"
+expect eof
+exit [lindex [wait] 3]

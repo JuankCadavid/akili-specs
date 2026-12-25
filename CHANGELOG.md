@@ -6,9 +6,14 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Changed
 
-- No unreleased changes yet.
+- **A default `akili routing` run now makes a network request (minor).** It fetches the model registry from `https://akili.com.co/methodology/model-routing.json`. Turn it off with `--offline` or `--no-remote` (the same switch), or set `AKILI_OFFLINE` to any value except empty, `0` or `false`; offline mode reads the packaged registry only and makes no request at all. A failed fetch is not an error: the run falls back to a cache of the same URL that is newer than the packaged registry, else to the packaged one; only an input that needs the remote registry can then fail. The file is not hosted yet, so default runs fall back for now. Existing answers files, flags and exit codes are unchanged.
+
+### Added
+
+- **Remote model registry for `akili routing`.** The newest valid of remote file, user cache (`~/.akili-specs-model-registry.json`) and package is used; a remote file supplies model data only, never file paths or commands. `--registry-url <url>` or `AKILI_MODEL_REGISTRY_URL` selects another URL. Each run prints a `registry:` line; with `--json` the result carries a `registry` object instead. The packaged registry gains `revision` and `updatedAt`. Contract: `docs/model-routing.md` → *Remote registry contract*.
+- **`npm run export:model-routing`** writes the publishable registry, without placeholders or pricing, from a repository checkout; `-- --check <file>` validates a file.
 
 ## [2.51.0] - 2026-12-25
 
