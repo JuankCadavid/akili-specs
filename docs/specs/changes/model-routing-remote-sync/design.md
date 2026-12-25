@@ -50,7 +50,7 @@ flowchart LR
 
 **Registry:** `requirements.md` FR-1 and FR-2.
 
-**Cache:** `~/.akili-specs-model-registry.json`, beside the existing `~/.akili-specs-update.json`: `{ url, fetchedAt, registry }`. `url` is the requested URL, not a redirect target. It is validated on every read exactly like a remote body, including the size limit.
+**Cache:** `~/.akili-specs-model-registry.json`, beside the existing `~/.akili-specs-update.json`: `{ urlSha256, fetchedAt, registry }`. The hash is of the requested URL, not a redirect target, so a token in a query string is not stored. It is validated on every read exactly like a remote body, including the size limit.
 
 **Resolution result:** `{ registry, report }`, where `report` is the FR-7 JSON object:
 
@@ -75,11 +75,21 @@ flowchart LR
 | `publishableProblems(value)` | `validateRegistry` plus pricing, plus presence of the mechanics |
 | `resolveRegistry({ packaged, flagUrl, env, offline, cachePath, writeFile, userAgent, deadlineMs })` | Resolves to the result of §5. Never rejects |
 
-**Request.** `GET` through Node's `https` (or `http` for loopback), with `Accept: application/json` and `User-Agent: akili-specs/<version>`. One timer covers connection, redirects and body.
+**Request.** `GET` through Node's `https` (or `http` for loopback), with `Accept: application/json` and `User-Agent: akili-specs/<version>`. `agent: false`, so no socket is kept alive. One timer covers lookup, connection, redirects and body. Every response that is not used is destroyed, never drained. Node cannot cancel a DNS lookup, so after a timeout `runRouting` flushes its output and exits the process itself.
 
 **Text line.** `registry: <source> · revision <n> · <updatedAt>`, followed by ` (<reason>)` when the remote was not used.
 
 **Reasons** are built from fixed phrases, a system error code, an HTTP status, or a field path made of known host keys, tier names and array indexes. No text from a response is ever included.
+
+**Added reports** (`runRouting` appends them to `plan.reports`; `routing.js` is not touched):
+
+| When | Report |
+|---|---|
+| Source is `remote` or `cache`, and a selected host's recorded roster lacks an id that the effective registry has and the package does not | `<Host>: new in this registry: <ids>. Add with --models` |
+| `plan.stale` is not empty, source is `packaged`, and `remote` is `offline` or `failed` | The registry may be older than the one that recorded these models; run online before using a move command |
+| `--registry-url` was given and a report holds an `akili routing` command | Add the same `--registry-url` to it |
+
+The first row reads the answers file from before the run, so a host configured in this run gets no notice.
 
 ## 7. Selection
 
@@ -98,7 +108,8 @@ None. In interactive runs the line prints before the first question.
 ## 9. Contracts and sweep
 
 - `/akili-constitution` Step 8C lists the JSON fields (P-6): add `registry`.
-- `docs/cli.md`: options table, routing flags, `--json` list, "Packaged data, not installed resources".
+- `/akili-constitution` Step 8C: also say that ids are checked against the registry in use, and to relay the new reports.
+- `docs/cli.md`: the `--dry-run` line ("write nothing" means the project), options table, routing flags, `--json` list, "Packaged data, not installed resources".
 - `docs/model-routing.md`: new contract section; the "single editable source" paragraph gains the revision rule.
 - `docs/release-checklist.md`: raise the revision; export and publish the file after a release that changes it.
 - `AGENTS.md`: file map lines for the two modules and the script.
@@ -108,7 +119,7 @@ None. In interactive runs the line prints before the first question.
 | ID | Decision | Rejected alternative |
 |---|---|---|
 | DD-1 | Mechanics always come from the package (FR-3) | Requiring them to equal the packaged ones: one harmless wrapper change on the website would then block all model updates for older CLIs |
-| DD-2 | `https` module, not `fetch` | `fetch` prints an experimental warning on Node 18, and an existing test pins stderr byte for byte (P-4) |
+| DD-2 | `https` module, not `fetch` | `fetch`: checking each redirect target and destroying unused bodies is more direct with `https`, which the CLI already uses. Early Node 18 releases may also warn on stderr, which a test pins (P-4) |
 | DD-3 | One total timer | The socket idle timeout never fires on a dripping server, as `fetchLatestVersion` already documents |
 | DD-4 | `revision` and `updatedAt` are required in remote and cached files | Treating absence as 0: the same result, with a second code path |
 | DD-5 | Offline ignores the cache | Allowing it: the result would depend on the machine |
@@ -117,6 +128,8 @@ None. In interactive runs the line prints before the first question.
 | DD-8 | The cache is tied to its URL | A shared cache: a custom registry would leak into default runs |
 | DD-9 | Every run tries the network; there is no time-to-live | A TTL: "newest" would be up to a day old, and runs are rare |
 | DD-10 | The packaged file keeps its placeholder; only the export removes it | Editing the packaged file changes every project's T6 cell, which is out of scope |
+| DD-12 | A recorded roster is never extended by a registry; the run reports what is new | Adopting ids: it overrides a recorded user choice and breaks the compatibility the brief requires |
+| DD-13 | The older-registry case is a report derived from the run's source, not a revision stored in the answers file | Storing it: changes the answers file for every project. Holding already protects the routing; only the advice was misleading |
 | DD-11 | A newer remote may retire an id that a script names in `--models`; the existing usage error then applies. Docs tell scripted runs to use `--offline` | Accepting ids known only to the package: a second roster rule in `routing.js` |
 
 ## 11. Reversion Challenge
@@ -128,30 +141,32 @@ Not triggered. No delivered behavior is removed; offline mode reproduces today's
 | | Estimate |
 |---|---|
 | Tasks | 5 |
-| Authored code | ~420 lines |
-| Reported apart | tests ~900, docs ~220 |
+| Authored code | ~460 lines |
+| Reported apart | tests ~1,300 (about three times the code, `KZ-bugfix--init-ctrlc-abort-2`), docs ~240 |
 | Review rounds | 9 |
 
 Risky enough for Standard, not for Full: no migration, and `--offline` is the rollback.
 
 ## 13. Premise Ledger
 
-11 verified, 1 `UNVERIFIED` (High 0, Low 1).
+13 verified, 1 `UNVERIFIED` (High 0, Low 1).
 Blast-radius triggers: `live-path` (names the `akili routing` action), `consumer` (adds a field to the `--json` result). `shared-state` does not apply: no shared state changes.
 
 | # | Claim | Class | Citation (as run) | Verified at | If false | Settled by |
 |---|---|---|---|---|---|---|
 | P-1 | The packaged registry has one reader in shipped code | location | `grep -n "model-registry.json" bin/*.js scripts/*.js` → 1 hit, `bin/akili.js:3302` | `2ca52a1` | §3 wiring, High | — |
 | P-2 | The command reaches that reader: `main` → `switch (args.command)` `case "routing"` → `runRouting` | live-path | `sed -n 3341,3397p bin/akili.js`; no other branch on the way except `checkForUpdates`, skipped for `--json` | `2ca52a1` | §3 wiring, High | — |
-| P-3 | On a terminal, a routing run without `--json` already makes a network request, the update check | existence | `bin/akili.js:3355` calls `checkForUpdates`; `:2843` returns without a TTY | `2ca52a1` | FR-6 scope, High | — |
+| P-3 | On a terminal, a routing run without `--json` may already make a network request, the update check, when its 24 h cache is stale | existence | `bin/akili.js:3355` calls `checkForUpdates`; `:2843` returns without a TTY; `getLatestVersion` reads the cache first | `2ca52a1` | FR-6 scope, High | — |
 | P-4 | A test pins the usage error's stderr byte for byte | existence | `test/routing-io.test.js`, "non-TTY fallback lock (FR-4)" | `2ca52a1` | DD-2, Low | — |
-| P-5 | Registry fields reach a file path, `AGENTS.md` and a printed command | location | `bin/routing.js:662` path; `:496` and `:258` notes; `moveCommand` ids; `:1489` `cliSuggestion` | `2ca52a1` | DD-1, High | — |
-| P-6 | Readers of the `--json` result outside `docs/specs`: Step 8C and Step 9 of `akili-constitution.md`, `docs/cli.md`, tests | consumer | `grep -rln "placeholdersByColumn" .claude bin docs scripts test`, `docs/specs` excluded — re-run by T3 | `2ca52a1` | §9 list, Low | — |
+| P-5 | Registry fields reach a file path, `AGENTS.md` and a printed command | location | `bin/routing.js:662` path; `:496` and `:258` notes; `dialMap` `family`; `moveCommand` ids; `:1489` `cliSuggestion` | `2ca52a1` | DD-1, High | — |
+| P-6 | Readers of the `--json` result outside `docs/specs`: Step 8C and Step 9 of `akili-constitution.md`, `docs/cli.md`, tests | consumer | `grep -rln "placeholdersByColumn" .claude bin docs scripts test`, `docs/specs` excluded → `akili-constitution.md`, `bin/akili.js`, `bin/routing.js`, `test/routing-io.test.js`, `test/routing.test.js`; `grep -n -- "--json" docs/cli.md` → the options row and the routing flag bullet, in prose | `2ca52a1` | §9 list, Low | — |
 | P-7 | The packaged registry has one unresolved entry, `<CONFIRM ID>`, in Antigravity `tierPreference.T6` and `notes.T6`, and every other preference is an id of its host | data-env | `node -e` walk of all preferences: one `not-in-models` hit | `2ca52a1` | FR-8, Low | — |
 | P-8 | The JSON has no pricing text | data-env | `grep -n "CONFIRM\|pric\|\$" .claude/templates/model-registry.json` → lines 100, 103 (placeholder), 108 (`` `$akili-<name>` ``) | `2ca52a1` | FR-8, Low | — |
 | P-9 | No existing flag or variable uses the new names | existence | `grep -rn "AKILI_OFFLINE\|registry-url\|no-remote" bin scripts test docs/*.md .claude/commands` → 0 hits | `2ca52a1` | FR-4, FR-6, Low | — |
 | P-10 | Tests that start the CLI pass their environment on from `process.env` | data-env | `test/routing-io.test.js` `run` uses `Object.assign({}, process.env, …)`; `pty-keyboard.exp:14-17` only sets HOME, PS1 and TERM; `routing-rebaseline-coverage.test.js` builds `scratchEnv` | `2ca52a1` | T3 scope, Low | — |
-| P-11 | A project with retired packaged ids is held, not remapped | other | `bin/routing.js` `heldRouting`, called for each host in `buildPlan` | `2ca52a1` | Risk of a newer remote, High | — |
+| P-11 | A project with retired packaged ids is held, not remapped | other | `bin/routing.js` `heldRouting`, called for each selected host in `buildPlan` | `2ca52a1` | Risk of a newer remote, High | — |
+| P-13 | A recorded roster limits derivation: ids outside it are dropped, so a new registry id does not reach a recorded host | other | `bin/routing.js:207` `cands[t] = list.filter((x) => ids.includes(x) …)`; both judges executed it | `2ca52a1` | DD-12, High | — |
+| P-14 | A remote-only id is recorded as `source: "packaged"`, so an older registry reads it as retired and holds the host | other | `bin/routing.js:742` `retiredIds`; both judges executed it | `2ca52a1` | DD-13, High | — |
 | P-12 | The public host will serve the file with status 200 and no HTTP redirect to plain HTTP | data-env | `UNVERIFIED — confirm at source before relying on it` | — | Publisher docs, Low | HTTP 404 on 2026-12-25; settled by Juan Carlos when the file is hosted, with the documented `--check` and a routing run |
 
 ## 14. Rollback and observability

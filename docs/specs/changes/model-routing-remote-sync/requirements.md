@@ -49,7 +49,7 @@ Today `runRouting` reads the packaged registry and nothing else (`bin/akili.js:3
 
 ### FR-1: Registry contract and ordering metadata
 
-The registry SHALL keep `version: 1` and its current core schema, and SHALL add two top-level fields: `revision`, a positive integer, and `updatedAt`, an ISO 8601 UTC timestamp.
+The registry SHALL keep `version: 1` and its current core schema, and SHALL add two top-level fields: `revision`, an integer from 1 to 999999999, and `updatedAt`, an ISO 8601 UTC timestamp.
 
 #### Scenario: Packaged registry carries the metadata
 
@@ -73,12 +73,12 @@ A remote or cached registry SHALL be used only when it passes every rule below. 
 | Top level | A JSON object with `version === 1`, a valid `revision`, a valid `updatedAt`, an object `hosts`, and `crossHost.T6` naming a known host |
 | Hosts | All five known hosts are present |
 | `lastVerified` | A real `YYYY-MM-DD` date |
-| `models` | A non-empty array; each entry has a unique string `id` and a `label`; optional fields have the packaged type |
-| `id` | 1 to 100 characters from letters, digits and `. _ / : -`, starting with a letter or digit |
+| `models` | A non-empty array; each entry has a unique string `id` and a `label`; optional fields: `family` text, `alias`, `dated` and `planGated` boolean, `effortRungs` `null` or an array of `low`, `medium`, `high`, `xhigh`, `max` |
+| `id` | 1 to 100 characters from letters, digits and `. _ / : -`, starting with a letter; not a YAML word (`true`, `false`, `null`, `yes`, `no`, `on`, `off`, `y`, `n`, any letter case) |
 | `wrapperModel` | `flash` or `pro` when present |
 | `tierPreference` | `T1` to `T6` all present, each a non-empty array without repeats, every entry an `id` of that host |
-| `notes` | Optional; keys `T1` to `T6`; each at most 100 characters, one line, with no backtick, pipe, angle bracket, square bracket, brace, `$`, backslash or control character |
-| `label`, `family` | At most 100 characters, same character rule as notes |
+| `notes` | Optional; the values of `T1` to `T6` are plain text, other keys are ignored. **Plain text** is at most 100 characters from ASCII letters, digits, space and `. , ; ( ) * ' + % - – — ≠`. That excludes line breaks, invisible characters, code marks, table pipes, tags and URLs |
+| Model `label`, `family` | Non-empty plain text |
 | Placeholders | No `<CONFIRM` text anywhere in the document, in any letter case |
 
 #### Scenario: Unsupported version
@@ -122,7 +122,29 @@ By default, a run SHALL try the remote registry once and use the newest valid ca
 
 - GIVEN a valid remote with a higher revision than the package and the cache
 - WHEN `akili routing` runs
-- THEN the written table uses the remote's models and the cache now holds that registry and its URL
+- THEN a host configured for the first time, and every column the project never recorded, uses the remote's models
+- AND the cache now holds that registry, tied to its URL
+
+#### Scenario: Newer registry and a recorded host
+
+- GIVEN a project whose answers file records a host's models, and a remote or cached registry in use that adds a model the package does not have
+- WHEN `akili routing --yes` runs
+- THEN the host keeps its recorded roster, as after a package upgrade today
+- AND the reports name each such new model and say to add it with `--models`
+- BUT it must NOT add a model to a recorded roster by itself
+
+#### Scenario: Older registry than the one that recorded the models
+
+- GIVEN a project configured from a remote registry with a model the package does not have
+- WHEN a later run uses the packaged registry because it is offline or the remote failed
+- THEN the host is held: its recorded routing, fence column and wrapper files stay
+- AND the reports say the registry used may be older than the one that recorded these models, and to run online before using a printed move command
+
+#### Scenario: Commands printed after a custom URL
+
+- GIVEN a run with `--registry-url`
+- WHEN its reports print an `akili routing` command
+- THEN the reports also say to add the same `--registry-url` to it
 
 #### Scenario: Remote not newer
 
@@ -150,20 +172,21 @@ A remote failure SHALL never change the exit code or prevent the run. The failur
 
 - GIVEN no cache, or one that is corrupt, invalid, older, or saved from another URL
 - WHEN the remote fails
-- THEN the packaged registry is used, with the same files and exit code as an offline run
+- THEN the packaged registry is used, with the same project files and exit code as an offline run
 
 #### Scenario: Response that never ends
 
 - GIVEN a server that sends headers and then drips bytes forever
 - WHEN `akili routing` runs
-- THEN the request is abandoned within the deadline of NFR-1
+- THEN the request is abandoned and the process ends within the deadline of NFR-1 plus its normal run time
+- AND the same holds when the endless body belongs to a 404 or a redirect, and when the DNS lookup never answers
 
 #### Scenario: Transport rules
 
 - GIVEN a URL that is not HTTPS, has a user name or password, or a redirect to such a URL
 - WHEN `akili routing` runs
 - THEN it is not requested and the run falls back
-- AND IT MUST still allow plain HTTP to `localhost`, `127.0.0.1` and `[::1]`, for local servers and tests
+- AND IT MUST still allow plain HTTP to `localhost`, `127.0.0.1` and `[::1]` when the URL first requested is itself one of these, for local servers and tests
 
 #### Scenario: Cache cannot be written
 
@@ -200,6 +223,12 @@ Every run that reaches planning SHALL say which registry it used.
 - BUT stdout must NOT hold anything besides the JSON object
 - AND IT MUST print URLs without credentials or query string
 
+#### Scenario: Usage error after a failed fetch
+
+- GIVEN `--json`, a remote that failed, and a `--models` id the fallback registry does not know
+- WHEN the run ends with the existing usage error
+- THEN stderr also has the `registry:` line, so the cause is visible
+
 ### FR-8: Publishable export
 
 `npm run export:model-routing` SHALL write the publishable registry from the packaged one, and `-- --check <file>` SHALL validate an existing file.
@@ -210,7 +239,7 @@ Every run that reaches planning SHALL say which registry it used.
 - WHEN the export runs
 - THEN the file passes the CLI's own validator, keeps every contract field including the mechanics, and has the same `revision` and `updatedAt`
 - AND the script lists each item it removed
-- BUT the file must NOT contain a placeholder, a price or a pricing field
+- BUT the file must NOT contain a placeholder or **pricing**: a field named `price`, `prices`, `pricing`, `cost`, `costs` or `allowance`, or text with `$`, `€` or `£` before a digit, or the word `USD` or `EUR`
 - AND IT MUST be byte-identical when run again on the same input
 
 #### Scenario: Export cannot be valid
@@ -251,7 +280,7 @@ Every run that reaches planning SHALL say which registry it used.
 | Existing behavior broken | The existing suite, changed only by an offline switch in the environment |
 | Docs disagree with code | Test that reads the default URL, flags, variables and field names from both |
 | The real public URL misbehaves | **No gate**: it is not hosted (HTTP 404 on 2026-12-25). Accepted risk; the fallback covers it |
-| Misleading but well-formed remote content | **No gate.** Accepted risk: HTTPS and the publisher are trusted for model choice; FR-2 and FR-3 limit the effect |
+| Misleading but well-formed remote content, including a short instruction hidden in a note, which agents would read in `AGENTS.md` | **No gate.** Accepted risk: HTTPS and the publisher are trusted. FR-2 limits a note to 100 plain characters with no URL or code, and FR-3 keeps paths and commands out of reach |
 
 ## 8. Requirement ID Index
 

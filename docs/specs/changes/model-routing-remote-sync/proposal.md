@@ -1,6 +1,6 @@
 # Proposal: Model Routing Remote Sync
 
-**Answer first:** `akili routing` will read its model registry from a public JSON file, so a model change reaches projects without an npm release. It prefers the newest valid registry among the remote file, a local cache and the packaged one, and it never fails because of the network. An export script produces the file to publish. The remote file supplies *model data only*: wrapper paths and CLI commands always come from the installed package.
+**Answer first:** `akili routing` will read its model registry from a public JSON file, so new model data reaches projects without an npm release. It prefers the newest valid registry among the remote file, a local cache and the packaged one, and it never fails because of the network. An export script produces the file to publish. The remote file supplies *model data only*: wrapper paths and CLI commands always come from the installed package.
 
 ## 1. Document Control
 
@@ -19,7 +19,7 @@
 
 ## 2. Intent
 
-Model names change faster than this package is released. One published file should update every project's next `akili routing` run, and the same file should be the exact contract for the website and a later MCP endpoint.
+Model names change faster than this package is released. One published file should feed every project's next `akili routing` run, the way a package upgrade does today: new projects and hosts get the new defaults, recorded hosts keep their chosen models and are told what is new. The same file should be the exact contract for the website and a later MCP endpoint.
 
 ## 3. Problem / Current Behavior
 
@@ -100,14 +100,14 @@ Decisions taken under pre-approval:
 | Until the file is hosted, each default run reports a fallback | Expected; one informational line, exit code unchanged |
 | Someone edits the registry and forgets the revision | A test locks content to revision |
 | A newer remote retires models a project uses | Existing held-host behavior applies: routing is kept and the move command is printed |
-| A wrong high revision is published | It is replaced only by a higher one; documented for the publisher |
+| A wrong high revision is published | It is replaced only by a higher one; revisions are capped, and deleting the cache file recovers a machine. Documented |
 | Tests estimated too low (Active Lesson `KZ-bugfix--init-ctrlc-abort-2`) | Budget tests at about three times the code |
 
 No open question blocks specification.
 
 ## 13. Success Criteria
 
-1. With a newer valid remote, the generated table uses its models and the output names `remote` and its revision.
+1. With a newer valid remote, a newly configured host uses its models, a recorded host keeps its roster and is told the new ids, and the output names `remote` and its revision.
 2. For an HTTP error, timeout, refused connection, bad JSON, oversize body, wrong version or placeholder, the run completes with the same exit code as offline and names the reason.
 3. A server that never finishes its response does not hold the run beyond the deadline.
 4. `--offline` makes no request and reads no cache.
