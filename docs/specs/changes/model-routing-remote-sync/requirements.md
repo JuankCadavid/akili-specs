@@ -25,7 +25,7 @@
 | Registry | The JSON document that lists hosts, models and tier preferences |
 | Packaged registry | `.claude/templates/model-registry.json` in the installed package |
 | Remote registry | The same contract served over HTTPS |
-| Cache | One per-user file holding the last good remote registry and the URL it came from |
+| Cache | One per-user file holding the last good remote registry and a hash of the URL it came from |
 | Effective registry | The one a run uses |
 | Model data | `crossHost`, and per host `models`, `tierPreference`, `notes`, `lastVerified` |
 | Mechanics | Per host `label`, `cliSuggestion`, `pin`, `wrapper` |
@@ -136,7 +136,7 @@ By default, a run SHALL try the remote registry once and use the newest valid ca
 #### Scenario: Older registry than the one that recorded the models
 
 - GIVEN a project configured from a remote registry with a model the package does not have
-- WHEN a later run uses the packaged registry because it is offline or the remote failed
+- WHEN a later run is offline or its remote fails, and the registry it falls back to lacks that model
 - THEN the host is held: its recorded routing, fence column and wrapper files stay
 - AND the reports say the registry used may be older than the one that recorded these models, and to run online before using a printed move command
 

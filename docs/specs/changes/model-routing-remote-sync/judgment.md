@@ -27,3 +27,15 @@ Confirmed severe 3 · suspect 0 · contradictions 0 · info 15
 | Same revision, different content | B-14 | info | Publisher steps |
 
 **Gate before the fixes:** not paused. Each severe finding had one answer once the brief's compatibility rule was applied, and the owner's mandate limits stops to risky ambiguity. Recorded here and in the final report so the owner can overrule it.
+
+## Round 1 re-judgment (delta `94f2be2..0c92c97`)
+
+J-1, J-2, J-3: resolved, both judges. Defects caused by the delta:
+
+| Finding | Judges | Severity | Resolution (fix round 2, the last) |
+|---|---|---|---|
+| R-1 `process.exit` waits for a blocked DNS worker, so the new FR-5 clause could not hold | A D-1, reproduced on two Node versions | severe, one judge; accepted because it was executed | Fetch in a child process that is killed (DD-3) |
+| R-2 The "new" notice repeats after the id was added; its wording invites a partial `--models` | A D-2, B D-1 | warning | Compares this run's roster; reworded |
+| R-3 The "older registry" report misses a stale cache | A D-3 | warning | Trigger widened; custom-URL limit documented |
+| R-4 No design for the stderr line on a usage error | A D-4, B D-2 | warning | Design §6 |
+| R-5 Glossary, P-6 count | A D-5, B D-3, B D-4 | suggestion | Corrected |
