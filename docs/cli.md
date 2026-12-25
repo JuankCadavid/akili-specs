@@ -43,7 +43,7 @@ codegraph init -i
 
 ### `/akili-seo` Setup
 
-Dependencies bundled with this repo: `scripts/gsc_verify.py` (Site Verification API helper, because the `gsc` MCP only wraps Search Console, not Site Verification) and `.mcp.json.example` (reference MCP server entry for `@mikusnuz/gsc-mcp`).
+Dependencies bundled with this repo: `scripts/gsc_verify.py` (Site Verification API helper, because the `gsc` MCP only wraps Search Console, not Site Verification) and `.mcp.json.example` (reference MCP server entries: `gsc` for `@mikusnuz/gsc-mcp`, the two AWS cost servers `aws-pricing` and `billing-cost-management`, and the [`akili-methodology` endpoint](model-routing.md#methodology-mcp-endpoint)).
 
 Setup once per environment:
 
@@ -514,7 +514,7 @@ The CLI installs helper resources under the target `akili/` directory:
 | `templates/implementer.md` | Default Implementer persona for the multi-agent harness |
 | `templates/reviewer.md` | Default Reviewer persona for the multi-agent harness |
 | `templates/tester.md` | Default Tester persona for the `/akili-test` Leader → Tester(s) harness — copied into project `.agents/` by `/akili-constitution` |
-| `.mcp.json.example` | Example MCP config for the Google Search Console MCP server |
+| `.mcp.json.example` | Example MCP config: `gsc` (Google Search Console), the AWS cost servers `aws-pricing` and `billing-cost-management`, and the `akili-methodology` endpoint |
 
 ## Doctor: Environment Row and Legacy Copies (Codex, Cursor)
 

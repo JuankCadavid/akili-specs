@@ -6,9 +6,14 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Added
 
-- No unreleased changes yet.
+- **Methodology MCP endpoint documented.** `https://akili.com.co/methodology/mcp` is a live, public, read-only MCP server for the model registry. See `docs/model-routing.md` → *Methodology MCP endpoint*.
+- **`akili-methodology` entry in `.mcp.json.example`.** An existing install keeps its old copy, and `akili doctor` reports it as `DIFFERS` until you run `akili install --force` or `akili update` (both overwrite local edits).
+
+### Changed
+
+- **The `Hosted today?` row of the remote registry contract now says the registry JSON is live.** No contract rule changed. `docs/cli.md` now lists every entry of `.mcp.json.example`.
 
 ## [2.52.0] - 2026-12-25
 
