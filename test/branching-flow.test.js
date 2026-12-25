@@ -21,13 +21,17 @@ function pushBlock(text) {
   return out.join("\n");
 }
 
-for (const f of ["ci.yml", "release-status.yml"]) {
-  test(`${f}: push block names master and dev`, () => {
-    const block = pushBlock(read(f));
-    assert.match(block, /\bmaster\b/);
-    assert.match(block, /\bdev\b/);
-  });
-}
+test("ci.yml: push block names master only", () => {
+  const block = pushBlock(read("ci.yml"));
+  assert.match(block, /\bmaster\b/);
+  assert.doesNotMatch(block, /\bdev\b/);
+});
+
+test("release-status.yml: push block names master and dev", () => {
+  const block = pushBlock(read("release-status.yml"));
+  assert.match(block, /\bmaster\b/);
+  assert.match(block, /\bdev\b/);
+});
 
 test("ci.yml keeps triggers, inputs, job name and matrix", () => {
   const t = read("ci.yml");

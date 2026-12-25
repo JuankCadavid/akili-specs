@@ -259,6 +259,9 @@ Every command closes with a clear end-of-run summary:
 | `--adopt` | routing | Adopt an unfenced `## Model Routing` section without asking |
 | `--json` | routing | Print the plan result as JSON on stdout (nothing else) |
 | `--project <path>` | routing | Project directory. Default: current directory |
+| `--registry-url <url>` | routing | Model registry to fetch instead of the default ([Which registry a run uses](#which-registry-a-run-uses)) |
+| `--offline` | routing | Use the packaged registry only: no network request and no registry cache |
+| `--no-remote` | routing | The same switch as `--offline` |
 | `--force` / `--dry-run` | routing | Overwrite wrappers and a hand-edited fence / print the plan only |
 
 `--commands-only` and `--skills-only` are mutually exclusive.
@@ -548,9 +551,74 @@ roster changes.
 
 ```bash
 akili routing            # interactive wizard
-akili routing --dry-run  # print the plan and the registry table; write nothing
+akili routing --dry-run  # print the plan and the registry table; write nothing in the project
 akili routing --hosts claude --models claude=opus,sonnet,haiku --cli claude=claude --wrappers yes --yes --json
 ```
+
+### Which registry a run uses
+
+Unless offline, a run uses the newest valid model registry among a remote file, a per-user cache and
+the installed package. **By default this is a network request.** A failed one is not an error: the run
+goes on with a fallback, and only an input that needs the remote registry can then fail. The file format
+and its rules are in [Remote registry contract](model-routing.md#remote-registry-contract).
+
+| Topic | Behavior |
+|---|---|
+| URL | `--registry-url <url>`, else `AKILI_MODEL_REGISTRY_URL`, else `https://akili.com.co/methodology/model-routing.json` (live) |
+| Newest | Higher `revision`, then later `updatedAt`; on a full tie packaged, then remote, then cache |
+| Limits | HTTPS (loopback HTTP for local servers), 4 s in total, 256 KiB |
+| Cache | `~/.akili-specs-model-registry.json`, a good remote file of one URL |
+| Fallback | A valid cache for the same URL that is newer than the packaged registry, else the packaged registry |
+
+| Environment variable | Accepted values |
+|---|---|
+| `AKILI_MODEL_REGISTRY_URL` | A registry URL. Empty counts as unset. `--registry-url` overrides it |
+| `AKILI_OFFLINE` | Any value except empty, `0` or `false` turns offline mode on |
+
+**Offline mode** (`--offline`, `--no-remote` or `AKILI_OFFLINE`) reads the packaged registry only:
+no request, the CLI's update check included, and the registry cache is neither read nor written. It
+wins over `--registry-url`. Use it in CI and scripted runs, so the registry depends only on the
+installed package.
+
+`--dry-run` writes nothing in the project, but it can refresh the user cache.
+
+Without `--json`, the run prints one line, before the first question:
+
+```text
+registry: <source> · revision <n> · <updatedAt>
+```
+
+When the remote was not used, the line ends with the reason in parentheses. With `--json`, the result
+has a `registry` object instead. With `--json`, a usage error after a failed fetch also prints the line
+on stderr.
+
+| `registry` field | Value |
+|---|---|
+| `source` | Where the registry came from: `remote`, `cache` or `packaged` |
+| `revision` | Revision of the registry in use |
+| `updatedAt` | Timestamp of the registry in use |
+| `url` | Origin and path only, without credentials or query string. `null` offline, or when the URL cannot be parsed or is not HTTP(S) |
+| `remote` | `used`, `not-newer` (valid, but the package is as new or newer, or the cache is newer), `failed` or `offline` |
+| `reason` | `null` when `remote` is `used`; otherwise a short phrase such as `offline`, `remote is not newer`, `HTTP 404` or `invalid JSON` |
+
+Three reports can be added to `reports`:
+
+| Report | When |
+|---|---|
+| `<Host>: new in this registry: <ids>. To use them, add them to the host's full --models list` | A selected host with a recorded roster lacks ids that the registry in use has and the package does not |
+| `The registry used may be older than the one that recorded these models; run online before using a printed move command` | A `stale?` line appears and `remote` is `offline` or `failed` |
+| ``Add the same --registry-url to the `akili routing` command above`` | `--registry-url` was given and a report prints a command |
+
+**Known effects**
+
+| Effect | What to do |
+|---|---|
+| A recorded host keeps its roster. A newer registry never adds a model to it | Add it with `--models` |
+| A `--models` id that the registry in use does not know needs tiers (`@T<n>`) or the run fails, although the message says `packaged` | In scripts, use `--offline` with packaged ids, or give the tiers |
+| A fenced `AGENTS.md` without its answers file is refused when a newer registry renders a different section | Commit `.agents/model-routing.json`, or use `--force` |
+| The T6 Antigravity cell can differ: the published file drops the packaged `<CONFIRM ID>` entry and note | Nothing |
+| `stale?` lines say `packaged roster` for whatever registry is in use | Read `source` to know which one |
+| A project configured from a custom URL and later run against the default one can hold a host without the "may be older" report when the default remote answers | Pass the same `--registry-url` or set the variable |
 
 ### Question order
 
@@ -578,7 +646,7 @@ empty-reply error text now carries guidance too: `nothing selected: type at leas
 | # | Question | Flag |
 |---|---|---|
 | 1 | Which hosts you use | `--hosts` |
-| 2 | Per host, the models it offers; a model outside the packaged roster also takes its tiers (1–6), a dated id its reason | `--models`, `--pin-reason` |
+| 2 | Per host, the models it offers; a model outside the roster of the registry in use also takes its tiers (1–6), a dated id its reason | `--models`, `--pin-reason` |
 | 3 | Per host, the CLI invocation (`-` leaves `<CONFIRM>`) | `--cli` |
 | 4 | Antigravity Reviewer tool names (only when Antigravity is selected) | `--antigravity-tools` |
 | 5 | OpenCode agent directory (only when OpenCode is selected) | `--opencode-agent-dir` |
@@ -600,19 +668,19 @@ cannot hold:
 - **`--hosts`** on a re-run is omitted or names every recorded host: a host left out keeps its registry
   column, but later runs no longer manage it.
 - **`--models`** takes one host per flag; the last flag for a host wins. It replaces that host's whole
-  roster, so list every model to keep, not only the new one. An id outside the packaged
-  roster needs its tiers (`@T1+T3`); `@` is reserved inside ids; the same id on T2 and T3 is an error,
+  roster, so list every model to keep, not only the new one. An id outside the roster of the
+  registry in use needs its tiers (`@T1+T3`); `@` is reserved inside ids; the same id on T2 and T3 is an error,
   because the Reviewer could never differ from the Implementer.
 - **`--pin-reason`** is required for a packaged id marked dated, or a user id carrying a date stamp
   (`YYYYMMDD` or `YYYY-MM-DD`); it becomes a footnote under the registry table.
 - **`--force`** overwrites existing wrappers **and** regenerates a hand-edited fence; it
   neither repairs a malformed fence nor moves a held host. **`--dry-run`**
   prefixes every file line (and the `would create N dirs` line) with `[dry-run]`, prints the registry
-  table, and writes nothing; report lines such as `no changes`, the diff, and the table print
+  table, and writes nothing in the project; report lines such as `no changes`, the diff, and the table print
   unprefixed.
 - **`--json`** prints the plan result (files and tokens, placeholders per column, `authorAuditor`,
-  Reviewer restrictions, the section's byte length, `stale`, `reports`, `hints`) and nothing else on
-  stdout — what Step 8C reads.
+  Reviewer restrictions, the section's byte length, `stale`, `reports`, `hints`, `registry`) and
+  nothing else on stdout — what Step 8C reads.
 
 ### `AGENTS.md` states
 
@@ -674,7 +742,7 @@ the run skips it unless you adopt it.
 
 ### Retired models and held hosts
 
-For each recorded model that the current package retired, a run prints
+For each recorded model that the registry in use retired, a run prints
 `stale? <id> not in packaged roster (<date>)`. It covers unselected hosts too, never an id you added.
 
 | Selected host | What a re-run does |
@@ -687,7 +755,7 @@ For each recorded model that the current package retired, a run prints
 Codex: held — its roster has retired models; move with: akili routing --models codex=gpt-6.3-astra,gpt-6.2-sol,gpt-6.1-terra,gpt-6-luna --yes (add --force to replace existing wrapper files)
 ```
 
-The command lists the host's whole packaged roster plus the ids you added; drop any model your plan
+The command lists the host's whole roster in the registry in use plus the ids you added; drop any model your plan
 lacks. A pin reason that contains `"`, `$`, `` ` ``, `\` or `!` is printed in POSIX single quotes: on
 cmd.exe, quote it again yourself. See [Upgrading an existing project](model-routing.md#upgrading-an-existing-project).
 
@@ -725,10 +793,12 @@ dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 - **A cross-host Reviewer sticks.** A recorded dispatch (`authorAuditor` `cross-host: <other>` in
   `.agents/model-routing.json`) is carried into every later run. To change it, pass a different
   `--t3-cross-host`; to drop it, delete that host's `authorAuditor` entry from the answers file.
-- **Packaged data, not installed resources.** The roster (`.claude/templates/model-registry.json`)
-  and the section template (`.claude/templates/model-routing.section.md`) ship in the package and are
-  read from the package directory at run time. `install`, `update`, `list`, and `doctor` neither
-  install nor list them.
+- **Packaged data, not installed resources.** The packaged registry
+  (`.claude/templates/model-registry.json`) and the section template
+  (`.claude/templates/model-routing.section.md`) ship in the package and are read from the package
+  directory at run time. `install`, `update`, `list`, and `doctor` neither install nor list them. The
+  section template always comes from the package; the model data can come from a
+  [newer registry](#which-registry-a-run-uses), and the only file kept for that is the user cache.
 
 ## Persona Drift (`doctor --agents`)
 

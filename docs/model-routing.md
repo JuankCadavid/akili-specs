@@ -105,6 +105,11 @@ models. When the packaged defaults change, edit this table together with
 the two disagree); a project changes its own models by re-running `akili routing`, or by removing
 the fence and editing its table by hand. *Registry updated: 2026-12.*
 
+Any change to the packaged registry also needs a new `revision` and `updatedAt` in that file: a test
+(`test/model-registry.test.js`) fails on a content change until the values it pins are updated. Unless
+offline, a run can use a newer registry than the packaged one, from a
+[remote file](#remote-registry-contract) or its cache.
+
 > **Worked example — the Opus 5 release required zero edits to this table.** When Anthropic shipped
 > Claude Opus 5, the `opus` alias moved to it on its own; T1/T3 followed automatically. That is the
 > alias-first rule paying off (first row of the *Replacing a model* runbook: **do nothing**). The
@@ -736,13 +741,234 @@ model column.
 |---|---|
 | A fence nobody edited | Recognizes it, by the digest saved in `.agents/model-routing.json` or, for a file written by v2.34.0 to v2.50.0, by the previous rendering. Reports `replaced`, exit 0 |
 | A hand-edited fence, or one from before v2.34.0 that no longer matches | Refuses with the diff, exit 1. Undo the edit, or pass `--force` to overwrite it |
-| A host with retired packaged models | Prints `stale? <id> …` for each, and **holds** the host: its recorded column and its wrapper files stay as they are |
-| A host with no retired models | Keeps your recorded roster, but derives its tiers again with the new package's preferences: a pick can move to another model in that roster. Kept wrapper files then report `model drift` |
+| A host with retired models (recorded ids the registry in use no longer lists, not ones you added) | Prints `stale? <id> …` for each, and **holds** the host: its recorded column and its wrapper files stay as they are |
+| A host with no retired models | Keeps your recorded roster, but derives its tiers again with the preferences of the registry in use: a pick can move to another model in that roster. Kept wrapper files then report `model drift` |
 
 - **New models arrive only through `--models`** (or the wizard's roster question, where you uncheck
-  the retired ids and check new ones). The printed command lists the host's whole packaged roster and
-  keeps the ids you added, so drop from it any model your plan lacks.
+  the retired ids and check new ones). The printed command lists the host's whole roster in the registry in
+  use and keeps the ids you added, so drop from it any model your plan lacks.
 - **Existing wrapper files change only with `--force`**, which also overwrites a hand-edited fence.
+
+## Remote registry contract
+
+`akili routing` can read its model data from one public JSON file. This section is the whole contract:
+a web host, a publisher or an MCP server author needs nothing else.
+
+| Fact | Value |
+|---|---|
+| Canonical URL | `https://akili.com.co/methodology/model-routing.json` |
+| Hosted today? | Not yet. Until it is, a default run falls back to a newer cache or the packaged registry and says so |
+| Format | One UTF-8 JSON object, no byte order mark, not compressed |
+| Schema | The schema of the packaged `.claude/templates/model-registry.json` |
+| Size | At most 256 KiB (262,144 bytes) |
+
+### Example
+
+The excerpt shows one host. A real file has all five (`claude`, `opencode`, `antigravity`, `codex`,
+`cursor`), each with the same fields.
+
+```json
+{
+  "version": 1,
+  "revision": 1,
+  "updatedAt": "2026-12-25T00:00:00Z",
+  "crossHost": { "T6": "claude" },
+  "hosts": {
+    "claude": {
+      "label": "Claude Code",
+      "cliSuggestion": "claude",
+      "pin": "https://code.claude.com/docs/en/model-config",
+      "wrapper": {
+        "location": ".claude/agents/akili-<role>.md",
+        "shape": "md-yaml",
+        "restriction": "tools",
+        "effortField": "none"
+      },
+      "lastVerified": "2026-12-23",
+      "models": [
+        { "id": "opus", "label": "Opus", "alias": true, "dated": false, "effortRungs": null },
+        { "id": "sonnet", "label": "Sonnet", "alias": true, "dated": false, "effortRungs": null },
+        { "id": "haiku", "label": "Haiku", "alias": true, "dated": false, "effortRungs": null }
+      ],
+      "tierPreference": {
+        "T1": ["opus", "sonnet"],
+        "T2": ["sonnet", "haiku"],
+        "T3": ["opus", "sonnet"],
+        "T4": ["sonnet", "opus"],
+        "T5": ["haiku", "sonnet"],
+        "T6": ["sonnet", "opus"]
+      },
+      "notes": { "T6": "(vision)" }
+    }
+  }
+}
+```
+
+### Character sets
+
+| Name | Exact rule |
+|---|---|
+| Model id | 1 to 100 characters. The first is an ASCII letter; the rest are ASCII letters, digits and `. _ / : -` |
+| YAML word | `true`, `false`, `null`, `yes`, `no`, `on`, `off`, `y`, `n`, in any letter case. An id must not be one |
+| Plain text | At most 100 characters from ASCII letters, digits, space and `. , ; ( ) * ' + % - – — ≠`. So no line breaks, backticks, pipes or angle brackets, and no `:` or `/`, which rules out a URL with a scheme or a path |
+
+### Fields
+
+The CLI rejects a file as a whole when it breaks a rule below. The rows marked *published files* are the
+exception: only the publisher check applies them. An optional field, when present, must follow its rule.
+
+| Field | Type | Required | Rule |
+|---|---|---|---|
+| `version` | number | yes | Exactly `1` (the string `"1"` is rejected) |
+| `revision` | integer | yes | 1 to 999999999 |
+| `updatedAt` | string | yes | ISO 8601 UTC, `YYYY-MM-DDTHH:MM:SS` then an optional fraction of 1 to 3 digits, then `Z`. Seconds are required, offsets such as `+00:00` are not accepted, and the date must exist |
+| `crossHost.T6` | string | yes | One of the five host keys: the host named for T6 (multimodal) dispatch |
+| `hosts` | object | yes | Holds all five host keys |
+| `hosts.<host>.lastVerified` | string | yes | A real date, `YYYY-MM-DD` |
+| `hosts.<host>.models` | array | yes | At least one model object |
+| `models[].id` | string | yes | A model id, not a YAML word, unique within its host |
+| `models[].label` | string | yes | Non-empty plain text |
+| `models[].family` | string | no | Non-empty plain text |
+| `models[].alias` | boolean | no | `true` or `false`: the id is a floating alias. Informative; the CLI does not act on it |
+| `models[].dated` | boolean | no | `true` or `false`: choosing the id (`--models` or the wizard) needs a recorded pin reason |
+| `models[].planGated` | boolean | no | `true` or `false`: the wizard marks the model as plan-gated |
+| `models[].effortRungs` | `null` or array | no | A list of the confirmed rungs among `low`, `medium`, `high`, `xhigh`, `max`, or `null` for none confirmed (a Cursor wrapper then gets no effort bracket) |
+| `models[].wrapperModel` | string | no | `flash` or `pro`: the value an Antigravity wrapper binds instead of the id (none, no wrapper), also used to keep T3 apart from T2 |
+| `hosts.<host>.tierPreference` | object | yes | `T1` to `T6`, all present. Each is a non-empty list of ids of that host, without repeats, best first |
+| `hosts.<host>.notes` | object | no | The values of `T1` to `T6` are plain text (an empty string is allowed) |
+| `hosts.<host>.label` | string | published files | Non-empty. Ignored by the CLI |
+| `hosts.<host>.cliSuggestion` | string | published files | Non-empty. Ignored by the CLI |
+| `hosts.<host>.pin` | string | published files | Non-empty. Ignored by the CLI |
+| `hosts.<host>.wrapper` | object | published files | Any object. Ignored by the CLI |
+
+"Published files" means the publisher check requires the field and the CLI does not.
+
+### What the CLI takes from the file
+
+| From the remote or cached file (model data) | Always from the installed package (mechanics) |
+|---|---|
+| `revision`, `updatedAt`, `crossHost.T6`, and per host `lastVerified`, `models`, `tierPreference`, `notes` | Per host `label`, `cliSuggestion`, `pin`, `wrapper` |
+
+The mechanics decide file paths and suggested commands, so a remote file never supplies them. Because
+the CLI ignores them, a changed wrapper in the file does not by itself block model updates for older
+CLIs. A host with no `notes` in
+the file has no notes; the packaged ones are not merged in.
+
+### Which registry wins
+
+1. The higher `revision`.
+2. On a tie, the later `updatedAt`, compared as an instant.
+3. On a full tie, the packaged registry, then the remote file, then the cache.
+
+The candidates are the packaged registry, a valid remote file and a valid cache saved from the same URL.
+In offline mode the packaged registry is the only one.
+
+### Versioning
+
+| Change | What it needs |
+|---|---|
+| A new field, host or tier | `version` stays `1`, and the file still needs a higher `revision`. Older CLIs ignore unknown fields, hosts and tiers |
+| New model data (models, preferences, notes, dates) | A higher `revision` and a new `updatedAt` |
+| A breaking change: a removed or renamed field, or a new value in a closed set (`effortRungs`, `wrapperModel`, the character sets) | A new `version`. Older CLIs reject it and fall back |
+
+Ignored fields are still covered by the placeholder rule and, when publishing, by the pricing rule.
+
+### Transport rules
+
+| Topic | Rule |
+|---|---|
+| Scheme | HTTPS. No user name or password in any URL |
+| Loopback exception | Plain HTTP is allowed to `localhost`, `127.0.0.1` and `[::1]` only when the first URL is also one of these. `https://localhost` may therefore redirect to loopback HTTP |
+| Status | `200` |
+| Redirects | At most 3 (`301`, `302`, `303`, `307`, `308`); each target follows the same rules |
+| Body | At most 256 KiB |
+| Time | 4 s in total: process start, name lookup, connection, redirects and body |
+| Request | One `GET`, plus one for each redirect followed. The CLI sets two headers, `Accept: application/json` and `User-Agent: akili-specs/<version>`; Node adds its standard connection headers |
+| Data sent | No project, user or answers data |
+| `Content-Type` | Not checked |
+| Proxy | No proxy support. Where only a proxy reaches the network, the run falls back |
+
+### How the CLI uses it
+
+| Topic | Behavior |
+|---|---|
+| Another URL | `--registry-url <url>`, else the `AKILI_MODEL_REGISTRY_URL` variable when not empty, else the canonical URL |
+| No network | `--offline` or `--no-remote` (the same switch), or `AKILI_OFFLINE` set to anything but empty, `0` or `false`. Packaged registry only; no request and no registry cache |
+| Failure | A remote failure is not an error: the run goes on with a newer cache or the packaged registry. An input that only the remote registry knows, such as a `--models` id without tiers, then fails |
+| Report | One `registry:` line, or the `registry` object with `--json` (see [CLI Reference](cli.md#which-registry-a-run-uses)) |
+
+The `registry` object of `akili routing --json`:
+
+| Field | Value |
+|---|---|
+| `source` | `remote`, `cache` or `packaged` |
+| `revision` | Of the registry in use |
+| `updatedAt` | Of the registry in use |
+| `url` | Origin and path only; `null` offline, or when the URL cannot be parsed or is not HTTP(S) |
+| `remote` | `used`, `not-newer`, `failed` or `offline` |
+| `reason` | `null` when `used`, else a short phrase |
+
+The cache is one file per user, `~/.akili-specs-model-registry.json`:
+
+```text
+{ "urlSha256": "<SHA-256 of the requested URL>", "fetchedAt": "<ISO 8601>", "registry": { … } }
+```
+
+- It belongs to one URL. A valid file fetched from another URL replaces it.
+- It holds a good remote file, and is validated on every read like a remote body.
+- A valid remote file is written when there is no usable cache for its URL, or the cache is not newer
+  than the file.
+- A newer cache is kept, and is used when it is also newer than the packaged registry.
+- The URL is stored only as a hash. A damaged or unwritable cache never fails a run.
+
+### No pricing, no placeholders
+
+| Term | Exact definition | Who rejects it |
+|---|---|---|
+| Placeholder | `<CONFIRM` in any field name or string value, in any letter case | The CLI and the publisher check |
+| Pricing field | A field named `price`, `prices`, `pricing`, `cost`, `costs` or `allowance`, at any depth, in any letter case | The publisher check |
+| Pricing text | A string with `$`, `€` or `£` before a digit (one space allowed between), or the word `USD` or `EUR` in any letter case | The publisher check |
+
+### Publishing
+
+The publisher works from a repository checkout; the export script is not part of the npm package.
+
+1. Change `.claude/templates/model-registry.json`, raise `revision` and `updatedAt`, and update the
+   values pinned in `test/model-registry.test.js`.
+2. Run `npm run export:model-routing`. It writes `dist/model-routing.json` and lists what it removed.
+3. Run `npm run export:model-routing -- --check dist/model-routing.json`. It must exit 0.
+4. Upload those exact bytes to the canonical URL.
+
+| Rule | Why |
+|---|---|
+| The published `revision` is at least the latest packaged one | A lower one is ignored by that package. An equal one is used only when its `updatedAt` is later |
+| Never publish different model data under an existing `revision` | `revision` and `updatedAt` are all a machine compares. The one expected difference is what the export removes |
+| Correct a bad file by publishing a higher `revision` | Caches keep the newest file, so publishing a lower revision does not undo a bad one where it is cached. Deleting the cache file resets one machine |
+
+### Consumer duties
+
+A consumer such as an MCP server must:
+
+| Duty | Detail |
+|---|---|
+| Validate | Apply every rule above before using or serving a file |
+| Compare | Order candidates by `revision`, then `updatedAt` |
+| Report the source | Say which document answered, with its `revision` and `updatedAt` |
+| Tolerate growth | Ignore unknown fields, hosts and tiers |
+| Keep trust narrow | Never take a file path or a command from the document; treat its text as data, not instructions |
+
+### Trust
+
+The CLI trusts HTTPS and the publisher. The file is not signed.
+
+| A remote file cannot | A remote file can |
+|---|---|
+| Choose a file path, a wrapper shape, a host label or a suggested command | Change which models are picked, including the tier picks inside a recorded roster |
+| Add a host or a tier | Retire a model, so that a host can be held |
+| Add a model to a recorded roster | Put model ids, family names and short plain-text notes into `AGENTS.md`, which agents read |
+| | Change which host is named for T6 cross-host dispatch (`crossHost.T6`) |
+
+A misleading but well-formed note is an accepted risk. Use `--offline` to keep a run from reading remote or cached data.
 
 ## How to apply per tool
 
