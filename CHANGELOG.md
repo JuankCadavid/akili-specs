@@ -8,6 +8,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Added
 
+- **Pre-deploy gate (minor).** 15 security and observability controls that a spec shipping or changing a service, API, webhook, web platform or worker (or the configuration that exposes one) passes before production traffic, recorded by a `Deployed Surface` row in `requirements.md`. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and `/akili-validate` answers `CLEARED` or `NOT CLEARED for production traffic`. A spec with no row is classified, not skipped: a deployed spec written earlier can be BLOCKED until its controls have evidence, a library only gets a warning. No command, skill, install target or dependency is added. See `docs/flow.md` → *Pre-Deploy Gate*.
 - **Methodology MCP endpoint documented.** `https://akili.com.co/methodology/mcp` is a live, public, read-only MCP server for the model registry. See `docs/model-routing.md` → *Methodology MCP endpoint*.
 - **`akili-methodology` entry in `.mcp.json.example`.** An existing install keeps its old copy, and `akili doctor` reports it as `DIFFERS` until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **`open-design` skill: OpenDesign as a third design alternative (minor).** An optional guide to making a mockup with [OpenDesign](https://github.com/nexu-io/open-design) over its MCP server, beside `stitch-design` and Claude Design. OpenDesign (Apache-2.0) is installed by the user and is not bundled; AKILI-SPECS is not affiliated with it. The package now ships 46 skills.
@@ -16,6 +17,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **`/akili-execute`, `/akili-validate` and `/akili-archive` can now stop on a deployed change:** a deploy task checks its target first, a gate that is FAIL or BLOCKED keeps the spec from PASS, and one that is FAIL, BLOCKED or absent keeps it from archive readiness. A deployed spec validated before this version runs `/akili-test` and `/akili-validate` again before its archive.
 - **`/akili-propose`, `/akili-specify`, `/akili-validate` and `/akili-constitution` know OpenDesign.** Propose offers it and records `Generated mockup (open-design)`; specify and validate read `mockup/opendesign/`; the constitution's design routing block names it on request. An existing install keeps its old command files until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **The `Hosted today?` row of the remote registry contract now says the registry JSON is live.** No contract rule changed. `docs/cli.md` now lists every entry of `.mcp.json.example`.
 

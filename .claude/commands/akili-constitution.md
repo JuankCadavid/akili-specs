@@ -303,6 +303,7 @@ The infrastructure shape derives from the TRD's robust-vs-lite tier decision (St
 4. Network & Security Architecture
 5. Infrastructure Rules & Constraints
 6. Local Environment (the contract below)
+7. Pre-Deploy Baseline (Step 6C)
 
 If this information is missing during the initial setup or discovery phase, explicitly ask the user for the intended infrastructure specifications before drafting this document.
 
@@ -325,6 +326,17 @@ Mode-specific behavior:
 - **Brand-new:** offer to scaffold a development compose file (db + backend + frontend) matching the TRD stack. If the user declines or has no Docker, record the native fallback as the primary route.
 
 **Boundary rule (record it in the section):** the local environment is **disposable** — agents may freely start, seed, and reset it to verify work. Deployments to cloud/PROD are **governed** — they follow this document's sections 1–5 (components, IaC, CI/CD defined at constitution time) and are never improvised by agents.
+
+#### Step 6C: The Pre-Deploy Baseline
+
+For a project that deploys, scaffold a `## Pre-Deploy Baseline` section that specs cite. It records the project's mechanism per area of `software-architect/references/pre-deploy-gate.md` (read by path): perimeter; authentication and authorization; headers and CORS; privacy, secrets and observability; monitoring and health.
+
+- An unknown entry reads `not decided`; never invent one.
+- Name the out-of-git source of the expected target environment and account, which `/akili-execute` checks before a deploy.
+- `docs/infrastructure.md` holds no secret, credential or cloud account identifier.
+- The baseline is a plan, never evidence: each spec proves its own controls.
+
+A project that deploys nothing records one line saying so.
 
 ---
 
