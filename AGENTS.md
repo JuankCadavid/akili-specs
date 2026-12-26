@@ -29,7 +29,7 @@ This repository packages the AKILI-SPECS methodology for Claude Code, OpenCode, 
 - Keep command prompts readable and tool-agnostic where possible.
 - Do not add project-specific assumptions to reusable commands.
 - Keep installer behavior safe: skip existing files by default and require `--force` to overwrite.
-- **Branch model:** `master` and `dev` are protected: changes land only through a pull request with 0 approvals, the six `CLI on <os> / Node <18|22>` checks green and the branch up to date, enforced for admins too. `feat/<name>` and `fix/<name>` branch from `dev` and open their PR into `dev`. Agents never commit to or push `dev` or `master` directly.
+- **Branch model:** `master` and `dev` are protected: changes land only through a pull request with 0 approvals, the four `CLI on <ubuntu|windows>-latest / Node <18|22>` checks green and the branch up to date, enforced for admins too. `feat/<name>` and `fix/<name>` branch from `dev` and open their PR into `dev`. Agents never commit to or push `dev` or `master` directly.
 - Do not commit generated `.tgz` files or `node_modules/`.
 - Do not commit service account keys, npm tokens, `.npmrc`, or local MCP config containing secrets.
 - **Spec-to-Code Traceability:** Every commit made during `/akili-execute` must be prefixed with `[SPEC:<spec-path>]` (e.g. `[SPEC:changes/add-remember-me] message`). Trivial fast-tracked changes made via `/akili-quick` use the `[SPEC:quick/<name>]` prefix plus a one-line entry in `docs/specs/quick/quick-log.md`.

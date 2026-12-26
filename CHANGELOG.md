@@ -6,9 +6,9 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Changed
 
-- No unreleased changes yet.
+- **CI: the macOS leg no longer runs on pull requests (`quick/ci-macos-schedule`).** `CLI on macos-latest / Node 22` runs on push to `master`, weekly and on manual dispatch, with a 20-minute limit; the four required Linux and Windows checks are unchanged. `docs/cli.md` states the new coverage. No CLI or installer change.
 
 ## [2.53.0] - 2026-12-26
 
