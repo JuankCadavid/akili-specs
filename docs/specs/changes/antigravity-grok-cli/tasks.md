@@ -182,7 +182,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T10 — Closing gate
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T9
+- **Status:** [x] · **Size:** S · **Depends on:** T9
 - **Requirements:** NFR-1 to NFR-4; the final state of every FR
 - **Design:** §12, §13
 - **Scope:** no feature code. Fixes for a failure go back to the owning task.

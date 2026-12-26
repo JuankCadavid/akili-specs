@@ -179,3 +179,51 @@
 - **ADVISORY (recorded only):** some bullets of `docs/cli.md` for other hosts sit under *Antigravity wrappers*; the skill-root table of `.claude/skills/impeccable-bridge/SKILL.md` lacks Grok CLI and Antigravity's `./.agents/skills`.
 - **Spawns:** Implementer (`sonnet`) 49 calls, ended complete; Reviewer (`opus`) 27 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T10 — Closing gate — PASS
+
+- **Date:** 2026-12-26 · **Requirements:** NFR-1 to NFR-4; the final state of every FR
+- **Tree:** `eae89d5`, clean. No code changed by this task. Checks run by the Leader, homes set to scratch folders.
+
+| Check | Output |
+|---|---|
+| Full suite, 3 shards at once | 994 + 1,308 + 1,535 = 3,837 pass, 0 fail, 0 skipped (baseline 3,589) |
+| Full suite, one process per file | 127 files, 3,828 pass, 0 fail. The 9 extra shard entries are helper and fixture files that `node --test` also picks up; every other test name is in both lists |
+| `npm run verify:cli` | exit 0: `15 commands \| 46 skills \| 1 plugin \| 8 resources` |
+| `npm run pack:dry-run` | exit 0: 562 files, 3.9 MB; no `.agents/`, fixture, `.env` or `dist/` entry |
+| `git diff --check 6ae9d96 HEAD` | exit 0 |
+| `install --tool all --dry-run` | exit 0, 0 files written |
+| `install --tool all`, then `doctor --tool all` | exit 0 and exit 0; six tools `HEALTHY`, 0 missing |
+| `scripts/ci/install-layout-regression.js` (CI step) | exit 0: `LAYOUT-IDENTICAL antigravity`, `FIXTURE OK` |
+| `agy plugin validate`, the four generated wrappers inside a scratch plugin folder | `agents 4`, `✔ Validation passed`, exit 0 |
+| Falsifier: Implementer wrapper with `model: gemini-4-neon-high` | `Invalid model tier gemini-4-neon-high. The loader skips this agent`, `agents 3`, exit 1 |
+| `grok inspect --json`, scratch project | the four `akili-*` agents listed, source `<project>/.grok/agents/` |
+| Real `~/.gemini`, `~/.grok`, `~/.agents`, `~/.claude/{commands,skills,akili,agents}`, `~/.codex/akili`, `~/.cursor/akili`: 94,182 files, path, size and time before and after | identical |
+
+- **Earlier in the run:** three files there had changed: agy's own log under `~/.gemini/antigravity-cli/log/`, and two sync files of Claude Code under `~/.claude/skills/synced/`. None is an AKILI file. The log is named after an agy session started on 2026-12-25; whether a probe of this run also wrote to it is not known.
+- **Not run here:** the four required CI legs, `CLI on <ubuntu|windows>-latest / Node <18|22>`. Windows behavior was checked by reading and by tests with Windows-style paths only.
+- **Handed to the owner:** live validation 1 to 5 (`tasks.md` §5). P-2, P-11, P-12, P-16, P-17 and P-18 stay `UNVERIFIED`.
+- **Also run:** `scripts/ci/install-symlink-probe.js` exit 0; `export-model-routing.js` then `--check` exit 0, revision 2, six hosts.
+- **Window of the real-folder comparison:** 17:09:58 to 17:12:06. The per-file suite and the layout script ended later; the Reviewer's snapshots at about 17:16 and after its own agy and grok runs show the same three non-AKILI files and nothing else.
+- **Reviewer (`opus`):** **PASS** on attempt 1, no issue. It repeated the cheap checks in its own scratch homes and compared every row with its raw output. Not covered by an automated test: the FR-10 clause on `.cursor/hooks.json` (text only), FR-11's frozen files (shown by `git diff`), real Windows, Linux and Node 18 runs, and the host behavior in the open rows.
+- **Spawns:** Reviewer (`opus`) 16 calls, ended complete. No Implementer: the task changes no code.
+- **Gate:** `auto-approved (pre-approved mode)`
+
+## 3. Summary
+
+All ten tasks are `[x]`, each with a Reviewer PASS. No HALT, no Pivot, no waiver, no skipped review.
+
+| Measure | Actual | Estimate | Stop |
+|---|---|---|---|
+| Tasks | 10 | 10 | — |
+| Authored lines | 679 | ~520 | 781 |
+| Review rounds | 18 | 18 | 28 |
+| Test lines | 2,008 | ~1,300 | none |
+| Prose lines | 269 | ~260 | none |
+| Copied lines | 968 | ~330 | none |
+
+Budget note: authored lines are 31% over the estimate, below the stop. The causes are the relative-path handling of the gate script (T6) and the doctor repair cases (T5), both found in review.
+
+Seven of the ten tasks failed at least one review (T1, T4, T5, T6, T7, T8, T9); T7 passed on its last allowed attempt.
+
+**Open, for the owner:** live validation 1 to 5 (`tasks.md` §5) before a release, and the four CI legs.
