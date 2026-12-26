@@ -82,6 +82,17 @@ An **AI agent** is software the spec delivers in which a model decides, at runti
 5. **`tasks.md`** carries an eval-gate task with the four parts named in `akili-spec-mapping.md` section 3, and every task lists `ai-agent-development` in its skills.
 6. **Gates, per phase.** Each gate checks what its phase produces and does not pass an `AI Agent: yes` spec while any of it is missing. The Phase 1 gate checks the `AI Agent` row and the Guardrails and Evals sections in `requirements.md` (items 1 and 3). The Phase 2 gate checks the eval seam and the online monitoring plan in `design.md` (item 4). The Phase 3 gate checks the eval-gate task and `ai-agent-development` on every task in `tasks.md` (item 5).
 
+### Deployed Surface Mode
+
+A **deployed surface** is software, or the configuration that exposes it, that runs in an environment other than a developer's machine. Item 1 runs on every spec and only records the row. Items 2-6 apply only when `Deployed Surface: yes`. The mode is orthogonal to the other modes and to the depth. A `no` spec gains only its row: no other section and no task.
+
+1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, ask one question and do not guess.
+2. **Read** that reference before writing `requirements.md`, without activating the skill. If the file is missing, report it at every gate: a missing reference never turns the gate off.
+3. **`requirements.md`** carries the applicable controls as requirements; a control that does not apply records `N/A` with its reason.
+4. **`design.md`** records the mechanism per control, citing the *Pre-Deploy Baseline* of `docs/infrastructure.md` where it has one. It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference).
+5. **`tasks.md`** gives an owning task per control. One requirement, row or task may own several controls, so a Lite or Bug spec stays short. The release step is never a task in `tasks.md`.
+6. **Gates, per phase.** Each gate checks what its phase produces and does not pass a `Deployed Surface: yes` spec while any of it is missing. The Phase 1 gate checks the row and the control requirements (items 1 and 3). The Phase 2 gate checks the mechanism per control (item 4). The Phase 3 gate checks the owning tasks (item 5).
+
 ### Approval Mode (inherited)
 
 Read `Approval Mode` from the proposal's Document Control (see `/akili-propose`). Under `pre-approved`, each phase's routine approval gate auto-passes and is **logged as `auto-approved (pre-approved mode)`** in the document produced by that phase — the gate is recorded, never silently skipped. The hard stops are the closed list in `/akili-propose` Step 1 *Approval Mode*, and they still stop for the user, as do severe judgment-day findings, a budget that will not fit the depth, and a discovery that invalidates the proposal. A single-answer factual correction follows the same section: it is applied with the *Correction Closure* sweep and logged, not paused. Judgment-day itself always runs — pre-approval skips *pauses*, not *review*. A design corrected with **Fix only** (Step 2.5) is never recorded as `JUDGMENT: APPROVED`: `judgment.md` closes with the annotation `fixed, not re-judged` and the fixed finding IDs, and severe findings still stop under `pre-approved`.
@@ -111,6 +122,7 @@ When this command delegates work to a subagent (the design agent in Step 2.1, sc
 3. Read `docs/specs/$SPEC_PATH/proposal.md` if it exists. If it has a **Visual Reference** section, treat the referenced source as approved visual design context and load it:
    - A Figma URL → use the Figma MCP when available.
    - A generated mockup under `docs/specs/$SPEC_PATH/mockup/`, `.stitch/designs`, or a `.stitch/DESIGN.md` reference → read those artifacts (screens, HTML, design tokens); use `stitch-design` to interpret `.stitch` artifacts. Mockups generated with the Claude Design MCP (`claude-design`) are read directly from their exported HTML/screenshots.
+   - A Visual Reference under `docs/specs/$SPEC_PATH/mockup/opendesign/` → read the saved HTML, assets and screenshots directly; no OpenDesign app or daemon is needed. Derive the design tokens from the `DESIGN.md` saved there, and compare them with `docs/ux-ui/design.md`. With no saved `DESIGN.md`, derive them from the HTML and CSS and compare them the same way. `docs/ux-ui/design.md` stays the authority: record each difference for the design gate, and never merge it silently.
    - Any mockup produced during `/akili-propose` counts as visual design context for the `Design Impact` steps below, exactly like a Figma link.
 4. Read nearby or dependent specs under `docs/specs/` that overlap with the requested path.
    - **Non-spec carve-outs.** These directories under `docs/specs/` are never a spec and are never read as one: `archive/`, `general-setup/`, `quick/`, `kaizen/`, `audits/`, `reviews/`, plus any family container — a folder whose only spec file is `family.md`. `general-setup/` is still read as the template source named earlier in this step — as templates, never as a nearby spec.
@@ -302,7 +314,7 @@ Guidelines:
 - extend existing architecture rather than replacing it
 - use current repo paths and package names
 - include UI/UX decisions when the feature affects screens, flows, or components
-- **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down the visual design into a clear Frontend Component Architecture (e.g., atomic components) and define the necessary Design Tokens (colors, typography). When the source is a generated mockup, derive the tokens from its artifacts (HTML/screens or `.stitch/DESIGN.md`).
+- **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down the visual design into a clear Frontend Component Architecture (e.g., atomic components) and define the necessary Design Tokens (colors, typography). When the source is a generated mockup, derive the tokens from its artifacts (HTML/screens, `.stitch/DESIGN.md`, or the `DESIGN.md` saved with an OpenDesign mockup).
 - tie design sections back to requirements explicitly
 - record meaningful trade-offs and rejected alternatives for non-trivial decisions
 - call out data, API, security, error-handling, observability, and rollback concerns when relevant
@@ -513,6 +525,7 @@ Preferred UI/UX skill rule:
 - its skills list `impeccable-bridge` plus the project's `## Skill Map` stack skills (the implementation layer, per `design-routing.md`)
 - add `ui-ux-pro-max` only when the task needs catalog options (palette, font pairing, style by industry)
 - at `ENV-0` (Impeccable skill source `missing`) the lead is `frontend-design`, per `impeccable-bridge` → *Who does what in each state*; `stitch-design` remains the mockup fallback
+- an OpenDesign mockup and its `DESIGN.md` under `mockup/opendesign/` are respected as the visual input when present
 
 #### Step 3.3 — Present & Approve
 
@@ -570,6 +583,7 @@ After all three documents are approved, verify:
 - [ ] Only real, available skills are referenced in tasks
 - [ ] If `Deliverable: video`: `requirements.md` Document Control carries the `Deliverable` row, the beat table is in `design.md`, and every task lists `video-production`; a proposal `Delivery` row is copied beside it
 - [ ] If `AI Agent: yes`: `requirements.md` carries the Guardrails and Evals sections, `design.md` the eval seam and online monitoring plan, `tasks.md` the eval-gate task, every task lists `ai-agent-development`, and no phase gate passed with any of these missing
+- [ ] `requirements.md` records `Deployed Surface: yes` or `no — <reason>`; when `yes`, each applicable control has its requirement, its mechanism in `design.md` and an owning task in `tasks.md`
 - [ ] Every task carries the four verification fields — Falsifier, Red run, Disqualifier, Consumers — with n/a or none written for the ones that do not apply, never blank; every `Red run` is an observed red quoted in the task, except a `predicted — greenfield artifact (observed in <task>)` entry whose observing task requires the quoted red in `execution.md`
 - [ ] Every `skip-eligible` task was named with its reason in the Step 3.3 presentation list — not only inside the document — so the user saw the skip list and could reject the classification before execution started
 - [ ] Every gate that asserts size, overflow, visibility, position, or containment satisfies the rendered-measurement checklist in Step 3.2

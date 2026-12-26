@@ -757,7 +757,7 @@ a web host, a publisher or an MCP server author needs nothing else.
 | Fact | Value |
 |---|---|
 | Canonical URL | `https://akili.com.co/methodology/model-routing.json` |
-| Hosted today? | Not yet. Until it is, a default run falls back to a newer cache or the packaged registry and says so |
+| Hosted today? | Yes, live. When a fetch fails, a default run falls back to a newer cache or the packaged registry and says so |
 | Format | One UTF-8 JSON object, no byte order mark, not compressed |
 | Schema | The schema of the packaged `.claude/templates/model-registry.json` |
 | Size | At most 256 KiB (262,144 bytes) |
@@ -969,6 +969,66 @@ The CLI trusts HTTPS and the publisher. The file is not signed.
 | | Change which host is named for T6 cross-host dispatch (`crossHost.T6`) |
 
 A misleading but well-formed note is an accepted risk. Use `--offline` to keep a run from reading remote or cached data.
+
+## Methodology MCP endpoint
+
+An MCP client can read the model registry from `https://akili.com.co/methodology/mcp`. It is live, public and
+read-only, with nothing to install (last verified 2026-12-25).
+
+| Fact | Value |
+|---|---|
+| Server | `akili-methodology-mcp` 1.0.0 |
+| Transport | Streamable HTTP, stateless (no session id), JSON-RPC 2.0, plain JSON responses |
+| Protocol version | `2025-03-26` by default, also for an unknown version. `2024-11-05`, `2025-06-18` and `2025-11-25` are returned when the client asks for one |
+| Methods | `POST`, and `OPTIONS` (204). `GET` gives 405 with `Allow: POST, OPTIONS` |
+| Headers | `Access-Control-Allow-Origin: *`, `X-Robots-Tag: noindex`, `Cache-Control: no-store` |
+| Authentication | None |
+
+| Tool (read-only) | Parameters | Returns |
+|---|---|---|
+| `get_model_routing` | `host` (optional) | That host's routing; without `host`, the whole registry |
+| `recommend_model` | `host` and `tier` (required; `T1` to `T6`) | `recommended`, `preference`, `fallback`, `notes`, `lastVerified` |
+| `get_registry_metadata` | none | `version`, `revision`, `updatedAt`, `hosts`, `tiers` |
+
+- The result is JSON inside a text content item. Each successful one carries `source`: `url`, `revision` and `updatedAt`.
+- Hosts are `claude`, `opencode`, `antigravity`, `codex` and `cursor` (`claude-code` is not one). An unknown host or tier returns `isError: true` with the valid values.
+- One resource, `akili://methodology/model-routing.json` (`application/json`): the validated registry.
+
+### Connect
+
+In Claude Code (connected with 2.1.358):
+
+```bash
+claude mcp add --transport http akili-methodology https://akili.com.co/methodology/mcp
+```
+
+Or copy the entry from `.mcp.json.example`:
+
+```json
+{
+  "mcpServers": {
+    "akili-methodology": {
+      "type": "http",
+      "url": "https://akili.com.co/methodology/mcp"
+    }
+  }
+}
+```
+
+For other hosts, add the same HTTP server in the host's MCP settings. AKILI documents no per-host syntax,
+because it has not verified one.
+
+One call without a client:
+
+```bash
+curl -s https://akili.com.co/methodology/mcp -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"recommend_model","arguments":{"host":"claude","tier":"T2"}}}'
+```
+
+- `akili routing` does not use this endpoint. It reads the [registry JSON file](#remote-registry-contract).
+- This is not the hosted AKILI MCP service that `README.md` lists as not live yet.
+- What a consumer of the file must do, and what it can trust, are in *Consumer duties* and *Trust* above.
 
 ## How to apply per tool
 

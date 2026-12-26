@@ -28,6 +28,8 @@ The command classifies the repository into one of three modes and adjusts its be
 
 For Legacy and Active-AKILI-SPECS modes, if `.codegraph/` exists CodeGraph is used for semantic exploration; if it is missing and the CLI is available, the agent asks before initializing it.
 
+**Pre-Deploy Baseline:** for a project that deploys, Step 6C adds a `## Pre-Deploy Baseline` section to `docs/infrastructure.md` with the project's mechanism per gate area (`software-architect` → `references/pre-deploy-gate.md`), which specs cite. An unknown entry reads `not decided`. It names the out-of-git source of the expected target environment and account, which `/akili-execute` checks before a deploy. `docs/infrastructure.md` holds no secret, credential or cloud account identifier. The baseline is a plan, never evidence: each spec proves its own controls, and records its `Deployed Surface` row at `/akili-specify`. A project that deploys nothing records one line saying so.
+
 ## Outputs
 
 Creates or enhances:

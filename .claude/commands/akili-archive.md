@@ -94,6 +94,7 @@ Verify the spec is ready to archive:
 - `validation-report.md` exists, or the absence is explicitly accepted
 - no unresolved FAIL findings remain in `validation-report.md`
 - WARN findings are either accepted or assigned to follow-up tasks
+- when the pre-deploy gate applies (the row is `yes`, or is absent or invalid (per the *Classify rule*) and the change classifies as deployed, per `software-architect/references/pre-deploy-gate.md`), the gate in `validation-report.md` is PASS or WARN; a gate that is FAIL, BLOCKED or absent is not ready, even where a missing report was accepted
 - implementation drift is reflected in the AKILI-SPECS docs or execution notes
 - if this spec is the **parent** of a spec family (its folder contains a `family.md` manifest), every child row's `Status` must be `done`; if any are not, block the parent archive and name the non-terminal children in the readiness message
 
@@ -119,7 +120,7 @@ The summary must include:
 6. Files Changed Summary, based on `execution.md` when available
 7. Test Evidence Summary
 8. Validation Summary
-9. Accepted Warnings Or Follow-Ups
+9. Accepted Warnings Or Follow-Ups (when the pre-deploy gate of `software-architect/references/pre-deploy-gate.md` has a `PENDING` control, list each with its check and owner and write `NOT CLEARED for production traffic`; a later clearance records each result in the control's `test-report.md` row and runs `/akili-validate` on the archived path, `archive/<folder>`; a `CLEARED` re-run updates this line)
 10. Historical Notes
 11. Diagrams: links to the spec's interactive views, and each baseline diagram slot the spec's design made stale as a follow-up (load `diagram-design` only when the spec has a `diagrams/` folder or slot)
 
