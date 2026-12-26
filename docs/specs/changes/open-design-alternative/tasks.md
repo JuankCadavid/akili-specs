@@ -16,7 +16,7 @@ Order: T1 → T2 → T3. Each commit leaves the suite green.
 
 ### T1 — The `open-design` skill and its registration
 
-- **Status:** [ ] · **Size:** M · **Depends on:** none
+- **Status:** [x] · **Size:** M · **Depends on:** none
 - **Requirements:** FR-5 (every clause of its four scenarios), FR-6 (every clause), FR-7 (the `docs/skills/open-design.md` clause), NFR-1, NFR-2, NFR-3
 - **Design:** §4; DD-3, DD-4, DD-5, DD-6, DD-7; P-1 to P-9, P-11, P-12
 - **Scope:** `.claude/skills/open-design/` (`SKILL.md`, `references/setup.md`, `references/mcp-tools.md`); `SKILL_CATALOG`; `docs/cli.md` counts; `docs/overview.md`; `docs/skills/{README,governance,open-design}.md`; the count, catalog and fixture tests of P-11 and P-12; `test/open-design.test.js` (skill and registration groups).
