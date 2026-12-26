@@ -150,7 +150,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T8 — `/akili-execute`, `/akili-test`, `/akili-audit`
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T3, T4
+- **Status:** [x] · **Size:** S · **Depends on:** T3, T4
 - **Requirements:** FR-11 *Agent instructions* (dispatch and audit clauses)
 - **Design:** §7.6; P-10, P-17
 - **Scope:** the Antigravity and Grok CLI dispatch bullets of `akili-execute.md` and `akili-test.md`; *Model Registry Drift* and *Antigravity wrapper gaps* of `akili-audit.md`. One task for three files, because it is about six short edits that must say the same thing.

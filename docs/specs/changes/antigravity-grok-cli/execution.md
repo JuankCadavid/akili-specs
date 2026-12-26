@@ -122,3 +122,20 @@
 - **Spawns:** Implementer (`sonnet`) 34 calls, ended complete; Reviewer (`opus`) 19 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
 - **Budget note:** authored 577 vs ~520 — the gate script (path notations) and the constitution's outcome table are larger than estimated; below the stop at 781. Review rounds 11 vs 18.
+
+### T8 — `/akili-execute`, `/akili-test`, `/akili-audit` — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 2 · **Requirements:** FR-11 *Agent instructions* (dispatch and audit)
+- **Attempt 1**
+  - Files: `.claude/commands/akili-{execute,test,audit}.md`, `test/model-routing-contract.test.js`.
+  - Red first: 4 new tests failed. Falsifiers, both red: "no per-agent model binding" restored in either command.
+  - Evidence re-run (Leader): `VERIFIED`, 11 files, 618 pass, 0 fail.
+  - Reviewer: **FAIL**, 1 issue: *Antigravity wrapper gaps* called a Reviewer that routing skips by rule (cross-host, or equal to a kept Implementer file) a gap.
+- **Attempt 2**
+  - The paragraph now tests a missing wrapper against every Step 8E skip rule. Red first: `did not match /wrappers is no/`.
+  - Evidence re-run (Leader): `VERIFIED`, 618 pass, 0 fail.
+  - Reviewer: **PASS**. Each outcome compared with the CLI, the held host included.
+- **ADVISORY (recorded only):** for a leftover Implementer file with a T2 pick that has no tier value, `--force` is not the fix; the CLI report says to change or remove the file.
+- **Not proved here:** dispatch on the real hosts (live validation item 2, owner).
+- **Spawns:** Implementer (`sonnet`) 14 calls, ended complete; Reviewer (`opus`) 12 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`

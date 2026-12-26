@@ -150,3 +150,40 @@ test("Step 8B names the local and global Antigravity template paths", () => {
     assert.ok(step.includes(root), `no ${root} template path`);
   }
 });
+
+// Presence and absence only: these prove the wording, not the dispatch.
+const command = (name) => read(".claude", "commands", `${name}.md`);
+const bullet = (name, head) => command(name).split("\n").find((l) => l.startsWith(head)) || "";
+
+for (const name of ["akili-execute", "akili-test"]) {
+  test(`/${name} dispatches Antigravity and Grok CLI roles to named wrappers`, () => {
+    assert.doesNotMatch(command(name), /no per-agent model binding/i);
+    const agy = bullet(name, "- **Google Antigravity:**");
+    assert.match(agy, /\.agents\/agents\/akili-[a-z<>]+\/agent\.md/);
+    assert.match(agy, /Otherwise/);
+    const grok = bullet(name, "- **Grok CLI:**");
+    assert.match(grok, /\.grok\/agents\//);
+    assert.match(grok, /Otherwise/);
+    assert.match(grok, /\.claude\/agents.*prefer the persona prompt/i);
+    assert.match(grok, /UNVERIFIED/);
+  });
+}
+
+test("/akili-execute says the Antigravity Reviewer may be the only wrapper missing", () => {
+  assert.match(bullet("akili-execute", "- **Google Antigravity:**"), /Reviewer may be the only one missing/);
+});
+
+test("/akili-audit accepts the FR-1 Antigravity values and flags the rest", () => {
+  const drift = bullet("akili-audit", "* **Model Registry Drift:**");
+  assert.match(drift, /\.grok\/agents\/akili-\*\.md/);
+  assert.match(drift, /Leader on `inherit`/);
+  assert.match(drift, /Reviewer[^.]*differs from the Implementer's/);
+  assert.match(drift, /Reviewer on `inherit` or on the Implementer's value/);
+  const gaps = bullet("akili-audit", "* **Antigravity wrapper gaps");
+  assert.match(gaps, /missing Reviewer[^.]*not a gap/i);
+  // Every Step 8E skip rule is named, with the answers-file values `akili routing` writes.
+  for (const rule of [/`wrappers` is `no`/, /held host/, /`unsatisfiable`/, /<CONFIRM/, /no tier value/, /`cross-host: <host>`/,
+    /equals? that of the Implementer file kept on disk/, /akili routing --force/, /In any other case it is a gap/]) {
+    assert.match(gaps, rule);
+  }
+});
