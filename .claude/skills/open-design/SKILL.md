@@ -41,12 +41,13 @@ Call `list_projects` first. An answer means the server is usable. An error means
 
 | Step | Call | Rule |
 |---|---|---|
-| 1. Brief | `collect_brief`, then `confirm_brief` | For a new artifact. Requirements the user already confirmed (in the session, the brief or the proposal) replace this step |
-| 2. Project | `create_project` with `name` and `designSystem` | Keep the returned project id. `designSystem` is optional |
-| 3. Generate | `start_run` with `project`, `prompt`, `skill` or `plugin`, and `requestId` | Keep the returned `runId` |
-| 4. Wait | `get_run` with the `runId` | `queued` and `running` mean keep polling, until `status` is `succeeded`, `failed` or `canceled` |
-| 5. Review | `previewUrl` | Desktop and mobile |
-| 6. Pull | `get_artifact` with `project` | Then save the files (see Save the mockup) |
+| 1. Safeguard | Ask the user | For sensitive or confidential material, before any brief or prompt: ask the user to confirm that sharing is off (Settings → Privacy) and to approve what goes into the brief and the prompt. Choosing OpenDesign is not by itself that approval. If the user refuses either one, do not start: offer the self-contained HTML mockup. |
+| 2. Brief | `collect_brief`, then `confirm_brief` | For a new artifact. Requirements the user already confirmed (in the session, the brief or the proposal) replace this step |
+| 3. Project | `create_project` with `name` and `designSystem` | Keep the returned project id. `designSystem` is optional: take the id from the server's `od://design-systems/` resources. When the project's own tokens must be used and no design system there holds them, put the tokens from `docs/ux-ui/design.md` in the prompt |
+| 4. Generate | `start_run` with `project`, `prompt`, `skill` or `plugin`, and `requestId` | Keep the returned `runId` |
+| 5. Wait | `get_run` with the `runId` | `queued` and `running` mean keep polling, until `status` is `succeeded`, `failed` or `canceled` |
+| 6. Review | `previewUrl` | Desktop and mobile |
+| 7. Pull | `get_artifact` with `project` | Then save the files (see Save the mockup) |
 
 **Project id.** Pass the id from `create_project` in `start_run`, `get_artifact` and every file tool. When `project` is omitted, the default is whatever project is open in the app. `get_run` and `cancel_run` take the `runId`.
 
@@ -98,7 +99,7 @@ Screenshots come from the host's browser tool, or from the user. With neither, r
 - Put no sensitive client data in briefs or prompts without approval.
 - Projects and BYOK keys stay on the user's machine.
 - The upstream `PRIVACY.md` says product analytics **and quality traces** are on by default. With content sharing on, traces carry prompts, responses and tool data to OpenDesign's telemetry.
-- Both can be turned off before sensitive work: "Don't share" at the first prompt, or Settings → Privacy.
+- Both can be turned off before sensitive work: "Don't share" in the first-run privacy banner, or Settings → Privacy.
 - Safety and reliability telemetry can remain.
 - The model provider still sees the prompts.
 - Do NOT call `delete_project` or `delete_file` unless the user asks.

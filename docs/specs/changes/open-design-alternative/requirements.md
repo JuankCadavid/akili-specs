@@ -118,7 +118,7 @@ Users choosing a mockup tool; users with confidential material; agents running t
 #### Scenario: Privacy and safety
 
 - THEN it says: use the local app, and OpenDesign Cloud only with the user's approval; no sensitive client data in briefs or prompts without approval
-- AND it reports `PRIVACY.md` truthfully: projects and BYOK keys stay on the machine; product analytics **and quality traces** are on by default; with content sharing on, traces carry prompts, responses and tool data to OpenDesign's telemetry; both can be turned off ("Don't share" at the first prompt, or Settings → Privacy) before sensitive work; safety and reliability telemetry can remain; the model provider still sees the prompts
+- AND it reports `PRIVACY.md` truthfully: projects and BYOK keys stay on the machine; product analytics **and quality traces** are on by default; with content sharing on, traces carry prompts, responses and tool data to OpenDesign's telemetry; both can be turned off ("Don't share" in the first-run privacy banner, or Settings → Privacy) before sensitive work, and the workflow asks the user to confirm this and to approve the prompt content before `collect_brief`; safety and reliability telemetry can remain; the model provider still sees the prompts
 - AND exported React, Next.js or Vue code is a starting point, and the prototype is reviewed on desktop and mobile before it is approved visual context
 - BUT it must NOT call `delete_project` or `delete_file` unless the user asks
 

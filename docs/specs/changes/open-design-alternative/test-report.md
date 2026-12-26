@@ -1,6 +1,6 @@
 # Test Report: OpenDesign as a Third Design Alternative
 
-**Overall status: PASS.** The full suite gives 3502 tests, 3502 pass, 0 fail, 0 skipped. No product defect was found.
+**Overall status: PASS.** The full suite gives 3518 tests, 3518 pass, 0 fail, 0 skipped, on the final tree. No product defect was found.
 
 ## 1. Document Control
 
@@ -9,7 +9,7 @@
 | Spec Path | `changes/open-design-alternative` |
 | Date | 2026-12-26 |
 | Deliverable / AI Agent | software / no |
-| Code under test | `1e6c608` plus `test/open-design-coverage.test.js` |
+| Code under test | The final tree, validation remediation included |
 
 ## 2. Summary
 
@@ -18,17 +18,18 @@
 | Suites | 1 (integration and contract coverage) |
 | Testers | 1, not parallel |
 | Models | Implementers `sonnet`; Tester `opus` (author ≠ tester) |
-| Authors' tests, cited | 67 in `test/open-design.test.js` |
-| New tests | 23 in `test/open-design-coverage.test.js` |
-| Runtimes | Node 22.23.4 and Node 18.20.8, 90 of 90 on each |
+| Authors' tests, cited | 73 in `test/open-design.test.js` |
+| New tests | 24 in `test/open-design-coverage.test.js` |
+| Runtimes | Node 22.23.4 (full suite) and Node 18.20.8 (both OpenDesign files) |
 
 | Command | Result |
 |---|---|
-| Full suite: every file under `test/` with `node --test`, in 9 parallel jobs; the two slowest files split by test name into disjoint parts | 123 of 123 files; 3502 pass, 0 fail, 0 skipped |
+| `npm test`, before the validation remediation | 3511 pass, 0 fail, 0 skipped |
+| The same 132 files in parallel jobs, final tree | 3518 pass, 0 fail, 0 skipped |
 | `npm run verify:cli` | 15 commands, 46 skills, 1 plugin |
 | `npm run pack:dry-run`, `git diff --check` | exit 0 |
 
-The parallel run covers the same files as `npm test`. The baseline before the change was 3421 tests.
+**The totals reconcile.** The baseline was 3421 tests. The first test round added 67 and 23, which gives 3511; the validation remediation added 6 and 1, which gives 3518. The totals in `execution.md` for T1 to T3 (3438 to 3479) are each 9 below the `npm test` figure: that parallel run took `test/*.test.js` only, and `node --test` also runs 9 files that hold no test (7 helpers and 2 TypeScript fixtures) and counts each as one pass. The final parallel run includes them.
 
 ## 3. Backend Unit Tests
 
@@ -76,11 +77,11 @@ A = `test/open-design.test.js`. C = `test/open-design-coverage.test.js`. Every r
 | NFR-2 | Size | A frontmatter and size; C detail sits in `references/` |
 | NFR-3 | CRLF, Node 18 | C contract suite on a CRLF copy; the run on Node 18 |
 
-**The tests can fail.** Ten mutations were run and restored, and each gave a red: tool order swapped, save path misspelled, heading renamed, second comparison table, matrix lead changed, `write_file` in the workflow, broken JSON sample, install comparison always "identical", private address added, CRLF handling removed.
+**The tests can fail.** Eleven mutations were run and restored, and each gave a red: tool order swapped, save path misspelled, heading renamed, second comparison table, matrix lead changed, `write_file` in the workflow, broken JSON sample, install comparison always "identical", private address added, CRLF handling removed, safeguard step moved below the run.
 
 ## 8. Remediation
 
-None needed.
+Testing found no defect. Validation found gaps in the text; they are fixed and tested. See `validation-report.md` and the remediation entry in `execution.md`.
 
 ## 9. Accepted Gaps
 

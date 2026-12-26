@@ -51,7 +51,7 @@ test(`${SPEC} FR-5 availability: list_projects, app or daemon running`, () => {
 
 test(`${SPEC} FR-5 workflow: the steps run in order and each terminal status has an action`, () => {
   const s = section(skill(), "Workflow");
-  const order = ["| 2. Project | `create_project` with `name` and `designSystem`", "| 3. Generate | `start_run` with `project`, `prompt`, `skill` or `plugin`, and `requestId`", "| 4. Wait | `get_run`", "| 5. Review | `previewUrl`", "| 6. Pull | `get_artifact`"].map((n) => s.indexOf(n));
+  const order = ["| 3. Project | `create_project` with `name` and `designSystem`", "| 4. Generate | `start_run` with `project`, `prompt`, `skill` or `plugin`, and `requestId`", "| 5. Wait | `get_run`", "| 6. Review | `previewUrl`", "| 7. Pull | `get_artifact`"].map((n) => s.indexOf(n));
   assert.ok(order.every((at, i) => at !== -1 && (i === 0 || at > order[i - 1])), `workflow order: ${order}`);
   has(s, "`succeeded`, `failed` or `canceled`");
   const t = section(skill(), "Terminal states");
@@ -68,7 +68,7 @@ test(`${SPEC} FR-5 workflow: the project id is passed; get_run and cancel_run ta
 });
 
 test(`${SPEC} FR-5 workflow: brief step and its replacement`, () => {
-  const r = row(section(skill(), "Workflow"), "| 1. Brief");
+  const r = row(section(skill(), "Workflow"), "| 2. Brief");
   hasAll(r, ["`collect_brief`, then `confirm_brief`", "For a new artifact", "Requirements the user already confirmed (in the session, the brief or the proposal) replace this step"]);
 });
 
@@ -138,7 +138,7 @@ test(`${SPEC} FR-5 privacy: PRIVACY.md is reported truthfully`, () => {
     "Projects and BYOK keys stay on the user's machine",
     "product analytics **and quality traces** are on by default",
     "With content sharing on, traces carry prompts, responses and tool data to OpenDesign's telemetry",
-    '"Don\'t share" at the first prompt, or Settings → Privacy',
+    '"Don\'t share" in the first-run privacy banner, or Settings → Privacy',
     "Safety and reliability telemetry can remain",
     "The model provider still sees the prompts",
   ]);
@@ -219,7 +219,7 @@ test(`${SPEC} FR-5 setup: why OD_DATA_DIR is set`, () => {
 });
 
 test(`${SPEC} FR-5 workflow: queued and running mean keep polling`, () => {
-  has(row(section(skill(), "Workflow"), "| 4. Wait"), "`queued` and `running` mean keep polling");
+  has(row(section(skill(), "Workflow"), "| 5. Wait"), "`queued` and `running` mean keep polling");
 });
 
 test(`${SPEC} FR-5 output: the two choices are named`, () => {
@@ -472,4 +472,32 @@ test(`${SPEC} FR-7 BUT: released sections up to 2.52.0 do not mention OpenDesign
   });
   assert.ok(older.length > 10, "released sections found");
   older.forEach((s) => assert.doesNotMatch(s, /open-?design/i, s.split("\n")[0]));
+});
+
+// ---------------------------------------------------- validation remediation
+
+test(`${SPEC} FR-5 workflow: confidential material is gated before the brief`, () => {
+  const s = section(skill(), "Workflow");
+  hasAll(row(s, "| 1. "), ["sensitive or confidential material", "before any brief or prompt", "confirm that sharing is off (Settings → Privacy)", "approve what goes into the brief and the prompt", "Choosing OpenDesign is not by itself that approval"]);
+  assert.ok(s.indexOf("| 1. ") < s.indexOf("`collect_brief`"), "gate precedes collect_brief");
+});
+
+test(`${SPEC} FR-1 local material: telemetry is said and the workflow asks first`, () => {
+  has(local(), "OpenDesign's telemetry can carry them until sharing is turned off (the `open-design` workflow asks for this before it starts), then let the user choose");
+});
+
+test(`${SPEC} FR-1 local material: the comp-led path reaches the image provider`, () => {
+  has(row(local(), "- In row 2"), "comp-led path uses image generation, so the material reaches the image provider; code-led does not use it");
+});
+
+test(`${SPEC} FR-5 workflow: where the designSystem id comes from`, () => {
+  hasAll(row(section(skill(), "Workflow"), "| 3. Project"), ["`od://design-systems/` resources", "no design system there holds them", "put the tokens from `docs/ux-ui/design.md` in the prompt"]);
+});
+
+test(`${SPEC} FR-4 validate: a difference settled at the design gate is not a finding`, () => {
+  has(row(command("akili-validate"), "   - `docs/specs/$SPEC_PATH/proposal.md` if present."), "A difference between the mockup and `docs/ux-ui/design.md` that was settled at the design gate is not a finding.");
+});
+
+test(`${SPEC} FR-5 workflow: refusing the safeguard has its own outcome`, () => {
+  has(row(section(skill(), "Workflow"), "| 1. "), "If the user refuses either one, do not start: offer the self-contained HTML mockup.");
 });

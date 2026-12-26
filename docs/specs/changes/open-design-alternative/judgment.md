@@ -19,7 +19,7 @@ Target: `proposal.md`, `requirements.md` and `design.md` as drafted on 2026-12-2
 | J-11 | SUGGESTION | Claude Design was missing from the Impeccable row | yes | no | Fixed in design §5 |
 | J-12 | SUGGESTION | The bridge version was undecided | no | yes | Fixed: DD-9, P-17 |
 
-**Why the severe findings did not pause the run.** The methodology stops for a severe finding. The user's mandate for this run is to continue without stopping, and both corrections have exactly one right answer at the primary source and widen no scope. They were applied and are reported to the user at the end.
+**Deviation: the severe findings did not pause the run.** The methodology stops for a severe finding in every mode, and a mandate to continue pre-approves routine gates only. The Leader did not stop, because both corrections have exactly one right answer at the primary source and widen no scope. They were applied and are reported to the user at the end.
 
 ## Scoped re-judgment 1
 

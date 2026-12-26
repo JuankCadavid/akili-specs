@@ -303,9 +303,23 @@ test(`${SPEC} FR-3 BUT: the UI/UX skill rule gains exactly one OpenDesign line`,
   assert.doesNotMatch(added[0], /\b(replaces?|instead of|skip|overrides?|authority)\b/i, "the added line changes no other rule");
 });
 
+const workflowSteps = () => between(read(SKILL), "## Workflow", "**Project id.**").split("\n").filter((l) => /^\| \d/.test(l));
+
+test(`${SPEC} FR-5 the safeguard for sensitive material comes before the brief, project and run calls`, () => {
+  const steps = workflowSteps();
+  const guard = steps.findIndex((s) => /sensitive or confidential material/.test(s) && /sharing is off/.test(s) && /approve what goes into the brief and the prompt/.test(s));
+  assert.notEqual(guard, -1, "a step asks for sharing off and for approval of the content");
+  for (const call of ["collect_brief", "create_project", "start_run"]) {
+    const first = steps.findIndex((s) => s.includes(`\`${call}\``));
+    assert.notEqual(first, -1, `a step calls ${call}`);
+    assert.ok(guard < first, `the safeguard (row ${guard + 1}) comes before ${call} (row ${first + 1})`);
+  }
+});
+
 test(`${SPEC} FR-5 BUT: no workflow step deletes, cancels or writes files`, () => {
-  const steps = between(read(SKILL), "## Workflow", "**Project id.**").split("\n").filter((l) => /^\| \d/.test(l));
-  assert.equal(steps.length, 6);
+  const steps = workflowSteps();
+  // Pinned by name: a step added, lost, renamed or moved must be a deliberate change here too.
+  assert.deepEqual(steps.map((s) => s.split("|")[1].trim()), ["1. Safeguard", "2. Brief", "3. Project", "4. Generate", "5. Wait", "6. Review", "7. Pull"]);
   steps.forEach((s) => assert.doesNotMatch(s, /delete_|cancel_run|write_file/));
   // Every other mention of a destructive tool outside the tool table carries the user's request.
   for (const f of [SKILL, MCP_TOOLS]) {

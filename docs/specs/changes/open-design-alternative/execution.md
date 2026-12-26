@@ -72,6 +72,16 @@
 - **Running totals:** tasks 3 of 3; authored 283 (estimate 280, stop at 430); review rounds 6 (estimate 6); test 521 (estimate 330); prose 61 (estimate 130). `budget note:` only test lines are above the estimate, for the reason logged in T2.
 - **Gate:** `auto-approved (pre-approved mode)`
 
+### Validation remediation
+
+- **Final status:** PASS · **Date:** 2026-12-26 · no new task: every edit completes a clause of FR-1, FR-3, FR-4 or FR-5
+- **Source:** an independent validator (`opus`) that read the finished branch as a whole.
+- **Edits:** `open-design/SKILL.md` (new step 1, *Safeguard*, before any brief or run, with the outcome when the user refuses; the source of the `designSystem` id; the first-run privacy banner), `design-tools.md` (telemetry, and the image provider of the comp-led path), `akili-validate.md` (a difference settled at the design gate is not a finding), both OpenDesign test files.
+- **Red first:** 9 assertions, for example the missing `sensitive or confidential material` step. The step pin in the coverage tests also went red (7 steps, not 6); the Tester confirmed that the change was intended and now pins the step names in order. Mutation: safeguard moved below `start_run` → `the safeguard (row 4) comes before collect_brief (row 1)`.
+- **Spec edits:** FR-5 (privacy clause), `design.md` §5 (modifier), `judgment.md` (the missed pause is now recorded as a deviation).
+- **Re-check:** validator **PASS**; it asked for the refusal outcome, which was then added.
+- **Test totals:** T1 to T3 above count `test/*.test.js` only, 9 below `npm test`; `test-report.md` explains the difference.
+
 ## 3. Summary
 
 All three tasks passed, each on its second attempt. Every first-attempt FAIL was a real gap in the text, not a failed test: blurred setup facts (T1), an input with no outcome (T2) and an older fallback line that contradicted the new rule (T3).

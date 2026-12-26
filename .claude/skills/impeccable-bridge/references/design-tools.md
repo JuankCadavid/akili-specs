@@ -23,8 +23,8 @@ This rule does not change the direction picker, its image-credit question, any m
 This applies to rows 2 and 3, when the user says the material is confidential or must stay local, and no tool is named.
 
 - Among the three design tools, recommend OpenDesign first.
-- Say that the model provider still sees the prompts, then let the user choose.
-- In row 2 the direction picker is still offered first, with OpenDesign named beside it as the local-first mockup tool.
+- Say that the model provider still sees the prompts, and that OpenDesign's telemetry can carry them until sharing is turned off (the `open-design` workflow asks for this before it starts), then let the user choose.
+- In row 2 the direction picker is still offered first, with OpenDesign named beside it as the local-first mockup tool. The picker's comp-led path uses image generation, so the material reaches the image provider; code-led does not use it.
 - Never send this material to a hosted design tool because of the default order.
 - When OpenDesign is unavailable, say so and offer its setup or the self-contained HTML mockup. Use a hosted tool only when the user explicitly chooses it; row 3's "first available" default does not apply.
 
