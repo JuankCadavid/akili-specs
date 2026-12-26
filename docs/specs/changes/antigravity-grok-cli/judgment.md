@@ -9,7 +9,8 @@
 | Confirmed severe (both judges) | 4: C-1 to C-4 |
 | Severe from one judge, then checked at source | 3: S-1 to S-3, all correct |
 | Contradictions between judges | 0 |
-| State | Waiting for the owner before the first correction. Nothing in the design has been changed |
+| Owner's choice, 2026-12-26 | "Fix and re-judge" |
+| State | Fix round 1 applied; re-judgment 1 running |
 
 ## Round 1: severe
 

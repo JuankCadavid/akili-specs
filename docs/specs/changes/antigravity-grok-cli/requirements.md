@@ -64,13 +64,13 @@ In scope: FR-1 to FR-11. Out of scope: `proposal.md` §6.
 
 ### FR-1: Four Antigravity wrappers
 
-`akili routing` SHALL write Leader, Implementer, Reviewer and Tester wrappers for Antigravity whenever the roster lets the Reviewer use a different tier value from the Implementer.
+`akili routing` SHALL write Leader, Implementer, Reviewer and Tester wrappers for Antigravity whenever T2 and T3 resolve to different picks and the roster holds a model on a tier value other than the Implementer's.
 
 | Role | `model:` value |
 |---|---|
 | Leader | `inherit`, for every T1 pick that is a model id |
 | Implementer, Tester | The tier value of the T2 pick, as today |
-| Reviewer | The tier value of the T3 pick when it has one. Otherwise that of the first T3 candidate in the roster whose tier value differs from the Implementer's |
+| Reviewer | The tier value of the T3 pick when it has one. Otherwise the first tier value that differs from the Implementer's, looking at the T3 candidates in the roster and then at the rest of the roster |
 
 #### Scenario: Packaged roster
 
@@ -83,11 +83,24 @@ In scope: FR-1 to FR-11. Out of scope: `proposal.md` §6.
 
 #### Scenario: No separate tier
 
-- GIVEN a roster with no T3 candidate on another tier value, such as Neon and Helium only, or Neon with Hydrogen as the Implementer
+- GIVEN a roster whose T2 and T3 picks differ but which holds no model on another tier value, such as Neon High with Helium Medium
 - WHEN `akili routing` runs
-- THEN the Reviewer is skipped and the report says why and which model to add
+- THEN the Reviewer is skipped and the report says why and which model family to add
+- AND adding any packaged model of that family makes the Reviewer appear on the next run
 - AND the Leader, Implementer and Tester are still written
 - BUT it must NOT write a Reviewer with the Implementer's value or with `inherit`
+
+#### Scenario: Hydrogen outside the T3 list
+
+- GIVEN a roster of Neon High, Helium Medium and Hydrogen Medium
+- WHEN `akili routing` runs
+- THEN four wrappers are written, with the Reviewer on `flash`
+
+#### Scenario: No T2 and T3 split at all
+
+- GIVEN a roster today's rules call unsatisfiable, such as Helium only
+- WHEN `akili routing` runs
+- THEN the host's wrappers are all skipped with today's report
 
 #### Scenario: Existing files
 
@@ -98,7 +111,7 @@ In scope: FR-1 to FR-11. Out of scope: `proposal.md` §6.
 
 #### Scenario: Remote registry
 
-- GIVEN today's published five-host registry
+- GIVEN a published five-host registry with today's Antigravity data and a newer revision than the package
 - WHEN it is the registry in use
 - THEN the same four wrappers are written
 - BUT the registry JSON must NOT need a new `wrapperModel` value
@@ -136,13 +149,14 @@ In scope: FR-1 to FR-11. Out of scope: `proposal.md` §6.
 - WHEN it finishes
 - THEN commands and skills are also in `./.agents/skills`
 - BUT `./.agents/skills` alone must NOT make a later run detect Antigravity as installed
+- AND a local Antigravity install must NOT make a later run detect Codex, Cursor or Grok CLI
 - AND retired-skill cleanup must NOT touch that shared folder
 
 #### Scenario: Custom target
 
 - GIVEN `--target` or `--antigravity-target`
 - WHEN the install runs, with or without `--local`
-- THEN nothing is written outside the given folder
+- THEN nothing is written outside the given folder, and doctor judges by that folder's `config/skills`
 
 ### FR-4: Doctor checks what Antigravity reads
 
@@ -310,6 +324,8 @@ grok imports the project's `.claude/settings.json` hooks, so the gate script rec
 - GIVEN a grok call on `tasks.md` whose old or new text the script cannot read
 - WHEN the script runs
 - THEN it blocks the call
+- AND a grok edit whose file path the script cannot find is blocked too, with a message that says so
+- AND a relative path is judged by the file it names, not by its spelling
 - BUT decisions for Claude Code, Codex and Cursor payloads must NOT change
 
 #### Scenario: No Cursor hook file for Grok
@@ -325,14 +341,15 @@ grok imports the project's `.claude/settings.json` hooks, so the gate script rec
 
 - GIVEN `/akili-constitution`, `/akili-execute` and `/akili-test`
 - WHEN an agent follows them on Antigravity or Grok CLI
-- THEN they find the templates, ask about six hosts, and dispatch to the named wrappers when those exist
+- THEN they find the templates, ask about six hosts, and dispatch each role to its named wrapper when that file exists
 - AND the hand-written fallback of Step 8C produces the same table columns as the CLI
+- AND `/akili-audit` does not report an FR-1 wrapper value as contradicting the registry
 
 #### Scenario: Docs
 
 - GIVEN `README.md`, `docs/`, `AGENTS.md`, CLI help and `CHANGELOG.md`
 - WHEN a reader looks for a target, host or path
-- THEN no text gives five as the current number of desktop tools or routing hosts
+- THEN no text gives five as the current number of desktop tools or routing hosts, or six as the number of install targets
 - AND `docs/cli.md` separates `grok`, `grokbot` and `cursor` in one table, and lists Antigravity's paths per surface
 - AND host behavior that was not observed is marked as unverified
 - BUT released `CHANGELOG.md` sections, archived specs and the legacy templates must NOT change
@@ -351,7 +368,7 @@ grok imports the project's `.claude/settings.json` hooks, so the gate script rec
 | Class | Gate |
 |---|---|
 | Wrong wrapper value or missing role | Unit tests per roster; `agy plugin validate` on generated files at closing |
-| Reviewer equals Implementer | Unit tests over every packaged roster subset that can bind a Reviewer |
+| Reviewer equals Implementer | Unit tests over every subset of the packaged Antigravity roster (12 ids, 4,095 subsets) |
 | Upgrade refused, or hand edit lost | Fixtures written by the real v2.50.0 and v2.53.0 CLIs |
 | Registry rejected by old or new clients | Five-host and six-host tests; the real v2.53.0 validator at closing |
 | Files in the wrong folder | Install and doctor tests in a scratch home |
