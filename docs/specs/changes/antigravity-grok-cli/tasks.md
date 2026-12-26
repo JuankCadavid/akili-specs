@@ -70,7 +70,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T3 — Antigravity Leader and Reviewer wrappers
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1
+- **Status:** [x] · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-1 (all); FR-2 (both)
 - **Design:** §7.1; DD-1, DD-2, DD-3; P-1, P-2; reversion row 2
 - **Scope:** wrapper planning and its report lines in `bin/routing.js`; the Antigravity paragraph of `model-routing.section.md`; tests in `test/routing.test.js` and `test/routing-io.test.js`.

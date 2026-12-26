@@ -185,6 +185,17 @@ function fallbackOf(cands, primary) {
   return next === undefined ? "—" : next;
 }
 
+// One tier's candidates, in order (steps 1 and 2): user placements at the head,
+// in roster order, then the packaged list, limited to roster ids and placeholders.
+function tierCandidates(roster, hostRegistry, t) {
+  const ids = roster.map((e) => e.id);
+  const list = [];
+  for (const x of roster.filter((e) => e.source === "user" && e.tiers.includes(t)).map((e) => e.id).concat(hostRegistry.tierPreference[t])) {
+    if (!list.includes(x)) list.push(x);
+  }
+  return list.filter((x) => ids.includes(x) || isPlaceholder(x));
+}
+
 // §5.3 preference-list intersection for one host. roster = the host's entries
 // ({ id, source, tiers? }, roster order); hostRegistry = registry.hosts[host].
 // opts: crossHost (the `--t3-cross-host` other host, or undefined),
@@ -193,17 +204,8 @@ function fallbackOf(cands, primary) {
 // crossHost? } }, authorAuditor, notes[] }. Pure: list order is the only order.
 function deriveTiers(roster, hostRegistry, opts = {}) {
   const ids = roster.map((e) => e.id);
-  const pref = hostRegistry.tierPreference;
   const cands = {};
-  for (const t of TIERS) {
-    // Step 1: user placements at the head, in roster order, then the packaged list.
-    const list = [];
-    for (const x of roster.filter((e) => e.source === "user" && e.tiers.includes(t)).map((e) => e.id).concat(pref[t])) {
-      if (!list.includes(x)) list.push(x);
-    }
-    // Step 2: keep roster ids and placeholders.
-    cands[t] = list.filter((x) => ids.includes(x) || isPlaceholder(x));
-  }
+  for (const t of TIERS) cands[t] = tierCandidates(roster, hostRegistry, t);
   const mapping = {};
   const tierNotes = {};
   for (const t of TIERS) tierNotes[t] = [];
@@ -669,11 +671,45 @@ function wrapperPath(host, role, hostRegistry, decisions) {
   return hostRegistry.wrapper.location.replace("<role>", role);
 }
 
-// One wrapper, or why it is not written: { relPath, content, model } or
+// The Antigravity tier value of a registry entry; undefined when it has none.
+function tierValue(hostRegistry, id) {
+  const entry = hostRegistry.models.find((m) => m.id === id);
+  return entry && entry.wrapperModel ? entry.wrapperModel : undefined;
+}
+
+// The `model:` of an Antigravity wrapper (changes/antigravity-grok-cli FR-1):
+// { model, from } (`from`: the roster id a Reviewer borrowed it from) or { skipText }.
+// The Leader follows the session. A Reviewer whose pick has no tier value takes
+// the first one unlike the Implementer's: T3 candidates, then the rest of the roster.
+function agyModel(role, tierMap, roster, hostRegistry) {
+  if (role === "leader") return { model: "inherit" };
+  const pick = tierMap[ROLE_TIER[role]].primary;
+  const own = tierValue(hostRegistry, pick);
+  if (own) return { model: own };
+  if (role !== "reviewer") return { skipText: `no wrapper — \`${pick}\` has no Antigravity wrapper model (flash | pro)` };
+  const entries = roster || [];
+  const impl = tierMap.T2 ? tierValue(hostRegistry, tierMap.T2.primary) : undefined;
+  const order = tierCandidates(entries, hostRegistry, "T3").concat(entries.map((e) => e.id));
+  const from = order.find((id) => tierValue(hostRegistry, id) !== undefined && tierValue(hostRegistry, id) !== impl);
+  if (from !== undefined) return { model: tierValue(hostRegistry, from), from };
+  if (impl === undefined) return { skipText: "no wrapper — no roster model has a tier value; add a Gemini Hydrogen or Gemini Helium model" };
+  const family = impl === "pro" ? "Gemini Hydrogen" : "Gemini Helium";
+  return { skipText: `no wrapper — no roster model has a tier value other than the Implementer's \`${impl}\`; add a ${family} model` };
+}
+
+// FR-2: the line for a wrapper whose `model:` is not its role's table pick.
+function agyNote(role, model, pick, from) {
+  const head = `wrapper model \`${model}\`, table pick \`${pick}\``;
+  if (role === "leader") return `${head} — it runs on the session's model, so start the session on \`${pick}\``;
+  return from === undefined ? undefined : `${head} — tier value borrowed from roster model \`${from}\``;
+}
+
+// One wrapper, or why it is not written: { relPath, content, model, note? } or
 // { relPath, skipKind: "cross-host", other } / { relPath, skipText }.
 // DD-7 / S1: nothing unconfirmed reaches a frontmatter value — a placeholder
-// tier or an Antigravity id without `wrapperModel` skips the role (reported).
-function planWrapper(host, role, tierMap, decisions, registry) {
+// tier, or an Antigravity role with no tier value, skips the role (reported).
+// `roster` (the host's entries) is what an Antigravity Reviewer borrows from.
+function planWrapper(host, role, tierMap, decisions, registry, roster) {
   const hr = registry.hosts[host];
   const dec = decisions || {};
   const relPath = wrapperPath(host, role, hr, dec);
@@ -685,13 +721,16 @@ function planWrapper(host, role, tierMap, decisions, registry) {
   const entry = hr.models.find((m) => m.id === cell.primary);
   const reviewer = role === "reviewer";
   let model = cell.primary;
+  let note;
   const fields = [];
   switch (hr.wrapper.shape) {
     case "agy-yaml": {
       // Antigravity — akili-constitution.md:739-784 (no vendor URL, P-26):
-      // `model` is `flash` | `pro` from the roster entry, never the id (C4).
-      if (!entry || !entry.wrapperModel) return { relPath, skipText: `no wrapper — \`${cell.primary}\` has no Antigravity wrapper model (flash | pro)` };
-      model = entry.wrapperModel;
+      // `model` is a tier value (`inherit` | `flash` | `pro`), never the id (C4).
+      const agy = agyModel(role, tierMap, roster, hr);
+      if (agy.skipText) return { relPath, skipText: agy.skipText };
+      model = agy.model;
+      note = agyNote(role, model, cell.primary, agy.from);
       fields.push(`model: ${model}`, "subagent: true", `mainAgent: ${role === "leader"}`);
       const tools = dec.antigravityTools || [];
       if (reviewer && tools.length > 0) fields.push("tools:", ...tools.map((t) => `  - ${t}`));
@@ -727,12 +766,12 @@ function planWrapper(host, role, tierMap, decisions, registry) {
     }
   }
   const content = ["---", `name: akili-${role}`, `description: ${ROLE_DESC[role]}`, ...fields, "---", personaSentence(role)].join("\n");
-  return { relPath, model, content };
+  return { relPath, model, content, note };
 }
 
 // FR-5 / §7: { relPath, content } or null for a role that is not written.
-function renderWrapper(host, role, mapping, decisions, registry) {
-  const w = planWrapper(host, role, mapping, decisions, registry);
+function renderWrapper(host, role, mapping, decisions, registry, roster) {
+  const w = planWrapper(host, role, mapping, decisions, registry, roster);
   return w.content === undefined ? null : { relPath: w.relPath, content: w.content };
 }
 
@@ -919,7 +958,7 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
       for (const flag of notApplied(h, answers, heldHosts[h], registry.hosts[h])) reports.push(`${hl}: ${flag} not applied — the host is held`);
     }
     for (const role of WRAPPER_ROLES) {
-      const w = planWrapper(h, role, mapping[h], decisions[h], registry);
+      const w = planWrapper(h, role, mapping[h], decisions[h], registry, roster[h]);
       if (holdAll) {
         writes.push({ relPath: w.relPath, token: TOKEN_FENCE_REFUSED, content: null });
         continue;
@@ -973,6 +1012,9 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
         if (was !== now2) entry.note = `— model drift: file says ${was}, mapping says ${now2}`;
         writes.push(entry);
       }
+    }
+    for (const role of WRAPPER_ROLES) {
+      if (planned[role] && planned[role].note) reports.push(`${hl} ${ROLE_LABEL[role]}: ${planned[role].note}`);
     }
     // DD-7: every omitted restriction / effort bracket is a summary line.
     if (planned.reviewer && registry.hosts[h].wrapper.restriction === "none") {

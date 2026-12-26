@@ -31,3 +31,17 @@
 - **Decision:** `bin/akili.js` got the `--hosts` help text here, because that flag is T1's. `docs/model-routing.md` prose stays with T9.
 - **Spawns:** Implementer (`sonnet`) 32 calls, ended complete; Reviewer (`opus`) 23 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T3 — Antigravity Leader and Reviewer wrappers — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 1 · **Requirements:** FR-1; FR-2 (fence part of *Written guidance*)
+- **Attempt 1**
+  - Files: `bin/routing.js`, `.claude/templates/model-routing.section.md`, `test/routing.test.js`, `test/routing-io.test.js`. The registry JSON is unchanged (DD-3).
+  - Red first: 15 failures; CLI values expected `['inherit','pro','flash','pro']`, actual `[undefined,'pro',undefined,'pro']`.
+  - Falsifiers, in a scratch copy, all red: T3 candidates only → the Hydrogen test and 3,136 subset problems; no "differs from the Implementer" → 1,400 subset problems; Leader from its tier value → the Helium roster test; Leader line and Reviewer line removed → four tests each.
+  - Evidence re-run (Leader): `VERIFIED`, 267 pass, 0 fail.
+  - Reviewer: **PASS**. Own probes: 26,832 old-against-new `deriveTiers` cases with 0 differences; about 20,000 random rosters against an independent oracle with 0 mismatches; a newer five-host remote through the real CLI.
+- **Decisions, confirmed by the Reviewer:** a Reviewer line appears only when the value is borrowed; a roster with no tier value at all gets its own skip text, naming both families.
+- **ADVISORY (recorded only):** the Leader line describes the planned value even when an older Leader file is kept; the fence paragraph does not mention the skipped-Reviewer case; the remote-registry unit test calls `buildPlan` directly (T2 covers the CLI path).
+- **Spawns:** Implementer (`sonnet`) 19 calls, ended complete; Reviewer (`opus`) 11 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`

@@ -49,6 +49,8 @@ Updated: {{updated}}
 
 {{antigravityDialMap}}
 
+**Antigravity wrappers** name a tier value (`inherit`, `flash` or `pro`), not a model id. The Leader's wrapper says `inherit`: it follows the session, so start the session on the T1 model. The Implementer and Tester take the tier value of the T2 pick, and the Reviewer that of the T3 pick. When the T3 pick has no tier value, the Reviewer runs on `flash` (Gemini Hydrogen), or on `pro` (Gemini Helium) when the Implementer is on `flash`. `UNVERIFIED` on agy 1.6.4: that `pro` runs Gemini Helium and `flash` Gemini Hydrogen.
+
 **Codex** names a tier family (Astra, Sol, Terra, Luna); the exact slug for the wrapper's `model =` is confirmed against the project's own `/model` roster **and account plan** — Astra and Sol are plan-gated. Where they are gated, keep author ≠ auditor with Reviewer `gpt-6.1-terra` ≠ Implementer `gpt-6-luna`.
 
 **Cursor**'s docs are now on the Grok Build site. The roster is multi-vendor: Grok and Composer, plus Claude, GPT and Gemini models that need a Premium plan or above. Confirm the exact ID with `grok models`; an effort parameter maps the dial as `low`→`[effort=low]`, `medium`→`[effort=medium]`, `high`/`xhigh`/`max`→`[effort=high]` `<CONFIRM>`; a model that shows no effort parameter in its `/model` picker takes no bracket. Its wrappers live in `.cursor/agents/`, which the `grok` CLI does not read.

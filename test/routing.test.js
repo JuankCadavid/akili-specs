@@ -761,32 +761,22 @@ test("renderWrapper OpenCode: slugs, no Reviewer restriction, agent dir overrida
   assert.equal(routing.renderWrapper("opencode", "leader", m, { agentDir: "config/agents" }, REGISTRY).relPath, "config/agents/akili-leader.md");
 });
 
-test("renderWrapper Antigravity: wrapperModel, subagent, mainAgent Leader-only, `tools` only when confirmed", () => {
+test("renderWrapper Antigravity: tier values only, `mainAgent` Leader-only, `tools` Reviewer-only when confirmed", () => {
   const m = deriveFor("antigravity", packagedRoster("antigravity"));
-  // Packaged roster: Neon (T1/T3) carries no wrapperModel, so Leader and Reviewer have no wrapper.
+  // FR-1 *Packaged roster*: Leader `inherit`, Implementer and Tester `pro`, Reviewer `flash`.
   const want = {
-    leader: null,
+    leader: ["model: inherit", "subagent: true", "mainAgent: true"],
     implementer: ["model: pro", "subagent: true", "mainAgent: false"],
-    reviewer: null,
+    reviewer: ["model: flash", "subagent: true", "mainAgent: false"],
     tester: ["model: pro", "subagent: true", "mainAgent: false"],
   };
+  const roster = packagedRoster("antigravity");
   for (const role of ROLES) {
-    const expected = want[role] ? { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, want[role]) } : null;
-    assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, REGISTRY), expected, role);
-  }
-  // Registry clone (test (j) seam): Neon given wrapperModel `flash` exercises the wrapper-bearing Leader/Reviewer rendering.
-  const reg = JSON.parse(JSON.stringify(REGISTRY));
-  reg.hosts.antigravity.models.find((e) => e.id === "gemini-4-neon-high").wrapperModel = "flash";
-  const wantFlash = {
-    leader: ["model: flash", "subagent: true", "mainAgent: true"],
-    reviewer: ["model: flash", "subagent: true", "mainAgent: false"],
-  };
-  for (const role of ["leader", "reviewer"]) {
-    assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, reg), { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, wantFlash[role]) }, role);
+    assert.deepEqual(routing.renderWrapper("antigravity", role, m, {}, REGISTRY, roster), { relPath: `.agents/agents/akili-${role}/agent.md`, content: md(role, want[role]) }, role);
   }
   assert.equal(
-    routing.renderWrapper("antigravity", "reviewer", m, { antigravityTools: ["view_file", "grep_search"] }, reg).content,
-    md("reviewer", [...wantFlash.reviewer, "tools:", "  - view_file", "  - grep_search"]),
+    routing.renderWrapper("antigravity", "reviewer", m, { antigravityTools: ["view_file", "grep_search"] }, REGISTRY, roster).content,
+    md("reviewer", [...want.reviewer, "tools:", "  - view_file", "  - grep_search"]),
   );
 });
 
@@ -968,24 +958,15 @@ test("buildPlan restrictions and effort: omitted + reported (OpenCode, Antigravi
     "Cursor: effort bracket omitted — rung unconfirmed",
     "Codex Tester: same model as the Implementer (`gpt-6-luna`, T2 primary) — Step 8E default; Rule 1 allows it",
   ]) assert.ok(reports.includes(line), line);
-  // Neon (T1/T3) has no wrapper model: no Leader/Reviewer wrapper, so `/agents` lists no `akili-leader` and the line is not emitted (FR-3).
-  assert.ok(!reports.some((l) => l.includes("`/agents`")), JSON.stringify(reports));
-  for (const role of ["Leader", "Reviewer"]) assert.ok(reports.some((l) => l.startsWith(`Antigravity ${role}: no wrapper — \`gemini-4-neon-high\``)), `${role} no wrapper line`);
-  assert.ok(!reports.some((l) => l.startsWith("Antigravity Reviewer: read-only")), "no Reviewer wrapper, so no read-only line");
-  assert.ok(W(p, ".agents/agents/akili-reviewer/agent.md").content == null, "no Reviewer wrapper content");
-  // Registry clone (test (j) seam): Neon given wrapperModel `flash` restores the wrapper-bearing Antigravity branches.
-  const reg = JSON.parse(JSON.stringify(REGISTRY));
-  reg.hosts.antigravity.models.find((m) => m.id === "gemini-4-neon-high").wrapperModel = "flash";
-  const pc = routing.buildPlan(answers, reg, PKG, snapshot(), SEPT);
   for (const line of [
     "Antigravity Reviewer: read-only by instruction (tools omitted — names unconfirmed)",
     "Antigravity: in-session `/agents` lists only `akili-leader` — that is the success condition",
-  ]) assert.ok((pc.reports || []).includes(line), line);
-  assert.doesNotMatch(W(pc, ".agents/agents/akili-reviewer/agent.md").content || "", /tools:/);
+  ]) assert.ok(reports.includes(line), line);
+  assert.doesNotMatch(W(p, ".agents/agents/akili-reviewer/agent.md").content || "", /tools:/);
   const dec = JSON.parse(W(p, ANS_PATH).content || "{}").decisions || {};
   assert.equal((dec.antigravity || {}).restriction, "omitted: names unconfirmed");
   assert.equal((dec.cursor || {}).effortBracket, "omitted: rung unconfirmed");
-  const pt = routing.buildPlan({ ...answers, decisions: { antigravity: { antigravityTools: ["view_file", "grep_search"] } } }, reg, PKG, snapshot(), SEPT);
+  const pt = routing.buildPlan({ ...answers, decisions: { antigravity: { antigravityTools: ["view_file", "grep_search"] } } }, REGISTRY, PKG, snapshot(), SEPT);
   assert.match(W(pt, ".agents/agents/akili-reviewer/agent.md").content || "", /^tools:\n {2}- view_file\n {2}- grep_search$/m);
   assert.ok(!(pt.reports || []).some((l) => l.startsWith("Antigravity Reviewer: read-only")));
   assert.equal(JSON.parse(W(pt, ANS_PATH).content || "{}").decisions.antigravity.restriction, "applied");
@@ -1854,20 +1835,14 @@ const modelLine = (content) => {
 };
 
 test("buildPlan (i): for every host's full packaged roster, the Reviewer wrapper's `model` differs from the Implementer's", () => {
-  // Antigravity's Reviewer tier (T3 = Neon) has no wrapper model, so it is not written at all (FR-6).
-  const written = { claude: true, opencode: true, antigravity: "none", codex: true, cursor: true, grok: true };
-  assert.deepEqual(Object.keys(REGISTRY.hosts), Object.keys(written));
+  // Antigravity's T3 pick (Neon) has no tier value: its Reviewer borrows one (changes/antigravity-grok-cli FR-1).
+  assert.deepEqual(Object.keys(REGISTRY.hosts), ["claude", "opencode", "antigravity", "codex", "cursor", "grok"]);
   const rosters = Object.keys(REGISTRY.hosts).map((h) => [h, packagedRoster(h)]).concat([["cursor", CURSOR_ROSTER]]);
   for (const [h, roster] of rosters) {
     const p = routing.buildPlan({ version: 1, hosts: [h], roster: { [h]: roster }, cli: {}, wrappers: "yes", decisions: {} }, REGISTRY, PKG, snapshot(), SEPT);
     const loc = REGISTRY.hosts[h].wrapper.location;
     const impl = W(p, loc.replace("<role>", "implementer"));
     const rev = W(p, loc.replace("<role>", "reviewer"));
-    if (written[h] === "none") {
-      assert.ok(rev.token === undefined && rev.content == null, `${h} reviewer: not written, got ${rev.token}`);
-      assert.ok((p.reports || []).includes("Antigravity Reviewer: no wrapper — `gemini-4-neon-high` has no Antigravity wrapper model (flash | pro)"), JSON.stringify(p.reports));
-      continue;
-    }
     assert.equal(rev.token, "created", `${h} reviewer`);
     assert.equal(impl.token, "created", `${h} implementer`);
     assert.ok(modelLine(rev.content) && modelLine(impl.content), `${h} model lines`);
@@ -2105,4 +2080,153 @@ test("FR-11 wizard: the adjust step offers only hosts that are not held, and say
   const r2 = await collect({ hosts: "codex,claude", cli: ["codex=codex", "claude=claude"] }, prev, both);
   assert.match(both.asked[4], /^Adjust which host\? \(held, not listed: Codex\)\n {2}1\) Claude Code\n> $/);
   assert.deepEqual(r2.answers.roster.claude[1], U("sonnet", ["T5"]));
+});
+
+// ===========================================================================
+// @akili-spec changes/antigravity-grok-cli T3 — FR-1, FR-2 / design §7.1: the
+// Antigravity Leader and Reviewer wrappers and their report lines.
+// ===========================================================================
+
+const AGY_PACKAGED = MODEL_IDS.antigravity;
+const AGY_TIER_VALUES = ["inherit", "flash", "pro"];
+const agyPlan = (roster, { registry = REGISTRY, files, force = false, wrappers = "yes" } = {}) =>
+  routing.buildPlan(
+    { version: 1, hosts: ["antigravity"], roster: { antigravity: roster }, cli: {}, wrappers, decisions: {} },
+    registry, PKG, files ? snapshot({ existingFiles: files }) : snapshot(), SEPT, { force },
+  );
+const agyWrapper = (p, role) => W(p, `.agents/agents/akili-${role}/agent.md`);
+const agyModel = (p, role) => (String(agyWrapper(p, role).content || "").match(/^model: (.*)$/m) || [])[1] || null;
+const agyModels = (p) => ROLES.map((r) => agyModel(p, r));
+const agyLines = (p) => p.reports.filter((l) => /^Antigravity (Leader|Implementer|Reviewer|Tester): wrapper model /.test(l));
+const leaderLine = (pick) => `Antigravity Leader: wrapper model \`inherit\`, table pick \`${pick}\` — it runs on the session's model, so start the session on \`${pick}\``;
+const borrowLine = (value, pick, from) => `Antigravity Reviewer: wrapper model \`${value}\`, table pick \`${pick}\` — tier value borrowed from roster model \`${from}\``;
+
+test("FR-1 / FR-2 packaged roster: Leader `inherit`, Implementer and Tester `pro`, Reviewer `flash`; one line for the Leader, one for the Reviewer", () => {
+  const p = agyPlan(AGY_PACKAGED.map(P));
+  assert.deepEqual(agyModels(p), ["inherit", "pro", "flash", "pro"]);
+  // Search order: T3 candidates (Neon, Sonnet, Carbon, then Hydrogen High) before the rest of the roster.
+  assert.deepEqual(agyLines(p), [leaderLine("gemini-4-neon-high"), borrowLine("flash", "gemini-4-neon-high", "gemini-4-hydrogen-high")]);
+});
+
+test("FR-1 Hydrogen outside the T3 list: Neon High, Helium Medium, Hydrogen Medium -> four wrappers, Reviewer `flash`", () => {
+  const p = agyPlan(["gemini-4-neon-high", "gemini-helium-medium", "gemini-4-hydrogen-medium"].map(P));
+  assert.deepEqual(agyModels(p), ["inherit", "pro", "flash", "pro"]);
+  assert.deepEqual(agyLines(p), [leaderLine("gemini-4-neon-high"), borrowLine("flash", "gemini-4-neon-high", "gemini-4-hydrogen-medium")]);
+});
+
+test("FR-1 / DD-1: a Helium T1 pick still writes an `inherit` Leader; a Reviewer whose T3 pick has a tier value gets no line", () => {
+  const p = agyPlan(AGY_PACKAGED.filter((id) => /helium|hydrogen/.test(id)).map(P));
+  assert.equal(p.answers.mapping.antigravity.T1.primary, "gemini-helium-high");
+  assert.deepEqual(agyModels(p), ["inherit", "pro", "flash", "pro"]);
+  assert.deepEqual(agyLines(p), [leaderLine("gemini-helium-high")]);
+});
+
+test("FR-1: the Implementer on `flash` -> the Reviewer borrows `pro`; an Implementer pick with no tier value -> the first tier value in search order", () => {
+  const flash = agyPlan(["gemini-4-neon-high", "gemini-4-hydrogen-medium", "gemini-helium-low"].map(P));
+  assert.deepEqual(agyModels(flash), ["inherit", "flash", "pro", "flash"]);
+  assert.ok(agyLines(flash).includes(borrowLine("pro", "gemini-4-neon-high", "gemini-helium-low")), JSON.stringify(flash.reports));
+  const none = agyPlan([U("gemini-4-neon-xhigh", ["T2"]), P("gemini-4-neon-high"), P("gemini-helium-high")]);
+  assert.deepEqual(agyModels(none), ["inherit", null, "pro", null]);
+  assert.ok(agyLines(none).includes(borrowLine("pro", "gemini-4-neon-high", "gemini-helium-high")), JSON.stringify(none.reports));
+});
+
+test("FR-1: a user placement on T3 heads the search order", () => {
+  const p = agyPlan([P("gemini-4-neon-high"), P("gemini-helium-medium"), P("gemini-4-hydrogen-high"), U("gemini-4-neon-xhigh", ["T3"]), P("gemini-4-hydrogen-low")].concat(U("gemini-4-hydrogen-medium", ["T3"])));
+  assert.equal(p.answers.mapping.antigravity.T3.primary, "gemini-4-neon-xhigh");
+  assert.ok(agyLines(p).includes(borrowLine("flash", "gemini-4-neon-xhigh", "gemini-4-hydrogen-medium")), JSON.stringify(p.reports));
+});
+
+test("FR-1 No separate tier: no roster model on another tier value -> Reviewer skipped naming the value and the family; the other three written", () => {
+  for (const [roster, value, family] of [
+    [["gemini-4-neon-high", "gemini-helium-medium"], "pro", "Gemini Hydrogen"],
+    [["gemini-4-neon-high", "gemini-4-hydrogen-medium"], "flash", "Gemini Helium"],
+  ]) {
+    const p = agyPlan(roster.map(P));
+    assert.equal(p.answers.authorAuditor.antigravity, "ok", value);
+    assert.deepEqual(agyModels(p), ["inherit", value, null, value]);
+    assert.ok(p.reports.includes(`Antigravity Reviewer: no wrapper — no roster model has a tier value other than the Implementer's \`${value}\`; add a ${family} model`), JSON.stringify(p.reports));
+    assert.deepEqual(agyLines(p), [leaderLine("gemini-4-neon-high")]);
+  }
+});
+
+test("FR-1: a user-only roster with no tier value anywhere -> Leader only, Reviewer skipped", () => {
+  const p = agyPlan([U("mine-a", ["T1", "T2"]), U("mine-b", ["T3"])]);
+  assert.deepEqual(agyModels(p), ["inherit", null, null, null]);
+  assert.ok(p.reports.includes("Antigravity Reviewer: no wrapper — no roster model has a tier value; add a Gemini Hydrogen or Gemini Helium model"), JSON.stringify(p.reports));
+});
+
+test("FR-1 No T2 and T3 split: Helium only -> all four skipped with today's token, no wrapper line", () => {
+  const p = agyPlan(AGY_PACKAGED.filter((id) => id.startsWith("gemini-helium")).map(P));
+  for (const r of ROLES) assert.equal(agyWrapper(p, r).token, "skipped (author ≠ auditor unsatisfiable)", r);
+  assert.deepEqual(agyLines(p), []);
+});
+
+test("FR-2: no wrapper line when wrappers are not planned (`--wrappers no`)", () => {
+  assert.deepEqual(agyLines(agyPlan(AGY_PACKAGED.map(P), { wrappers: "no" })), []);
+});
+
+test("FR-1 Existing files: kept without --force, only missing written; the Reviewer is compared with the Implementer file on disk", () => {
+  const path_ = (r) => `.agents/agents/akili-${r}/agent.md`;
+  const leader = md("leader", ["model: pro", "subagent: true", "mainAgent: true"]);
+  const p = agyPlan(AGY_PACKAGED.map(P), { files: new Map([[path_("leader"), leader]]) });
+  assert.equal(agyWrapper(p, "leader").token, "skipped (exists; --force to replace)");
+  assert.equal(agyWrapper(p, "leader").content, null);
+  assert.equal(agyWrapper(p, "leader").note, "— model drift: file says pro, mapping says inherit");
+  for (const r of ["implementer", "reviewer", "tester"]) assert.equal(agyWrapper(p, r).token, "created", r);
+  const kept = agyPlan(AGY_PACKAGED.map(P), { files: new Map([[path_("implementer"), md("implementer", ["model: flash", "subagent: true", "mainAgent: false"])]]) });
+  assert.equal(agyWrapper(kept, "reviewer").token, "skipped (author ≠ auditor unsatisfiable)");
+  assert.ok(!agyLines(kept).some((l) => l.startsWith("Antigravity Reviewer")), "a skipped Reviewer has no wrapper line");
+});
+
+test("FR-1 Remote registry: a newer five-host registry with today's Antigravity data writes the same four wrappers", () => {
+  const remote = JSON.parse(JSON.stringify(REGISTRY));
+  delete remote.hosts.grok;
+  remote.hosts.antigravity.lastVerified = "2027-01-15";
+  const p = agyPlan(AGY_PACKAGED.map(P), { registry: remote });
+  assert.deepEqual(agyModels(p), ["inherit", "pro", "flash", "pro"]);
+});
+
+// Properties only: no expected value here comes from the code under test.
+test("FR-1: over all 4,095 non-empty packaged rosters no Reviewer shares the Implementer's value, no wrapper names a model id, and the advice works", () => {
+  assert.equal(AGY_PACKAGED.length, 12);
+  const familyOf = { "Gemini Hydrogen": /^gemini-4-hydrogen-/, "Gemini Helium": /^gemini-helium-/ };
+  const plans = new Map();
+  const planOf = (mask) => {
+    if (!plans.has(mask)) plans.set(mask, agyPlan(AGY_PACKAGED.filter((_, i) => mask & (1 << i)).map(P)));
+    return plans.get(mask);
+  };
+  const problems = [];
+  let withReviewer = 0;
+  let advised = 0;
+  for (let mask = 1; mask < 1 << 12; mask++) {
+    const p = planOf(mask);
+    const roster = AGY_PACKAGED.filter((_, i) => mask & (1 << i)).join(",");
+    for (const v of agyModels(p)) if (v !== null && !AGY_TIER_VALUES.includes(v)) problems.push(`${roster}: model ${v}`);
+    if (p.answers.authorAuditor.antigravity !== "ok") continue;
+    if (agyModel(p, "reviewer") !== null) {
+      withReviewer++;
+      if (agyModel(p, "reviewer") === agyModel(p, "implementer") || agyModel(p, "reviewer") === "inherit") problems.push(`${roster}: collision ${agyModel(p, "reviewer")}`);
+      continue;
+    }
+    const family = (p.reports.map((l) => l.match(/^Antigravity Reviewer: no wrapper — .*; add a (Gemini \w+) model$/)).find(Boolean) || [])[1];
+    if (!family) {
+      problems.push(`${roster}: Reviewer missing without advice ${JSON.stringify(p.reports)}`);
+      continue;
+    }
+    advised++;
+    AGY_PACKAGED.forEach((id, i) => {
+      if (familyOf[family].test(id) && !(mask & (1 << i)) && agyModel(planOf(mask | (1 << i)), "reviewer") === null) problems.push(`${roster} + ${id}: still no Reviewer`);
+    });
+  }
+  assert.deepEqual(problems.slice(0, 5), [], `${problems.length} problem(s)`);
+  assert.ok(withReviewer > 0 && advised > 0, `${withReviewer} / ${advised}`);
+});
+
+test("FR-2 Written guidance: the fence states the Leader and Reviewer rule and names no Neon wrapper model", () => {
+  const text = W(agyPlan(AGY_PACKAGED.map(P)), "AGENTS.md").content;
+  const para = text.split(/\r?\n/).find((l) => l.startsWith("**Antigravity wrappers**")) || "";
+  for (const words of ["`inherit`, `flash` or `pro`", "not a model id", "start the session on the T1 model", "Reviewer runs on `flash` (Gemini Hydrogen)", "`pro` (Gemini Helium) when the Implementer is on `flash`", "`UNVERIFIED`"]) {
+    assert.ok(para.includes(words), `${words} in: ${para}`);
+  }
+  assert.doesNotMatch(para, /Neon/);
 });

@@ -455,3 +455,24 @@ for (const reason of ["eval parity, kept = yes"].concat(process.platform === "wi
     });
   });
 }
+
+// @akili-spec changes/antigravity-grok-cli T3 — FR-1, FR-2: through the real CLI.
+test("antigravity full packaged roster: four wrappers on disk, the two wrapper lines; a second run keeps them", () => {
+  withProject((ctx) => {
+    const ids = ("gemini-4-neon-high gemini-4-neon-xhigh gemini-helium-high gemini-helium-medium gemini-helium-low gemini-helium-xhigh "
+      + "gemini-4-hydrogen-high gemini-4-hydrogen-medium gemini-4-hydrogen-low gemini-4-hydrogen-xhigh gemini-4-carbon-high claude-sonnet-5-5-high").split(" ");
+    const args = ["--hosts", "antigravity", "--models", `antigravity=${ids.join(",")}`, "--cli", "antigravity=agy", "--wrappers", "yes", "--yes"];
+    const r = run(ctx, args);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const files = tree(ctx.project);
+    const model = (role) => (files[`.agents/agents/akili-${role}/agent.md`] || "").match(/^model: (.*)$/m)?.[1];
+    assert.deepEqual(["leader", "implementer", "reviewer", "tester"].map(model), ["inherit", "pro", "flash", "pro"]);
+    for (const line of [
+      "Antigravity Leader: wrapper model `inherit`, table pick `gemini-4-neon-high` — it runs on the session's model, so start the session on `gemini-4-neon-high`",
+      "Antigravity Reviewer: wrapper model `flash`, table pick `gemini-4-neon-high` — tier value borrowed from roster model `gemini-4-hydrogen-high`",
+    ]) assert.ok(r.stdout.includes(line), r.stdout);
+    const again = run(ctx, ["--yes"]);
+    assert.match(again.stdout, /^no changes$/m);
+    assert.deepEqual(tree(ctx.project), files);
+  });
+});
