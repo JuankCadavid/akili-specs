@@ -10,7 +10,8 @@
 | Severe from one judge, then checked at source | 3: S-1 to S-3, all correct |
 | Contradictions between judges | 0 |
 | Owner's choice, 2026-12-26 | "Fix and re-judge" |
-| State | Fix round 1 applied; re-judgment 1 running |
+| Re-judgment 1 | `d5a82cf`: Judge B approved, Judge A not, on one severe finding (N-1) |
+| State | Fix round 2 (the last) applied; re-judgment 2 running |
 
 ## Round 1: severe
 
@@ -38,6 +39,21 @@ Recorded as `info`; each has a small design edit that would travel with the fixe
 | J12 | The fallback to a persona prompt must be per role, since only the Reviewer may be missing |
 | F7 | Doctor's stale-skill `--fix` also deletes from skill folders and must skip the shared one |
 | F9 | The CLI suggestion needs the dash form the wizard splits on |
+
+## Re-judgment 1 (`d5a82cf`)
+
+All seven round 1 findings are resolved, except the part of C-1 that N-1 describes. Both judges simulated the borrow rule over 4,095 rosters: no collision, no failed advice.
+
+| ID | From | Severity | Finding | Checked | Fix round 2 |
+|---|---|---|---|---|---|
+| N-1 | A | severe | `docs/./specs/…` and `docs//specs/…` still pass the gate | Shipped script: exit 0 for both, exit 2 for the plain path | Full normalization, letter case included (§7.5 steps 2 and 3) |
+| N-2 | A, B | warning | A `--commands-only` local install still makes Codex detected | Code read | Antigravity's own command folders count as evidence |
+| N-3 | A, B | warning | Windows, `file://` and `~` paths were treated as relative | `10-hooks.md` | Same normalization |
+| N-4 | A, B | warning | P-21 cited this repo's fixtures | Vendor pages read | Citation replaced |
+| N-5 | A, B | warning | `CONTRIBUTING.md` and two test titles missing from §13.1 | Search rerun | Added |
+| N-6 | A, B | suggestion | P-11 wording | `10-hooks.md` | Corrected |
+| N-7 | B | warning | P-18 softened the source | `16-subagents.md` | Quoted |
+| N-8 | B | suggestion | Reviewer value when the T2 pick has no tier value | Design text | Stated |
 
 ## Reversion challenge
 

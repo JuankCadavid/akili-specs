@@ -325,7 +325,7 @@ grok imports the project's `.claude/settings.json` hooks, so the gate script rec
 - WHEN the script runs
 - THEN it blocks the call
 - AND a grok edit whose file path the script cannot find is blocked too, with a message that says so
-- AND a relative path is judged by the file it names, not by its spelling
+- AND a path is judged by the file it names, whatever its notation: relative, `.` and `..` parts, doubled or back slashes, `~`, a `file://` URL, a Windows drive, another letter case. Links are not followed
 - BUT decisions for Claude Code, Codex and Cursor payloads must NOT change
 
 #### Scenario: No Cursor hook file for Grok

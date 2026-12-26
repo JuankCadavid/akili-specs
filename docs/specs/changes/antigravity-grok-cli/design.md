@@ -11,7 +11,7 @@
 | Stack skills | `none — project conventions` |
 | Backend lead | `software-architect` for DD-4 to DD-6 (data compatibility) |
 | Lessons applied | KZ-changes--archify-diagrams-2 (§13.1), KZ-002 (DD-13), KZ-004 (§7.4, §7.5), KZ-005, KZ-bugfix--init-ctrlc-abort-2 (§12) |
-| Review | Round 1 at `9ace2bd`: 7 severe findings, all fixed here on the owner's choice "Fix and re-judge" (`judgment.md`) |
+| Review | Round 1 at `9ace2bd`: 7 severe findings. Re-judgment 1 at `d5a82cf`: 1 severe, caused by a fix. All fixed here on the owner's choice "Fix and re-judge" (`judgment.md`) |
 | Phase 2 gate | pending re-judgment |
 
 ## 2. Executive Summary
@@ -34,7 +34,7 @@
 | `akili-constitution.md` | Template lookup, Steps 8C, 8E and 8F, gate script |
 | `akili-execute.md`, `akili-test.md` | Antigravity and Grok CLI dispatch bullets |
 | `akili-audit.md` | *Model Registry Drift* and *Antigravity wrapper gaps* know the FR-1 rule; the wrapper list gains `.grok/agents/` |
-| `README.md`, `docs/**`, `AGENTS.md`, `.claude/README.md`, `CHANGELOG.md` | §7.7 |
+| `README.md`, `docs/**`, `AGENTS.md`, `CONTRIBUTING.md`, `.claude/README.md`, `CHANGELOG.md` | §7.7 |
 
 No diagram: the data flow is unchanged from `changes/model-routing-remote-sync`.
 
@@ -116,7 +116,7 @@ The checks that run before the host-specific part stay first: no mapping, cross-
 
 - **Search order:** the T3 list tier derivation uses (user placements, then the packaged preference, limited to the roster), then the remaining roster in its own order.
 - **The advice always works.** Any packaged Hydrogen or Helium id has a tier value. If the added model becomes the new T2 pick, the old one is left to borrow from. Checked at design time over all 4,095 roster subsets: no collision, no failed advice. The test in T3 locks it.
-- **Implementer value** is that of the T2 pick. When the T2 pick has none, the first model with a tier value is used; there is no Implementer wrapper to collide with.
+- **Implementer value** is that of the T2 pick. When the T2 pick has none, no Implementer wrapper is written, so the Reviewer takes the first tier value in the search order, whichever it is.
 - The existing last check stays after this: a Reviewer equal to the Implementer file on disk is not written.
 - An `unsatisfiable` or held host is skipped as a whole, as today, even where a tier split would be possible.
 - Every report line compares the wrapper value with the table pick, only for wrappers that are planned. Implementer and Tester lines are not added: their pick and tier value already correspond.
@@ -131,7 +131,7 @@ The checks that run before the host-specific part stay first: no mapping, cross-
 
 ### 7.3 Grok wrapper
 
-Same shape as the Claude wrapper. The Reviewer gets `tools: read_file, grep, list_dir`. No other role gets a `tools` line. Separation rests on grok honoring `model:` in the agent file (P-18). The docs carry the caveat that `[subagents.models]` pins win over it, and that grok's *Subagent model inheritance* setting may matter when every model offered is from xAI.
+Same shape as the Claude wrapper. The Reviewer gets `tools: read_file, grep, list_dir`. No other role gets a `tools` line. Separation rests on grok honoring `model:` in the agent file (P-18). The docs carry the caveat that `[subagents.models]` pins win over it, and that with grok's *Subagent model inheritance* setting on, and only xAI models in the picker, "subagents then always inherit the parent's model". The packaged roster includes other vendors' models.
 
 ### 7.4 Antigravity install and doctor (FR-3, FR-4)
 
@@ -140,7 +140,7 @@ Same shape as the Claude wrapper. The Reviewer gets `tools: read_file, grep, lis
 | Discovery root | `config/skills` under the Antigravity home. With `--local` and no custom target: `./.agents/skills` |
 | Local skill roots | Today's three under `./.gemini`, then `./.agents/skills` as the fourth, so location numbers in existing doctor output keep their meaning |
 | Shared folder | The added root is marked shared. Antigravity detection, install-time retired-skill cleanup, and doctor's stale-skill scan with its `--fix` all skip it |
-| Codex detection | A sibling is any other tool that writes the same skill folder and has its own resources, not only tools flagged as shared-root. Antigravity counts only when local. Cursor and Grok CLI detect by resources alone, so they need no change |
+| Codex detection | A sibling is any other tool that writes the same skill folder and has its own resources, not only tools flagged as shared-root. Antigravity counts only when local, and its own `./.gemini` command folders count as evidence too, so a `--commands-only` install is covered. Cursor and Grok CLI detect by resources alone, so they need no change |
 | `init` local | Sets the same default target, so it gets the same root |
 | Custom target | No added root; the discovery root is `<target>/config/skills` |
 | Next-step line | Shown after any non-dry Antigravity install |
@@ -164,8 +164,8 @@ A payload is grok's when it has the top-level key `hookEventName` (P-21). Every 
 | Step | Rule for a grok payload |
 |---|---|
 | 1. Path | First of `resolvedPath`, then `tool_input` `file_path`, `path`, `target_file`, `target_notebook`. None: deny, naming the keys tried |
-| 2. Resolve | A relative path is joined to `cwd`; backslashes read as slashes. A path that still has a `..` part and ends in `tasks.md` is denied |
-| 3. Scope | Not a spec's `tasks.md`: allow |
+| 2. Normalize | In this order: strip `file://` or `file://localhost`; turn backslashes into slashes; replace a leading `~/` with the home folder; join to `cwd` unless the path starts with `/` or a drive letter; fold doubled slashes, `.` and `..` as text. A `file://` URL that holds a `%` is denied, because the script does not decode it |
+| 3. Scope | Compare without letter case. Not a spec's `tasks.md`: allow. `execution.md` is looked up beside the normalized path |
 | 4. Truncated | `toolInputTruncated` is true: deny, because the hidden text could hold an `[x]` |
 | 5. Tool | By the table below |
 | 6. Evidence | The shared `[x]` count and `PASS` check, unchanged |
@@ -176,6 +176,7 @@ A payload is grok's when it has the top-level key `hookEventName` (P-21). Every 
 | `write`, `Write` | The file on disk and `content` or `contents`; deny when both keys are absent |
 | Anything else, `hashline_edit` and `EditNotebook` included | Deny |
 
+- Links are not followed, as grok's own `resolvedPath` does not follow them. The same notations also pass the gate for the other hosts today; that is left alone here, because FR-10 keeps their decisions unchanged, and is listed for a follow-up.
 - Step 1 can block every grok edit if grok names the file in a way the script does not know. That is loud and safe; the message says how to report it. The key names are P-11.
 - `hashline_edit` belongs to an optional grok toolset. Its edits to `tasks.md` are always denied; the docs say so.
 - Existing projects keep their old script, because Step 8F never overwrites one. `docs/commands/akili-constitution.md` says how to refresh it: delete the script and run Step 8F again.
@@ -195,6 +196,7 @@ A payload is grok's when it has the top-level key `hookEventName` (P-21). Every 
 | `docs/cli.md` | Grok CLI target; one table separating `grok`, `grokbot` and `cursor`; Antigravity paths per surface (CLI, App, IDE, workspace) with the legacy folders named; `/skills reload`; wrapper table; hook load errors and the user's switch `[compat.cursor] hooks = false` |
 | `docs/model-routing.md` | Six columns, the FR-1 rule, optional `grok` in the contract, wrapper caveats |
 | Overviews and `AGENTS.md` | Six desktop tools, seven install targets, six routing hosts |
+| `CONTRIBUTING.md` | Seven install targets |
 | `CHANGELOG.md` `[Unreleased]` | One entry per user-visible change, with the doctor and team-upgrade notes |
 | Unobserved host behavior | Marked unverified, from the open rows of §13 |
 
@@ -270,20 +272,21 @@ Asked of one reviewer: *what does removing this break?* Details in `judgment.md`
 | FR-9 Hand-edited fence | "stays byte-identical" | Fence rules unchanged, DD-6 | yes |
 | FR-9 Answers without grok | "must NOT write `.grok/` files" | §5.3 | yes |
 | FR-10 Edit; new `[x]` | "it allows the call"; "blocked, as for Claude Code" | §7.5 | yes |
+| FR-10 Path notation | "judged by the file it names, whatever its notation" | §7.5 step 2 | fixed (N-1) |
 | FR-10 Unreadable payload | "whose file path the script cannot find is blocked"; "decisions for Claude Code, Codex and Cursor payloads must NOT change" | §7.5 steps 1, 2, 4 | fixed (C-1) |
 | FR-10 No Cursor hook file | "writes no `.cursor/hooks.json`"; "the user's switch" | §7.5 last bullet, §7.7 | fixed (F8) |
 | FR-11 Agent instructions | "does not report an FR-1 wrapper value as contradicting" | §7.6 | fixed (C-4) |
 | FR-11 Docs | "or six as the number of install targets" | §7.7, §13.1 | fixed (C-4) |
 | NFR-1 | "No run writes `~/.grok/config.toml`" | §9 | yes |
 
-Clause walk: 31 rows walked, 12 fixed after round 1. Two more were fixed before it: `--fix` on a folder without `SKILL.md`, and truncated payloads.
+Clause walk: 32 rows walked, 13 fixed during the review. Two more were fixed before it: `--fix` on a folder without `SKILL.md`, and truncated payloads.
 
 ## 12. Budget
 
 | Measure | Estimate |
 |---|---|
 | Tasks | 10 |
-| Authored lines | ~500 (`bin/` ~240, registry ~75, gate script ~55, command texts, template and `AGENTS.md` ~130) |
+| Authored lines | ~520 (`bin/` ~240, registry ~75, gate script ~75, command texts, template and `AGENTS.md` ~130) |
 | Review rounds | 18 |
 | Test lines | ~1,300 (budgeted per clause) |
 | Prose lines | ~260 |
@@ -308,17 +311,17 @@ Host rows were run on macOS with agy 1.6.4 and grok 2.0.25 on 2026-12-26.
 | P-8 | `~/.gemini/config/skills` is read by the CLI, App and IDE | data-env | <https://antigravity.google/docs/skills>, table of roots; CLI part also seen in `agy -p "/skills"` | `d1020db` | DD-8, High | — |
 | P-9 | grok runs the project's `.claude/settings.json` `PreToolUse` hook for its edits, with `tool_name` `search_replace` or `write`, and the gate script denies those on `tasks.md` | live-path | Chain: grok edit → `.claude/settings.json`, matcher `Edit\|Write` → alias `search_replace` → script → `*)` branch. `~/.grok/docs/user-guide/10-hooks.md`, *Hook Locations* and *Tool Name Aliases*; script run with each payload: exit 2 | `d1020db` | DD-11, T6 dropped, High | — |
 | P-10 | grok loads `.grok/agents/*.md` and prefers it over `.claude/agents` | live-path | Chain: Leader names `akili-<role>` → grok's agent list → `.grok/agents`. `grok inspect --json`: a probe with `model` and `tools` listed with that source path; same name in three folders resolved to `.grok/agents` | `d1020db` | DD-7, High | — |
-| P-11 | grok's edit payload names the file under a key in §7.5 step 1, and its text under the keys in the tool table | data-env | UNVERIFIED — confirm at source before relying on it. The hooks page documents `resolvedPath` (daemon route) and `path` (Cursor preset) only; `14-headless-mode.md` shows `path` for a read; the binary's own strings show `old_string`, `new_string` and `target_file` | — | The script denies every grok edit in a project with the hook, High | Owner, live validation item 3 |
+| P-11 | grok's edit payload names the file under a key in §7.5 step 1, and its text under the keys in the tool table | data-env | UNVERIFIED — confirm at source before relying on it. The hooks page documents `resolvedPath` (daemon route), `path` (Cursor preset) and `file_path` in general text, without naming the default toolset's keys; `14-headless-mode.md` shows `path` for a read; the binary's own strings show `old_string`, `new_string` and `target_file` | — | With an unknown path key the script denies every grok edit in a project with the hook; with unknown text keys, every `tasks.md` edit. High | Owner, live validation item 3 |
 | P-12 | The Antigravity IDE still reads `~/.gemini/antigravity/global_workflows` | data-env | UNVERIFIED — confirm at source before relying on it | — | DD-12 could remove the folder later, Low | Owner, live validation item 4 |
 | P-13 | These read a tool's skill folder list: install, doctor's presence check, doctor's stale-skill scan, detection of the same tool, detection of Codex, and cleanup | shared-state | `bin/akili.js`: `installTool` (writes each); `doctorTool` (any location counts; the stale scan with `--fix` deletes retired skills unless the root is shared); `isToolInstalled` (any non-empty folder counts; for Codex, any `akili-*` skill in the shared folder counts unless a sibling flagged shared-root has resources); `cleanupLegacyFiles` (deletes retired skills unless the root is shared). `doctor --local` with only Antigravity files plus one skill in `./.agents/skills`: `Auto-detected … antigravity, codex` | `9ace2bd` | §7.4, High | — |
 | P-14 | Readers of the host and tool sets are the files in §13.1 | consumer | Searches in §13.1 | `d1020db` | Task scopes, Low | — |
 | P-15 | `planWrapper` is called only in `bin/routing.js`; `renderWrapper` also by `test/routing.test.js` | consumer | `grep -rlF planWrapper` and `renderWrapper` over `test bin scripts docs .claude README.md AGENTS.md assets` | `d1020db` | T3 scope, Low | — |
 | P-16 | grok enforces `tools: read_file, grep, list_dir` as a read-only limit | data-env | UNVERIFIED — confirm at source before relying on it. Names are from the bundled headless and hooks pages; `grok inspect` loads the file but does not show tools | — | The Reviewer is read-only by instruction, Low | Owner, live validation item 2 |
 | P-17 | What grok does with a Claude alias such as `model: opus` | data-env | UNVERIFIED — confirm at source before relying on it | — | §7.6 wording, Low | Owner, live validation item 2 |
-| P-18 | grok runs a subagent on the `model:` its `.grok/agents` file names | data-env | UNVERIFIED — confirm at source before relying on it. `16-subagents.md` says an `explore` agent file "that names its own model" keeps it, and that *Subagent model inheritance* removes the spawn argument when all models are from xAI; it does not state the general case | — | FR-7 separation, High | Owner, live validation item 2 |
+| P-18 | grok runs a subagent on the `model:` its `.grok/agents` file names | data-env | UNVERIFIED — confirm at source before relying on it. `16-subagents.md` says an `explore` agent file "that names its own model" keeps it, and that with *Subagent model inheritance* on and only xAI models offered "subagents then always inherit the parent's model"; it does not state what other agent files do | — | FR-7 separation, High | Owner, live validation item 2 |
 | P-19 | `grok models` lists the five packaged ids and not `claude-sonnet-5-6` | data-env | `grok models`, signed in through cursor.com. Other accounts may see fewer | `d1020db` | §5.1, Low | — |
 | P-20 | grok loads skills from `~/.agents/skills` | data-env | `grok inspect --json`: the `akili-*` skills have that `source.path` | `d1020db` | FR-5 paths, High | — |
-| P-21 | Only grok sends a top-level `hookEventName` | data-env | grok: `10-hooks.md`, common fields. Codex: recorded field list in `akili-constitution.md` Step 8F has `hook_event_name` only. Claude Code and Cursor payloads: `test/tasks-gate.test.js` fixtures have no such key | `9ace2bd` | §7.5: another host would get grok's stricter path rules, Low | — |
+| P-21 | Only grok sends a top-level `hookEventName` | data-env | grok: `10-hooks.md`, common fields. Codex: recorded field list in `akili-constitution.md` Step 8F, `hook_event_name` only. Claude Code: <https://code.claude.com/docs/en/hooks>, input `hook_event_name`; the camelCase name appears only in hook output. Cursor: `10-hooks.md`, the list of what "Cursor sends", `hook_event_name` only | `9ace2bd` | §7.5: another host would get grok's stricter path rules, Low | — |
 
 ### 13.1 Consumers
 
@@ -328,7 +331,7 @@ Scope of every search: `test bin scripts docs/*.md docs/commands docs/skills .cl
 |---|---|
 | `"cursor"` | `bin/akili.js`, `bin/routing.js`, `scripts/ci/install-layout-regression.js`, both registries, the v2.50 fixture, and tests `install-akili-panel`, `model-registry`, `impeccable-vendor`, `open-design`, `routing-io`, `open-design-coverage`, `akili-review-contract-coverage`, `install-grokbot`, `routing-remote-coverage`, `registry-drift`, `routing-rebaseline-coverage`, `routing`, `install-cursor`, `akili-panel-cli-coverage` |
 | `/grok/i` | Tests `docs-overview` (forbids the word anywhere in `bin/routing.js`) and `docs-overview-contract` |
-| Six install targets, by count or member list | `AGENTS.md`, `README.md`, `.claude/README.md`, `docs/{README,overview,flow,cli,model-routing}.md`, `docs/commands/{README,akili-constitution,akili-test}.md`, `docs/skills/impeccable.md`, `docs/integrations/openseo.md`; tests `docs-overview` (six target rows), `finops-command` (title only) |
+| Six install targets: `[Ss]ix (install targets\|targets\|tools\|hosts)`, and by member list `Antigravity.*Cursor`; `CONTRIBUTING.md` added to the scope | `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, `.claude/README.md`, `docs/{README,overview,flow,cli,model-routing}.md`, `docs/commands/{README,akili-constitution,akili-test}.md`, `docs/skills/impeccable.md`, `docs/integrations/openseo.md`; tests `docs-overview` (six target rows), `finops-command`, `impeccable-vendor` and `routing-rebaseline-coverage` (titles only) |
 | Packaged `revision` | Tests `model-registry` (content lock), `routing-remote` (literal 2 for its newer file, becomes 3), `registry-source` and `export-model-routing` (relative, no change) |
 | `contradict the registry` | `akili-audit.md` |
 | `HOST_KEYS` | `bin/routing.js`, `bin/model-registry.js`, `bin/akili.js`; tests `model-routing-contract`, `docs-overview-contract`, `routing` |
