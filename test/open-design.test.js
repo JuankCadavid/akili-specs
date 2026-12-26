@@ -251,3 +251,108 @@ test(`${SPEC} FR-5 workflow: a recharge pause resumes the same run after confirm
 test(`${SPEC} FR-5 save: the saved entry is opened without the daemon`, () => {
   has(section(skill(), "Save the mockup"), "Open the saved entry without the daemon");
 });
+
+// ---------------------------------------- FR-1: one shared reference (T2)
+
+const bridgeFile = (...p) => read(".claude", "skills", "impeccable-bridge", ...p);
+const designTools = () => bridgeFile("references", "design-tools.md");
+const routing = () => bridgeFile("references", "design-routing.md");
+const rule = () => section(designTools(), "Selection rule");
+const local = () => section(designTools(), "Material that must stay local");
+const ordered = (text, needles, label) => {
+  const at = needles.map((n) => text.indexOf(n));
+  assert.ok(at.every((a, i) => a !== -1 && (i === 0 || a > at[i - 1])), `${label}: ${needles.join(" < ")} at ${at}`);
+};
+
+test(`${SPEC} FR-1 no tool named: stitch-design, Claude Design, open-design, then the HTML mockup`, () => {
+  const s = rule();
+  ordered(row(s, "| 3 |"), ["`stitch-design` (recommended default)", "Claude Design (fallback)", "`open-design` (third peer alternative)"], "selection order");
+  has(row(s, "| 3 |"), "Skill source `missing`");
+  has(s, "When no tool is available, sketch a self-contained HTML mockup under `docs/specs/<spec-path>/mockup/`");
+  ordered(s, ["| 1 |", "| 2 |", "| 3 |", "self-contained HTML mockup"], "first match wins, then the fall-through");
+});
+
+test(`${SPEC} FR-1 no tool named: says what each tool is best at`, () => {
+  const s = section(designTools(), "Comparison");
+  has(s, "| | Stitch (`stitch-design`) | Claude Design (`claude-design`) | OpenDesign (`open-design`) |");
+  const best = row(s, "| Best at |").split("|").map((c) => c.trim()).filter(Boolean);
+  assert.equal(best.length, 4, "label and three tools");
+  hasAll(best[3], ["Local-first work", "sensitive client projects", "reusable `DESIGN.md` contracts", "editable HTML web and mobile prototypes", "HTML decks", "motion sketches"]);
+});
+
+test(`${SPEC} design §4: the comparison says where each runs, how to reach it and where output is saved`, () => {
+  const s = section(designTools(), "Comparison");
+  hasAll(row(s, "| Where it runs |"), ["Hosted service", "On the user's machine"]);
+  hasAll(row(s, "| What leaves the machine |"), ["the model provider still sees the prompts", "telemetry is on by default and can carry prompts and responses", "`open-design` → *Privacy and safety*"]);
+  has(row(s, "| How to reach it |"), "MCP server `claude-design`");
+  hasAll(row(s, "| Output saved in |"), ["`docs/specs/<spec-path>/mockup/`", "`docs/specs/<spec-path>/mockup/opendesign/`"]);
+});
+
+test(`${SPEC} FR-1 tool named: that tool is used`, () => {
+  has(row(rule(), "| 1 |"), "The user or the brief names a tool | Use that tool");
+});
+
+test(`${SPEC} FR-1 tool named: unavailable is said, with setup or the next tool`, () => {
+  has(row(rule(), "| 1 |"), "When it is unavailable, say so and offer its setup or the next option in the order (the HTML mockup after the last tool)");
+});
+
+test(`${SPEC} FR-1 tool named BUT: never a silent switch`, () => {
+  has(row(rule(), "| 1 |"), "Never switch tools silently");
+});
+
+test(`${SPEC} FR-1 local material: OpenDesign recommended first, provider caveat, user chooses`, () => {
+  hasAll(local(), ["confidential or must stay local, and no tool is named", "Among the three design tools, recommend OpenDesign first", "the model provider still sees the prompts", "let the user choose"]);
+});
+
+test(`${SPEC} FR-1 local material: the picker stays first, OpenDesign named beside it`, () => {
+  has(local(), "the direction picker is still offered first, with OpenDesign named beside it as the local-first mockup tool");
+});
+
+test(`${SPEC} FR-1 local material BUT: the default order sends nothing to a hosted tool`, () => {
+  has(local(), "Never send this material to a hosted design tool because of the default order");
+});
+
+test(`${SPEC} FR-1 local material: OpenDesign unavailable has its own outcome`, () => {
+  hasAll(local(), ["When OpenDesign is unavailable, say so and offer its setup or the self-contained HTML mockup", "Use a hosted tool only when the user explicitly chooses it", "row 3's \"first available\" default does not apply"]);
+});
+
+test(`${SPEC} FR-1 Impeccable present: picker first, the others on request`, () => {
+  ordered(row(rule(), "| 2 |"), ["`vendored` or `user-installed`", "direction picker first", "Stitch and OpenDesign on request", "Claude Design when the user names it"], "row 2");
+});
+
+test(`${SPEC} FR-1 Impeccable present BUT: picker, credit question, lead cells and ladder unchanged`, () => {
+  has(rule(), "This rule does not change the direction picker, its image-credit question, any matrix lead cell or the environment classification ladder");
+  const m = routing();
+  has(section(m, "Mockup route"), "offer Impeccable's direction picker first (comp-led needs the image-credit yes; code-led does not)");
+  has(row(m, "| **mockup** |"), "| **mockup** | `impeccable` direction picker | `impeccable` direction picker anchored on the incumbent | `impeccable` direction picker | `stitch-design` |");
+  has(section(m, "Environment classification"), "| 1 | The bridge's Step 0 skill source is `missing` | ENV-0 |");
+});
+
+test(`${SPEC} FR-1 decline and attribution`, () => {
+  has(rule(), 'When the user declines, the proposal records "no visual reference"');
+  has(section(designTools(), "Attribution"), "Juan Carlos Cadavid");
+});
+
+test(`${SPEC} design §4: the matrix names open-design and points at the shared reference`, () => {
+  const m = routing();
+  has(row(m, "**Supporting line**"), "`open-design` when the user asks for OpenDesign or `design-tools.md` selects it");
+  has(row(m, "| `open-design` |"), "`open-design/SKILL.md` → *When to choose it*");
+  const route = section(m, "Mockup route");
+  const present = row(route, "- **Skill source `vendored` or `user-installed`:**");
+  hasAll(present, ["Stitch and OpenDesign as available on request", "`open-design`"]);
+  ordered(row(route, "- **Skill source `missing`:**"), ["`stitch-design`", "Claude Design", "`open-design`", "self-contained HTML sketch"], "matrix missing order");
+  has(route, "`design-tools.md`");
+});
+
+test(`${SPEC} design §4: the bridge gives open-design a role and treats its DESIGN.md as input`, () => {
+  const b = bridgeFile("SKILL.md");
+  has(row(section(b, "Roles"), "| `open-design` (packaged)"), "`references/design-tools.md`");
+  const input = row(section(b, "Design source of truth"), "| `.stitch/DESIGN.md`");
+  hasAll(input, ["`docs/specs/<spec>/mockup/opendesign/DESIGN.md`", "Mockup input for one spec, never an authority"]);
+});
+
+test(`${SPEC} design §4: AGENTS.md and the docs name open-design`, () => {
+  has(section(read("AGENTS.md"), "Design Skills"), "\n- `open-design` — ");
+  hasAll(section(read("docs", "skills", "impeccable-bridge.md"), "Design Source of Truth"), ["`docs/specs/<spec-path>/mockup/opendesign/DESIGN.md`", "`references/design-tools.md`"]);
+  has(read("docs", "flow.md"), "`stitch-design` / `open-design` / `gsap-animation`");
+});

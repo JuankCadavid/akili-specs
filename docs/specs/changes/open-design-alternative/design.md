@@ -63,11 +63,11 @@ First match wins:
 
 | # | Situation | Tool |
 |---|---|---|
-| 1 | The user or the brief names a tool | That tool. Unavailable: say so, offer its setup or the next tool; never switch silently |
+| 1 | The user or the brief names a tool | That tool. Unavailable: say so, offer its setup or the next option in the order (the HTML mockup after the last tool); never switch silently |
 | 2 | Impeccable skill source `vendored` or `user-installed` | The direction picker first. Stitch and OpenDesign on request, Claude Design when named |
 | 3 | Skill source `missing` | Offer the three in the order `stitch-design`, Claude Design, `open-design`; the first available one when the user has no preference |
 
-**Modifier for rows 2 and 3: the material is confidential or must stay local.** Among the three design tools, recommend OpenDesign first, say that the model provider still sees the prompts, and let the user choose. In row 2 the picker still comes first and OpenDesign is named beside it. The default order never sends such material to a hosted design tool.
+**Modifier for rows 2 and 3: the material is confidential or must stay local.** Among the three design tools, recommend OpenDesign first, say that the model provider still sees the prompts, and let the user choose. In row 2 the picker still comes first and OpenDesign is named beside it. The default order never sends such material to a hosted design tool. When OpenDesign is unavailable, say so and offer its setup or the self-contained HTML mockup; a hosted tool is used only when the user explicitly chooses it, and row 3's "first available" default does not apply. *(Amended 2026-12-26 during T2: states the outcome FR-1's BUT clause already requires.)*
 
 When the chosen row ends with no tool available, the fall-through is the self-contained HTML mockup under `mockup/`. When the user declines, the proposal records "no visual reference".
 

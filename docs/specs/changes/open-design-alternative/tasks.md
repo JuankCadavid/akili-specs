@@ -32,8 +32,8 @@ Order: T1 → T2 → T3. Each commit leaves the suite green.
 
 ### T2 — The shared reference and the routing text
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T1
-- **Requirements:** FR-1 (every clause of its three scenarios), NFR-1, NFR-3
+- **Status:** [x] · **Size:** S · **Depends on:** T1
+- **Requirements:** FR-1 (every clause of its four scenarios), NFR-1, NFR-3
 - **Design:** §4, §5; DD-1, DD-2; P-10, P-13
 - **Scope:** `impeccable-bridge/references/design-tools.md` (new), `design-routing.md`, `impeccable-bridge/SKILL.md`; the `## Design Skills` list of `AGENTS.md`; `docs/skills/impeccable-bridge.md`, `docs/flow.md`; the set, card-count, bridge file-list and `SKILL_FILE_EXPECTED` updates; the FR-1 group of `test/open-design.test.js`.
 - **Verification:** `node --test test/open-design.test.js test/design-skill-routing.test.js test/design-skill-routing-coverage.test.js test/impeccable-bridge.test.js test/modern-web-guidance.test.js test/web-platform-guidance-coverage.test.js test/design-eval-contract.test.js test/design-eval-contract-coverage.test.js test/design-eval-followup.test.js test/backend-skill-routing.test.js test/backend-skill-routing-coverage.test.js test/install-cursor.test.js`; `git diff --check`.

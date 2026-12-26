@@ -23,6 +23,7 @@ AKILI ships Impeccable **vendored, byte-identical except for a declared frontmat
 | `ui-ux-pro-max` (packaged) | **Reference catalog** only: palettes, font pairings, styles, chart types and anti-patterns by industry. Consulted for options; never the style authority | Never leads; at ENV-0 (skill source `missing`) it supports the `frontend-design` lead with catalog options |
 | `frontend-design` (packaged) | **Fallback craft guide** | Skill source is `missing` |
 | `stitch-design` (packaged) | Mockup generation through Stitch | A spec asks for a Stitch mockup |
+| `open-design` (packaged) | Mockup generation through OpenDesign | The user asks for OpenDesign, or `references/design-tools.md` selects it |
 | `gsap-animation` (packaged) | Motion implementation, per the matrix | The matrix's *Motion* rule selects GSAP |
 | `modern-web-guidance` (environment-provided) | **Supporting**: platform implementation for web UI. Reached through `references/modern-web.md`, never loaded directly | Never leads; the route `platform mwg` reaches it through that file |
 
@@ -136,7 +137,7 @@ A project `## Skill Map` row for `impeccable` is a per-developer availability no
 |---|---|---|
 | `docs/ux-ui/design.md` | Authority: tokens, typography, page mode per screen, design waivers | Changed only by `/akili-constitution` or an approved spec |
 | `PRODUCT.md`, `DESIGN.md` (root, Impeccable context) | Derived views | Generated from `docs/prd.md` and `docs/ux-ui/design.md`; first line `<!-- Derived from docs/prd.md and docs/ux-ui/design.md — edit there -->`. Never edited by hand; regenerated when the authority changes |
-| `.stitch/DESIGN.md`, `docs/specs/<spec>/mockup/` | Mockup input for one spec | Folded into `docs/ux-ui/design.md` when the spec's design is approved |
+| `.stitch/DESIGN.md`, `docs/specs/<spec>/mockup/`, `docs/specs/<spec>/mockup/opendesign/DESIGN.md` | Mockup input for one spec, never an authority | Folded into `docs/ux-ui/design.md` when the spec's design is approved |
 
 On conflict `docs/ux-ui/design.md` wins and the difference is reported as **Visual/Design Token Mismatch** drift. When Impeccable's `init` or `document` would write `PRODUCT.md`/`DESIGN.md` from scratch, feed it the authority instead of letting it infer.
 

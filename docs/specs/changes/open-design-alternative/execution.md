@@ -29,3 +29,25 @@
 - **ADVISORY (recorded only):** `setup.md` says to copy `args` as shown but not `env`; one note in `mcp-tools.md` on the project fallback is broader than `delete_project` and the run tools.
 - **Requirements covered:** FR-5, FR-6 except `AGENTS.md` (T2), FR-7 (skill page), NFR-1 to NFR-3.
 - **Gate:** `auto-approved (pre-approved mode)`
+- **Running totals after T1:** counted with T2 below; review rounds 2.
+
+### T2 — The shared reference and the routing text
+
+- **Final status:** PASS · **Date:** 2026-12-26 · **Attempts:** 2
+- **Attempt 1**
+  - Files: `impeccable-bridge/references/design-tools.md` (new), `design-routing.md`, `impeccable-bridge/SKILL.md`, `AGENTS.md`, `docs/flow.md`, `docs/skills/impeccable-bridge.md`; tests `open-design`, `design-skill-routing`, `impeccable-bridge`, `install-cursor`.
+  - Red first: 12 tests failed on the missing `design-tools.md` (`ENOENT`), 3 on missing routing lines (for example `missing row: | open-design (packaged)`).
+  - Falsifier run, then restored: Claude Design and `open-design` swapped in the selection rule → `AssertionError: selection order: … at 62,141,101`.
+  - Evidence re-run (Leader): `VERIFIED` — 3463 tests, 3463 pass, 0 fail, 0 skipped.
+  - Reviewer: **FAIL**, 1 issue: confidential material with OpenDesign unavailable had no stated outcome (KZ-004, FR-1's BUT clause), and "the next tool" does not exist after the last tool.
+- **Attempt 2**
+  - Files: `design-tools.md`, `test/open-design.test.js`. Red first: 3 assertions on the missing sentences.
+  - Evidence re-run (Leader): `VERIFIED` — 3464 tests, 3464 pass, 0 fail, 0 skipped; pack and `git diff --check` exit 0.
+  - Reviewer: **PASS**, no advisory. The matrix rows, the environment ladder and the image-credit clause show no diff.
+- **Decision — execute-time spec edit:** `design.md` §5, row 1 and the modifier, now state both outcomes. The Reviewer confirmed that the meaning of FR-1 is unchanged.
+- **Leader addition, `[advisory-grade]`:** the comparison table says that OpenDesign telemetry is on by default and can carry prompts.
+- **Spawns:** Implementer (`sonnet`) and Reviewer (`opus`): not reported by host; the Implementer counts about 17 calls in attempt 1.
+- **ADVISORY (recorded only):** the *Fallback* section of the bridge and line 29 of its docs page still name only `stitch-design` for mockups.
+- **Requirements covered:** FR-1, FR-6 (`AGENTS.md`), FR-7 (bridge page, `flow.md`), NFR-1, NFR-3.
+- **Running totals:** tasks 2 of 3; authored 271 (estimate 280, stop at 430); review rounds 4 (estimate 6, stop at 10); test 404 (estimate 330); prose 52 (estimate 130). `budget note:` test lines are above the estimate because both reviews asked for one assertion per clause.
+- **Gate:** `auto-approved (pre-approved mode)`
