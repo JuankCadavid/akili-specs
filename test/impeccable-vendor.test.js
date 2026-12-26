@@ -23,7 +23,7 @@ const { spawnSync } = require("child_process");
 const REPO_ROOT = path.join(__dirname, "..");
 const AKILI_BIN = path.join(REPO_ROOT, "bin", "akili.js");
 const VENDOR = path.join(REPO_ROOT, ".claude", "skills", "impeccable");
-const TOOLS = ["claude", "opencode", "antigravity", "codex", "cursor", "grokbot"];
+const TOOLS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok", "grokbot"];
 const UPSTREAM_KEYS = ["name", "description", "version", "user-invocable", "argument-hint", "license"];
 
 function sha256(buf) {

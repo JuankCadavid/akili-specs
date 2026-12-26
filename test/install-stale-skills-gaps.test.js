@@ -33,6 +33,7 @@ function run(home, args) {
       USERPROFILE: home,
       CODEX_HOME: path.join(home, ".codex-env-unused"),
       CURSOR_CONFIG_DIR: path.join(home, ".cursor-env-unused"),
+      GROK_HOME: path.join(home, ".grok"),
       AKILI_GROKBOT_TARGET: path.join(home, ".grokbot-env-unused", "workflows"),
     }),
   });
@@ -60,7 +61,7 @@ test("NFR-1/NFR-2: a global --tool all re-install classifies every desktop targe
   edit(home, ".claude", "skills", "impeccable-bridge", "SKILL.md");
   edit(home, ".config", "opencode", "commands", "akili-quick.md");
   edit(home, ".gemini", "skills", "tdd", "SKILL.md");
-  // Shared Agent Skills root (Codex + Cursor): line endings flipped, same text.
+  // Shared Agent Skills root (Codex, Cursor, Grok CLI): line endings flipped, same text.
   // The installed copy carries the checkout's endings (CRLF on Windows under
   // core.autocrlf=true), so flip whichever form it has.
   const shared = path.join(home, ".agents", "skills", "akili-quick", "SKILL.md");
@@ -76,7 +77,7 @@ test("NFR-1/NFR-2: a global --tool all re-install classifies every desktop targe
   assert.match(r.out, /skip existing .*opencode[\\/]commands[\\/]akili-quick\.md \(differs: akili-quick\.md\)/);
   assert.match(r.out, /skip existing .*\.gemini[\\/]skills[\\/]tdd \(differs: SKILL\.md\)/);
   assert.match(r.out, /skip existing .*\.agents[\\/]skills[\\/]akili-quick[\\/]SKILL\.md \(differs: SKILL\.md\)/);
-  for (const label of ["CLAUDE", "OPENCODE", "ANTIGRAVITY", "CODEX", "CURSOR"]) {
+  for (const label of ["CLAUDE", "OPENCODE", "ANTIGRAVITY", "CODEX", "CURSOR", "GROK"]) {
     const m = /skipped (\d+) \(identical (\d+), differs (\d+)\)/.exec(row(r.out, label));
     assert.ok(m, `${label} row lacks the split:\n${r.out}`);
     assert.equal(Number(m[2]) + Number(m[3]), Number(m[1]), `${label}: I + D = N`);

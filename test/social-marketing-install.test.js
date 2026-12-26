@@ -83,6 +83,7 @@ function scratchEnv(home) {
     USERPROFILE: home,
     CODEX_HOME: path.join(home, ".codex"),
     CURSOR_CONFIG_DIR: path.join(home, ".cursor"),
+    GROK_HOME: path.join(home, ".grok"),
     AKILI_GROKBOT_TARGET: path.join(home, "grokbot-unused", "workflows"),
   });
 }

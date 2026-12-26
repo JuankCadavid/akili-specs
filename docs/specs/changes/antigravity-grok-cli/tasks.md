@@ -86,7 +86,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T4 — `--tool grok`
 
-- **Status:** [ ] · **Size:** L · **Depends on:** T1
+- **Status:** [x] · **Size:** L · **Depends on:** T1
 - **Requirements:** FR-5 (all); FR-6 (all); NFR-1, NFR-2
 - **Design:** §6, §7.4 *Grok CLI in doctor*; DD-10; P-14, P-20
 - **Scope:** `bin/akili.js` (target entry, flags, help, tool lists, `init`, detection list, environment row, next steps); `scripts/ci/install-layout-regression.js`; `test/install-grok.test.js`; existing tests that pin "all five".

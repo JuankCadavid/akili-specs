@@ -21,7 +21,7 @@ const AKILI_BIN = path.join(__dirname, "..", "bin", "akili.js");
 const FIXTURE = path.join(__dirname, "fixtures", "init", "pty-init.exp");
 const VERSION = require("../package.json").version;
 const UPDATE_CACHE = ".akili-specs-update.json";
-const INSTALL_TARGETS = [".claude", ".config", ".gemini", ".codex", ".cursor", ".agents"];
+const INSTALL_TARGETS = [".claude", ".config", ".gemini", ".codex", ".cursor", ".grok", ".agents"];
 
 // The wizard's option lines, verbatim from runInteractiveInit (FR-2).
 const TOOL_OPTIONS = [
@@ -31,7 +31,8 @@ const TOOL_OPTIONS = [
   "  4) OpenAI Codex",
   "  5) Cursor",
   "  6) Both (Claude Code + OpenCode)",
-  "  7) All five",
+  "  7) All six",
+  "  8) Grok CLI",
 ];
 const SCOPE_OPTIONS = [
   "  1) Globally (available in all your projects)",

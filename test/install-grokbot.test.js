@@ -2,9 +2,9 @@
 
 // @akili-spec changes/grokbot-target
 //
-// Installer tests for Grok Bot as a sixth install target (`--tool grokbot`),
+// Installer tests for Grok Bot as an install target outside `all` (`--tool grokbot`),
 // T1 scope: whitelist, path resolution (FR-2), first install (FR-3), shared
-// directory hygiene, detection (FR-6), and the `--tool all` set staying five
+// directory hygiene, detection (FR-6), and the `--tool all` set excluding it
 // (FR-1, NFR-1). Every test drives the real CLI as a subprocess (the
 // test/install-cursor.test.js pattern) -- bin/akili.js runs main() on load.
 //
@@ -20,7 +20,7 @@
 // its cwd (the scratch home), which can differ from the checkout's drive.
 //
 // Coverage by requirement:
-//   FR-1  whitelist + error text; `--tool all` acts on exactly five tools
+//   FR-1  whitelist + error text; `--tool all` acts on exactly six tools
 //   FR-2  each precedence row of the root table, blank env, `~` expansion
 //   FR-3  first install on a non-existent root: one folder per skill/command,
 //         byte-identical files, nothing else in the workflows root, nothing
@@ -60,6 +60,7 @@ function scratchEnv(home, grokbotEnv) {
     USERPROFILE: home,
     CODEX_HOME: path.join(home, ".codex-env-unused"),
     CURSOR_CONFIG_DIR: path.join(home, ".cursor-env-unused"),
+    GROK_HOME: path.join(home, ".grok"),
     AKILI_GROKBOT_TARGET: grokbotEnv === undefined ? path.join(home, ".grokbot-env-unused", "workflows") : grokbotEnv,
   });
 }
@@ -122,7 +123,7 @@ test("@akili-spec changes/grokbot-target FR-1 (Valid selection): --tool grokbot 
   assert.equal(bad.status, 1);
   assert.match(
     bad.stderr,
-    /--tool must be one of: claude, opencode, antigravity, codex, cursor, grokbot, both, all/,
+    /--tool must be one of: claude, opencode, antigravity, codex, cursor, grok, grokbot, both, all/,
     `expected the error text to list grokbot; stderr:\n${bad.stderr}`
   );
 
@@ -134,7 +135,7 @@ test("@akili-spec changes/grokbot-target FR-1 (Valid selection): --tool grokbot 
   assert.match(ok.stdout, /Checking GROKBOT:/);
 });
 
-test("@akili-spec changes/grokbot-target FR-1 (all and both unchanged): --tool all acts on exactly the five desktop tools and keeps its verify hint", (t) => {
+test("@akili-spec changes/grokbot-target FR-1 (all and both unchanged): --tool all acts on exactly the six desktop tools and keeps its verify hint", (t) => {
   const home = mkHome(t, "akili-grokbot-all-");
   // A real (non-dry) run below: pin grokbot to a scratch path so a regression
   // that pulled it into `all` could never write under /home/box.
@@ -142,7 +143,7 @@ test("@akili-spec changes/grokbot-target FR-1 (all and both unchanged): --tool a
   const dry = runAkili(["install", "--tool", "all", "--dry-run"], { cwd: home, env });
   assert.equal(dry.status, 0, dry.stderr);
   const headers = [...dry.stdout.matchAll(/^([A-Z]+) target: /gm)].map((m) => m[1].toLowerCase());
-  assert.deepEqual(headers, ["claude", "opencode", "antigravity", "codex", "cursor"]);
+  assert.deepEqual(headers, ["claude", "opencode", "antigravity", "codex", "cursor", "grok"]);
   assert.doesNotMatch(dry.stdout, /GROKBOT/);
 
   // The verify hint is only printed by a real run; point every target at scratch.
@@ -157,6 +158,8 @@ test("@akili-spec changes/grokbot-target FR-1 (all and both unchanged): --tool a
       "--codex-skills-target", shared,
       "--cursor-target", path.join(home, "u"),
       "--cursor-skills-target", shared,
+      "--grok-target", path.join(home, "g"),
+      "--grok-skills-target", shared,
     ],
     { cwd: home, env }
   );

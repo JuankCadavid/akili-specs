@@ -102,3 +102,23 @@
 - **ADVISORY (recorded only):** the Antigravity `tools:` YAML list is not shown (older than this diff); the checklist names one of three causes of a missing Reviewer; the "are skipped" test matches the old wording only.
 - **Spawns:** Implementer (`sonnet`) 26 calls, ended complete; Reviewer (`opus`) 23 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T4 — `--tool grok` — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 2 · **Requirements:** FR-5; FR-6; NFR-1; NFR-2
+- **Attempt 1**
+  - Files: `bin/akili.js`, `scripts/ci/install-layout-regression.js`, new `test/install-grok.test.js`; menu, error, `all` and count pins in `init-pty`, `install-grokbot`, `akili-panel-cli-coverage`, `open-design-coverage`; `GROK_HOME` pinned to scratch in the other tests that install or detect.
+  - Red first: `ERROR: --tool must be one of: claude, opencode, antigravity, codex, cursor, grokbot, both, all`, exit 1.
+  - Falsifiers, in a scratch copy, all red: detection by the shared folder (4 tests, Codex-only and Cursor-only included); `$GROK_HOME` honored under `--local`; menu renumbered; the `grok` row counted as missing.
+  - Evidence re-run (Leader): `VERIFIED`, 18 files green; `install --tool all --dry-run` exit 0, nothing written.
+  - Reviewer: **FAIL**, 1 issue (NFR-2, FR-5 *Doctor*): on Windows the row probes `grok.cmd`, but the official installer writes `grok.exe`, so an installed grok reads `NOT FOUND`.
+- **Attempt 2**
+  - The row probes bare `grok` through the shell on Windows; other rows unchanged. Red first: `["grok.cmd",["--version"],true]` was the only probe. The test pins missed in the `"cursor"` consumer row now include grok (`install-akili-panel`, `akili-panel-cli-coverage`, `impeccable-vendor`, `install-stale-skills-gaps`, `video-production`, and the `install-grokbot` header).
+  - Evidence re-run (Leader): `VERIFIED`, 19 files, 549 pass, 0 fail.
+  - Reviewer: **PASS**. Own probes: 192 flag and environment combinations with 0 differences from Cursor; all 7 subsets of Codex, Cursor and Grok detect themselves; a real v2.53.0 home does not gain grok; seeded Grok config files keep bytes and times.
+- **Leader note:** the "restart or open a new session" next-step line follows Cursor's; the design does not name it.
+- **ADVISORY (recorded only):** `install --tool grok --commands-only` is auto-detected as `codex`, as Cursor's already is (design §7.4 accepts detection by resources alone); the *v2.53 home* test builds its home with the current CLI.
+- **Not run here:** real Windows; `akili update` (forbidden in this run; the Reviewer used a stub npm).
+- **Spawns:** Implementer (`sonnet`) 34 calls, ended complete; Reviewer (`opus`) 19 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`
+- **Budget note:** authored 577 vs ~520 — the gate script (path notations) and the constitution's outcome table are larger than estimated; below the stop at 781. Review rounds 11 vs 18.

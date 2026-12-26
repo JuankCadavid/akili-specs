@@ -79,6 +79,7 @@ function akili(home, ...args) {
       USERPROFILE: home,
       CODEX_HOME: path.join(home, ".codex"),
       CURSOR_CONFIG_DIR: path.join(home, ".cursor"),
+      GROK_HOME: path.join(home, ".grok"),
       AKILI_GROKBOT_TARGET: path.join(home, "grok", "workflows"),
       AKILI_OFFLINE: "1",
     },
@@ -122,7 +123,7 @@ test(`${SPEC} FR-6 install, doctor and list handle the new files`, async (t) => 
   await t.test("FR-6 doctor reports open-design OK for every tool", () => {
     const r = akili(home, "doctor", "--tool", "all");
     assert.equal(r.status, 0, r.out.slice(-2000));
-    assert.deepEqual(skillLines(r.out), Array(5).fill("OK open-design"));
+    assert.deepEqual(skillLines(r.out), Array(6).fill("OK open-design"));
     const g = akili(home, "doctor", "--tool", "grokbot");
     assert.deepEqual(skillLines(g.out), ["OK open-design"]);
   });
