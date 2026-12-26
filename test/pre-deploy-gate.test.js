@@ -568,3 +568,66 @@ test("The classify rule is named where a command meets an invalid row", () => {
     has(text, "(per the *Classify rule*)", name);
   }
 });
+
+// ---------------------------------------------------------------------------
+// FR-9 — documented
+// ---------------------------------------------------------------------------
+
+const doc = (...parts) => read(path.join(ROOT, "docs", ...parts));
+const ROW = "`Deployed Surface";
+
+for (const name of ["constitution", "specify", "execute", "test", "validate", "archive"]) {
+  test(`FR-9: docs/commands/akili-${name}.md names the row and the reference`, () => {
+    const page = doc("commands", `akili-${name}.md`);
+    has(page, ROW, "row");
+    has(page, "references/pre-deploy-gate.md", "reference");
+  });
+}
+
+test("FR-9: the software-architect page has the Pre-Deploy Gate section", () => {
+  const s = section(doc("skills", "software-architect.md"), "## Pre-Deploy Gate");
+  has(s, ROW, "row");
+  has(s, "`references/pre-deploy-gate.md`", "reference");
+});
+
+test("FR-9: docs/flow.md section 12 names the row, the reference, the commands and the five areas", () => {
+  const s = section(doc("flow.md"), "### 12. Pre-Deploy Gate");
+  has(s, ROW, "row");
+  has(s, "references/pre-deploy-gate.md", "reference");
+  for (const c of ["constitution", "specify", "execute", "test", "validate", "archive"]) has(s, `/akili-${c}`, "command");
+  for (const a of ["Perimeter", "Authentication and authorization", "Headers and CORS", "Privacy, secrets and observability", "Monitoring and health"]) {
+    lineStarting(s, `* **${a}:**`);
+  }
+  has(s, "with a wildcard only for a justified public read-only route without credentials", "G3.2 exception");
+});
+
+test("FR-9: docs/overview.md has the mechanism row and two glossary rows", () => {
+  const mech = lineStarting(section(doc("overview.md"), "## How AKILI works under the hood"), "| Pre-deploy gate |");
+  has(mech, ROW, "row");
+  has(mech, "(flow.md#12-pre-deploy-gate)", "link");
+  const glossary = section(doc("overview.md"), "## Glossary");
+  lineStarting(glossary, "| Deployed surface |");
+  lineStarting(glossary, "| Pre-deploy gate |");
+});
+
+test("FR-9: CHANGELOG states the entry, and no released section before it does", () => {
+  const sections = read(path.join(ROOT, "CHANGELOG.md")).split(/^(?=## \[)/m);
+  const found = sections.find((s) => s.includes("**Pre-deploy gate (minor).**"));
+  assert.ok(found, "expected a CHANGELOG section with the pre-deploy gate entry");
+  const entry = lineStarting(found, "- **Pre-deploy gate (minor).**");
+  for (const k of ["`Deployed Surface`", "`PASS`, `FAIL`, `PENDING` or `N/A`", "`CLEARED`", "`NOT CLEARED for production traffic`",
+    "classified, not skipped", "can be BLOCKED until its controls have evidence", "a library only gets a warning",
+    "No command, skill, install target or dependency is added"]) {
+    has(entry, k, "entry");
+  }
+  for (const s of sections) {
+    const v = s.match(/^## \[(\d+)\.(\d+)\.\d+\]/);
+    if (v && (Number(v[1]) < 2 || (Number(v[1]) === 2 && Number(v[2]) <= 52))) {
+      assert.doesNotMatch(s, /pre-deploy gate/i, "released sections stay unchanged");
+    }
+  }
+});
+
+test("DD-6: akili-test records redacted evidence", () => {
+  has(testReport(), "ID, state, redacted evidence", "redaction");
+});

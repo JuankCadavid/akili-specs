@@ -58,6 +58,19 @@ docs/specs/<spec-path>/validation-report.md
 
 When `requirements.md` records `AI Agent: yes` (an absent row means `no`), validate loads `ai-agent-development` in its setup and applies an **agent eval gate**: it refuses PASS without an eval-gate task, recorded Agent Evals results, and an online monitoring plan in `design.md`. A guardrail violation or a missed threshold is a **FAIL**; a triggered no-pass condition is **BLOCKED**. Validate does not report the spec PASS while the gate is FAIL or BLOCKED, and the report records the verdict and the row that decided it.
 
+## Deployed Surface
+
+When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides:
+
+| Order | Condition | Gate | Spec consequence |
+|---|---|---|---|
+| 1 | Any control `FAIL` | FAIL | FAIL |
+| 2 | The reference is missing; or a control has no row, no evidence, another state, a `PENDING` that breaks a rule, or an `N/A` without a valid reason | BLOCKED | Not PASS |
+| 3 | Any allowed `PENDING` | WARN | `NOT CLEARED for production traffic` |
+| 4 | All 15 are `PASS` or a valid `N/A` | PASS | `CLEARED` |
+
+Validate does not report the spec PASS while the gate is FAIL or BLOCKED, and the report records the verdict, the row that decided it and `CLEARED` or `NOT CLEARED for production traffic`. When the row is absent or unrecognized, or is a `no` without a reason or one the change contradicts, validate classifies the change itself and reports a WARN (spec defect); a deployed change then meets the same table. If the reference is missing and the row is not a valid `no`, the gate is BLOCKED. A correct `no` gets no gate and no gate entry. A `CLEARED` run on an archived path also updates the `NOT CLEARED` line of `archive-summary.md`.
+
 ## Video Specs
 
 When `requirements.md` records `Deliverable: video` (an absent row means software), validate loads `video-production` in its setup so the availability gate fires here too; if the gate stops, validation is BLOCKED. Then:

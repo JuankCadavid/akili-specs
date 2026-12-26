@@ -768,6 +768,25 @@ Baseline and design documents carry named diagram slots. The packaged `diagram-d
 * `/akili-specify` Step 2.1 fills `design.md` slots when the design is architecturally significant.
 * `/akili-archive` Step 2 loads the skill only when the spec has a `diagrams/` folder or slot, to link the spec's views and list baseline slots the design made stale as follow-ups; it fills none.
 
+### 12. Pre-Deploy Gate
+
+A spec that ships or changes a deployed service, API, webhook, web platform or worker, or the configuration that exposes one, records `Deployed Surface: yes` and passes 15 controls before production traffic; any other spec records `no` with a reason. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and `/akili-validate` gives the verdict: production traffic stays closed until it is `CLEARED`. Details: [software-architect](skills/software-architect.md#pre-deploy-gate) (`references/pre-deploy-gate.md`).
+
+* `/akili-constitution` Step 6C records the project's mechanism per area in the *Pre-Deploy Baseline* of `docs/infrastructure.md`.
+* `/akili-specify` records the row and, when `yes`, plans requirements, mechanism and owning task per control, plus the release step in `design.md`.
+* `/akili-execute` verifies the target environment and account before any deploy, whatever the row says, and keeps production traffic closed while the gate is not `CLEARED`.
+* `/akili-test` plans a pre-deploy gate suite with the negative checks that can run locally or in a non-production environment the spec names.
+* `/akili-validate` decides the verdict.
+* `/akili-archive` treats a gate that is FAIL, BLOCKED or absent as not ready and carries `PENDING` checks as follow-ups.
+
+The controls, summarised by area:
+
+* **Perimeter:** abuse throttling on every reachable route, only declared HTTP methods, no way around the edge.
+* **Authentication and authorization:** a route inventory with access classes and least privilege, verified webhook signatures, server-side admin checks, justified and capped public read-only access.
+* **Headers and CORS:** HTTPS only with the headers that fit the service type; CORS for named origins only or off, with a wildcard only for a justified public read-only route without credentials.
+* **Privacy, secrets and observability:** logs without PII or secrets, redacted query strings, no secrets in git, packages or logs, a deploy that verifies its target.
+* **Monitoring and health:** health and error responses expose no internals; alerts are registered before production traffic opens.
+
 ## Methodology Contract
 
 - **User-Facing Summaries:** All major commands (`/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-validate`, `/akili-test`, `/akili-constitution`) generate a short, digestible summary on the screen before proceeding to the next step, ensuring developers always understand what the agent just did.

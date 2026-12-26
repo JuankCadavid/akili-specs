@@ -130,6 +130,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | Bug Track | `/akili-propose` classifies a request as a bug and diagnoses it first; `/akili-specify` then runs in Bug Mode and requires a regression test | [Flow: Handling Bugs](flow.md#handling-bugs) |
 | Triviality gate (`/akili-quick`) | A change that is not cosmetic or copy-only, or is bigger than a tweak, stops and escalates to `/akili-specify` (Lite) or `/akili-propose` | [Flow: Fast-Track](flow.md#fast-track-for-trivial-changes) |
 | Pivot Protocol | When execution invalidates approved specs, the task is marked blocked `[~]`, the pivot is recorded in `execution.md`, and the user signs off before work resumes | [Flow: The Pivot Protocol](flow.md#3-the-pivot-protocol) |
+| Pre-deploy gate | A spec with `Deployed Surface: yes` passes 15 controls before production traffic; `/akili-validate` answers `CLEARED` or `NOT CLEARED` | [Flow: Pre-Deploy Gate](flow.md#12-pre-deploy-gate) |
 | Fleet execution | Independent specs can run in parallel, each in its own git worktree and branch with a complete AKILI session | [Flow: Multi-Spec Parallel Execution](flow.md#multi-spec-parallel-execution-fleet-of-sessions) |
 | Context Discipline | Commands recommend `/compact` or `/clear` at the right boundary, because everything durable lives in repository files | [Flow: Context Discipline](flow.md#context-discipline-when-to-compact-when-to-clear) |
 | Constitution's 3 project modes | `/akili-constitution` classifies the repo as Brand-new, Legacy or Active AKILI-SPECS and adjusts how it drafts, scans and preserves | [Flow: Project Modes](flow.md#project-modes) |
@@ -203,6 +204,8 @@ Every command runs without these; each row says what you lose.
 | Bug Mode | How `/akili-specify` runs for a bug: it frames requirements around the corrected behavior from the confirmed root cause and requires a regression test |
 | Video Mode | How `/akili-specify` runs when the proposal's Document Control says `Deliverable: video`: it loads `video-production` before writing `requirements.md` |
 | Document Control | The part of a proposal or spec where fields such as `Deliverable: video` and `Approval Mode` are recorded |
+| Deployed surface | Software, or the configuration that exposes it, that runs in an environment other than a developer's machine |
+| Pre-deploy gate | The 15 controls a deployed change passes before production traffic, defined in the `software-architect` skill |
 | Plan gate | The approval stop of `/akili-security`; it stops on every run |
 | Run directory | The run directory (always outside the target) where `/akili-security` keeps its full findings; the redacted index is the only tracked content it writes |
 | Project mode | How `/akili-constitution` classifies a repository: Brand-new (Seed Setup), Legacy (Discovery Setup) or Active AKILI-SPECS (Safe Update) |
