@@ -138,19 +138,20 @@ For **Feature / Change** and **Bug** requests, clarify the details. Ask the user
 
 If the change has any UI surface AND the user provides **no** Figma link, image, or existing design, offer to generate a mockup directly in the agent before specifying. This is **opt-in and recommended** — never mandatory. The user can always decline and continue without a visual.
 
-- **Impeccable skill source `vendored` or `user-installed`** (`impeccable-bridge` Step 0): offer Impeccable's direction picker first, comp-led (mockup-first) or code-led. Mockup-first uses image generation, so keep the existing image-credit question and ask before spending the user's credit; code-led does not need it. The picker's result is the Visual Reference that `/akili-specify`'s `shape` consumes, not a second direction round. Name Stitch as available on request, and generate with `stitch-design` only when the user asks.
-- **Impeccable skill source `missing`:** the picker is not offered (`impeccable-bridge` → *Who does what in each state*); use the order below: `stitch-design`, then Claude Design, then a self-contained HTML sketch.
+- **Impeccable skill source `vendored` or `user-installed`** (`impeccable-bridge` Step 0): offer Impeccable's direction picker first, comp-led (mockup-first) or code-led. Mockup-first uses image generation, so keep the existing image-credit question and ask before spending the user's credit; code-led does not need it. The picker's result is the Visual Reference that `/akili-specify`'s `shape` consumes, not a second direction round. Name Stitch and OpenDesign as available on request, and generate with `stitch-design` or `open-design` only when the user asks.
+- **Impeccable skill source `missing`:** the picker is not offered (`impeccable-bridge` → *Who does what in each state*); use the order below: `stitch-design`, then Claude Design, then `open-design`, then a self-contained HTML sketch.
   - Offer to generate the mockup with the `stitch-design` skill (Stitch MCP), which produces high-fidelity HTML + screenshots and can synthesize a `.stitch/DESIGN.md` source of truth.
   - If the user accepts, load `stitch-design` and generate the mockup for the primary screens/flows in scope. Persist the artifacts under the spec so `/akili-specify` can consume them:
     - Save the generated screens under `docs/specs/$SPEC_PATH/mockup/` (or reference the `.stitch/designs` location if the skill writes there).
     - Record the exact paths and any `.stitch/DESIGN.md` reference in the proposal's **Visual Reference** section (see Step 2).
-- The full route, including when Stitch is generated, lives in `impeccable-bridge` → `references/design-routing.md` → *Mockup route*.
+- The full route, including when Stitch is generated, lives in `impeccable-bridge` → `references/design-routing.md` → *Mockup route*. When the user or the brief names a tool, or the material is confidential or must stay local, `impeccable-bridge` → `references/design-tools.md` decides instead of the order and every fallback in this section, including the Stitch → Claude Design one.
 - If the user declines, note "no visual reference" in the proposal and continue. Do not block the proposal on a mockup.
 
 **Design evaluation as a source.** A report from `/akili-audit design` (`docs/specs/audits/design-*.md`, or the path recorded in its `Report location` field) is a valid requirement source, and so is a report from `/akili-audit modern-web` (`docs/specs/audits/modern-web-*.md`): cite it in Document Control and carry its findings in scope as the Problem table, one row per finding citing the report. For a design report, carry its P1/P2 findings and leave P3 items out of scope unless the user asks. A modern-web report has no priorities: carry each kept finding it routes to `/akili-propose` (grouped), one row per finding citing the report and its guide id; findings it routes to `/akili-quick` are not carried.
 - If Stitch MCP is unavailable, fall back to the **Claude Design MCP** (`claude-design`): generate the mockup there, save the exported screens (HTML/screenshots) under `docs/specs/$SPEC_PATH/mockup/`, and record the paths in the Visual Reference. If the server is not registered, suggest the user run:
   - `claude mcp add --scope user --transport http claude-design https://api.anthropic.com/v1/design/mcp`, then `/design-login` to authenticate (Claude Design is available on Pro/Max/Team/Enterprise plans).
-- If neither Stitch nor Claude Design is available, still offer to sketch a lightweight self-contained HTML mockup saved under `docs/specs/$SPEC_PATH/mockup/` so intent stays reviewable.
+- **OpenDesign** (`open-design`): the third option, and also used on request or for local-first work (`references/design-tools.md`). When it is chosen, load the `open-design` skill, generate the mockup, save it under `docs/specs/$SPEC_PATH/mockup/opendesign/`, and record the paths in the Visual Reference. If its MCP server is not connected, point the user at the skill's `references/setup.md`.
+- If none of the three is available, still offer to sketch a lightweight self-contained HTML mockup saved under `docs/specs/$SPEC_PATH/mockup/` so intent stays reviewable.
 
 A generated mockup counts as **visual design context** for `/akili-specify`, exactly like a Figma link would.
 
@@ -205,8 +206,8 @@ Capture whatever visual source backs this change so `/akili-specify` can convert
 ```markdown
 ## Visual Reference
 
-- Source: [Figma | Generated mockup (stitch-design) | Generated mockup (claude-design) | Impeccable direction (comp-led or code-led) | Self-contained HTML mockup | None]
-- Location: <e.g. Figma URL, docs/specs/<spec-path>/mockup/, .stitch/designs, or .stitch/DESIGN.md>
+- Source: [Figma | Generated mockup (stitch-design) | Generated mockup (claude-design) | Generated mockup (open-design) | Impeccable direction (comp-led or code-led) | Self-contained HTML mockup | None]
+- Location: <e.g. Figma URL, docs/specs/<spec-path>/mockup/, docs/specs/<spec-path>/mockup/opendesign/, .stitch/designs, or .stitch/DESIGN.md>
 - Notes: screens/flows covered, or why no visual is needed (e.g. backend-only change).
 ```
 
