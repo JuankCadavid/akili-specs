@@ -168,7 +168,14 @@ const TOOL_REGISTRY = {
     resources: path.join(roots.root, "akili"),
     legacyResources: path.join(roots.root, "sdd-jc"),
   }),
+  // @akili-spec changes/antigravity-grok-cli — FR-3, FR-4 (DD-8, DD-9):
+  // `discoveryRoot` is the one folder doctor judges. `sharedRoot` (--local, no
+  // custom target) is agy's workspace folder ./.agents/skills, fourth in
+  // `skills`; detection, retired-skill cleanup and the stale scan skip it.
+  // The `*_workflows` folders are legacy and still written.
   antigravity: (roots) => ({
+    discoveryRoot: roots.sharedRoot || path.join(roots.root, "config", "skills"),
+    sharedRoot: roots.sharedRoot,
     commands: [
       path.join(roots.root, "antigravity", "global_workflows"),
       path.join(roots.root, "antigravity-cli", "global_workflows"),
@@ -178,6 +185,7 @@ const TOOL_REGISTRY = {
       path.join(roots.root, "config", "skills"),
       path.join(roots.root, "skills"),
       path.join(roots.root, "antigravity-cli", "skills"),
+      ...(roots.sharedRoot ? [roots.sharedRoot] : []),
     ],
     resources: path.join(roots.root, "config", "akili"),
     legacyResources: path.join(roots.root, "config", "sdd-jc"),
@@ -259,6 +267,8 @@ Options:
   --claude-target      Claude config directory. Default: ~/.claude
   --opencode-target    OpenCode config directory. Default: ~/.config/opencode
   --antigravity-target Antigravity config directory. Default: ~/.gemini
+                       Skills, commands included, are read from <path>/config/skills (--local without a
+                       target: ./.agents/skills). The *_workflows folders are legacy workflow folders, still written.
   --codex-target       Codex config home (resources land at <path>/akili). Default: $CODEX_HOME if set, else ~/.codex
   --codex-skills-target Codex Agent Skills root (shared with other tools). Default: ~/.agents/skills
   --cursor-target       Cursor config home (resources land at <path>/akili). Default: $CURSOR_CONFIG_DIR if set, else ~/.cursor
@@ -485,6 +495,11 @@ function getArgs() {
       claudeTarget: resolveUserPath(resolveToolTarget("claude", values, "claude-target", defaultPaths.claude, baseClaude)),
       opencodeTarget: resolveUserPath(resolveToolTarget("opencode", values, "opencode-target", defaultPaths.opencode, baseOpencode)),
       antigravityTarget: resolveUserPath(resolveToolTarget("antigravity", values, "antigravity-target", defaultPaths.antigravity, baseAntigravity)),
+      // A custom target keeps everything inside it, so it adds no shared root.
+      antigravitySharedTarget:
+        values.local && !(values.target && values.tool === "antigravity") && values["antigravity-target"] === defaultPaths.antigravity
+          ? path.join(process.cwd(), ".agents", "skills")
+          : null,
       codexTarget: resolveUserPath(resolveToolTarget("codex", values, "codex-target", defaultPaths.codex, baseCodex)),
       // --target with --tool codex selects a single-root sandbox layout: resources
       // at <path>/akili (via codexTarget above) and skills at <path>/skills here —
@@ -587,8 +602,9 @@ const DETECTABLE_TOOLS = [...ALL_TOOLS, "grokbot"];
 // `~/.agents/skills` with foreign skills too), so a non-empty skills dir is not
 // evidence any of them is installed. The split is asymmetric (DD-2): Cursor and
 // Grok CLI detect by their own resources root only; Codex detects by its resources root,
-// or by the presence of a command skill file when no sibling tenant's
-// resources root is populated — never the raw skills directory alone.
+// or by the presence of a command skill file when no sibling tenant has files of
+// its own (resources; for a local Antigravity also its command folders) — never
+// the raw skills directory alone.
 function isToolInstalled(tool, args) {
   const { paths } = getToolRegistryInfo(tool, args);
   if (paths.sharedSkillsRoot) {
@@ -609,21 +625,24 @@ function isToolInstalled(tool, args) {
     const resolvedSkillDirs = skillDirs.map((dir) => path.resolve(dir));
     // Symmetric half: a tool WITHOUT the flag (Codex) only counts the shared
     // command-skill probe while no sibling tenant resolving to the same skills
-    // root has a populated resources dir of its own — otherwise a Cursor-only
-    // machine's command-skill files (written by the Cursor install itself)
-    // would make `akili update` auto-detect Codex too.
+    // root has files of its own — otherwise a Cursor-only machine's
+    // command-skill files (written by the Cursor install itself) would make
+    // `akili update` auto-detect Codex too. A sibling is any other tool that
+    // writes this folder: a shared-root tool (evidence: its resources), or a
+    // local Antigravity (also its own command folders, for --commands-only).
     const siblingResourcesPopulated = DETECTABLE_TOOLS.some((otherTool) => {
       if (otherTool === tool) return false;
       const { paths: otherPaths } = getToolRegistryInfo(otherTool, args);
-      if (!otherPaths.sharedSkillsRoot) return false;
-      const otherSkillDirs = Array.isArray(otherPaths.skills) ? otherPaths.skills : [otherPaths.skills];
-      const sharesRoot = otherSkillDirs.some((dir) => resolvedSkillDirs.includes(path.resolve(dir)));
-      if (!sharesRoot) return false;
-      try {
-        return fs.existsSync(otherPaths.resources) && fs.readdirSync(otherPaths.resources).length > 0;
-      } catch {
-        return false;
-      }
+      const otherShared = otherPaths.sharedSkillsRoot ? otherPaths.skills : [otherPaths.sharedRoot].filter(Boolean);
+      if (!otherShared.some((dir) => resolvedSkillDirs.includes(path.resolve(dir)))) return false;
+      const evidence = otherPaths.sharedRoot ? [otherPaths.resources, ...otherPaths.commands] : [otherPaths.resources];
+      return evidence.some((dir) => {
+        try {
+          return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
+        } catch {
+          return false;
+        }
+      });
     });
     if (siblingResourcesPopulated) return false;
     return listCommands().some((cmdFile) => {
@@ -632,7 +651,7 @@ function isToolInstalled(tool, args) {
     });
   }
   const skillDirs = Array.isArray(paths.skills) ? paths.skills : [paths.skills];
-  const dirs = [...paths.commands, ...skillDirs, paths.resources];
+  const dirs = [...paths.commands, ...skillDirs.filter((dir) => dir !== paths.sharedRoot), paths.resources];
   return dirs.some((dir) => {
     try {
       return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
@@ -1312,7 +1331,7 @@ function copyDirectoryContents(sourceDir, targetDir, args, policy) {
 const TOOL_ROOT_ARGS = {
   claude: (args) => ({ root: args.claudeTarget }),
   opencode: (args) => ({ root: args.opencodeTarget }),
-  antigravity: (args) => ({ root: args.antigravityTarget }),
+  antigravity: (args) => ({ root: args.antigravityTarget, sharedRoot: args.antigravitySharedTarget }),
   codex: (args) => ({ root: args.codexTarget, skillsRoot: args.codexSkillsTarget }),
   cursor: (args) => ({ root: args.cursorTarget, skillsRoot: args.cursorSkillsTarget }),
   grok: (args) => ({ root: args.grokTarget, skillsRoot: args.grokSkillsTarget }),
@@ -1361,7 +1380,7 @@ function cleanupLegacyFiles(tool, args) {
   // touched by this loop.
   if (shouldInclude("skills", args) && !paths.sharedSkillsRoot) {
     const skillDirs = Array.isArray(paths.skills) ? paths.skills : [paths.skills];
-    for (const targetSkills of skillDirs) {
+    for (const targetSkills of skillDirs.filter((dir) => dir !== paths.sharedRoot)) {
       for (const { name: skillName, replacement } of RETIRED_SKILLS) {
         const skillDir = path.join(targetSkills, skillName);
         if (fs.existsSync(skillDir)) {
@@ -1806,6 +1825,9 @@ function runInstall(args) {
   } else if (totals.skipped > 0 && !args.force) {
     console.log(`  - ${totals.skipped} existing ${totals.skipped === 1 ? "entry already matches" : "entries already match"} the package.`);
   }
+  if (tools.includes("antigravity") && !args.dryRun) {
+    console.log(`  - In ${colors.cyan}Antigravity${colors.reset} commands are skills, typed ${colors.cyan}/akili-<name>${colors.reset}; ${colors.cyan}/skills reload${colors.reset} refreshes a running session.`);
+  }
   if (tools.includes("opencode") && !args.dryRun) {
     console.log(`  - Restart ${colors.cyan}OpenCode${colors.reset} for installed commands and skills to be loaded.`);
   }
@@ -1970,6 +1992,22 @@ function doctorTool(tool, args) {
     return true;
   };
 
+  // @akili-spec changes/antigravity-grok-cli — FR-4: repair in a tool with a
+  // discovery root. A dangling link holds no file, so replacing it changes none;
+  // FIXED is claimed only when the discovery root then has the entry.
+  const dropDanglingLink = (file) => {
+    if (isSymlink(file) && !fs.existsSync(file)) fs.rmSync(file, { force: true });
+  };
+  const reportRepair = (label, name) => {
+    if (hasInstalledSkill([paths.discoveryRoot], name)) {
+      console.log(`  ${colors.cyan}FIXED${colors.reset} ${label}`);
+      fixed += 1;
+    } else {
+      console.log(`  ${colors.red}MISSING${colors.reset} ${label} (not repaired: something else is at its path in ${paths.discoveryRoot})`);
+      missing += 1;
+    }
+  };
+
   if (shouldInclude("commands", args)) {
     console.log(`\n${colors.yellow}Commands:${colors.reset}`);
     for (const command of listCommands()) {
@@ -1982,10 +2020,14 @@ function doctorTool(tool, args) {
       ) {
         continue;
       }
-      const ok = hasInstalledCommand(paths.commands, skillDirs, command);
+      // @akili-spec changes/antigravity-grok-cli — FR-4: a tool with a
+      // discovery root is judged by it alone.
+      const ok = paths.discoveryRoot
+        ? hasInstalledSkill([paths.discoveryRoot], cmdEntry)
+        : hasInstalledCommand(paths.commands, skillDirs, command);
+      const locations = paths.commands.map((dir) => path.join(dir, command));
+      if (paths.commandsAsSkills) locations.push(...skillDirs.map((dir) => path.join(dir, cmdEntry, "SKILL.md")));
       if (ok) {
-        const locations = paths.commands.map((dir) => path.join(dir, command));
-        if (paths.commandsAsSkills) locations.push(...skillDirs.map((dir) => path.join(dir, cmdEntry, "SKILL.md")));
         reportPresent(command, () =>
           mergeLocations(
             locations
@@ -1995,7 +2037,16 @@ function doctorTool(tool, args) {
           )
         );
       } else {
-        if (args.fix) {
+        if (args.fix && paths.discoveryRoot) {
+          // every location that lacks it, never over an existing entry
+          for (const target of locations) {
+            dropDanglingLink(target);
+            const dir = path.dirname(target);
+            if (fs.existsSync(target) || (fs.existsSync(dir) && !fs.statSync(dir).isDirectory())) continue;
+            copySingleFile(path.join(SOURCE_COMMANDS, command), target, { force: false, dryRun: false });
+          }
+          reportRepair(command, cmdEntry);
+        } else if (args.fix) {
           // No paths.commands[0] access when the tool has no raw commands dir
           // (Codex: `commands: []`) — that indexed access on an empty array is
           // undefined, and path.join(undefined, ...) throws (CS-1).
@@ -2030,7 +2081,7 @@ function doctorTool(tool, args) {
       ) {
         continue;
       }
-      const ok = hasInstalledSkill(skillDirs, skill);
+      const ok = hasInstalledSkill(paths.discoveryRoot ? [paths.discoveryRoot] : skillDirs, skill);
       if (ok) {
         // DD-8: install and update never replace a vendored entry (`impeccable/` or
         // a NestJS skill or a bundled OpenSEO skill) without UPSTREAM.md, so a DIFFERS there could never
@@ -2050,10 +2101,22 @@ function doctorTool(tool, args) {
       } else {
         if (args.fix) {
           for (const targetSkills of skillDirs) {
-            copyDirectoryContents(path.join(SOURCE_SKILLS, skill), path.join(targetSkills, skill), { force: true, dryRun: false });
+            const from = path.join(SOURCE_SKILLS, skill);
+            const to = path.join(targetSkills, skill);
+            if (!paths.discoveryRoot) copyDirectoryContents(from, to, { force: true, dryRun: false });
+            // a location without SKILL.md lacks the skill: add only absent files
+            else if (!hasInstalledSkill([targetSkills], skill)) {
+              dropDanglingLink(path.join(to, "SKILL.md"));
+              // follow a link to a folder; the copy itself never follows one
+              const linked = isSymlink(to) && fs.existsSync(to) && fs.statSync(to).isDirectory();
+              copyPluginAbsentSync(from, linked ? fs.realpathSync(to) : to, "");
+            }
           }
-          console.log(`  ${colors.cyan}FIXED${colors.reset} ${skill}`);
-          fixed += 1;
+          if (paths.discoveryRoot) reportRepair(skill, skill);
+          else {
+            console.log(`  ${colors.cyan}FIXED${colors.reset} ${skill}`);
+            fixed += 1;
+          }
         } else {
           console.log(`  ${colors.red}MISSING${colors.reset} ${skill}`);
           missing += 1;
@@ -2104,9 +2167,10 @@ function doctorTool(tool, args) {
     // legacy gsap-* copy there to begin with, so there is nothing of ours to
     // find or remove — a `RETIRED_SKILLS` name match on a foreign dir (e.g. a
     // real `gsap-core` skill some other tool ships) would be a false STALE.
+    // For the same reason a local Antigravity's `sharedRoot` is not scanned.
     if (!paths.sharedSkillsRoot) {
       for (const { name: skillName, replacement } of RETIRED_SKILLS) {
-        for (const targetSkills of skillDirs) {
+        for (const targetSkills of skillDirs.filter((dir) => dir !== paths.sharedRoot)) {
           const skillDir = path.join(targetSkills, skillName);
           if (fs.existsSync(skillDir)) {
             if (args.fix) {
@@ -3098,6 +3162,7 @@ async function runInteractiveInit() {
     args.claudeTarget = path.join(cwd, ".claude");
     args.opencodeTarget = path.join(cwd, ".config", "opencode");
     args.antigravityTarget = path.join(cwd, ".gemini");
+    args.antigravitySharedTarget = path.join(cwd, ".agents", "skills");
     args.codexTarget = path.join(cwd, ".codex");
     args.codexSkillsTarget = path.join(cwd, ".agents", "skills");
     args.cursorTarget = path.join(cwd, ".cursor");

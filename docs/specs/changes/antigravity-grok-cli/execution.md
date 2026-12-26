@@ -139,3 +139,24 @@
 - **Not proved here:** dispatch on the real hosts (live validation item 2, owner).
 - **Spawns:** Implementer (`sonnet`) 14 calls, ended complete; Reviewer (`opus`) 12 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T5 — Antigravity discovery: installer and doctor — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 2 · **Requirements:** FR-3; FR-4
+- **Attempt 1**
+  - Files: `bin/akili.js`, new `test/antigravity-discovery.test.js`. No existing expectation changed.
+  - Red first: 11 of 19 new tests failed, for example the legacy-only doctor case `expected: 1, actual: 0`.
+  - Falsifiers, in scratch copies, all red: any location accepted; `--fix` overwrites; old sibling rule → `['antigravity','codex']`; stale scan enters the shared root.
+  - Compared with the real v2.53.0 CLI: 0 of its files lost, global 1,358 files identical, local gains only `./.agents/skills`. A v2.53 global home is `HEALTHY`; a local one exits 1 and `--fix` restores 61 entries.
+  - Evidence re-run (Leader): `VERIFIED`, 23 files, 829 pass, 0 fail.
+  - Reviewer: **FAIL**, 1 issue: `--fix` prints `FIXED` and exits 0 while the entry is still absent, when the skill folder is a link to a folder without `SKILL.md`, `SKILL.md` is a dangling link, or a regular file sits at the path. v2.53.0 repaired the first two.
+- **Attempt 2**
+  - Links to folders are followed, dangling links replaced, and `FIXED` is printed only after the discovery root is checked; otherwise `MISSING (not repaired: …)` and exit 1. Red first on all three states; falsifier (check removed) red.
+  - Evidence re-run (Leader): `VERIFIED`, 23 files, 832 pass, 0 fail.
+  - Reviewer: **PASS**. The other five tools print and install exactly as before, global and local.
+- **Incident:** a probe of attempt 1 ran `doctor --fix --local` in this worktree after a failed `cd`, and wrote `./.gemini/` and `./.agents/skills/`. The worker removed both. Checked by the Leader: tree clean, personas byte-equal to the templates, no AKILI-owned file changed in the real host folders.
+- **Decision, confirmed by the Reviewer:** a `--commands-only` local Codex install beside a local Antigravity one is not detected as Codex (design §7.4 sibling rule).
+- **ADVISORY (recorded only):** doctor's repair hint and the install "Verify" line omit `--local` (older than this spec, but every v2.53 `--local` user will now see the hint, and following it writes to the global folder); a command folder that is itself a dangling link still aborts `--fix` with `ENOENT`, as in v2.53.0; the hint suggests `--fix` for an entry it just reported as not repairable; after `--local --commands-only`, deleting the legacy folders makes Codex detected.
+- **Spawns:** Implementer (`sonnet`) 24 calls, ended complete; Reviewer (`opus`) 13 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`
+- **Budget note:** authored 674 vs ~520, below the stop at 781; test 2,003 vs ~1,300; review rounds 15 vs 18.

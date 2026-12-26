@@ -102,7 +102,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T5 — Antigravity discovery: installer and doctor
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T4
+- **Status:** [x] · **Size:** M · **Depends on:** T4
 - **Requirements:** FR-3 (all); FR-4 (all)
 - **Design:** §7.4; DD-8, DD-9, DD-12; P-7, P-8, P-12, P-13; reversion row 1
 - **Scope:** `bin/akili.js` (local shared root, discovery root, doctor presence rule and `--fix`, Codex sibling rule, cleanup and stale scan, next steps, labels); `test/antigravity-discovery.test.js`.
