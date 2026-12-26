@@ -22,7 +22,7 @@ const AKILI_BIN = path.join(ROOT, "bin", "akili.js");
 const PACKAGED = require("../.claude/templates/model-registry.json");
 const { version: PACKAGE_VERSION } = require("../package.json");
 const CACHE_FILE = ".akili-specs-model-registry.json";
-const HOSTS = ["claude", "opencode", "antigravity", "codex", "cursor"];
+const HOSTS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok"];
 const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
 const EARLIER = "2020-01-01T00:00:00Z";
 const LATER = "2030-01-01T00:00:00Z";
@@ -217,7 +217,7 @@ test("FR-2 rules hold on every host and every note tier, and name the field", ()
 
 // ---- FR-3: mechanics ----------------------------------------------------------
 
-test("FR-3 hostile mechanics on all five hosts, from the remote and then from the cache", async (t) => {
+test("FR-3 hostile mechanics on all six hosts, from the remote and then from the cache", async (t) => {
   const args = ["--hosts", HOSTS.join(","), "--wrappers", "yes", "--yes", ...HOSTS.flatMap((h) => {
     const ids = new Set(Object.values(registry(2).hosts[h].tierPreference).flat());
     return ["--models", `${h}=${[...ids].join(",")}`, "--cli", `${h}=${h}`];
@@ -236,7 +236,7 @@ test("FR-3 hostile mechanics on all five hosts, from the remote and then from th
   json(await cli(reference, [...args, "--json", "--offline"]));
   const expected = tree(reference.project);
   const wrappers = (files) => Object.keys(files).filter((f) => f.includes("akili-")).sort();
-  for (const dir of [".claude/agents/", ".opencode/agent/", ".agents/agents/", ".codex/agents/", ".cursor/agents/"]) {
+  for (const dir of [".claude/agents/", ".opencode/agent/", ".agents/agents/", ".codex/agents/", ".cursor/agents/", ".grok/agents/"]) {
     assert.ok(wrappers(expected).some((f) => f.startsWith(dir)), `${dir} is in the reference run`);
   }
 

@@ -25,7 +25,7 @@ const CLAUDE = ["--hosts", "claude", "--cli", "claude=claude", "--wrappers", "ye
 const PLAIN_MODELS = ["--models", "claude=opus,sonnet,haiku"];
 const NOVA_MODELS = ["--models", "claude=nova,opus,sonnet,haiku"];
 
-// The packaged registry, publishable, revision 2.
+// The packaged registry, publishable, one revision ahead of the package.
 function publishable() {
   const r = structuredClone(PACKAGED);
   const agy = r.hosts.antigravity;
@@ -131,19 +131,19 @@ test("newer remote: text line, its models, the cache; then the cache when the se
   const server = await serve(t, registry);
   const ctx = scratch(t);
   const first = await cli(ctx, [...CLAUDE, ...NOVA_MODELS], { url: server.url });
-  assert.deepEqual(registryLines(first.stdout), [`registry: remote · revision 2 · ${NEWER_AT}`], first.stdout + first.stderr);
+  assert.deepEqual(registryLines(first.stdout), [`registry: remote · revision 3 · ${NEWER_AT}`], first.stdout + first.stderr);
   assert.ok(first.stdout.indexOf("registry: ") < first.stdout.indexOf("created  AGENTS.md"), first.stdout);
   assert.equal(first.status, 0, first.stderr);
   assert.equal(JSON.parse(read(ctx, ".agents/model-routing.json")).mapping.claude.T1.primary, "nova");
   const [t1] = mappingRows(read(ctx, "AGENTS.md"));
   assert.equal(t1[3].trim(), "`opencode-go/nova-9`", t1.join("|"));
-  assert.equal(cached(ctx).registry.revision, 2);
+  assert.equal(cached(ctx).registry.revision, 3);
   assert.equal(cached(ctx).urlSha256, crypto.createHash("sha256").update(server.url).digest("hex"));
 
   const before = tree(ctx.project);
   await server.close();
   const second = await cli(ctx, ["--yes"], { url: server.url });
-  assert.deepEqual(registryLines(second.stdout), [`registry: cache · revision 2 · ${NEWER_AT} (ECONNREFUSED)`], second.stdout + second.stderr);
+  assert.deepEqual(registryLines(second.stdout), [`registry: cache · revision 3 · ${NEWER_AT} (ECONNREFUSED)`], second.stdout + second.stderr);
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(tree(ctx.project), before);
 });
@@ -155,7 +155,7 @@ test("--json: one object, every earlier field kept, one added `registry`, no que
   const out = json(r);
   assert.deepEqual(Object.keys(out), ["dryRun", "exitCode", "hosts", "writes", "restrictions", "authorAuditor",
     "placeholdersByColumn", "sectionBytes", "stale", "reports", "hints", "registry"]);
-  assert.deepEqual(out.registry, { source: "remote", revision: 2, updatedAt: NEWER_AT, url: server.url, remote: "used", reason: null });
+  assert.deepEqual(out.registry, { source: "remote", revision: 3, updatedAt: NEWER_AT, url: server.url, remote: "used", reason: null });
   assert.equal(r.stderr, "");
   assert.ok(!r.stdout.includes("SECRET"));
 
@@ -299,7 +299,7 @@ test("hostile mechanics on a terminal: the CLI question offers the packaged comm
   });
   const log = fs.readFileSync(logFile, "utf8").replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replace(/\r/g, "");
   assert.match(log, /Claude Code — CLI invocation \[claude\] /, log);
-  const line = log.indexOf(`registry: remote · revision 2 · ${NEWER_AT}`);
+  const line = log.indexOf(`registry: remote · revision 3 · ${NEWER_AT}`);
   assert.ok(line >= 0 && line < log.indexOf("CLI invocation"), log);
   assert.equal(status, 0, log);
   const files = tree(ctx.project);

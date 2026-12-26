@@ -351,8 +351,8 @@ test("FR-1 regression: routed once, then package text changed -> `replaced  AGEN
 // Placeholder cells per column after the upgrade. The v2.50.0 table held
 // 0 / 1 / 1 / 2 / 6 in both fixtures; the held hosts of `all-hosts` keep theirs.
 const UPGRADED_PLACEHOLDERS = {
-  claude: { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0 },
-  "all-hosts": { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 },
+  claude: { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0, grok: 0 },
+  "all-hosts": { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0, grok: 0 },
 };
 for (const [name, placeholders] of Object.entries(UPGRADED_PLACEHOLDERS)) {
   test(`FR-2 (${name}): a project routed by v2.50.0 upgrades with --yes -> \`replaced\`, exit 0, digest recorded, no new placeholder; the second run prints \`no changes\` (LF and CRLF)`, () => {

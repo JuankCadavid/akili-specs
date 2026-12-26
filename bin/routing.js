@@ -8,9 +8,9 @@ const crypto = require("crypto");
 const path = require("path");
 const { SECTION_OPEN_RE, SECTION_CLOSE_RE } = require("./persona.js");
 
-// The five install targets, in the registry table's column order (§5.7
-// `--hosts`: "validated against the five keys").
-const HOST_KEYS = ["claude", "opencode", "antigravity", "codex", "cursor"];
+// The six routing hosts, in the registry table's column order (§5.7
+// `--hosts`: "validated against the six keys").
+const HOST_KEYS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok"];
 const ACCEPTED_HOSTS = HOST_KEYS.join(", ");
 
 function splitList(str) {
@@ -32,7 +32,7 @@ function parseHosts(str) {
 }
 
 // One `<host>=<rest>` flag value -> { host, rest } or { error }. The host must
-// be one of the five keys and selected in `--hosts`.
+// be one of the six keys and selected in `--hosts`.
 function splitHostValue(flag, item, hosts) {
   const value = String(item);
   const eq = value.indexOf("=");
@@ -74,7 +74,7 @@ function parseCli(list, hosts) {
 }
 
 // `--t3-cross-host <host>=<other>` (repeatable) -> { crossHost: { host: other } }
-// or { error }. `other` is any of the five keys except the host itself.
+// or { error }. `other` is any of the six keys except the host itself.
 function parseCrossHost(list, hosts) {
   const crossHost = {};
   for (const item of list || []) {
@@ -498,11 +498,15 @@ function packagedColumn(hostRegistry) {
   return col;
 }
 
+// The hosts a registry holds, in HOST_KEYS order: rendering follows the registry
+// in use (the frozen v2.34.0–v2.50.0 one has no `grok`).
+const hostsIn = (registry) => HOST_KEYS.filter((h) => registry.hosts[h]);
+
 // Every host's column: its mapping when the answers hold one (selected, or
 // filled on an earlier run — C3), else the packaged default.
 function tableColumns(mappingByHost, registry) {
   const cols = {};
-  for (const h of HOST_KEYS) cols[h] = (mappingByHost || {})[h] || packagedColumn(registry.hosts[h]);
+  for (const h of hostsIn(registry)) cols[h] = (mappingByHost || {})[h] || packagedColumn(registry.hosts[h]);
   return cols;
 }
 
@@ -510,7 +514,7 @@ function tableColumns(mappingByHost, registry) {
 // table order (host, tier, primary then fallback).
 function collectPins(cols, roster) {
   const pins = [];
-  for (const h of HOST_KEYS) {
+  for (const h of Object.keys(cols)) {
     const entries = (roster || {})[h] || [];
     for (const t of TIERS) {
       for (const id of [cols[h][t].primary, cols[h][t].fallback]) {
@@ -531,23 +535,24 @@ function cellValue(x, host, pins) {
 function tableParts(mappingByHost, registry, roster) {
   const cols = tableColumns(mappingByHost, registry);
   const pins = collectPins(cols, roster);
+  const hosts = hostsIn(registry);
   const lines = [
-    "| Tier | Claude Code | OpenCode | Antigravity | Codex | Cursor | Fallback |",
-    "|---|---|---|---|---|---|---|",
+    `| Tier | ${hosts.map((h) => label(registry, h)).join(" | ")} | Fallback |`,
+    `|---|${hosts.map(() => "---|").join("")}---|`,
   ];
   for (const t of TIERS) {
-    const hostCells = HOST_KEYS.map((h) => {
+    const hostCells = hosts.map((h) => {
       const c = cols[h][t];
       return cellValue(c.primary, h, pins) + (c.note ? ` ${c.note}` : "");
     });
-    const fallbacks = HOST_KEYS.filter((h) => cols[h][t].fallback !== "—")
+    const fallbacks = hosts.filter((h) => cols[h][t].fallback !== "—")
       .map((h) => `${cellValue(cols[h][t].fallback, h, pins)} (${registry.hosts[h].label})`);
     lines.push(`| ${TIER_LABELS[t]} | ${hostCells.join(" | ")} | ${fallbacks.length ? fallbacks.join(" · ") : "—"} |`);
   }
   return { table: lines.join("\n"), pins, cols };
 }
 
-// §5.4 item 4: always 7 columns. roster supplies the dated-id pin markers.
+// §5.4 item 4: Tier, one column per registry host, Fallback. roster supplies the dated-id pin markers.
 function renderRegistryTable(mappingByHost, registry, roster) {
   return tableParts(mappingByHost, registry, roster).table;
 }
@@ -555,13 +560,14 @@ function renderRegistryTable(mappingByHost, registry, roster) {
 // Placeholder cells per host column (primary, fallback or note) — `--json`.
 function placeholdersByColumn(cols) {
   const out = {};
-  for (const h of HOST_KEYS) {
+  for (const h of Object.keys(cols)) {
     out[h] = TIERS.filter((t) => [cols[h][t].primary, cols[h][t].fallback, cols[h][t].note].some((x) => String(x).includes("<CONFIRM"))).length;
   }
   return out;
 }
 
-const label = (registry, h) => registry.hosts[h].label;
+// A host the registry does not hold renders as its key.
+const label = (registry, h) => (registry.hosts[h] ? registry.hosts[h].label : h);
 
 // The dial map v2.34.0 to v2.50.0 rendered. Frozen: the previous rendering
 // (design §5.3) must reproduce those bodies byte for byte.
@@ -588,7 +594,8 @@ function sectionContext(answers, registry, opts = {}) {
     ? "No dated model ID is pinned."
     : ["**Pinned model IDs** (the reason is recorded next to the pin):", ""]
         .concat(pins.map((p) => `- [pin ${p.n}] \`${p.id}\` (${label(registry, p.host)}): ${p.reason}`)).join("\n");
-  const aaLines = HOST_KEYS.map((h) => {
+  const rendered = hostsIn(registry);
+  const aaLines = rendered.map((h) => {
     const t2 = cols[h].T2.primary;
     const t3 = cols[h].T3.primary;
     const v = aa[h];
@@ -602,7 +609,7 @@ function sectionContext(answers, registry, opts = {}) {
   const sel = (h) => (hosts.includes(h) ? "" : " (not selected in this run)");
   const owner = registry.crossHost.T6;
   const cross = [`T6 Multimodal → ${label(registry, owner)} (packaged default)${sel(owner)}.`];
-  for (const h of HOST_KEYS) {
+  for (const h of rendered) {
     const other = cols[h].T3.crossHost;
     if (other) cross.push(`${label(registry, h)} T3 Reviewer → ${label(registry, other)}${sel(other)}.`);
   }
@@ -614,9 +621,9 @@ function sectionContext(answers, registry, opts = {}) {
     authorAuditorNotes: ["**Author ≠ auditor per host:**", ""].concat(aaLines).join("\n"),
     // C8: only a confirmed invocation for a selected host; never the suggestion.
     cliInvocationRow: [
-      `| ${HOST_KEYS.map((h) => label(registry, h)).join(" | ")} |`,
-      `|${HOST_KEYS.map(() => "---|").join("")}`,
-      `| ${HOST_KEYS.map((h) => (hosts.includes(h) && cli[h] ? `\`${cli[h]}\`` : "`<CONFIRM>`")).join(" | ")} |`,
+      `| ${rendered.map((h) => label(registry, h)).join(" | ")} |`,
+      `|${rendered.map(() => "---|").join("")}`,
+      `| ${rendered.map((h) => (hosts.includes(h) && cli[h] ? `\`${cli[h]}\`` : "`<CONFIRM>`")).join(" | ")} |`,
     ].join("\n"),
     crossHostLine: cross.join(" "),
     regenerateHint: "*Generated by `akili routing` from `.agents/model-routing.json`; a hand edit inside this fence is refused on the next run unless `--force`.*",
@@ -715,6 +722,8 @@ function planWrapper(host, role, tierMap, decisions, registry) {
       fields.push(`model: ${yamlScalar(model)}`);
       if (reviewer && hr.wrapper.restriction === "tools") fields.push("tools: Read, Grep, Glob");
       if (reviewer && hr.wrapper.restriction === "readonly") fields.push("readonly: true");
+      // Grok CLI (.grok/agents) — read-only tool names; only the Reviewer.
+      if (reviewer && hr.wrapper.restriction === "grok-tools") fields.push("tools: read_file, grep, list_dir");
     }
   }
   const content = ["---", `name: akili-${role}`, `description: ${ROLE_DESC[role]}`, ...fields, "---", personaSentence(role)].join("\n");
@@ -994,7 +1003,7 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   // Stale ids (§5.4 mode policy, FR-10): packaged-sourced ids the roster no
   // longer ships, from every host's roster and then its mapping, each once.
   const stale = [];
-  for (const h of HOST_KEYS) {
+  for (const h of hostsIn(registry)) {
     const packaged = registry.hosts[h].models.map((m) => m.id);
     const userIds = (roster[h] || []).filter((e) => e.source === "user").map((e) => e.id);
     const mapped = mapping[h] ? TIERS.flatMap((t) => [mapping[h][t].primary, mapping[h][t].fallback]) : [];
@@ -1365,7 +1374,7 @@ function hostFlagGiven(models, host) {
 // answered by a flag asks nothing. Previous answers (`.agents/model-routing.json`)
 // are final under `--yes` or without a TTY, and pre-fill the prompt otherwise
 // (FR-6 *Pre-fill*: `[x]` pre-checked, Enter keeps it).
-//   1. hosts — multi-select over the five hosts                     (--hosts)
+//   1. hosts — multi-select over the six hosts                      (--hosts)
 //   2. per selected host, in host order: roster — multi-select over the
 //      packaged ids (+ previous user ids, pre-checked), Cursor-style
 //      families and *other*; a typed id outside the packaged roster ->

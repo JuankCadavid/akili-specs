@@ -36,9 +36,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ## 4. Tasks
 
-### T1 — `grok` host: registry, contract, rendering, wrapper
-
-- **Status:** [ ] · **Size:** L · **Depends on:** none
+ · **Size:** L · **Depends on:** none
 - **Requirements:** FR-7 (both scenarios); FR-8 *Five-host file*, *Six-host file*, *Other hosts*
 - **Design:** §5.1, §5.2, §7.2, §7.3; DD-4, DD-5, DD-7; P-4, P-5, P-14, P-18, P-19
 - **Scope:** `bin/routing.js`, `bin/model-registry.js`, `.claude/templates/model-registry.json` (host, `revision` 2, `updatedAt`), the Cursor and Grok CLI paragraph of `model-routing.section.md`, the registry table of `docs/model-routing.md` (the drift test compares them), `test/routing-grok.test.js`, and the existing tests that pin the host set.

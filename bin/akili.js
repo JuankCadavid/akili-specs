@@ -254,7 +254,7 @@ Options:
   --local, -l          Install locally to the current project instead of globally
 
 Routing options (akili routing; flags pre-answer the wizard):
-  --hosts <a,b>        Hosts to configure: claude, opencode, antigravity, codex, cursor
+  --hosts <a,b>        Hosts to configure: claude, opencode, antigravity, codex, cursor, grok
   --models <host>=<id>[@T<n>[+T<m>]],...  Models for one host (repeatable; last per host wins)
   --cli <host>=<binary>  Confirmed CLI invocation for a host (repeatable)
   --wrappers yes|no    Write native agent wrappers (Step 8E); --yes without it means yes
@@ -3089,7 +3089,7 @@ function readRoutingAnswers(projectDir) {
 }
 
 // Everything buildPlan reads from disk (design §7 snapshot): AGENTS.md,
-// CLAUDE.md, existing wrapper contents at the five hosts' locations (the
+// CLAUDE.md, existing wrapper contents at the six hosts' locations (the
 // OpenCode dir from the answers, else the previous file, else the default),
 // the previous answers, the EOL, the packaged section template, and the frozen
 // v2.34.0–v2.50.0 template and registry (FR-2 of model-routing-2026-12-rebaseline).

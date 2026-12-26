@@ -32,6 +32,7 @@ const MODEL_IDS = {
   ],
   codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
   cursor: ["grok-4.7", "composer-2.5", "claude-opus-5-6", "claude-sonnet-5-6", "gpt-6.2-sol", "gemini-helium"],
+  grok: ["grok-4.7", "composer-2.5", "claude-opus-5-6", "gpt-6.2-sol", "gemini-helium"],
 };
 // Tier -> [primary, first fallback, ...].
 const FR3 = {
@@ -60,12 +61,16 @@ const FR3 = {
     T1: ["grok-4.7", "claude-opus-5-6"], T2: ["composer-2.5", "grok-4.7"], T3: ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
     T4: ["grok-4.7", "claude-sonnet-5-6"], T5: ["composer-2.5", "gemini-helium"], T6: ["gemini-helium", "grok-4.7"],
   },
+  grok: {
+    T1: ["grok-4.7", "claude-opus-5-6"], T2: ["composer-2.5", "grok-4.7"], T3: ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
+    T4: ["grok-4.7", "claude-opus-5-6"], T5: ["composer-2.5", "gemini-helium"], T6: ["gemini-helium", "grok-4.7"],
+  },
 };
 const cloneRegistry = () => JSON.parse(JSON.stringify(REGISTRY));
 
 // ---- parseHosts (FR-2) ----
 
-test("parseHosts: accepts the five keys, trims, keeps order, drops duplicates", () => {
+test("parseHosts: accepts the six keys, trims, keeps order, drops duplicates", () => {
   assert.deepEqual(routing.parseHosts("claude, cursor,claude"), { hosts: ["claude", "cursor"] });
 });
 
@@ -263,7 +268,7 @@ test("FR-3 / design §5.2: models[], the whole fallback order, dates and pins; n
     const h = REGISTRY.hosts[host];
     assert.deepEqual(h.models.map((m) => m.id), MODEL_IDS[host], host);
     assert.deepEqual(h.tierPreference, FR3[host], host);
-    assert.equal(h.lastVerified, "2026-12-23", host);
+    assert.equal(h.lastVerified, host === "grok" ? "2026-12-26" : "2026-12-23", host);
   }
   const ids = Object.values(REGISTRY.hosts).flatMap((h) => h.models.map((m) => m.id));
   assert.deepEqual(ids.filter((id) => /argon|gemini-3\.8-flash|gpt-5\.6|deepseek-v4-flash|mimo-v2\.5/.test(id)), []);
@@ -273,6 +278,7 @@ test("FR-3 / design §5.2: models[], the whole fallback order, dates and pins; n
     antigravity: "https://antigravity.google/docs/models",
     codex: "https://learn.chatgpt.com/docs/agent-configuration/subagents",
     cursor: "https://docs.grok.com/build/agents-window/subagents",
+    grok: "https://docs.x.ai/build/overview",
   });
 });
 
@@ -712,11 +718,11 @@ test("renderSection: fills the eight template placeholders; a missing value thro
   assert.throws(() => routing.renderSection(TEMPLATE, partial), /cliInvocationRow/);
 });
 
-test("renderRegistryTable: no mapping -> 7 columns, packaged default cells, Fallback lists `id` (Host)", () => {
+test("renderRegistryTable: no mapping -> 8 columns, packaged default cells, Fallback lists `id` (Host)", () => {
   const lines = routing.renderRegistryTable({}, REGISTRY, {}).split("\n");
-  assert.equal(lines[0], "| Tier | Claude Code | OpenCode | Antigravity | Codex | Cursor | Fallback |");
+  assert.equal(lines[0], "| Tier | Claude Code | OpenCode | Antigravity | Codex | Cursor | Grok CLI | Fallback |");
   assert.equal(lines.length, 8);
-  for (const l of lines.slice(2)) assert.equal(cellsOf(l).length, 7, l);
+  for (const l of lines.slice(2)) assert.equal(cellsOf(l).length, 8, l);
   const t1 = cellsOf(lines[2]);
   assert.equal(t1[0], "**T1 Architect**");
   assert.equal(t1[1], "`opus` *(alias — always latest)*");
@@ -725,7 +731,8 @@ test("renderRegistryTable: no mapping -> 7 columns, packaged default cells, Fall
   assert.equal(t1[4], "`gpt-6.2-sol` Astra where the plan allows");
   assert.equal(t1[5], "`grok-4.7`");
   assert.equal(cellsOf(lines[7])[3], "`gemini-4-neon-high` `<CONFIRM ID>` vision");
-  for (const f of ["`sonnet` (Claude Code)", "`opencode-go/deepseek-v4-pro` (OpenCode)", "`gpt-6.1-terra` (Codex)", "`claude-opus-5-6` (Cursor)"]) assert.ok(t1[6].includes(f), f);
+  assert.equal(t1[6], "`grok-4.7`");
+  for (const f of ["`claude-opus-5-6` (Grok CLI)", "`sonnet` (Claude Code)", "`opencode-go/deepseek-v4-pro` (OpenCode)", "`gpt-6.1-terra` (Codex)", "`claude-opus-5-6` (Cursor)"]) assert.ok(t1[7].includes(f), f);
 });
 
 test("renderRegistryTable: a host with a mapping renders it; the others keep packaged defaults (C3)", () => {
@@ -735,7 +742,7 @@ test("renderRegistryTable: a host with a mapping renders it; the others keep pac
   assert.equal(cellsOf(rowOf(t, "T2 Coder"))[4], "`gpt-6-luna`");
 });
 
-// ---- renderWrapper: five host shapes, four roles (FR-5, §5.5) ----
+// ---- renderWrapper: host shapes, four roles (FR-5, §5.5) ----
 
 test("renderWrapper Claude Code: md-yaml, aliases from the mapping, Reviewer-only `tools`", () => {
   const m = deriveFor("claude", packagedRoster("claude"));
@@ -836,14 +843,14 @@ test("buildPlan first run: `appended`, four wrappers `created`, answers `created
   assert.ok((p.hints || []).includes(DD9_HINT));
 });
 
-test("buildPlan section: `Updated:` from updatedAt, 7 columns, CLI row confirmed-only, since=v<pkg>, no branch pins", () => {
+test("buildPlan section: `Updated:` from updatedAt, 8 columns, CLI row confirmed-only, since=v<pkg>, no branch pins", () => {
   const p = plan();
   const text = W(p, "AGENTS.md").content || "";
   assert.ok(text.startsWith(fixture("agents-no-section.md")));
   assert.match(text, /^<!-- akili:section id=model-routing since=v2\.31\.0 -->$/m);
   assert.match(text, /^Updated: 2026-09$/m);
-  assert.match(text, /^\| Tier \| Claude Code \| OpenCode \| Antigravity \| Codex \| Cursor \| Fallback \|$/m);
-  assert.match(text, /^\| `claude` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \|$/m);
+  assert.match(text, /^\| Tier \| Claude Code \| OpenCode \| Antigravity \| Codex \| Cursor \| Grok CLI \| Fallback \|$/m);
+  assert.match(text, /^\| `claude` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \|$/m);
   assert.doesNotMatch(text, /Default Branch:|Integration Branch:|\{\{/);
   assert.equal(JSON.parse(W(p, ANS_PATH).content || "{}").updatedAt, "2026-09-15");
 });
@@ -877,7 +884,7 @@ test("buildPlan `hosts: [cursor]` after a Claude run keeps the Claude column and
   const text = W(p, "AGENTS.md").content || "";
   assert.equal(cellsOf(rowOf(text, "T5 Fast-Cheap"))[1], "`sonnet`");
   assert.deepEqual(JSON.parse(W(p, ANS_PATH).content || "{}").mapping.claude, s.previousAnswers.mapping.claude);
-  assert.match(text, /^\| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `agent` \|$/m);
+  assert.match(text, /^\| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `<CONFIRM>` \| `agent` \| `<CONFIRM>` \|$/m);
 });
 
 test("buildPlan skip-by-default: existing Reviewer `skipped (exists; --force to replace)` + model drift; --force -> `overwritten`", () => {
@@ -985,7 +992,7 @@ test("buildPlan restrictions and effort: omitted + reported (OpenCode, Antigravi
 });
 
 test("buildPlan placeholdersByColumn: the packaged default carries 1 (Antigravity T6)", () => {
-  assert.deepEqual(plan().placeholdersByColumn, { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0 });
+  assert.deepEqual(plan().placeholdersByColumn, { claude: 0, opencode: 0, antigravity: 1, codex: 0, cursor: 0, grok: 0 });
 });
 
 test("buildPlan stale ids: a mapping id absent from the packaged roster is reported, never edited", () => {
@@ -1848,7 +1855,7 @@ const modelLine = (content) => {
 
 test("buildPlan (i): for every host's full packaged roster, the Reviewer wrapper's `model` differs from the Implementer's", () => {
   // Antigravity's Reviewer tier (T3 = Neon) has no wrapper model, so it is not written at all (FR-6).
-  const written = { claude: true, opencode: true, antigravity: "none", codex: true, cursor: true };
+  const written = { claude: true, opencode: true, antigravity: "none", codex: true, cursor: true, grok: true };
   assert.deepEqual(Object.keys(REGISTRY.hosts), Object.keys(written));
   const rosters = Object.keys(REGISTRY.hosts).map((h) => [h, packagedRoster(h)]).concat([["cursor", CURSOR_ROSTER]]);
   for (const [h, roster] of rosters) {
@@ -1919,7 +1926,7 @@ test("FR-11 / FR-2: the all-hosts upgrade adds no placeholder, holds only the ho
   const p = planNext(snap);
   assert.equal(W(p, "AGENTS.md").token, "replaced");
   // The held columns keep their v2.50.0 counts; Cursor (user ids, not held) loses its six.
-  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 });
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0, grok: 0 });
   assert.deepEqual(p.authorAuditor, { claude: "ok", opencode: "ok", antigravity: "ok", codex: "ok", cursor: "ok" });
   assert.deepEqual(p.reports.filter((l) => /: held — /.test(l)).map((l) => l.split(":")[0]), ["OpenCode", "Antigravity", "Codex"]);
   assert.equal(cellsOf(rowOf(W(p, "AGENTS.md").content, "T2 Coder"))[4], "`gpt-5.6-luna`");
@@ -2073,7 +2080,7 @@ test("FR-11 wizard: Enter on every prompt keeps each held host's column; the tab
   assert.deepEqual(r.answers.roster, prev.roster);
   const p = routing.buildPlan(r.answers, REGISTRY, "2.51.0", snap, OCT);
   for (const h of HELD_HOSTS) assert.deepEqual(answersOf(p).mapping[h], prev.mapping[h]);
-  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0 });
+  assert.deepEqual(p.placeholdersByColumn, { claude: 0, opencode: 1, antigravity: 1, codex: 2, cursor: 0, grok: 0 });
 });
 
 test("FR-11 wizard: unchecking the retired ids and checking new ones moves the host", async () => {

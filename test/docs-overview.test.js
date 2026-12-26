@@ -413,7 +413,7 @@ test("(h) Grok Bot is covered by none of init, --tool all or routing wrappers", 
   const lit = read("bin/akili.js").match(/const ALL_TOOLS = \[([^\]]*)\]/);
   assert.ok(lit, "bin/akili.js has no ALL_TOOLS literal");
   assert.ok(!/"grokbot"/.test(lit[1]), `bin/akili.js ALL_TOOLS includes "grokbot": [${lit[1]}]`);
-  assert.ok(!/grok/i.test(read("bin/routing.js")), "bin/routing.js mentions grok");
+  assert.ok(!/grokbot|grok bot/i.test(read("bin/routing.js")), "bin/routing.js mentions Grok Bot");
 });
 
 // -------------------------------------------------------------------- (i)
