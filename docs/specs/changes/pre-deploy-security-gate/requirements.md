@@ -48,57 +48,64 @@ One reference file SHALL define applicability, controls, evidence states and ver
 - AND a control has exactly one of four states: `PASS`, `FAIL`, `PENDING`, `N/A`
 - AND `N/A` carries a reason about the surface
 - BUT `N/A` must NOT rest on effort, schedule or "low risk"
-- AND `PENDING` is allowed only for the controls the file marks, and names the exact check, its owner and "before production traffic opens"
-- AND IT MUST treat a control with no row or no evidence as `BLOCKED`, never as passed
+- AND `PENDING` is allowed only for the target part of the controls the file marks, only when the mechanism is committed and every part that can run elsewhere has passed; it names the exact check, its owner and "before production traffic opens"
+- AND earlier evidence is reused only from a `PASS` in an earlier validation report, with its path and date and the changed paths that show the control is unaffected
+- BUT the project baseline must NOT count as evidence, and `G4.3` and `G4.4` must NOT reuse earlier evidence
+- AND IT MUST treat a control with no row, no evidence or any other state as `BLOCKED`, never as passed
+- AND IT MUST treat a missing reference file as `BLOCKED`, never as a reason to skip the gate
 
 ### FR-2: The five areas
 
 - GIVEN a spec with `Deployed Surface: yes`
 - WHEN its controls are evaluated
-- THEN **perimeter** covers abuse throttling (WAF, rate limiting or quotas), HTTP method enforcement, and default or preview public hostnames disabled or equally protected
-- AND **authentication and authorization** covers least privilege on protected routes, webhook signature verification, admin access verification, and intentionally public read-only access only with a written justification and strict abuse caps
-- AND **headers and CORS** covers `Strict-Transport-Security`, `X-Content-Type-Options`, and `X-Frame-Options` or a CSP as fits the service type, and a restrictive CORS policy where browser clients apply
+- THEN **perimeter** covers abuse throttling (WAF, rate limiting or quotas), HTTP method enforcement, and default or preview public hostnames, direct origin addresses and data stores closed to the public or equally protected
+- AND **authentication and authorization** covers a route inventory with an access class per route, least privilege on protected routes, denial across owners and tenants, webhook signature verification, admin access verification, and intentionally public read-only access only with a written justification and strict abuse caps
+- AND **headers and CORS** covers HTTPS only, `Strict-Transport-Security`, `X-Content-Type-Options`, and `X-Frame-Options` or a CSP as fits the service type, and a restrictive CORS policy where browser clients apply
 - AND **privacy, secrets and observability** covers structured logs without PII, raw IPs, tokens or secrets; redaction of query strings and sensitive parameters; zero secrets, credentials or cloud account identifiers in git, packages or logs; and a deploy that verifies its target environment and account first
-- AND **monitoring and health** covers a non-leaky health endpoint, and uptime, error and abuse alerting registered before production traffic opens
+- AND **monitoring and health** covers health and error responses that leak nothing, and uptime, error and abuse alerting registered, with a delivered test notification, before production traffic opens
 - BUT the public read-only justification must NOT cover a route that changes state
 - AND IT MUST give each control its evidence and a negative check
 
 ### FR-3: `/akili-specify` plans the gate
 
 - WHEN `requirements.md` is written THEN every spec carries `Deployed Surface: yes` or `no — <reason>`
-- AND a `yes` spec has the applicable controls as requirements, the mechanism per control in `design.md`, and an owning task per control
+- AND a `yes` spec has the applicable controls as requirements, the mechanism per control in `design.md`, and an owning task per control; one requirement, row or task may own several controls, so a Lite or Bug spec stays short
 - AND each phase gate checks what its phase produces
 - BUT a `no` spec must NOT gain any other section or task
 
 ### FR-4: `/akili-execute` never deploys to the wrong place
 
-- GIVEN a task that deploys or changes a deployed environment
+- GIVEN a task that deploys or changes a deployed environment, whatever the `Deployed Surface` row says
 - WHEN its brief is written
 - THEN the target environment and account are verified against the expected ones before the first command that changes anything
+- AND the expected target comes from the out-of-git source the baseline names, never from the account that is currently signed in
 - AND a mismatch or an unknown target stops the task
-- BUT production traffic must NOT be opened while the gate is not `CLEARED`, and pre-approval does not change that
+- BUT production traffic must NOT be opened while the gate is not `CLEARED`, and pre-approval does not change that; a deploy that reaches production callers at once counts as opening it
 
 ### FR-5: `/akili-test` produces the evidence
 
-- WHEN the row is `yes` THEN a pre-deploy gate suite runs the negative check of each control that can run locally or in a non-production environment named by the spec
+- WHEN the row is `yes`, or is absent or invalid and the change is classified as deployed, THEN a pre-deploy gate suite runs the negative check of each control that can run locally or in a non-production environment named by the spec
 - AND `test-report.md` records one row per control
 - BUT a Tester must NOT deploy, probe production or a third party, or send load to find a limit
 
 ### FR-6: `/akili-validate` decides
 
-- WHEN the row is `yes` THEN the first matching row decides: any `FAIL` gives FAIL; a control with no evidence, a disallowed `PENDING` or an invalid `N/A` gives BLOCKED; any allowed `PENDING` gives WARN and `NOT CLEARED for production traffic`; else PASS and `CLEARED`
+- WHEN the row is `yes` THEN the first matching row decides: any `FAIL` gives FAIL; a control with no row, no evidence, another state, a disallowed `PENDING` or an invalid `N/A` gives BLOCKED; any allowed `PENDING` gives WARN and `NOT CLEARED for production traffic`; else PASS and `CLEARED`
 - AND the spec is never PASS while the gate is FAIL or BLOCKED
-- AND an absent or unrecognized row, or a `no` that the change contradicts, makes validate classify the change itself and report a WARN spec defect
+- AND an absent or unrecognized row, or a `no` without a reason or that the change contradicts, makes validate classify the change itself and report a WARN spec defect; a deployed change then meets the same table, so it can be BLOCKED
 - BUT a correct `no` must NOT produce a gate entry
 
 ### FR-7: Open checks survive the archive
 
 - WHEN a spec is archived with `PENDING` controls THEN `archive-summary.md` lists each with its check and owner, and says `NOT CLEARED for production traffic`
+- AND a later clearance runs `/akili-validate` on the archived path
+- BUT a gate that is FAIL, BLOCKED or absent must NOT count as archive-ready
 
 ### FR-8: A project baseline
 
 - WHEN `/akili-constitution` writes `docs/infrastructure.md` for a project that deploys THEN it has a *Pre-Deploy Baseline* with the project's mechanism per area, which specs cite
 - AND unknown entries read `not decided`
+- AND it names the out-of-git source of the expected target environment and account
 - BUT the file must NOT hold a secret, a credential or a cloud account identifier
 - AND a project that deploys nothing records one line
 

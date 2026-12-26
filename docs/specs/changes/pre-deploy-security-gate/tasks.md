@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Spec Path | `changes/pre-deploy-security-gate` |
-| Budget (design §9) | 2 tasks · ~150 authored · ~80 prose · ~300 test lines · 3 review rounds |
+| Budget (design §9) | 2 tasks · ~170 authored · ~80 prose · ~300 test lines · 3 review rounds |
 | PR strategy | One PR into `dev`; opening it is the owner's action |
 | `skip-eligible` tasks | none |
 | Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-26 |
@@ -22,12 +22,12 @@ Order: T1 → T2.
 - **Scope:** the reference, the `SKILL.md` row, the six commands, `test/pre-deploy-gate.test.js`, the count in `test/install-cursor.test.js`.
 - **Tests:** `test/pre-deploy-gate.test.js`, written before the text.
 - **Verification:** `node --test test/pre-deploy-gate.test.js test/install-cursor.test.js`; then the full suite in shards.
-- **Falsifier:** make G2.1 `PENDING`-eligible; change "absent" to mean `no`; swap verdict rows 1 and 3; drop the no-production-probe clause from `/akili-test`. Each turns a test red.
+- **Falsifier:** make G2.2 `PENDING`-eligible; change "absent" to mean `no`; swap verdict rows 1 and 3; let the baseline count as evidence; drop the no-production-probe clause from `/akili-test`. Each turns a test red.
 - **Red run:** `predicted — greenfield artifact (observed in T1)`; quote the observed red in `execution.md`.
-- **Disqualifier:** a green text test does not prove an agent acts correctly. Walk three cases through the text: a webhook API, a public read-only API, a library.
+- **Disqualifier:** a green text test does not prove an agent acts correctly. Walk four cases through the text: a new webhook API, an in-place change to a live public read-only API, a legacy spec with no row, a library.
 - **Consumers:** the test files that read the six commands or `software-architect` (P-4, P-7); the full suite covers them.
 - **Review:** `full` — a security contract that six commands share
-- **Done criteria:** verification green, falsifiers observed red, the three cases give the expected gate result.
+- **Done criteria:** verification green, falsifiers observed red, the four cases give the expected gate result.
 - **Skills:** `software-architect`, `cognitive-doc-design`
 
 ### T2 — Document the gate
