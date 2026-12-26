@@ -65,3 +65,19 @@
 - **Not run here:** the script on Windows (the test file skips there, as before).
 - **Spawns:** Implementer (`sonnet`) 27 calls, ended complete; Reviewer (`opus`) 13 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T2 — Upgrade and compatibility — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 1 · **Requirements:** FR-8 *Publishing* and both file shapes end to end; FR-9
+- **Attempt 1**
+  - Files: new `test/fixtures/routing-2.53/{claude-antigravity,all-hosts}/`, with `command.txt` beside each; `test/routing-grok.test.js`, `test/routing-remote.test.js`, `test/export-model-routing.test.js`. No production code; the export script needed no change.
+  - Red run: a v2.53.0 project re-run with `6ae9d96` → `grep -c 'Grok CLI' AGENTS.md` = `0`. The new tests against `6ae9d96`: 30 of 56 fail, for example actual `'unchanged'`, expected `'replaced'`.
+  - Falsifiers, in a scratch copy, all red: one byte changed in a fixture fence; fence check bypassed (4 tests); `grok` selected by default (the run also wrote four `.grok/agents` files); `wrapperModel: "inherit"` in a packaged model.
+  - v2.53.0 validator on the exported file: `{"validate":[],"publishable":[],"revision":2,"hosts":["claude","opencode","antigravity","codex","cursor","grok"]}`. The v2.53.0 CLI fetching it over loopback: exit 0, `registry: remote · revision 2`.
+  - Evidence re-run (Leader): `VERIFIED`, 93 pass, 0 fail.
+  - Reviewer: **PASS**. Both fixtures regenerated from the tag, byte-identical; four real upgrades and three kinds of hand edit re-run through the CLI.
+- **Decision, confirmed by the Reviewer:** a refused v2.53 fence still lets missing wrapper files be created and exits 1. The v2.53.0 CLI does the same, and FR-9 covers the fence only.
+- **ADVISORY (recorded only):** the mapping comparison treats `<CONFIRM SLUG>` and `—` as equal for every host, not only for the six Cursor cells that change; the v2.53 hand-edit test allows the two new wrappers but does not require them.
+- **Budget note:** copied lines 968 against an estimate of ~330: the wrappers of all five hosts, the answers files and the commands are included. Copied lines do not stop the run.
+- **Spawns:** Implementer (`sonnet`) 26 calls, ended complete; Reviewer (`opus`) 10 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`

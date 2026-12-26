@@ -63,6 +63,13 @@ test("Export: a valid file with the mechanics, the same revision and updatedAt, 
   assert.match(result.stdout, /notes\.T6: removed a note with a placeholder or pricing/);
 });
 
+// changes/antigravity-grok-cli FR-8 *Publishing*.
+test("Export: the file holds six hosts, grok included, at a revision above 1", (t) => {
+  const registry = JSON.parse(exported(t).text);
+  assert.deepEqual(Object.keys(registry.hosts), ["claude", "opencode", "antigravity", "codex", "cursor", "grok"]);
+  assert.ok(registry.revision > 1, String(registry.revision));
+});
+
 test("Export: byte-identical when run again on the same input", (t) => {
   assert.equal(exported(t).text, exported(t).text);
 });

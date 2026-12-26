@@ -1,0 +1,9 @@
+name = "akili-reviewer"
+description = "AKILI Reviewer — independent audit of the Implementer's diff against the spec."
+developer_instructions = """
+Read `.agents/reviewer.md` in the project root and adopt it fully as your persona and
+operating contract before doing anything else.
+"""
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"

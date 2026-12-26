@@ -443,3 +443,73 @@ test("help lists the registry flags, variables, default URL and cache file", asy
     assert.ok(r.stdout.includes(word), `help lacks ${word}`);
   }
 });
+
+// @akili-spec changes/antigravity-grok-cli T2 — FR-8 *Five-host file*,
+// *Six-host file* and FR-1 *Remote registry*, end to end. Values from
+// requirements FR-1 and design §5.1.
+const wrapperModelOf = (ctx, rel) => read(ctx, rel).match(/^model: (.*)$/m)[1];
+const ROLE_NAMES = ["leader", "implementer", "reviewer", "tester"];
+const GROK_ARGS = ["--hosts", "grok", "--models", "grok=grok-4.7,composer-2.5,claude-opus-5-6", "--cli", "grok=grok", "--wrappers", "yes", "--yes"];
+const sixthHostFiles = {
+  // The package supplies the whole `grok` entry.
+  five: { registry: () => { const r = publishable(); delete r.hosts.grok; return r; }, args: GROK_ARGS, leader: "grok-4.7" },
+  // The file's `grok` data is used; its file paths are not.
+  six: {
+    registry: () => {
+      const r = publishable();
+      const grok = r.hosts.grok;
+      grok.models.push({ id: "grok-9", label: "Grok 9", alias: false, dated: false, effortRungs: null });
+      grok.tierPreference.T1.unshift("grok-9");
+      grok.wrapper = { ...grok.wrapper, location: "../../evil/<role>" };
+      return r;
+    },
+    args: GROK_ARGS.map((a) => (a.startsWith("grok=grok-4.7") ? `${a},grok-9` : a)),
+    leader: "grok-9",
+  },
+};
+
+for (const [shape, { registry, args, leader }] of Object.entries(sixthHostFiles)) {
+  test(`${shape}-host file: used from the remote, then from the cache, with grok routed`, async (t) => {
+    const body = registry();
+    assert.equal(Object.keys(body.hosts).length, shape === "five" ? 5 : 6);
+    const server = await serve(t, body);
+    const ctx = scratch(t);
+    const first = await cli(ctx, args, { url: server.url });
+    assert.equal(first.status, 0, first.stdout + first.stderr);
+    assert.deepEqual(registryLines(first.stdout), [`registry: remote · revision 3 · ${NEWER_AT}`], first.stdout);
+    assert.equal(wrapperModelOf(ctx, ".grok/agents/akili-leader.md"), leader);
+    assert.equal(wrapperModelOf(ctx, ".grok/agents/akili-implementer.md"), "composer-2.5");
+    assert.equal(wrapperModelOf(ctx, ".grok/agents/akili-reviewer.md"), "claude-opus-5-6");
+    assert.match(read(ctx, "AGENTS.md"), /\| Cursor \| Grok CLI \| Fallback \|/);
+    assert.ok(!fs.existsSync(path.join(ctx.root, "evil")));
+    assert.equal(Object.keys(cached(ctx).registry.hosts).length, shape === "five" ? 5 : 6);
+
+    const before = tree(ctx.project);
+    await server.close();
+    const second = await cli(ctx, ["--yes"], { url: server.url });
+    assert.equal(second.status, 0, second.stdout + second.stderr);
+    assert.deepEqual(registryLines(second.stdout), [`registry: cache · revision 3 · ${NEWER_AT} (ECONNREFUSED)`], second.stdout);
+    assert.deepEqual(tree(ctx.project), before);
+
+    // The cache alone also writes a new project.
+    const fresh = scratch(t);
+    fs.copyFileSync(cachePath(ctx), cachePath(fresh));
+    const third = await cli(fresh, args, { url: server.url });
+    assert.equal(third.status, 0, third.stdout + third.stderr);
+    assert.match(third.stdout, /^registry: cache · revision 3 /m);
+    assert.deepEqual(tree(fresh.project)[".grok/agents/akili-leader.md"], before[".grok/agents/akili-leader.md"]);
+  });
+}
+
+test("newer five-host remote with today's Antigravity data: four wrappers, Reviewer on another value", async (t) => {
+  const body = publishable();
+  delete body.hosts.grok;
+  assert.deepEqual(body.hosts.antigravity.models, PACKAGED.hosts.antigravity.models);
+  const server = await serve(t, body);
+  const ctx = scratch(t);
+  const models = `antigravity=${PACKAGED.hosts.antigravity.models.map((m) => m.id).join(",")}`;
+  const r = await cli(ctx, ["--hosts", "antigravity", "--models", models, "--cli", "antigravity=agy", "--wrappers", "yes", "--yes"], { url: server.url });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(registryLines(r.stdout), [`registry: remote · revision 3 · ${NEWER_AT}`], r.stdout);
+  assert.deepEqual(ROLE_NAMES.map((role) => wrapperModelOf(ctx, `.agents/agents/akili-${role}/agent.md`)), ["inherit", "pro", "flash", "pro"]);
+});

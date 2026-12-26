@@ -302,3 +302,124 @@ test("a retired grok id is reported as stale", () => {
   const p = plan({ hosts: ["grok"], roster });
   assert.deepEqual(p.stale, ["stale? grok-3 not in packaged roster (2026-12-26)"]);
 });
+
+// ---- Upgrade through the real CLI (FR-9) ------------------------------------
+// The fixtures were written by the real CLIs: routing-legacy-2.50/ by v2.50.0,
+// routing-2.53/ by v2.53.0 (command.txt beside each). In routing-2.53/ a folder
+// named `_x` is the project's `.x`.
+
+const FIXTURES = path.join(__dirname, "fixtures");
+const OLD_PROJECTS = [
+  ["v2.50.0", path.join(FIXTURES, "routing-legacy-2.50", "claude")],
+  ["v2.50.0", path.join(FIXTURES, "routing-legacy-2.50", "all-hosts")],
+  ["v2.53.0", path.join(FIXTURES, "routing-2.53", "claude-antigravity")],
+  ["v2.53.0", path.join(FIXTURES, "routing-2.53", "all-hosts")],
+];
+// The v2.50.0 fixtures end at the fence; their project gets text after it here.
+const AFTER_FENCE = "\n## Verification\n\nRun the tests before every commit.\n";
+const OPEN = "<!-- akili:section id=model-routing ";
+const CLOSE = "<!-- /akili:section -->";
+
+function tree(dir, rel = "", out = {}) {
+  for (const name of fs.readdirSync(path.join(dir, rel)).sort()) {
+    const r = rel ? `${rel}/${name}` : name;
+    if (fs.statSync(path.join(dir, r)).isDirectory()) tree(dir, r, out);
+    else out[r] = fs.readFileSync(path.join(dir, r), "utf8");
+  }
+  return out;
+}
+
+function seed(ctx, version, fixture, edit = (s) => s) {
+  for (const [rel, content] of Object.entries(tree(fixture))) {
+    if (rel === "command.txt") continue;
+    let to = rel.replace(/^_/, ".");
+    let text = content;
+    if (rel === "model-routing.json") to = ".agents/model-routing.json";
+    if (rel === "AGENTS.md") text = edit(version === "v2.50.0" ? content + AFTER_FENCE : content);
+    const file = path.join(ctx.project, ...to.split("/"));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  return tree(ctx.project);
+}
+
+const outsideFence = (text) => {
+  const open = text.indexOf(OPEN);
+  const close = text.indexOf(CLOSE, open);
+  assert.ok(open >= 0 && close > open, "no fence");
+  return [text.slice(0, open), text.slice(close + CLOSE.length)];
+};
+
+for (const [version, fixture] of OLD_PROJECTS) {
+  const name = `${version} ${path.basename(fixture)}`;
+
+  test(`upgrade (${name}): untouched fence gets the Grok CLI column without --force; answers kept, no .grok/; a second run changes no file`, (t) => {
+    const ctx = scratch(t);
+    const before = seed(ctx, version, fixture);
+    assert.ok(!before["AGENTS.md"].includes("Grok CLI"));
+    const recorded = JSON.parse(before[".agents/model-routing.json"]);
+    const [head, tail] = outsideFence(before["AGENTS.md"]);
+    assert.ok(head.trim() !== "" && tail.trim() !== "", "the project needs text around the fence");
+
+    const r = cli(ctx, ["--yes", "--json"]);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.writes.find((w) => w.relPath === "AGENTS.md").token, "replaced");
+    const after = tree(ctx.project);
+    assert.match(headerOf(after["AGENTS.md"]), /\| Cursor \| Grok CLI \| Fallback \|$/);
+    assert.deepEqual(outsideFence(after["AGENTS.md"]), [head, tail]);
+    // Not selected: its column is the packaged default.
+    const t1 = after["AGENTS.md"].split("\n").find((l) => l.startsWith("| **T1") && l.split("|").length > 5);
+    assert.equal(t1.split("|")[7].trim(), "`grok-4.7`");
+
+    const answers = JSON.parse(after[".agents/model-routing.json"]);
+    assert.deepEqual(answers.hosts, recorded.hosts);
+    assert.deepEqual(answers.roster, recorded.roster);
+    // Since v2.53.0 (and before) a recorded `<CONFIRM SLUG>` fallback of a roster
+    // the user typed is re-derived as "—"; every recorded pick stays.
+    const picks = (mapping) => JSON.parse(JSON.stringify(mapping).replaceAll('"<CONFIRM SLUG>"', '"—"'));
+    assert.deepEqual(picks(answers.mapping), picks(recorded.mapping));
+    assert.equal(answers.roster.grok, undefined);
+    assert.deepEqual(Object.keys(after).filter((f) => f.startsWith(".grok/")), []);
+    // Wrappers already on disk are kept byte for byte.
+    for (const [rel, content] of Object.entries(before)) {
+      if (rel !== "AGENTS.md" && rel !== ".agents/model-routing.json") assert.equal(after[rel], content, rel);
+    }
+    // FR-1: an upgraded Antigravity project that writes wrappers has all four.
+    if (recorded.wrappers === "yes" && recorded.hosts.includes("antigravity")) {
+      const model = (role) => (after[`.agents/agents/akili-${role}/agent.md`] || "").match(/^model: (.*)$/m)?.[1];
+      assert.deepEqual(ROLES.map(model), ["inherit", "pro", "flash", "pro"]);
+    }
+
+    const again = cli(ctx, ["--yes"]);
+    assert.equal(again.status, 0, again.stdout + again.stderr);
+    assert.match(again.stdout, /^no changes$/m);
+    assert.deepEqual(tree(ctx.project), after);
+  });
+
+  test(`upgrade (${name}): one edited line inside the fence -> refused; the fence and every file on disk byte-identical`, (t) => {
+    const ctx = scratch(t);
+    const before = seed(ctx, version, fixture, (s) => {
+      const edited = s.replace("### Effort dial", "### Effort dial (ours)");
+      assert.notEqual(edited, s);
+      return edited;
+    });
+    const r = cli(ctx, ["--yes"]);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /refused \(hand-edited fence; --force to regenerate\)  AGENTS\.md/);
+    const after = tree(ctx.project);
+    for (const [rel, content] of Object.entries(before)) assert.equal(after[rel], content, rel);
+    // With a recorded fence digest (v2.51.0 on), a missing wrapper is still
+    // written; without one nothing is.
+    const added = Object.keys(after).filter((f) => !(f in before));
+    if (version === "v2.50.0") assert.deepEqual(added, []);
+    else assert.deepEqual(added.filter((f) => !/^\.agents\/agents\/akili-(leader|reviewer)\/agent\.md$/.test(f)), []);
+  });
+}
+
+// DD-3: a v2.53 client rejects a whole file holding any other value.
+test("compatibility: no packaged model carries a `wrapperModel` outside flash|pro", () => {
+  const values = Object.values(PACKAGED.hosts).flatMap((h) => h.models.map((x) => x.wrapperModel)).filter((v) => v !== undefined);
+  assert.ok(values.length > 0);
+  assert.deepEqual(values.filter((v) => v !== "flash" && v !== "pro"), []);
+});

@@ -54,7 +54,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T2 — Upgrade and compatibility
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T1
+- **Status:** [x] · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-8 *Publishing*, and both file shapes end to end, remote and cached; FR-9 (all)
 - **Design:** §4, §5.2, §5.3, §9; DD-3, DD-6; P-3, P-6
 - **Scope:** `test/fixtures/routing-2.53/**`, written by `akili routing` from tag `v2.53.0` with the command recorded beside it; upgrade tests from v2.50 and v2.53; five-host and six-host remote and cache tests; `scripts/export-model-routing.js` only if a test shows it needs a change.
