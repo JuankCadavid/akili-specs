@@ -261,12 +261,13 @@ test(
     // + 5 video-production references (changes/video-production-qa),
     // + 1 migration-safety SKILL.md (PR #169),
     // + 16 openseo bundle (4 skills x SKILL.md + LICENSE + NOTICE + UPSTREAM.md; changes/openseo-integration),
-    // + 1 security-audit/LLM-RUNTIME-ASSESSMENT.md (AKILI-owned garak guide).
-    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1;
+    // + 1 security-audit/LLM-RUNTIME-ASSESSMENT.md (AKILI-owned garak guide),
+    // + 1 software-architect/references/pre-deploy-gate.md (changes/pre-deploy-security-gate).
+    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1 + 1;
     assert.equal(
       SKILL_FILE_COUNT,
       SKILL_FILE_EXPECTED,
-      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
+      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md + 1 pre-deploy-gate.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
         "if the packaged skill set changed, this count (and the shared-root fixtures below) must be updated"
     );
     assert.equal(COMMAND_COUNT, 15, `expected 15 packaged commands under .claude/commands; counted ${COMMAND_COUNT}`);

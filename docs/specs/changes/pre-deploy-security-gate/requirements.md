@@ -70,6 +70,7 @@ One reference file SHALL define applicability, controls, evidence states and ver
 
 - WHEN `requirements.md` is written THEN every spec carries `Deployed Surface: yes` or `no — <reason>`
 - AND a `yes` spec has the applicable controls as requirements, the mechanism per control in `design.md`, and an owning task per control; one requirement, row or task may own several controls, so a Lite or Bug spec stays short
+- AND a deploy that opens production traffic is recorded in `design.md` as a release step after validation, never as a task, because the verdict it waits for comes after the last task
 - AND each phase gate checks what its phase produces
 - BUT a `no` spec must NOT gain any other section or task
 
@@ -98,7 +99,7 @@ One reference file SHALL define applicability, controls, evidence states and ver
 ### FR-7: Open checks survive the archive
 
 - WHEN a spec is archived with `PENDING` controls THEN `archive-summary.md` lists each with its check and owner, and says `NOT CLEARED for production traffic`
-- AND a later clearance runs `/akili-validate` on the archived path
+- AND a later clearance records each result in the control's `test-report.md` row, runs `/akili-validate` on the archived path, and updates the summary
 - BUT a gate that is FAIL, BLOCKED or absent must NOT count as archive-ready
 
 ### FR-8: A project baseline

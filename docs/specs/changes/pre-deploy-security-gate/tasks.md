@@ -16,10 +16,10 @@ Order: T1 → T2.
 
 ### T1 — Define the gate and wire the six commands
 
-- **Status:** [ ] · **Size:** M · **Depends on:** none
+- **Status:** [x] · **Size:** M · **Depends on:** none
 - **Requirements:** FR-1 to FR-8 (every clause), NFR-1, NFR-2
 - **Design:** §3 to §7
-- **Scope:** the reference, the `SKILL.md` row, the six commands, `test/pre-deploy-gate.test.js`, the count in `test/install-cursor.test.js`.
+- **Scope:** the reference, the `SKILL.md` row, the six commands, `test/pre-deploy-gate.test.js`, the count in `test/install-cursor.test.js`, the table helper in `test/ai-agent-guardrails-evals.test.js`.
 - **Tests:** `test/pre-deploy-gate.test.js`, written before the text.
 - **Verification:** `node --test test/pre-deploy-gate.test.js test/install-cursor.test.js`; then the full suite in shards.
 - **Falsifier:** make G2.2 `PENDING`-eligible; change "absent" to mean `no`; swap verdict rows 1 and 3; let the baseline count as evidence; drop the no-production-probe clause from `/akili-test`. Each turns a test red.

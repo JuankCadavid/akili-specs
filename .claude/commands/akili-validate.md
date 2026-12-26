@@ -68,6 +68,7 @@ Use these result levels consistently:
    - `docs/specs/$SPEC_PATH/requirements.md`
    - When `requirements.md` records `Deliverable: video` (an absent row means software), load the `video-production` skill now so its availability gate fires here too; if the gate stops, validation is BLOCKED.
    - When `requirements.md` Document Control records `AI Agent: yes`, load the `ai-agent-development` skill now. An absent row reads as `no`; an unrecognized value reads as `no` and the report notes it as WARN (spec defect).
+   - **Deployed Surface row:** read `software-architect/references/pre-deploy-gate.md` by path when `requirements.md` records `Deployed Surface: yes`. When the row is absent or unrecognized, or is a `no` without a reason, or a `no` the change contradicts, classify the change yourself with that file and report a WARN (spec defect); a deployed change then meets the same table in Phase 4, so it can be BLOCKED. If the file is missing and the row is not a valid `no`, the gate is BLOCKED.
    - `docs/specs/$SPEC_PATH/design.md`
    - `docs/specs/$SPEC_PATH/tasks.md`
    - `docs/specs/$SPEC_PATH/execution.md` if present (including any `## Constitution Impact` notes)
@@ -124,6 +125,17 @@ For every requirement in `requirements.md`, verify:
 | None of the above | the eval gate passes |
 
 The report records the eval gate's verdict and the row that decided it. Validate MUST NOT report the spec PASS while the eval gate is FAIL or BLOCKED, and MUST report a guardrail violation as FAIL whatever the aggregate scores are. A spec without `AI Agent: yes` (including an absent or unrecognized row) gets no eval gate and no eval-gate entry.
+
+**Pre-deploy gate (when the change is a deployed surface, per Phase 0, or the reference is missing and the row is not a valid `no`):** judge the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against the *Controls* and *Evidence rules* of `software-architect/references/pre-deploy-gate.md`. Take the rows in order; the first matching row decides.
+
+| Order | Condition | Gate | Spec consequence |
+|---|---|---|---|
+| 1 | Any control `FAIL` | FAIL | FAIL |
+| 2 | The reference is missing; or a control has no row, no evidence, another state, a `PENDING` that breaks a rule, or an `N/A` without a valid reason | BLOCKED | Not PASS |
+| 3 | Any allowed `PENDING` | WARN | `NOT CLEARED for production traffic` |
+| 4 | All 15 are `PASS` or a valid `N/A` | PASS | `CLEARED` |
+
+Validate MUST NOT report the spec PASS while the gate is FAIL or BLOCKED. A correct `no` gets no gate and no gate entry. A `CLEARED` run on an archived path also updates the `NOT CLEARED` line of `archive-summary.md`.
 
 ### Phase 5: Quality Audit
 
@@ -188,7 +200,7 @@ The report must include:
 3. Task Completion
 4. File Existence
 5. Build Integrity
-6. Requirement Coverage (when `AI Agent: yes`, the eval gate's verdict and the row that decided it are recorded here, not in a new section)
+6. Requirement Coverage (when `AI Agent: yes`, the eval gate's verdict and the row that decided it are recorded here, not in a new section). When the pre-deploy gate applies, this section also records the pre-deploy gate's verdict and the row that decided it, with `CLEARED` or `NOT CLEARED for production traffic`
 7. Linting & Code Quality (including 4R advisory findings, labeled as advisory)
 8. Design Conformance
 9. Test Evidence Summary

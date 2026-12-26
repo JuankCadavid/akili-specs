@@ -36,6 +36,7 @@ One reference, `software-architect/references/pre-deploy-gate.md`, owns the gate
 | `CHANGELOG.md` | `[Unreleased]` |
 | `test/pre-deploy-gate.test.js` | New: contract test |
 | `test/install-cursor.test.js` | File count +1 |
+| `test/ai-agent-guardrails-evals.test.js` | Its table helper stops at the end of its own table |
 
 ## 5. Controls
 
@@ -51,10 +52,10 @@ One reference, `software-architect/references/pre-deploy-gate.md`, owns the gate
 | G2.3 | Admin and operational routes verify admin access on the server | A signed-in non-admin is denied | target part |
 | G2.4 | Intentionally public read-only access has a written justification, an approver and strict caps on rate, payload, result size and cost | The justification; a request over the payload or result cap is refused. The rate cap is G1.1 | never |
 | G3.1 | HTTPS only, and the security headers that fit the service type | Plain HTTP is redirected or refused; the header set on a success and an error response | target part |
-| G3.2 | CORS allows named origins only, or is not enabled | An unlisted origin gets no permission; credentials are never combined with a wildcard or reflected origin | target part |
+| G3.2 | CORS allows named origins only, or is not enabled; a wildcard origin is allowed only for a G2.4 public read-only route without credentials | On a route without an allowed wildcard, an unlisted origin gets no permission; credentials are never combined with a wildcard or reflected origin | target part |
 | G4.1 | Structured application, access and edge logs without PII, raw IPs, tokens, cookies, authorization headers or secrets | A request that carries marker values; the search for them in the logs finds none | target part |
 | G4.2 | Query strings and sensitive parameters are redacted in every log and in error reports | The same marker method, in a query string | target part |
-| G4.3 | No secret, credential or cloud account identifier in git, packages or logs | A scan of the diff and of the built package or image | never |
+| G4.3 | No secret, credential or cloud account identifier in git, packages or logs | A scan of the diff and of the built package or image; the G4.1 marker search covers logs | never |
 | G4.4 | The deploy verifies its target environment and account first and stops on a mismatch or an unknown target | The guard run with a wrong expected value stops before any change | never |
 | G5.1 | Health and error responses expose no internals: no versions, dependencies, hostnames, configuration, stack traces or secrets | The body of the health route and of a forced error | never |
 | G5.2 | Uptime, error and abuse alerts are registered, with an owner, before production traffic opens | Alert definitions; a test notification that reached the owner | target part |
@@ -74,9 +75,9 @@ One reference, `software-architect/references/pre-deploy-gate.md`, owns the gate
 | 3 | Any allowed `PENDING` | WARN | `NOT CLEARED for production traffic` | "any allowed `PENDING` gives WARN and `NOT CLEARED`" |
 | 4 | All 15 are `PASS` or a valid `N/A` | PASS | `CLEARED` | "else PASS and `CLEARED`" |
 
-**Traffic.** `/akili-execute` may deploy to a non-production environment, or to a target closed to production callers. A deploy that reaches production callers at once (an in-place update, a deploy on merge) opens traffic, so it waits for `CLEARED`, and its target parts are checked on a non-production copy. After a `NOT CLEARED` deploy to a closed target, the owner runs the pending checks and `/akili-validate` runs again, on the archived path (`archive/<folder>`) if the spec has moved.
+**Traffic.** `/akili-execute` may deploy to a non-production environment, or to a target closed to production callers. A deploy that reaches production callers at once (an in-place update, a deploy on merge) opens traffic, so it waits for `CLEARED`, and its target parts are checked on a non-production copy. That deploy is a release step in the spec's `design.md`, after `/akili-validate`, and never a task: validation needs the tasks closed. A surface with no closed target and no non-production copy cannot reach `CLEARED` until it has one. The gate has no waiver: an agent never opens traffic on `NOT CLEARED`, and a user who decides to do so has that decision recorded, with the verdict unchanged. After a `NOT CLEARED` deploy to a closed target, the owner runs the pending checks, records the redacted result, date and new state in each control's `test-report.md` row, and `/akili-validate` runs again, on the archived path (`archive/<folder>`) if the spec has moved; a `CLEARED` re-run also updates the `NOT CLEARED` line of `archive-summary.md`.
 
-Clause walk: 4 verdict rows and the row and traffic rules walked; 2 fixed after the blind review (J-1, J-3).
+Clause walk: 4 verdict rows and the row and traffic rules walked; 2 fixed after the blind review (J-1, J-3), 1 clarified in T1 (the release step).
 
 ## 7. Design Decisions
 
