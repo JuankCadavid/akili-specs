@@ -11,8 +11,8 @@
 | Stack skills | `none — project conventions` |
 | Backend lead | `software-architect` for DD-4 to DD-6 (data compatibility) |
 | Lessons applied | KZ-changes--archify-diagrams-2 (§13.1), KZ-002 (DD-13), KZ-004 (§7.4, §7.5), KZ-005, KZ-bugfix--init-ctrlc-abort-2 (§12) |
-| Review | Round 1 at `9ace2bd`: 7 severe findings. Re-judgment 1 at `d5a82cf`: 1 severe, caused by a fix. All fixed here on the owner's choice "Fix and re-judge" (`judgment.md`) |
-| Phase 2 gate | pending re-judgment |
+| Review | Round 1 at `9ace2bd`: 7 severe findings. Re-judgment 1 at `d5a82cf`: 1 severe. Re-judgment 2 at `7223af9`: 1 severe. All fixed; the last one is `fixed, not re-judged`, on the owner's choice "Fix and finish" (`judgment.md`) |
+| Phase 2 gate | `auto-approved (pre-approved mode)`, 2026-12-26, after the owner's decision on the last finding |
 
 ## 2. Executive Summary
 
@@ -164,7 +164,7 @@ A payload is grok's when it has the top-level key `hookEventName` (P-21). Every 
 | Step | Rule for a grok payload |
 |---|---|
 | 1. Path | First of `resolvedPath`, then `tool_input` `file_path`, `path`, `target_file`, `target_notebook`. None: deny, naming the keys tried |
-| 2. Normalize | In this order: strip `file://` or `file://localhost`; turn backslashes into slashes; replace a leading `~/` with the home folder; join to `cwd` unless the path starts with `/` or a drive letter; fold doubled slashes, `.` and `..` as text. A `file://` URL that holds a `%` is denied, because the script does not decode it |
+| 2. Normalize | In this order: (a) for a `file://` URL, in any letter case, strip `file://localhost` or else `file://`, and decode its `%XX` parts; (b) turn backslashes into slashes in the path, in `cwd` and in the home folder; (c) drop a slash that stands before a drive letter of a URL; (d) replace a leading `~/` with the home folder; (e) join to `cwd` unless the path starts with `/` or a drive letter; (f) fold doubled slashes, `.` and `..` as text, keeping a leading `//` |
 | 3. Scope | Compare without letter case. Not a spec's `tasks.md`: allow. `execution.md` is looked up beside the normalized path |
 | 4. Truncated | `toolInputTruncated` is true: deny, because the hidden text could hold an `[x]` |
 | 5. Tool | By the table below |
@@ -176,11 +176,11 @@ A payload is grok's when it has the top-level key `hookEventName` (P-21). Every 
 | `write`, `Write` | The file on disk and `content` or `contents`; deny when both keys are absent |
 | Anything else, `hashline_edit` and `EditNotebook` included | Deny |
 
-- Links are not followed, as grok's own `resolvedPath` does not follow them. The same notations also pass the gate for the other hosts today; that is left alone here, because FR-10 keeps their decisions unchanged, and is listed for a follow-up.
+- Links are not followed, as grok's own `resolvedPath` does not follow them. The same notations also pass the gate for the other hosts today; that is left alone here, because FR-10 keeps their decisions unchanged, and is a follow-up in `tasks.md` §7.
 - Step 1 can block every grok edit if grok names the file in a way the script does not know. That is loud and safe; the message says how to report it. The key names are P-11.
 - `hashline_edit` belongs to an optional grok toolset. Its edits to `tasks.md` are always denied; the docs say so.
 - Existing projects keep their old script, because Step 8F never overwrites one. `docs/commands/akili-constitution.md` says how to refresh it: delete the script and run Step 8F again.
-- **Step 8F for the Grok CLI:** write the `.claude/settings.json` entry and no other. `.cursor/hooks.json` is written only for a Cursor app, by today's question. The step tells the user that grok runs project hooks only in a trusted folder (`/hooks-trust`).
+- **Step 8F for the Grok CLI:** write the `.claude/settings.json` entry and no other. `.cursor/hooks.json` is written only for a Cursor app, by today's question. The step tells the user that grok runs project hooks only in a trusted folder (`/hooks-trust`). On Windows, grok's hooks page says a bare `bash` command may run in WSL or not at all; the docs name its setting `GROK_SHELL=bash` and mark the hook on Windows as unverified.
 
 ### 7.6 Command texts (FR-11)
 
@@ -331,7 +331,7 @@ Scope of every search: `test bin scripts docs/*.md docs/commands docs/skills .cl
 |---|---|
 | `"cursor"` | `bin/akili.js`, `bin/routing.js`, `scripts/ci/install-layout-regression.js`, both registries, the v2.50 fixture, and tests `install-akili-panel`, `model-registry`, `impeccable-vendor`, `open-design`, `routing-io`, `open-design-coverage`, `akili-review-contract-coverage`, `install-grokbot`, `routing-remote-coverage`, `registry-drift`, `routing-rebaseline-coverage`, `routing`, `install-cursor`, `akili-panel-cli-coverage` |
 | `/grok/i` | Tests `docs-overview` (forbids the word anywhere in `bin/routing.js`) and `docs-overview-contract` |
-| Six install targets: `[Ss]ix (install targets\|targets\|tools\|hosts)`, and by member list `Antigravity.*Cursor`; `CONTRIBUTING.md` added to the scope | `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, `.claude/README.md`, `docs/{README,overview,flow,cli,model-routing}.md`, `docs/commands/{README,akili-constitution,akili-test}.md`, `docs/skills/impeccable.md`, `docs/integrations/openseo.md`; tests `docs-overview` (six target rows), `finops-command`, `impeccable-vendor` and `routing-rebaseline-coverage` (titles only) |
+| Six install targets: `[Ss]ix (install targets\|targets\|tools\|hosts)`, and by member list `Antigravity.*Cursor`; `CONTRIBUTING.md` added to the scope | `CONTRIBUTING.md`, `AGENTS.md`, `README.md`, `.claude/README.md`, `docs/{README,overview,flow,cli,model-routing}.md`, `docs/commands/{README,akili-constitution,akili-test}.md`, `docs/skills/impeccable.md`, `docs/integrations/openseo.md`; tests `docs-overview` (six target rows), `finops-command`, `impeccable-vendor` and `routing-rebaseline-coverage` (titles only). Also matched, covered by other rows or unrelated: `bin/akili.js`, `bin/routing.js`, the v2.50 fixtures, tests `routing`, `backend-skill-routing-coverage`, `modern-web-guidance`, `open-design-coverage` |
 | Packaged `revision` | Tests `model-registry` (content lock), `routing-remote` (literal 2 for its newer file, becomes 3), `registry-source` and `export-model-routing` (relative, no change) |
 | `contradict the registry` | `akili-audit.md` |
 | `HOST_KEYS` | `bin/routing.js`, `bin/model-registry.js`, `bin/akili.js`; tests `model-routing-contract`, `docs-overview-contract`, `routing` |

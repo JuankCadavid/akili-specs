@@ -9,7 +9,7 @@
 | PR strategy | Two PRs into `dev`, opened by the owner: PR 1 is T1 to T3 (registry, routing, wrappers); PR 2 is T4 to T10 (install, hook, texts). One PR with a commit per task also works; the parts are not released apart |
 | `skip-eligible` tasks | none |
 | Baseline | `e1df4d3`: 3589 tests pass, 0 fail |
-| Phase 3 gate | pending: draft written while the design review was open (`judgment.md`, M-1) |
+| Phase 3 gate | `auto-approved (pre-approved mode)`, 2026-12-26. No task is `skip-eligible` |
 
 ## 2. Order
 
@@ -129,7 +129,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 - **Disqualifier:** a deny caused by a missing `execution.md` where the case is about reading the payload: each deny case has a `PASS` on disk, and the test checks the message.
 - **Consumers:** the `tasks-gate` row of design §13.1.
 - **Review:** `full`. It is a guard; a mistake is silent.
-- **Done:** a decision table for the existing hosts, recorded before the change, is identical after it; every notation of FR-10 has an allow, a deny and a deny-then-`PASS` case; Windows notations are string cases that run on every system.
+- **Done:** a decision table for the existing hosts, recorded before the change, is identical after it; every notation of FR-10 has an allow, a deny and a deny-then-`PASS` case; Windows notations are string cases that run on every system. The cases include a `cwd` with backslashes and a bare `tasks.md` (M-1, not re-judged, so its red and green are both quoted), and a `file://` URL with `%20` for a file that is not `tasks.md`, which is allowed.
 - **Skills:** `tdd`
 
 ### T7 — `/akili-constitution` Steps 7, 8C and 8E
@@ -177,7 +177,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 - **Disqualifier:** a clean search alone: released `CHANGELOG` sections and archived specs keep their old counts and are not edited.
 - **Consumers:** none beyond the tests above.
 - **Review:** `checklist`. Docs, with claims about other vendors' tools.
-- **Done:** `grok`, `grokbot` and `cursor` separated in one table; Antigravity paths per surface; hook load errors and the switch explained; script refresh and team-upgrade notes present; every unobserved host behavior marked unverified; `[Unreleased]` covers each user-visible change.
+- **Done:** `grok`, `grokbot` and `cursor` separated in one table; Antigravity paths per surface; hook load errors and the switch explained; the hook on Windows marked unverified, with `GROK_SHELL=bash` named; script refresh and team-upgrade notes present; every unobserved host behavior marked unverified; `[Unreleased]` covers each user-visible change.
 - **Skills:** `cognitive-doc-design`
 
 ### T10 — Closing gate
@@ -226,3 +226,10 @@ These facts cannot be settled here without writing to the real host folders. The
 | NFR-1 to NFR-4 | T4 (NFR-1, NFR-2), every test task (NFR-4), T10 (all) |
 
 Ledger rows with an owner here: P-2, P-11, P-12, P-16, P-17, P-18 → §5.
+
+## 7. Follow-ups, not in this spec
+
+| Item | Why not here |
+|---|---|
+| The gate script lets `docs/./specs/…` and `docs//specs/…` through for Claude Code, Codex and Cursor too | FR-10 keeps those hosts' decisions unchanged. It needs its own Bug proposal |
+| Duplicate Antigravity skill folders | Removal is a non-goal (design DD-12); P-12 first |
