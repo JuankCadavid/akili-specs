@@ -10,7 +10,7 @@
 | Deliverable | software |
 | Stack (detected) | Node.js CLI (`package.json`) → no packaged skill |
 | Stack (detected), not product code | Test fixtures `test/fixtures/finops/sam/template.yaml` and `test/fixtures/finops/two-sources/cdk/cdk.json` → `aws-serverless`; vendored `dotfiles/.tmux/plugins/tmux-which-key/plugin/pyyaml/pyproject.toml` → no packaged skill |
-| Approval Mode | gated |
+| Approval Mode | `pre-approved (owner, 2026-12-26)` for the `/akili-specify` gates only, from its Phase 1. Wording: "Now run /akili-specify changes/antigravity-grok-cli and proceed cleanly through the specify artifacts." The proposal gate was `gated` and approved by the owner. `/akili-execute` is not covered |
 | Requirement source | Owner brief, 2026-12-26: live validation against v2.53.0 |
 | Base | `origin/dev` at `e1df4d3`; `npm test` there: 3589 pass, 0 fail |
 | Depends on | none |
@@ -168,10 +168,13 @@ Mixed Antigravity fallback, separate `grok` host, `grok` optional in remote data
 
 ### Decisions for the owner
 
-| # | Question | Recommendation |
+Decided by the owner on 2026-12-26.
+
+| # | Question | Decision |
 |---|---|---|
-| 1 | Antigravity Reviewer: guaranteed separation on Hydrogen (`flash`), or Neon through `inherit` with separation depending on the session? | `flash` |
+| 1 | Antigravity Reviewer: guaranteed separation on Hydrogen (`flash`), or Neon through `inherit` with separation depending on the session? | Leader `inherit`, Reviewer `flash` (Hydrogen), so the Reviewer differs from the Implementer even when the session runs Helium. Document it clearly |
 | 2 | Does `--tool all` include `grok`? | Yes: six desktop tools. It writes `~/.grok/akili` for everyone who uses `all` |
+| 3 | Live `agy` prompts during specify? | A couple of short, isolated ones, without modifying `~/.gemini`, `~/.grok`, `~/.claude` or the main checkout |
 
 ### Risks
 
@@ -185,6 +188,9 @@ Mixed Antigravity fallback, separate `grok` host, `grok` optional in remote data
 | The model list came from a cursor.com sign-in; other Grok accounts may see fewer models | Mark plan-gated models; users choose with `--models` |
 
 ### To settle at specify
+
+Outcomes are in `design.md` §13.
+
 - What `pro` and `flash` run on agy 1.6.4, and one real `/akili-*` run. Both use a little of the owner's Antigravity quota.
 - grok: tool names for a read-only Reviewer, and how it resolves `model: opus`.
 
