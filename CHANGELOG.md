@@ -10,9 +10,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 - **Methodology MCP endpoint documented.** `https://akili.com.co/methodology/mcp` is a live, public, read-only MCP server for the model registry. See `docs/model-routing.md` → *Methodology MCP endpoint*.
 - **`akili-methodology` entry in `.mcp.json.example`.** An existing install keeps its old copy, and `akili doctor` reports it as `DIFFERS` until you run `akili install --force` or `akili update` (both overwrite local edits).
+- **`open-design` skill: OpenDesign as a third design alternative (minor).** An optional guide to making a mockup with [OpenDesign](https://github.com/nexu-io/open-design) over its MCP server, beside `stitch-design` and Claude Design. OpenDesign (Apache-2.0) is installed by the user and is not bundled; AKILI-SPECS is not affiliated with it. The package now ships 46 skills.
+- **Shared design-tools reference.** `impeccable-bridge` → `references/design-tools.md` compares Stitch, Claude Design and OpenDesign and holds the selection rule. An install that holds an older `impeccable-bridge` folder keeps it under the skip policy and so lacks the file; run `akili install --force` or `akili update` to get it (both overwrite local edits).
 
 ### Changed
 
+- **`/akili-propose`, `/akili-specify`, `/akili-validate` and `/akili-constitution` know OpenDesign.** Propose offers it and records `Generated mockup (open-design)`; specify and validate read `mockup/opendesign/`; the constitution's design routing block names it on request. An existing install keeps its old command files until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **The `Hosted today?` row of the remote registry contract now says the registry JSON is live.** No contract rule changed. `docs/cli.md` now lists every entry of `.mcp.json.example`.
 
 ## [2.52.0] - 2026-12-25

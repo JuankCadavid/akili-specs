@@ -801,7 +801,7 @@ is how they reach the agents.
    environment class(es) with the evidence path · design lead (`impeccable` via
    `impeccable-bridge`, or the ENV-0 fallback) · implementation layers (the stack skills that
    implement UI, named only from the Skill Map just built) · motion library (detected, or `none`) ·
-   mockup route (direction picker first; Stitch on request; MCP availability is per developer) ·
+   mockup route (direction picker first; Stitch or OpenDesign on request; MCP availability is per developer) ·
    platform guidance (`modern-web-guidance`, environment-provided, pin source `skill-map` when the
    Skill Map MWG row carries a valid `pin <x.y.z>`, `default` otherwise; or `none — <reason>`) ·
    one line pointing at the matrix by name (`impeccable-bridge` → `references/design-routing.md`).

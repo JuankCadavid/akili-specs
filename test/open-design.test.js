@@ -356,3 +356,120 @@ test(`${SPEC} design §4: AGENTS.md and the docs name open-design`, () => {
   hasAll(section(read("docs", "skills", "impeccable-bridge.md"), "Design Source of Truth"), ["`docs/specs/<spec-path>/mockup/opendesign/DESIGN.md`", "`references/design-tools.md`"]);
   has(read("docs", "flow.md"), "`stitch-design` / `open-design` / `gsap-animation`");
 });
+
+// ------------------------------------------- FR-2, FR-3, FR-4, FR-7: commands
+
+const command = (n) => read(".claude", "commands", `${n}.md`);
+const commandDoc = (n) => read("docs", "commands", `${n}.md`);
+// Text from a marker up to the next marker.
+function slice(text, from, to) {
+  const a = text.indexOf(from);
+  assert.notEqual(a, -1, `missing marker: ${from}`);
+  const b = text.indexOf(to, a + from.length);
+  assert.notEqual(b, -1, `missing marker: ${to}`);
+  return text.slice(a, b);
+}
+const fallback = () => slice(command("akili-propose"), "#### Mockup Fallback (No Visual Input)", "Use `brainstorming`");
+const visualReference = () => slice(command("akili-propose"), "### Visual Reference\n", "For `Deliverable: video`");
+const specifyContext = () => slice(command("akili-specify"), "3. Read `docs/specs/$SPEC_PATH/proposal.md`", "4. Read nearby or dependent specs");
+const specifyBullet = () => row(specifyContext(), "   - A Visual Reference under `docs/specs/$SPEC_PATH/mockup/opendesign/`");
+const skillRule = () => slice(command("akili-specify"), "Preferred UI/UX skill rule:", "#### Step 3.3");
+
+test(`${SPEC} FR-2 GIVEN no visual input: the fallback offers OpenDesign in the FR-1 order`, () => {
+  const f = fallback();
+  has(f, "the user provides **no** Figma link, image, or existing design");
+  ordered(row(f, "- **Impeccable skill source `missing`:**"), ["`stitch-design`", "Claude Design", "`open-design`", "self-contained HTML sketch"], "missing order");
+  ordered(row(f, "- **Impeccable skill source `vendored` or `user-installed`**"), ["direction picker first", "Stitch and OpenDesign as available on request"], "picker first");
+  has(row(f, "- **Impeccable skill source `vendored` or `user-installed`**"), "generate with `stitch-design` or `open-design` only when the user asks");
+  has(row(f, "- If none of the three is available"), "self-contained HTML mockup");
+});
+
+test(`${SPEC} FR-2 the open-design bullet loads the skill, saves the mockup and handles a missing server`, () => {
+  const bullet = row(fallback(), "- **OpenDesign** (`open-design`)");
+  hasAll(bullet, ["load the `open-design` skill", "`docs/specs/$SPEC_PATH/mockup/opendesign/`", "record the paths in the Visual Reference", "`references/setup.md`"]);
+});
+
+test(`${SPEC} FR-2 AND: the command points at the shared reference, for a named tool and local material too`, () => {
+  hasAll(row(fallback(), "- The full route"), ["`references/design-tools.md`", "names a tool", "must stay local", "decides instead of the order and every fallback in this section, including the Stitch → Claude Design one"]);
+});
+
+test(`${SPEC} FR-2 AND: Visual Reference Source and Location accept OpenDesign`, () => {
+  has(row(visualReference(), "- Source:"), "Generated mockup (open-design)");
+  has(row(visualReference(), "- Location:"), "docs/specs/<spec-path>/mockup/opendesign/");
+});
+
+test(`${SPEC} FR-2 BUT: a mockup is not mandatory`, () => {
+  has(fallback(), "**opt-in and recommended** — never mandatory");
+  has(fallback(), "Do not block the proposal on a mockup.");
+});
+
+test(`${SPEC} design §6: the Design routing block names OpenDesign on request`, () => {
+  has(row(command("akili-constitution"), "   mockup route ("), "direction picker first; Stitch or OpenDesign on request");
+});
+
+test(`${SPEC} FR-3 THEN: specify reads the saved files without the daemon`, () => {
+  hasAll(specifyBullet(), ["read the saved HTML, assets and screenshots directly", "no OpenDesign app or daemon is needed"]);
+});
+
+test(`${SPEC} FR-3 AND: tokens come from the saved DESIGN.md, else the HTML and CSS`, () => {
+  ordered(specifyBullet(), ["design tokens from the `DESIGN.md` saved there", "compare", "`docs/ux-ui/design.md`"], "tokens");
+  has(specifyBullet(), "With no saved `DESIGN.md`, derive them from the HTML and CSS and compare them the same way");
+  has(row(command("akili-specify"), "- **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down"), "the `DESIGN.md` saved with an OpenDesign mockup");
+});
+
+test(`${SPEC} FR-3 AND: docs/ux-ui/design.md stays the authority`, () => {
+  hasAll(specifyBullet(), ["stays the authority", "record each difference for the design gate", "never merge it silently"]);
+});
+
+test(`${SPEC} FR-3 BUT: the UI/UX skill rule keeps its lines and gains one`, () => {
+  const rule = skillRule();
+  hasAll(rule, [
+    "its skills list `impeccable-bridge` plus the project's `## Skill Map` stack skills",
+    "add `ui-ux-pro-max` only when the task needs catalog options",
+    "the lead is `frontend-design`",
+    "`stitch-design` remains the mockup fallback",
+  ]);
+  hasAll(row(rule, "- an OpenDesign mockup"), ["`DESIGN.md`", "respected", "when present"]);
+});
+
+test(`${SPEC} FR-4 validate recognizes mockup/opendesign/ for UI conformance`, () => {
+  const line = row(command("akili-validate"), "   - `docs/specs/$SPEC_PATH/proposal.md` if present.");
+  hasAll(line, ["**Visual Reference**", "`docs/specs/$SPEC_PATH/mockup/opendesign/`", "UI conformance"]);
+});
+
+// ------------------------------------------------- FR-7: documentation
+
+test(`${SPEC} FR-7 docs/commands describe the changed steps`, () => {
+  const propose = section(commandDoc("akili-propose"), "Visual Input & Mockup Fallback");
+  hasAll(propose, ["`open-design`", "`docs/specs/<spec-path>/mockup/opendesign/`", "`references/design-tools.md`"]);
+  hasAll(commandDoc("akili-specify"), [
+    "`docs/specs/<spec-path>/mockup/opendesign/`",
+    "without the daemon",
+    "Design tokens come from the `DESIGN.md` saved there, or from the HTML and CSS when there is none",
+    "`docs/ux-ui/design.md` stays the authority: differences go to the design gate",
+  ]);
+  has(commandDoc("akili-validate"), "`docs/specs/<spec-path>/mockup/opendesign/`");
+});
+
+test(`${SPEC} FR-7 the open-design skill page exists`, () => {
+  has(read("docs", "skills", "open-design.md"), "OpenDesign");
+});
+
+const releases = () => read("CHANGELOG.md").split("\n## [").slice(1);
+
+test(`${SPEC} FR-7 CHANGELOG states the skill, the reference and the command changes`, () => {
+  // Selected by the entry's own title, so a later entry naming `open-design` does not take its place.
+  const entry = releases().find((s) => s.includes("OpenDesign as a third design alternative"));
+  assert.ok(entry, "no CHANGELOG section holds the OpenDesign entry");
+  hasAll(row(entry, "- **Shared design-tools reference.**"), ["`akili install --force`", "`akili update`"]);
+  hasAll(entry, ["Apache-2.0", "not bundled", "not affiliated", "46 skills", "design-tools.md", "/akili-propose", "/akili-specify", "/akili-validate", "/akili-constitution", "install --force"]);
+});
+
+test(`${SPEC} FR-7 BUT: released sections up to 2.52.0 do not mention OpenDesign`, () => {
+  const older = releases().filter((s) => {
+    const v = /^(\d+)\.(\d+)\.(\d+)/.exec(s);
+    return v && (+v[1] - 2 || +v[2] - 52 || +v[3]) <= 0;
+  });
+  assert.ok(older.length > 10, "released sections found");
+  older.forEach((s) => assert.doesNotMatch(s, /open-?design/i, s.split("\n")[0]));
+});

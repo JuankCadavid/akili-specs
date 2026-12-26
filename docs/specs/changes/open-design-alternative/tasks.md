@@ -47,7 +47,7 @@ Order: T1 → T2 → T3. Each commit leaves the suite green.
 
 ### T3 — The commands, their pages and the changelog
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T2
+- **Status:** [x] · **Size:** S · **Depends on:** T2
 - **Requirements:** FR-2, FR-3, FR-4 (every clause), FR-7 (the command pages and `CHANGELOG.md`), NFR-1
 - **Design:** §6; DD-2, DD-4
 - **Scope:** `.claude/commands/akili-{propose,specify,validate,constitution}.md` at the ten sites of design §6; `docs/commands/akili-{propose,specify,validate}.md`; `CHANGELOG.md` `[Unreleased]`; the command group of `test/open-design.test.js`.

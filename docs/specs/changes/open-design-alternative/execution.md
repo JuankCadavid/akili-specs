@@ -51,3 +51,27 @@
 - **Requirements covered:** FR-1, FR-6 (`AGENTS.md`), FR-7 (bridge page, `flow.md`), NFR-1, NFR-3.
 - **Running totals:** tasks 2 of 3; authored 271 (estimate 280, stop at 430); review rounds 4 (estimate 6, stop at 10); test 404 (estimate 330); prose 52 (estimate 130). `budget note:` test lines are above the estimate because both reviews asked for one assertion per clause.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T3 — The commands, their pages and the changelog
+
+- **Final status:** PASS · **Date:** 2026-12-26 · **Attempts:** 2
+- **Attempt 1**
+  - Files: `.claude/commands/akili-{propose,specify,validate,constitution}.md`, `docs/commands/akili-{propose,specify,validate}.md`, `CHANGELOG.md`, `test/open-design.test.js`.
+  - Red first: 12 tests, for example `missing order: stitch-design < Claude Design < open-design < self-contained HTML sketch at 143,165,-1,187`.
+  - Falsifier run, then restored: `mockup/opendesign/` removed from `akili-validate.md` → `FR-4 validate recognizes mockup/opendesign/ … missing`.
+  - Evidence re-run (Leader): `VERIFIED` — 3479 tests, 3479 pass, 0 fail, 0 skipped.
+  - Reviewer: **FAIL**, 2 issues: (1) the older line "If Stitch MCP is unavailable, fall back to the Claude Design MCP" could still switch silently, or send confidential material to a hosted tool, because the route bullet said "before the order"; (2) the CHANGELOG test would break when a later spec names `open-design`.
+- **Attempt 2**
+  - Files: `akili-propose.md` (route bullet), `CHANGELOG.md`, `test/open-design.test.js`. The bullet now says that `design-tools.md` decides instead of the order and every fallback in the section.
+  - Red first: 2 assertions. The CHANGELOG test stayed green in a simulated release cut with a newer section that names `open-design`.
+  - Evidence re-run (Leader): `VERIFIED` — 3479 tests, 3479 pass, 0 fail, 0 skipped; `verify:cli` 46 skills; pack and `git diff --check` exit 0.
+  - Reviewer: **PASS**, no open advisory.
+- **NFR-1 scan (added lines since the base of the branch):** patterns for home and private paths, ARNs, 12-digit numbers, access keys, email addresses and profile flags. Hits: only the package's author credit and one secret pattern inside a test. URLs: the OpenDesign repository and one design MCP address that the repository already published.
+- **Spawns:** Implementer (`sonnet`) and Reviewer (`opus`): not reported by host; the Implementer counts about 13 calls in attempt 1.
+- **Requirements covered:** FR-2, FR-3, FR-4, FR-7, NFR-1.
+- **Running totals:** tasks 3 of 3; authored 283 (estimate 280, stop at 430); review rounds 6 (estimate 6); test 521 (estimate 330); prose 61 (estimate 130). `budget note:` only test lines are above the estimate, for the reason logged in T2.
+- **Gate:** `auto-approved (pre-approved mode)`
+
+## 3. Summary
+
+All three tasks passed, each on its second attempt. Every first-attempt FAIL was a real gap in the text, not a failed test: blurred setup facts (T1), an input with no outcome (T2) and an older fallback line that contradicted the new rule (T3).

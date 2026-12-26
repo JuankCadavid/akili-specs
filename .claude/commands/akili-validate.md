@@ -64,7 +64,7 @@ Use these result levels consistently:
    - `docs/specs/general-setup/`
    - package-level `CLAUDE.md` files if they exist
 2. Read spec context:
-   - `docs/specs/$SPEC_PATH/proposal.md` if present. If it has a **Visual Reference** section, note the design source (Figma, an agent-generated mockup under `docs/specs/$SPEC_PATH/mockup/`, or a `.stitch/DESIGN.md` reference) so UI conformance can be audited against it, not only `docs/ux-ui/design.md`.
+   - `docs/specs/$SPEC_PATH/proposal.md` if present. If it has a **Visual Reference** section, note the design source (Figma, an agent-generated mockup under `docs/specs/$SPEC_PATH/mockup/`, including an OpenDesign one under `docs/specs/$SPEC_PATH/mockup/opendesign/`, or a `.stitch/DESIGN.md` reference) so UI conformance can be audited against it, not only `docs/ux-ui/design.md`.
    - `docs/specs/$SPEC_PATH/requirements.md`
    - When `requirements.md` records `Deliverable: video` (an absent row means software), load the `video-production` skill now so its availability gate fires here too; if the gate stops, validation is BLOCKED.
    - When `requirements.md` Document Control records `AI Agent: yes`, load the `ai-agent-development` skill now. An absent row reads as `no`; an unrecognized value reads as `no` and the report notes it as WARN (spec defect).
