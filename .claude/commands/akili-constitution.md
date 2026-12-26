@@ -1159,9 +1159,9 @@ discipline?"* If declined, skip — the prose rules keep working as before.
    #!/bin/bash
    # AKILI guardrail: a task cannot flip to [x] without Reviewer PASS evidence
    # in the same spec's execution.md (evidence before checkbox).
-   # Scaffolded by /akili-constitution Step 8F. PreToolUse hook — Claude Code, Codex, and
-   # (imported, or via a native entry) Cursor read the host-data table below for tool
-   # names and payload paths.
+   # Scaffolded by /akili-constitution Step 8F. PreToolUse hook — Claude Code, Codex,
+   # the Grok CLI (through the .claude/settings.json entry), and (imported, or via a
+   # native entry) Cursor; the host-data table below names their tools and payload paths.
    input=$(cat)
    # A Cursor payload carries a top-level "cursor_version"
    # key that Claude Code and Codex payloads never carry. allow() emits
@@ -1172,6 +1172,164 @@ discipline?"* If declined, skip — the prose rules keep working as before.
    # stdout exactly as before.
    is_cursor=$(printf '%s' "$input" | jq -r 'if has("cursor_version") then "1" else "" end')
    allow() { [ -n "$is_cursor" ] && printf '%s' '{"permission":"allow"}'; exit 0; }
+   # The [x] count and PASS check, shared by every host: it reads old, new and fp,
+   # denies with exit 2, allows when no [x] is added, else returns.
+   count_x() { printf '%s' "$1" | grep -o '\[x\]' | wc -l | tr -d ' '; }
+   check_evidence() {
+     [ "$(count_x "$new")" -le "$(count_x "$old")" ] && allow
+     exec_md="$(dirname "$fp")/execution.md"
+     if [ ! -f "$exec_md" ]; then
+       echo "BLOCKED (AKILI guardrail): flipping a task to [x] but $exec_md does not exist. Evidence first: append the execution.md entry with the Reviewer PASS before updating tasks.md (/akili-execute Step 3 order)." >&2
+       exit 2
+     fi
+     if ! grep -q "PASS" "$exec_md"; then
+       echo "BLOCKED (AKILI guardrail): $exec_md contains no PASS evidence. A task reaches [x] only after a Reviewer PASS is recorded (evidence before checkbox)." >&2
+       exit 2
+     fi
+   }
+   # Grok CLI: only its payloads carry a top-level "hookEventName". It runs the
+   # .claude/settings.json entry with its own tool names and path keys, so it has
+   # its own rules, in this order: path, notation, scope, truncated, tool,
+   # evidence. Every other payload skips this block.
+   is_grok=$(printf '%s' "$input" | jq -r 'if has("hookEventName") then "1" else "" end')
+   # A jq value as text; jq on Windows ends lines with CRLF.
+   field() { printf '%s' "$input" | jq -r "$1" | tr -d '\r'; }
+   decode_percent() {
+     local rest="$1" out="" hex
+     while :; do
+       case "$rest" in *%*) ;; *) break ;; esac
+       out="$out${rest%%\%*}"
+       rest="${rest#*\%}"
+       hex="${rest:0:2}"
+       case "$hex" in
+         [0-9A-Fa-f][0-9A-Fa-f]) out="$out$(printf '%b' "\\x$hex")"; rest="${rest:2}" ;;
+         *) out="$out%" ;;
+       esac
+     done
+     printf '%s' "$out$rest"
+   }
+   # Folds doubled slashes, "." and ".." as text (links are not followed).
+   fold_path() {
+     local lead="" out="" seg IFS=/
+     case "$1" in //*) lead="//" ;; /*) lead="/" ;; esac
+     set -f
+     for seg in $1; do
+       case "$seg" in
+         ''|.) ;;
+         ..)
+           case "$out" in
+             '') [ -z "$lead" ] && out=".." ;;
+             ..|*/..) out="$out/.." ;;
+             [A-Za-z]:) ;;
+             */*) out="${out%/*}" ;;
+             *) out="" ;;
+           esac
+           ;;
+         *) out="${out:+$out/}$seg" ;;
+       esac
+     done
+     printf '%s' "$lead$out"
+   }
+   # The file a path names, whatever its notation. The order of the steps matters.
+   # Returns 1 when the path cannot be found. "url" says it was a file:// URL.
+   normalize_path() {
+     local p="$1" cwd="$2" url="$3" home="$HOME" drive
+     # (a) the %XX parts of a URL
+     [ -n "$url" ] && p=$(decode_percent "$p")
+     # (b) backslashes, in the path, the cwd and the home folder
+     p=$(printf '%s' "$p" | tr '\\' '/')
+     cwd=$(printf '%s' "$cwd" | tr '\\' '/')
+     home=$(printf '%s' "$home" | tr '\\' '/')
+     # (c) the slash a URL puts before a drive letter
+     if [ -n "$url" ]; then
+       case "$p" in /[A-Za-z]:*) p="${p#/}" ;; esac
+     fi
+     # (d) a leading ~/
+     case "$p" in "~/"*) p="$home/${p#??}" ;; esac
+     [ -n "$p" ] || return 1
+     # (e) a relative path joins the session's folder. Only "/" and "X:/" are
+     # absolute: "X:rest" is relative to a folder on drive X.
+     case "$p" in
+       /*|[A-Za-z]:/*) ;;
+       [A-Za-z]:*)
+         drive=$(printf '%s' "${p:0:2}" | tr '[:upper:]' '[:lower:]')
+         [ "$(printf '%s' "${cwd:0:2}" | tr '[:upper:]' '[:lower:]')" = "$drive" ] || return 1
+         p="$cwd/${p:2}"
+         ;;
+       *) [ -n "$cwd" ] && p="$cwd/$p" ;;
+     esac
+     case "$p" in /*|[A-Za-z]:/*) ;; *) return 1 ;; esac
+     # (f)
+     fold_path "$p"
+   }
+   if [ -n "$is_grok" ]; then
+     # Bytes, not characters: a decoded %XX need not be valid UTF-8.
+     export LC_ALL=C
+     raw=$(field '[.resolvedPath, (.tool_input | .file_path, .path, .target_file, .target_notebook)] | map(select(type == "string" and . != "")) | first // empty')
+     tool=$(field '.tool_name // empty')
+     if [ -z "$raw" ]; then
+       echo "BLOCKED (AKILI guardrail): this Grok \"$tool\" call names no file under resolvedPath, or under tool_input.file_path, path, target_file or target_notebook, so it is denied fail-closed. Report it at https://github.com/JuankCadavid/akili-specs/issues with the tool name and these tool_input keys (no values): $(field '.tool_input | if type == "object" then keys | join(", ") else type end')." >&2
+       exit 2
+     fi
+     cwd=$(field '.cwd // empty')
+     # (a) a file:// URL, in any letter case. A raw "?" or "#" starts a query or
+     # fragment; Grok's own reading of it is not observed, so both readings, cut
+     # and uncut, are judged and each must pass.
+     url="" target="$raw" has_cut=""
+     case "$target" in
+       [Ff][Ii][Ll][Ee]://[Ll][Oo][Cc][Aa][Ll][Hh][Oo][Ss][Tt]/*) url=1; target="${target:16}" ;;
+       [Ff][Ii][Ll][Ee]://*) url=1; target="${target:7}" ;;
+     esac
+     if [ -n "$url" ]; then
+       case "$target" in *[?#]*) has_cut=1 ;; esac
+     fi
+     # Steps (b) to (f) and the rules after them, for one reading of the path.
+     # Each reading runs in a subshell: allow ends that one only.
+     judge() {
+     fp=$(normalize_path "$1" "$cwd" "$url") || {
+       echo "BLOCKED (AKILI guardrail): the path \"$raw\" cannot be found: it is empty, or it is relative and the payload's cwd (\"$cwd\") does not make it absolute, so this Grok call is denied fail-closed." >&2
+       exit 2
+     }
+     # Scope ignores letter case; the disk is read with the path as written.
+     case "$(printf '%s' "$fp" | tr '[:upper:]' '[:lower:]')" in
+       */docs/specs/*/tasks.md|docs/specs/*/tasks.md) ;;
+       *) allow ;;
+     esac
+     if [ "$(field '.toolInputTruncated == true')" = "true" ]; then
+       echo "BLOCKED (AKILI guardrail): Grok truncated the input of this write to $fp, and the hidden text could hold a [x], so it is denied fail-closed. Make the edit smaller." >&2
+       exit 2
+     fi
+     case "$tool" in
+       search_replace|StrReplace)
+         if [ "$(field '.tool_input | (.old_string | type) == "string" and (.new_string | type) == "string"')" != "true" ]; then
+           echo "BLOCKED (AKILI guardrail): $tool payload for $fp carried no readable old_string and new_string, so it is denied fail-closed (/akili-constitution Step 8F)." >&2
+           exit 2
+         fi
+         old=$(field '.tool_input.old_string')
+         new=$(field '.tool_input.new_string')
+         ;;
+       write|Write)
+         if [ "$(field '.tool_input | (.content // .contents | type) == "string"')" != "true" ]; then
+           echo "BLOCKED (AKILI guardrail): $tool payload for $fp carried no readable content or contents, so it is denied fail-closed (/akili-constitution Step 8F)." >&2
+           exit 2
+         fi
+         old=$(cat "$fp" 2>/dev/null || printf '')
+         new=$(field '.tool_input.content // .tool_input.contents')
+         ;;
+       *)
+         echo "BLOCKED (AKILI guardrail): unrecognized tool \"$tool\" writing to $fp; the gate cannot extract the new content, so the write is denied fail-closed (/akili-constitution Step 8F host-data table)." >&2
+         exit 2
+         ;;
+     esac
+     check_evidence
+     allow
+     }
+     ( judge "$target" ) || exit 2
+     if [ -n "$has_cut" ]; then
+       ( judge "${target%%[?#]*}" ) || exit 2
+     fi
+     allow
+   fi
    tool=$(printf '%s' "$input" | jq -r '.tool_name // empty')
    cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
    fp=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')
@@ -1266,23 +1424,13 @@ HEADERS
        exit 2
        ;;
    esac
-   count_x() { printf '%s' "$1" | grep -o '\[x\]' | wc -l | tr -d ' '; }
-   [ "$(count_x "$new")" -le "$(count_x "$old")" ] && allow
-   exec_md="$(dirname "$fp")/execution.md"
-   if [ ! -f "$exec_md" ]; then
-     echo "BLOCKED (AKILI guardrail): flipping a task to [x] but $exec_md does not exist. Evidence first: append the execution.md entry with the Reviewer PASS before updating tasks.md (/akili-execute Step 3 order)." >&2
-     exit 2
-   fi
-   if ! grep -q "PASS" "$exec_md"; then
-     echo "BLOCKED (AKILI guardrail): $exec_md contains no PASS evidence. A task reaches [x] only after a Reviewer PASS is recorded (evidence before checkbox)." >&2
-     exit 2
-   fi
+   check_evidence
    [ -n "$is_cursor" ] && printf '%s' '{"permission":"allow"}'
    exit 0
    ```
 
    **Every reachable terminal branch, and which one a `docs/specs/*/tasks.md` write lands in:**
-   four `exit 0` — no header in an `apply_patch` command names a tasks.md path at all; the resolved
+   for Claude Code, Codex and Cursor payloads, four `exit 0` — no header in an `apply_patch` command names a tasks.md path at all; the resolved
    path is outside `docs/specs/*/tasks.md` (non-`apply_patch` tools); the edit adds no new `[x]`;
    `execution.md` already shows a `PASS` — and eight `exit 2`, all fail-closed: a `Write` to a
    tasks.md path whose payload carries neither `.tool_input.content` nor `.tool_input.new_content`;
@@ -1293,6 +1441,21 @@ HEADERS
    resolved a tasks.md path directly from `.tool_input.file_path` with an otherwise-empty
    `.tool_input.command`; a tool name the host-data table below does not recognize; a missing
    `execution.md`; or an `execution.md` with no `PASS`.
+
+   **A Grok payload** (top-level `hookEventName`) never reaches those branches. It has two `exit 0`
+   through `allow` — the normalized path is not a spec's `tasks.md`; or the edit is allowed by the
+   shared evidence check (no new `[x]`, or a `PASS` on disk) — and eight `exit 2`: no file path
+   under the keys in the table below; a path that cannot be found (empty, or still relative after
+   joining the payload's `cwd`, a drive letter without a slash on another drive included);
+   truncated input; `search_replace`/`StrReplace` without both
+   strings; `write`/`Write` without `content` or `contents`; any other tool name (`hashline_edit`
+   and `EditNotebook` included); a missing `execution.md`; or an `execution.md` with no `PASS`.
+
+   The path is judged by the file it names: a `file://` URL (with `%XX`), backslashes, a Windows
+   drive, `~/`, a path relative to the session's folder, `.`, `..` and doubled slashes are all
+   normalized as text, and `docs/specs/*/tasks.md` is matched in any letter case. A raw `?` or `#`
+   in a `file://` URL gives two readings, cut and uncut, and each one that is a spec's `tasks.md`
+   must pass. Links are not followed.
 
    **Three of the four `exit 0` terminals route through `allow`; the final terminal inlines the same
    guarded printf ahead of the literal `exit 0` the fixture extractor requires as the last line.**
@@ -1327,6 +1490,7 @@ HEADERS
    |---|---|---|---|
    | Claude Code | `Edit`\|`Write` | `.tool_input.file_path` | Edit: `.tool_input.old_string` / `.tool_input.new_string`; Write: current file on disk / `.tool_input.content` |
    | Codex | `apply_patch` (confirmed live 2026-09-17, codex-cli 0.154.0 — the hooks page: "file edits performed through `apply_patch`") | No `.tool_input.file_path` field (confirmed live) — parsed from **every** `*** Update/Add/Delete File: <path>` header line inside `.tool_input.command`, which carries an **absolute** path (a single call can carry several; CRLF-terminated headers have their trailing `\r` stripped before matching) | `.tool_input.command` carries the entire patch as one string, not discrete old/new fields (confirmed live); added lines are `+`-prefixed hunk lines |
+   | Grok CLI | `search_replace`\|`StrReplace`, `write`\|`Write` (the `.claude/settings.json` matcher `Edit\|Write` reaches them through Grok's tool aliases) | First of `.resolvedPath`, then `.tool_input.file_path`, `path`, `target_file`, `target_notebook`; relative to `.cwd` | `search_replace`: `.tool_input.old_string` / `.tool_input.new_string`; `write`: current file on disk / `.tool_input.content` or `contents`. The default toolset's key names are `UNVERIFIED — confirm at source before relying on it`; an unknown key is denied, never passed |
    | Cursor | `Write` (Cursor maps `Edit`→`Write` on import; native edits also arrive as `Write`) | `.tool_input.file_path` | Old content = the current file on disk; new content = `.tool_input.content` — observed live 2026-10-01 (Cursor CLI): an Edit-mapped `Write` carries `file_path` + `content` = the whole post-edit file; `new_content` never appeared; the script's `content // new_content` chain takes the first branch |
 
    **Raw `PreToolUse` payload, confirmed live 2026-09-17 (codex-cli 0.154.0).** Codex's top-level
@@ -1410,7 +1574,7 @@ HEADERS
    before appending a second copy. Pin: <https://learn.chatgpt.com/docs/hooks> —
    `Last verified: 2026-09-16`.
 
-4. **On Cursor:** Cursor imports the project's `.claude/settings.json` `PreToolUse` entry by
+4. **On Cursor** (the Cursor app; for the Grok CLI see step 5)**:** Cursor imports the project's `.claude/settings.json` `PreToolUse` entry by
    default (third-party hooks page, `Last verified: 2026-10-01` — the setting *Include Third-Party
    Plugins, Skills, and Other Configs* is on by default), so write the Claude Code entry (step 2)
    first, the same as on every other host. Then **ask the user one question**: *"Is Cursor's
@@ -1451,6 +1615,13 @@ HEADERS
    Pins: <https://cursor.com/docs/reference/third-party-hooks>,
    <https://cursor.com/docs/agent/hooks>, both `Last verified: 2026-10-01`.
 
+5. **On the Grok CLI:** write the Claude Code entry (step 2) and the script it names, and no other
+   entry. Grok runs the project's `.claude/settings.json` `PreToolUse` hooks, so write **no
+   `.cursor/hooks.json` for the Grok CLI**; that file is written only for a Cursor app, by the
+   question in step 4. Tell the user that Grok runs project hooks only in a trusted folder (run
+   `/hooks-trust`). On Windows, a bare `bash` command may run in WSL or not at all; Grok's setting
+   `GROK_SHELL=bash` runs it under Git Bash. The hook on Grok for Windows is unverified.
+
 **Hook trust (Codex only).** A scaffolded `.codex/hooks.json` entry is not active until the user
 trusts it: tell the user to run `/hooks` in a Codex session and trust the new or changed hook — the
 pinned slash-commands page: "Inspect configured hooks, **trust new or changed hooks**, or disable
@@ -1475,7 +1646,8 @@ wanting a sharper marker (per-task-ID matching) can harden the script; note the 
 Step 9 summary either way.
 
 **Honesty across hosts:** the gate is **enforced** on Claude Code and Codex — both wire the script
-into a real `PreToolUse` hook; **enforced on the Cursor CLI** (observed live 2026-10-01,
+into a real `PreToolUse` hook; on the Grok CLI it runs from the `.claude/settings.json` entry once
+the folder is trusted, and is **not yet observed live**; **enforced on the Cursor CLI** (observed live 2026-10-01,
 cursor-agent 2026.09.26→2026.10.01: the **imported** `.claude/settings.json` entry denied a `[x]`
 write without PASS and allowed it with PASS; payload `tool_input.content` = whole file; hook ran
 from the project root). On a **native `.cursor/hooks.json` entry with `failClosed: true`**, the
@@ -1503,7 +1675,10 @@ should be named as such if the project has Windows Codex users.
 **Mode policy:** Brand-new/Legacy — scaffold when accepted. Active AKILI-SPECS — never overwrite an
 existing `akili-tasks-gate.sh`, an existing `.codex/hooks.json` entry, or an existing
 `.cursor/hooks.json` entry (the project may have hardened any of them); create only what is
-missing, and flag drift between an existing script and this template without touching it.
+missing, and flag drift between an existing script and this template without touching it. So an
+existing project keeps its old script. A script without the Grok CLI rules either blocks Grok's
+edits to `tasks.md` or lets them through unchecked, depending on the path key Grok sends; to refresh
+it, the user deletes the script and runs Step 8F again.
 
 ---
 

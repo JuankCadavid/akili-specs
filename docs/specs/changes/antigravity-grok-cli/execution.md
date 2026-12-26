@@ -45,3 +45,23 @@
 - **ADVISORY (recorded only):** the Leader line describes the planned value even when an older Leader file is kept; the fence paragraph does not mention the skipped-Reviewer case; the remote-registry unit test calls `buildPlan` directly (T2 covers the CLI path).
 - **Spawns:** Implementer (`sonnet`) 19 calls, ended complete; Reviewer (`opus`) 11 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T6 — Gate script for Grok — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 2 · **Requirements:** FR-10 (its docs clause stays with T9)
+- **Attempt 1**
+  - Files: `.claude/commands/akili-constitution.md` (Step 8F only), `test/tasks-gate.test.js`. A decision table of 29 rows for the existing hosts was recorded with the old script first.
+  - Red first: 62 failures. Key `path` with a new `[x]`: exit 0. `docs/./specs` and `docs//specs`: exit 0. `file_path` with no new `[x]`: exit 2, `unrecognized tool "search_replace"`. M-1 (bare `tasks.md`, `cwd` with backslashes): red `new [x] without PASS must be denied ... 0 !== 2`, green `ok 61` and `ok 62`.
+  - Falsifiers, in a scratch copy, all red: each of the five path keys, each normalization rule, truncation, each missing-text rule, no path; grok rules on every payload → 25 failures, unchanged-decision rows included.
+  - Evidence re-run (Leader): `VERIFIED`, 109 pass; suites that read the command file, 691 pass.
+  - Reviewer: **FAIL**, 4 issues: (1) a drive letter without a slash (`C:docs\…`, `C:tasks.md`) passed the gate; (2) a `file://` URL with `#…` or `?…` passed; (3) a relative path with no absolute `cwd` was allowed instead of denied; (4) the refresh note said an old script blocks grok's edits, but with key `path` it lets them through.
+- **Attempt 2**
+  - Files: the same two.
+  - Red first: 23 failures, then 139 pass. Falsifiers for each new rule, all red.
+  - Evidence re-run (Leader): `VERIFIED`, 139 pass in `tasks-gate`; 721 pass over the 14 suites that read the command file.
+  - Reviewer: **PASS**. A differential of 530 Claude Code, Codex and Cursor payloads against the old script shows 0 differences, in both attempts.
+- **Decision — execute-time spec edit:** `design.md` §7.5 step 2 (a) and (e) now state the query and fragment rule, drive-relative paths, and that a path not absolute after the join cannot be found. FR-10 is unchanged; it already required each outcome.
+- **ADVISORY (recorded only):** a payload with both `hookEventName` and `cursor_version` prints the allow JSON more than once; a raw `?` in a folder name plus `#` after the file is outside the two readings; the body of `judge()` is not indented; `toolInputTruncated` as a string is not read as true; `write` with both `content` and `contents` reads only the first; the Step 9 summary bullet does not name the Grok CLI.
+- **Not run here:** the script on Windows (the test file skips there, as before).
+- **Spawns:** Implementer (`sonnet`) 27 calls, ended complete; Reviewer (`opus`) 13 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`

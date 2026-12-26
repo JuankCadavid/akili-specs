@@ -118,7 +118,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T6 — Gate script for Grok
 
-- **Status:** [ ] · **Size:** M · **Depends on:** none
+- **Status:** [x] · **Size:** M · **Depends on:** none
 - **Requirements:** FR-10 (all; the docs clause is T9's)
 - **Design:** §7.5; DD-11, DD-14; P-9, P-11, P-21
 - **Scope:** Step 8F of `akili-constitution.md` (script, host table row, no Cursor hook file, folder trust, refresh note); `test/tasks-gate.test.js`.
