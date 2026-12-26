@@ -122,6 +122,7 @@ When this command delegates work to a subagent (the design agent in Step 2.1, sc
 3. Read `docs/specs/$SPEC_PATH/proposal.md` if it exists. If it has a **Visual Reference** section, treat the referenced source as approved visual design context and load it:
    - A Figma URL → use the Figma MCP when available.
    - A generated mockup under `docs/specs/$SPEC_PATH/mockup/`, `.stitch/designs`, or a `.stitch/DESIGN.md` reference → read those artifacts (screens, HTML, design tokens); use `stitch-design` to interpret `.stitch` artifacts. Mockups generated with the Claude Design MCP (`claude-design`) are read directly from their exported HTML/screenshots.
+   - A Visual Reference under `docs/specs/$SPEC_PATH/mockup/opendesign/` → read the saved HTML, assets and screenshots directly; no OpenDesign app or daemon is needed. Derive the design tokens from the `DESIGN.md` saved there, and compare them with `docs/ux-ui/design.md`. With no saved `DESIGN.md`, derive them from the HTML and CSS and compare them the same way. `docs/ux-ui/design.md` stays the authority: record each difference for the design gate, and never merge it silently.
    - Any mockup produced during `/akili-propose` counts as visual design context for the `Design Impact` steps below, exactly like a Figma link.
 4. Read nearby or dependent specs under `docs/specs/` that overlap with the requested path.
    - **Non-spec carve-outs.** These directories under `docs/specs/` are never a spec and are never read as one: `archive/`, `general-setup/`, `quick/`, `kaizen/`, `audits/`, `reviews/`, plus any family container — a folder whose only spec file is `family.md`. `general-setup/` is still read as the template source named earlier in this step — as templates, never as a nearby spec.
@@ -313,7 +314,7 @@ Guidelines:
 - extend existing architecture rather than replacing it
 - use current repo paths and package names
 - include UI/UX decisions when the feature affects screens, flows, or components
-- **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down the visual design into a clear Frontend Component Architecture (e.g., atomic components) and define the necessary Design Tokens (colors, typography). When the source is a generated mockup, derive the tokens from its artifacts (HTML/screens or `.stitch/DESIGN.md`).
+- **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down the visual design into a clear Frontend Component Architecture (e.g., atomic components) and define the necessary Design Tokens (colors, typography). When the source is a generated mockup, derive the tokens from its artifacts (HTML/screens, `.stitch/DESIGN.md`, or the `DESIGN.md` saved with an OpenDesign mockup).
 - tie design sections back to requirements explicitly
 - record meaningful trade-offs and rejected alternatives for non-trivial decisions
 - call out data, API, security, error-handling, observability, and rollback concerns when relevant
@@ -524,6 +525,7 @@ Preferred UI/UX skill rule:
 - its skills list `impeccable-bridge` plus the project's `## Skill Map` stack skills (the implementation layer, per `design-routing.md`)
 - add `ui-ux-pro-max` only when the task needs catalog options (palette, font pairing, style by industry)
 - at `ENV-0` (Impeccable skill source `missing`) the lead is `frontend-design`, per `impeccable-bridge` → *Who does what in each state*; `stitch-design` remains the mockup fallback
+- an OpenDesign mockup and its `DESIGN.md` under `mockup/opendesign/` are respected as the visual input when present
 
 #### Step 3.3 — Present & Approve
 

@@ -82,6 +82,7 @@ Impeccable decides what and why; the stack decides how. One lead skill per activ
 - `ui-ux-pro-max` — reference catalog: palettes, font pairings, UX rules.
 - `frontend-design` — fallback for direction and craft when Impeccable is missing (ENV-0 lead only).
 - `stitch-design` — Stitch mockups and screen generation, on request.
+- `open-design` — OpenDesign local-first mockups, beside Stitch and Claude Design.
 - `gsap-animation` — GSAP motion and scroll-driven animation work.
 - `tailwind-design-system` — Tailwind v4 tokens and component patterns.
 - `shadcn-ui` — shadcn/ui component implementation.
