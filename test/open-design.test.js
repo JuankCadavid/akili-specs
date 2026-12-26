@@ -501,3 +501,23 @@ test(`${SPEC} FR-4 validate: a difference settled at the design gate is not a fi
 test(`${SPEC} FR-5 workflow: refusing the safeguard has its own outcome`, () => {
   has(row(section(skill(), "Workflow"), "| 1. "), "If the user refuses either one, do not start: offer the self-contained HTML mockup.");
 });
+
+// ------------------------------------------- follow-up: Impeccable pairing, draft design systems
+
+test(`${SPEC} follow-up: OpenDesign and Impeccable are documented as complementary`, () => {
+  const s = section(skill(), "Work with Impeccable");
+  hasAll(s, ["complementary, not mutually exclusive", "does not change the selection rule"]);
+  hasAll(row(s, "| OpenDesign |"), ["navigable prototype", "`DESIGN.md`", "`tokens.css`", "live preview", "Before implementation"]);
+  hasAll(row(s, "| Impeccable |"), ["visual hierarchy", "contrast", "spacing", "accessibility", "microcopy", "prototype HTML", "real application frontend"]);
+  const ref = section(designTools(), "OpenDesign with Impeccable");
+  hasAll(ref, ["complementary, not mutually exclusive", "prototype HTML", "real application frontend", "does not change the *Selection rule*", "`open-design` → *Work with Impeccable*"]);
+  has(read("docs", "skills", "open-design.md"), "complementary, not mutually exclusive");
+});
+
+test(`${SPEC} follow-up: a draft design system has a fallback`, () => {
+  const w = section(skill(), "Workflow");
+  has(row(w, "| 3. Project"), "A draft cannot be linked: see *Draft design system*");
+  const d = row(w, "**Draft design system.**");
+  hasAll(d, ["0.27.4", "`DESIGN_SYSTEM_NOT_PUBLISHED`", "Until it is published", "without `designSystem`", "`DESIGN.md` and `tokens.css` directly inside the project"]);
+  assert.ok(d.indexOf("Until it is published") < d.indexOf("directly inside the project"));
+});

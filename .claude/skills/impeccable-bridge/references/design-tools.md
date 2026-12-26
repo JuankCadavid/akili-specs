@@ -28,6 +28,10 @@ This applies to rows 2 and 3, when the user says the material is confidential or
 - Never send this material to a hosted design tool because of the default order.
 - When OpenDesign is unavailable, say so and offer its setup or the self-contained HTML mockup. Use a hosted tool only when the user explicitly chooses it; row 3's "first available" default does not apply.
 
+## OpenDesign with Impeccable
+
+They are complementary, not mutually exclusive. OpenDesign makes the navigable prototype, its design system (`DESIGN.md`, `tokens.css`) and the live preview before implementation. Impeccable adds an audit and fine-polish layer on the prototype HTML and on the real application frontend. This does not change the *Selection rule* or its order. Details: `open-design` → *Work with Impeccable*.
+
 ## Comparison
 
 | | Stitch (`stitch-design`) | Claude Design (`claude-design`) | OpenDesign (`open-design`) |

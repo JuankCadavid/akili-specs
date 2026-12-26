@@ -22,9 +22,13 @@ Which design tool to use is decided in `impeccable-bridge` → `references/desig
 
 | File | Content |
 |---|---|
-| `SKILL.md` | Availability, workflow, terminal states, saving, privacy, AKILI integration |
+| `SKILL.md` | Availability, workflow, draft design systems, terminal states, saving, work with Impeccable, privacy, AKILI integration |
 | `references/setup.md` | Per-agent setup, agent slugs, environment variables, connection check |
 | `references/mcp-tools.md` | The 22 tools, the resources, example skills and plugins |
+
+## With Impeccable
+
+OpenDesign and Impeccable are complementary, not mutually exclusive: OpenDesign makes the prototype and its design system before implementation, and Impeccable audits and polishes the prototype HTML and the real application frontend.
 
 ## Privacy
 

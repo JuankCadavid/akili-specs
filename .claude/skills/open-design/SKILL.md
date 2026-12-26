@@ -43,13 +43,15 @@ Call `list_projects` first. An answer means the server is usable. An error means
 |---|---|---|
 | 1. Safeguard | Ask the user | For sensitive or confidential material, before any brief or prompt: ask the user to confirm that sharing is off (Settings → Privacy) and to approve what goes into the brief and the prompt. Choosing OpenDesign is not by itself that approval. If the user refuses either one, do not start: offer the self-contained HTML mockup. |
 | 2. Brief | `collect_brief`, then `confirm_brief` | For a new artifact. Requirements the user already confirmed (in the session, the brief or the proposal) replace this step |
-| 3. Project | `create_project` with `name` and `designSystem` | Keep the returned project id. `designSystem` is optional: take the id from the server's `od://design-systems/` resources. When the project's own tokens must be used and no design system there holds them, put the tokens from `docs/ux-ui/design.md` in the prompt |
+| 3. Project | `create_project` with `name` and `designSystem` | Keep the returned project id. `designSystem` is optional: take the id from the server's `od://design-systems/` resources. When the project's own tokens must be used and no design system there holds them, put the tokens from `docs/ux-ui/design.md` in the prompt. A draft cannot be linked: see *Draft design system* |
 | 4. Generate | `start_run` with `project`, `prompt`, `skill` or `plugin`, and `requestId` | Keep the returned `runId` |
 | 5. Wait | `get_run` with the `runId` | `queued` and `running` mean keep polling, until `status` is `succeeded`, `failed` or `canceled` |
 | 6. Review | `previewUrl` | Desktop and mobile |
 | 7. Pull | `get_artifact` with `project` | Then save the files (see Save the mockup) |
 
 **Project id.** Pass the id from `create_project` in `start_run`, `get_artifact` and every file tool. When `project` is omitted, the default is whatever project is open in the app. `get_run` and `cancel_run` take the `runId`.
+
+**Draft design system.** OpenDesign 0.27.4 refuses to link a custom design system that is still a draft (`DESIGN_SYSTEM_NOT_PUBLISHED`). Until it is published, create the project without `designSystem`, put `DESIGN.md` and `tokens.css` directly inside the project before the run, and name both files in the prompt.
 
 **`requestId`.** One UUID per confirmed generation. Reuse it unchanged, with the same payload, after a lost response or a timeout, and for a resumed Cloud run. A changed prompt or a new generation gets a new one.
 
@@ -92,6 +94,17 @@ Check the bundle before calling it saved:
 4. List what could not be saved, and tell the user.
 
 Screenshots come from the host's browser tool, or from the user. With neither, record the gap and do not report the mockup as reviewed.
+
+## Work with Impeccable
+
+OpenDesign and Impeccable are complementary, not mutually exclusive. One spec can use both.
+
+| Tool | What it handles | When |
+|---|---|---|
+| OpenDesign | The navigable prototype, the visual design system (`DESIGN.md`, `tokens.css`) and the live preview | Before implementation |
+| Impeccable | An audit and fine-polish layer: visual hierarchy, contrast, spacing, accessibility and microcopy | On the prototype HTML, and again on the real application frontend |
+
+This pairing does not change the selection rule or the recommended order in `design-tools.md`, and `docs/ux-ui/design.md` stays the authority.
 
 ## Privacy and safety
 
