@@ -11,7 +11,8 @@
 | Contradictions between judges | 0 |
 | Owner's choice, 2026-12-26 | "Fix and re-judge" |
 | Re-judgment 1 | `d5a82cf`: Judge B approved, Judge A not, on one severe finding (N-1) |
-| State | Fix round 2 (the last) applied; re-judgment 2 running |
+| Re-judgment 2 | `7223af9`: both judges, one severe finding (M-1) |
+| State | **JUDGMENT: ESCALATED ⚠️** Both fix rounds are used. The owner decides on M-1; the design is unchanged since `7223af9` |
 
 ## Round 1: severe
 
@@ -54,6 +55,20 @@ All seven round 1 findings are resolved, except the part of C-1 that N-1 describ
 | N-6 | A, B | suggestion | P-11 wording | `10-hooks.md` | Corrected |
 | N-7 | B | warning | P-18 softened the source | `16-subagents.md` | Quoted |
 | N-8 | B | suggestion | Reviewer value when the T2 pick has no tier value | Design text | Stated |
+
+## Re-judgment 2 (`7223af9`)
+
+N-1 to N-8 are resolved on macOS and Linux. What is left concerns Windows paths and encoded URLs in §7.5 step 2.
+
+| ID | From | Severity | Finding | Proposed fix |
+|---|---|---|---|---|
+| M-1 | A, B | severe | Backslashes are converted in the path but not in `cwd`. On Windows, a session started in `docs/` or below that names a relative path can add an `[x]` without `PASS`. Both judges assume, without having seen it, that grok sends a `cwd` with backslashes | Convert backslashes in `cwd` and the home folder too, before joining; one test |
+| M-2 | A, B | warning | The `%` denial comes before the scope check, so it blocks edits of other files, for example in a project folder with a space | Deny only when the path could be a spec's `tasks.md` |
+| M-3 | A, B | warning | `file:///C:/…` and `\\server\share` paths are denied even with `PASS` | Drop the slash before a drive letter; keep a leading `//` |
+| M-4 | A | warning | On Windows a bare `bash` hook command may run in WSL or not at all | Mark Windows as unverified in the docs, with grok's shell setting |
+| M-5 | B | warning | §13.1's six-target search matches files the row does not mention | List them as also matched |
+| M-6 | B | warning | §7.5 mentions a follow-up list that does not exist | Name it in `tasks.md` |
+| M-7 | A | suggestion | `file://localhost` must be tried before `file://` | State the order |
 
 ## Reversion challenge
 
