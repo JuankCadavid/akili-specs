@@ -134,7 +134,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T7 — `/akili-constitution` Steps 7, 8C and 8E
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T3, T6
+- **Status:** [x] · **Size:** M · **Depends on:** T3, T6
 - **Requirements:** FR-11 *Agent instructions* (templates, six hosts, fallback table)
 - **Design:** §7.6 *Step 8E on Antigravity*, §7.1, §7.3
 - **Scope:** `akili-constitution.md` outside Step 8F: template lookup, host question, fallback table, Antigravity and Grok wrapper bullets. Step 8F belongs to T6.

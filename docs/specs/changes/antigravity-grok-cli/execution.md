@@ -81,3 +81,24 @@
 - **Budget note:** copied lines 968 against an estimate of ~330: the wrappers of all five hosts, the answers files and the commands are included. Copied lines do not stop the run.
 - **Spawns:** Implementer (`sonnet`) 26 calls, ended complete; Reviewer (`opus`) 10 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
+
+### T7 — `/akili-constitution` Steps 7, 8C and 8E — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 3 · **Requirements:** FR-11 *Agent instructions* (templates, six hosts, fallback table)
+- **Files (all attempts):** `.claude/commands/akili-constitution.md` outside Step 8F, `test/model-routing-contract.test.js`
+- **Attempt 1**
+  - Red first: the column comparison lacked `'Grok CLI'`; the absence test matched `Leader and Reviewer … are skipped`. Falsifiers, both red: Grok column removed; the old sentence restored.
+  - Evidence re-run (Leader): `VERIFIED`, 743 pass over 16 files.
+  - Reviewer: **FAIL**, 5 issues: (1) two picks with one tier value are `unsatisfiable` in the CLI, but the text wrote three wrappers; (2) the Grok CLI bullet had no outcome for a placeholder, cross-host, unsatisfiable or held role; (3) the `[subagents.models]` claim was not marked unverified; (4) the local Antigravity template path was missing; (5) no outcome when the user declines the package update.
+- **Attempt 2**
+  - One table, *Which roles get a wrapper (every host)*, now holds the shared outcomes. All five issues closed.
+  - Evidence re-run (Leader): `VERIFIED`, 744 pass.
+  - Reviewer: **FAIL**, 1 issue: "on Antigravity compare tier values" gives no wrappers when neither pick has a tier value; the CLI compares ids there.
+- **Attempt 3**
+  - The comparison sentence now matches `boundModel`; one sentence says how the rows combine. 13 CLI runs compared with the text.
+  - Evidence re-run (Leader): `VERIFIED`, 744 pass.
+  - Reviewer: **PASS**. The text and the CLI were compared on more than 20 rosters over the six hosts.
+- **Forward pointer to T5:** the tenant table states that `--local` Antigravity writes `.agents/skills` (DD-9).
+- **ADVISORY (recorded only):** the Antigravity `tools:` YAML list is not shown (older than this diff); the checklist names one of three causes of a missing Reviewer; the "are skipped" test matches the old wording only.
+- **Spawns:** Implementer (`sonnet`) 26 calls, ended complete; Reviewer (`opus`) 23 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`
