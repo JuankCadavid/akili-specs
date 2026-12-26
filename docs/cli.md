@@ -43,7 +43,7 @@ codegraph init -i
 
 ### `/akili-seo` Setup
 
-Dependencies bundled with this repo: `scripts/gsc_verify.py` (Site Verification API helper, because the `gsc` MCP only wraps Search Console, not Site Verification) and `.mcp.json.example` (reference MCP server entry for `@mikusnuz/gsc-mcp`).
+Dependencies bundled with this repo: `scripts/gsc_verify.py` (Site Verification API helper, because the `gsc` MCP only wraps Search Console, not Site Verification) and `.mcp.json.example` (reference MCP server entries: `gsc` for `@mikusnuz/gsc-mcp`, the two AWS cost servers `aws-pricing` and `billing-cost-management`, and the [`akili-methodology` endpoint](model-routing.md#methodology-mcp-endpoint)).
 
 Setup once per environment:
 
@@ -327,7 +327,7 @@ Codex install layout (global; `--local` maps both roots under `./`):
 ```text
 ~/.agents/skills/                 (Agent Skills root, shared with other tools honoring the standard)
   akili-archive/SKILL.md … akili-validate/SKILL.md   (the 15 commands, installed as skills — never a commands/ dir)
-  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 45 packaged skills, with their references/ trees)
+  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 46 packaged skills, with their references/ trees)
 ~/.codex/akili/                   (resources root)
   scripts/
   templates/                      (leader, implementer, reviewer, tester personas)
@@ -339,7 +339,7 @@ Cursor install layout (global; `--local` maps both roots under `./`):
 ```text
 ~/.agents/skills/                 (Agent Skills root, shared with Codex and other tools honoring the standard)
   akili-archive/SKILL.md … akili-validate/SKILL.md   (the 15 commands, installed as skills — never a commands/ dir)
-  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 45 packaged skills, with their references/ trees)
+  tdd/SKILL.md, kaizen/SKILL.md, …                    (the 46 packaged skills, with their references/ trees)
 $CURSOR_CONFIG_DIR/akili/ (or ~/.cursor/akili/)  (resources root)
   scripts/
   templates/                      (leader, implementer, reviewer, tester personas)
@@ -360,7 +360,7 @@ install/update so running sessions load new commands and skills.
 
 ## Shared and compatibility skill roots (Codex, Cursor, Claude Code)
 
-Codex and Cursor write their 15 command skills and 45 packaged skills into one shared root,
+Codex and Cursor write their 15 command skills and 46 packaged skills into one shared root,
 `~/.agents/skills` (or `./.agents/skills` under `--local`) — `--tool all` writes it once; a second
 install from either tool sees it already populated and skips. Because both tenants write into the
 same root, detecting *which* of them is installed cannot key on that root alone — see design DD-2
@@ -377,7 +377,7 @@ root wins); the IDE picker was not observed.
 
 ## Grok Bot (`--tool grokbot`)
 
-**Run the CLI in a shell on the Grok Bot box.** `akili install --tool grokbot` writes the 15 commands and 45 packaged skills straight into the folder Grok Bot reads, and never touches a folder AKILI did not write. From another machine, open a shell on the box and run it there — the CLI prints and runs no `rsync`, `ssh` or copy step, and no copy or transfer step opens a network connection (the usual npm update check is unaffected).
+**Run the CLI in a shell on the Grok Bot box.** `akili install --tool grokbot` writes the 15 commands and 46 packaged skills straight into the folder Grok Bot reads, and never touches a folder AKILI did not write. From another machine, open a shell on the box and run it there — the CLI prints and runs no `rsync`, `ssh` or copy step, and no copy or transfer step opens a network connection (the usual npm update check is unaffected).
 
 ```bash
 akili install --tool grokbot            # on the box
@@ -514,7 +514,7 @@ The CLI installs helper resources under the target `akili/` directory:
 | `templates/implementer.md` | Default Implementer persona for the multi-agent harness |
 | `templates/reviewer.md` | Default Reviewer persona for the multi-agent harness |
 | `templates/tester.md` | Default Tester persona for the `/akili-test` Leader → Tester(s) harness — copied into project `.agents/` by `/akili-constitution` |
-| `.mcp.json.example` | Example MCP config for the Google Search Console MCP server |
+| `.mcp.json.example` | Example MCP config: `gsc` (Google Search Console), the AWS cost servers `aws-pricing` and `billing-cost-management`, and the `akili-methodology` endpoint |
 
 ## Doctor: Environment Row and Legacy Copies (Codex, Cursor)
 

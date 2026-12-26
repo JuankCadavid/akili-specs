@@ -39,7 +39,7 @@ The environment picks the column; the activity picks the row. Each cell names ex
 | **motion** | `impeccable` `animate`, library per *Motion* | `impeccable` `animate`, the project's motion library | `impeccable` `animate`, platform motion | `frontend-design` |
 | **evaluate** | `impeccable` critique and audit, behind the bridge's *Detector gate* | `impeccable` critique and audit, behind the bridge's *Detector gate* | `impeccable` `audit`, native variant | `frontend-design` checklist review |
 
-**Supporting line** (never a lead; every cell except where an item below limits it): `ui-ux-pro-max` for catalog options; the Skill Map stack skills as the implementation layer; `gsap-animation` when *Motion* selects it (ENV-0 motion included); `stitch-design` when the user asks for Stitch; `modern-web-guidance` on web UI cells only, when the route says `platform mwg`, reached through *Platform guidance* and never as a skills-list name.
+**Supporting line** (never a lead; every cell except where an item below limits it): `ui-ux-pro-max` for catalog options; the Skill Map stack skills as the implementation layer; `gsap-animation` when *Motion* selects it (ENV-0 motion included); `stitch-design` when the user asks for Stitch; `open-design` when the user asks for OpenDesign or `design-tools.md` selects it; `modern-web-guidance` on web UI cells only, when the route says `platform mwg`, reached through *Platform guidance* and never as a skills-list name.
 
 At ENV-0 `frontend-design` is the existing fallback for direction and craft, unchanged, with `ui-ux-pro-max` as support.
 
@@ -54,6 +54,7 @@ One card per design skill. Evidence names a file and an exact heading of that sk
 | `ui-ux-pro-max` | Catalog: palettes, font pairings, styles, chart types by industry | direction, foundation; ENV-0 checklist | The style | `ui-ux-pro-max/SKILL.md` → *AKILI-SPECS Integration* |
 | `frontend-design` | Direction and craft when Impeccable is missing | ENV-0 lead only | Anything while Impeccable is present | `frontend-design/SKILL.md` → *8. Integration With Other Skills* |
 | `stitch-design` | Hi-fi multi-screen generation via the Stitch MCP, `.stitch/DESIGN.md` | mockup on request; ENV-0 mockup lead | The design authority | `stitch-design/SKILL.md` → *Core Responsibilities* |
+| `open-design` | Local-first mockups through the OpenDesign MCP server: editable HTML prototypes, `DESIGN.md` contracts, HTML decks, motion sketches | mockup on request or by `design-tools.md`; ENV-0 mockup peer | The design authority, or which tool is used | `open-design/SKILL.md` → *When to choose it* |
 | `gsap-animation` | Timelines, scroll-driven animation, runtime control, SVG morphing in GSAP | motion implementation | Whether motion exists, or its purpose | `gsap-animation/SKILL.md` → *Prefer GSAP over CSS animations when you need* |
 | `modern-web-guidance` (environment-provided) | Native platform features and their fallbacks: dialog, popover, anchor positioning, container queries, forms, accessibility semantics, Core Web Vitals | *Platform guidance* on web UI build-new, build-within-system and evaluate | The aesthetic, page mode, direction or framework idiom | `impeccable-bridge/references/modern-web.md` → *Role* |
 | `tailwind-design-system` (stack) | Tailwind v4 tokens, CSS-first theming, component variants | implementation layer | The aesthetic | `tailwind-design-system/SKILL.md` → *When to Use This Skill* |
@@ -106,8 +107,9 @@ GSAP is never added to a project unless the spec's design records the decision.
 
 ## Mockup route
 
-- **Skill source `vendored` or `user-installed`:** offer Impeccable's direction picker first (comp-led needs the image-credit yes; code-led does not). Name Stitch as available on request and generate with `stitch-design` only when the user asks. The picker's result is a Visual Reference that `/akili-specify`'s `shape` consumes, not a second direction round. Impeccable runs `init` first when `PRODUCT.md` is missing.
-- **Skill source `missing`:** the existing order, `stitch-design`, then Claude Design, then a self-contained HTML sketch.
+- **Skill source `vendored` or `user-installed`:** offer Impeccable's direction picker first (comp-led needs the image-credit yes; code-led does not). Name Stitch and OpenDesign as available on request and generate with `stitch-design` or `open-design` only when the user asks; Claude Design is used when the user names it. The picker's result is a Visual Reference that `/akili-specify`'s `shape` consumes, not a second direction round. Impeccable runs `init` first when `PRODUCT.md` is missing.
+- **Skill source `missing`:** the existing order, `stitch-design`, then Claude Design, then `open-design`, then a self-contained HTML sketch.
+- Which of the three tools to use, including a named tool and material that must stay local: `design-tools.md`.
 
 Image generation and engine download keep their consent rules in every approval mode (bridge *Privacy and consent*).
 

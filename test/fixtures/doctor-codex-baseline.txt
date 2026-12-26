@@ -51,6 +51,7 @@ Skills:
   OK nestjs-feature
   OK nestjs-production
   OK nestjs-testing
+  OK open-design
   OK openseo-audit
   OK pr-review
   OK product-manager-toolkit
@@ -94,7 +95,7 @@ Environment (recommended, not required):
 
 ────────────────────────────────────────────────────────
 Doctor Summary — akili-specs v<VERSION>
-  CODEX        HEALTHY  ok 68 | missing 0 | fixed 0
+  CODEX        HEALTHY  ok 69 | missing 0 | fixed 0
                → <HOME>/.codex
 
 All checks passed. Your installation is complete and healthy.

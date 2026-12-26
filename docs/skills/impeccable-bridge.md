@@ -32,7 +32,7 @@ Only `missing` selects the fallback (`ui-ux-pro-max` + `frontend-design` + `stit
 
 ## Design Source of Truth
 
-`docs/ux-ui/design.md` is the only design authority. Impeccable's root `PRODUCT.md`/`DESIGN.md` are derived views generated from it, and `.stitch/DESIGN.md` is a mockup input.
+`docs/ux-ui/design.md` is the only design authority. Impeccable's root `PRODUCT.md`/`DESIGN.md` are derived views generated from it, and `.stitch/DESIGN.md` and the OpenDesign `docs/specs/<spec-path>/mockup/opendesign/DESIGN.md` are mockup inputs. The choice between Stitch, Claude Design and OpenDesign is in `references/design-tools.md`.
 
 ## Detector Gate
 

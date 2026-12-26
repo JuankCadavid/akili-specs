@@ -25,6 +25,10 @@ Makes the agent operate as a **senior software architect** during TRD and design
 
 It owns the backend routing matrix, `references/backend-routing.md`, which decides which skill leads each backend decision (its *Decision rule*, *Stack table*, *Matrix*, *Expertise cards* and *Backend route line* sections). Three named sources may lead when no skill is loaded for a decision: *existing design*, *the spec's scenarios* and *project conventions*. The matrix is read by path for any backend design, architecturally significant or not.
 
+## Pre-Deploy Gate
+
+It also owns `references/pre-deploy-gate.md`, the one place where the gate for a deployed change is defined: when it applies (the spec's `Deployed Surface` row), 15 controls in five areas, the evidence states, the verdict and the traffic rule. The commands that set the baseline, plan, execute, test, validate and archive a deployed change read it by path, without activating the skill. It picks no vendor or product, and it is not a repository vulnerability search (`/akili-security`). Summary: [AKILI Flow](../flow.md#12-pre-deploy-gate).
+
 ## Best Paired Commands
 
 - `/akili-constitution` — runs the full spine in Step 5; hands the tier decision to Step 6.

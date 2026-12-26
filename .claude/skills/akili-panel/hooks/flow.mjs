@@ -791,6 +791,7 @@ export const SKILL_CATALOG = Object.freeze([
   { name: 'nestjs-feature', binding: 'stack' },
   { name: 'nestjs-production', binding: 'stack' },
   { name: 'nestjs-testing', binding: 'stack' },
+  { name: 'open-design', binding: 'conditional' },
   { name: 'openseo-audit', binding: 'conditional' },
   { name: 'pr-review', binding: 'core' },
   { name: 'product-manager-toolkit', binding: 'core' },

@@ -51,6 +51,8 @@ The summary captures delivered requirements, files changed, test evidence, valid
 
 The summary's Diagrams item loads `diagram-design` only when the spec has a `diagrams/` folder or slot: it links the spec's views, and any baseline diagram slot the design made stale becomes a follow-up.
 
+**Pre-deploy gate:** when the gate applies (`Deployed Surface: yes`, or an absent or invalid row on a change that classifies as deployed, per `software-architect` → `references/pre-deploy-gate.md`), the gate in `validation-report.md` must be PASS or WARN; a gate that is FAIL, BLOCKED or absent is not ready, even where a missing report was accepted. Each `PENDING` control is listed under the accepted warnings and follow-ups with its check and owner, and the summary says `NOT CLEARED for production traffic`. A later clearance records each result in the control's `test-report.md` row and runs `/akili-validate` on the archived path; a `CLEARED` re-run updates that line.
+
 ## Constitution & Graph Sync
 
 Before moving the folder, the command syncs the project constitution with what the spec actually changed, starting from the `## Constitution Impact` notes recorded in `execution.md` during `/akili-execute`.

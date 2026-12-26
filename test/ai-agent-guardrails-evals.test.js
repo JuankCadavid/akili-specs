@@ -312,10 +312,17 @@ function ladderRows() {
   const start = lines.findIndex((l) => l.startsWith(gateHeader));
   assert.ok(start >= 0, "expected the Agent eval gate paragraph in Phase 4");
   const rows = [];
+  let inTable = false;
   for (const l of lines.slice(start)) {
+    if (!l.startsWith("|")) {
+      if (inTable) break;
+      continue;
+    }
+    inTable = true;
     const cells = l.match(/^\|\s*(.+?)\s*\|\s*(.+?)\s*\|$/);
     if (cells && !/^-+$/.test(cells[1]) && cells[1] !== "Condition") rows.push({ condition: cells[1], verdict: cells[2] });
   }
+  assert.ok(inTable, "expected a table after the Agent eval gate paragraph");
   return rows;
 }
 
