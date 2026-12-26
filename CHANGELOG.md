@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Notes
+
+- No unreleased changes yet.
+
+## [2.53.0] - 2026-12-26
+
 ### Added
 
 - **Pre-deploy gate (minor).** 15 security and observability controls that a spec shipping or changing a service, API, webhook, web platform or worker (or the configuration that exposes one) passes before production traffic, recorded by a `Deployed Surface` row in `requirements.md`. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and `/akili-validate` answers `CLEARED` or `NOT CLEARED for production traffic`. A spec with no row is classified, not skipped: a deployed spec written earlier can be BLOCKED until its controls have evidence, a library only gets a warning. No command, skill, install target or dependency is added. See `docs/flow.md` → *Pre-Deploy Gate*.
@@ -21,6 +27,10 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - **`/akili-propose`, `/akili-specify`, `/akili-validate` and `/akili-constitution` know OpenDesign.** Propose offers it and records `Generated mockup (open-design)`; specify and validate read `mockup/opendesign/`; the constitution's design routing block names it on request. An existing install keeps its old command files until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **The `Hosted today?` row of the remote registry contract now says the registry JSON is live.** No contract rule changed. `docs/cli.md` now lists every entry of `.mcp.json.example`.
 - **`akili-panel` is 1.2.1.** `SKILL_CATALOG` in `flow.mjs` gains `open-design` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.2.0` to `1.2.1` so marketplace installs pick up the change.
+
+### Contributors
+
+- No external contributions in this release. Thanks to everyone following the repository.
 
 ## [2.52.0] - 2026-12-25
 
