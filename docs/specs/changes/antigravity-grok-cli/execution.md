@@ -160,3 +160,22 @@
 - **Spawns:** Implementer (`sonnet`) 24 calls, ended complete; Reviewer (`opus`) 13 calls, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`
 - **Budget note:** authored 674 vs ~520, below the stop at 781; test 2,003 vs ~1,300; review rounds 15 vs 18.
+
+### T9 — Human docs, `AGENTS.md`, `CHANGELOG` — PASS
+
+- **Date:** 2026-12-26 · **Attempts:** 2 · **Requirements:** FR-2 *Written guidance*; FR-10 (docs clause); FR-11 *Docs*
+- **Attempt 1**
+  - Files: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.claude/README.md`, `CHANGELOG.md` `[Unreleased]`, `docs/{README,overview,flow,cli,model-routing}.md`, `docs/commands/{README,akili-constitution,akili-execute,akili-test,akili-audit}.md`, `docs/integrations/openseo.md`, `docs/plugins/akili-panel.md`, `docs/skills/impeccable.md`, `test/docs-overview.test.js`.
+  - Red first: `## Install targets has 6 rows, expected 7`; `grok cli|\.grok/` counted 0 in `cli.md`, `flow.md` and `overview.md`.
+  - Falsifiers, in a scratch copy: Grok CLI row removed → `docs-overview` red; "all six install targets" restored → shown by the §13.1 search.
+  - Evidence re-run (Leader): `VERIFIED`, full suite, 127 files, 3,828 pass, 0 fail.
+  - Reviewer: **FAIL**, 4 issues: (1) Grok CLI's T4 pick given as Opus, which is only its fallback; (2) "no tool misreads another's install" is false for a `--commands-only` Cursor or Grok CLI install, detected as Codex; (3) one member list in `CONTRIBUTING.md` lacked Grok CLI; (4) typing `/akili-<name>` on Antigravity and `/skills reload` stated without a source or mark.
+- **Attempt 2**
+  - All four fixed, the member-list search repeated over current docs.
+  - Evidence re-run (Leader): `VERIFIED`, 87 files that read docs, 3,078 pass, 0 fail.
+  - Reviewer: **PASS**. Released CHANGELOG sections byte-identical to `6ae9d96`.
+- **Leader adjudication on issue 4:** `requirements.md` §4 records one observation (agy 1.6.4 expands `/akili-resume` to a skill call), so that sentence stands as observed; the App, the IDE, a full run and `/skills reload` are cited and marked "not run by AKILI".
+- **Leader addition, `[advisory-grade]`:** grok loads `./.agents/skills` only in a trusted folder (observed by the Reviewer with `grok inspect --json`).
+- **ADVISORY (recorded only):** some bullets of `docs/cli.md` for other hosts sit under *Antigravity wrappers*; the skill-root table of `.claude/skills/impeccable-bridge/SKILL.md` lacks Grok CLI and Antigravity's `./.agents/skills`.
+- **Spawns:** Implementer (`sonnet`) 49 calls, ended complete; Reviewer (`opus`) 27 calls, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`

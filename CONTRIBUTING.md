@@ -11,11 +11,11 @@ Thank you for your interest in improving AKILI-SPECS. This project packages a sp
 
 ## Why Everything Lives Under `.claude/`
 
-Despite the name, `.claude/` is **not Claude-only configuration** — it is the canonical source for all six install targets (Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, and Grok Bot). The installer (`bin/akili.js`) maps its `commands/`, `skills/`, and `templates/` into each tool's own config layout. It must live at that literal path because this repository dogfoods its own methodology: Claude Code sessions working on this repo load the `/akili-*` commands and skills directly from it. So when your change should reach OpenCode, Antigravity, Codex, Cursor, or Grok Bot users, you still edit `.claude/` — there is no per-tool copy to keep in sync. See `.claude/README.md` for the full mapping.
+Despite the name, `.claude/` is **not Claude-only configuration** — it is the canonical source for all seven install targets (Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI, and Grok Bot). The installer (`bin/akili.js`) maps its `commands/`, `skills/`, and `templates/` into each tool's own config layout. It must live at that literal path because this repository dogfoods its own methodology: Claude Code sessions working on this repo load the `/akili-*` commands and skills directly from it. So when your change should reach OpenCode, Antigravity, Codex, Cursor, Grok CLI, or Grok Bot users, you still edit `.claude/` — there is no per-tool copy to keep in sync. See `.claude/README.md` for the full mapping.
 
 ## Repository Structure
 
-> **Note for contributors:** `.claude/` is the canonical source for **all six install targets** (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok Bot) — not Claude-only config. The installer maps it into each tool's layout; it lives at that path because this repo dogfoods its own methodology in Claude Code sessions. See `.claude/README.md`.
+> **Note for contributors:** `.claude/` is the canonical source for **all seven install targets** (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok CLI, Grok Bot) — not Claude-only config. The installer maps it into each tool's layout; it lives at that path because this repo dogfoods its own methodology in Claude Code sessions. See `.claude/README.md`.
 
 - `.claude/commands/` — custom AKILI-SPECS command prompts
 - `.claude/skills/` — required and preferred skills used by the methodology

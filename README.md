@@ -22,7 +22,7 @@ Spec-driven development for AI coding assistants: plan the change, build it, tes
   <a href="https://github.com/JuankCadavid/akili-specs"><img alt="GitHub stars" src="https://img.shields.io/github/stars/JuankCadavid/akili-specs?style=for-the-badge"></a>
 </p>
 
-Works with Claude Code · OpenCode · Google Antigravity · OpenAI Codex CLI · Cursor · Grok Bot — on macOS, Linux and Windows
+Works with Claude Code · OpenCode · Google Antigravity · OpenAI Codex CLI · Cursor · Grok CLI · Grok Bot — on macOS, Linux and Windows
 
 Open source and free (MIT). If AKILI helps you, please **[star the repo](https://github.com/JuankCadavid/akili-specs)** — it helps others find it.
 
@@ -80,7 +80,7 @@ New to AKILI? [Watch the beginner guide](https://youtu.be/0ygbDuGF5n0): a step-b
 
 - Node.js 18 or newer
 - Git
-- One supported AI tool: Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor or Grok Bot
+- One supported AI tool: Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI or Grok Bot
 
 ### Install
 

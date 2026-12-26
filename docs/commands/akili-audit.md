@@ -29,6 +29,10 @@ The command performs a four-step audit:
    - Phase→Tier Drift (project's phase→tier mapping vs. the packaged default, with a divergence-acceptance record so deliberate choices don't re-report)
 4. **Write Drift Report** — writes one report file per audit run under `docs/specs/audits/`, creating the directory if needed.
 
+## Agent Wrappers
+
+The drift check also compares Step 8E wrappers (`.claude/agents/`, OpenCode agent config, `.agents/agents/`, `.grok/agents/`) with the registry. Antigravity wrappers name a tier value, not an id: a Leader on `inherit`, or a Reviewer whose value differs from the Implementer's, is not a contradiction; a Reviewer on the Implementer's value or on `inherit` is.
+
 ## Output
 
 ```text

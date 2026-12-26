@@ -397,7 +397,7 @@ test("(g) jargon: explained terms are glossed or linked; banned terms are absent
 test("(h) Grok Bot is covered by none of init, --tool all or routing wrappers", () => {
   const [t] = tablesUnder(OVERVIEW, "## Install targets");
   assert.ok(t, "docs/overview.md has no ## Install targets table");
-  assert.ok(t.rows.length === 6, `## Install targets has ${t.rows.length} rows, expected 6`);
+  assert.ok(t.rows.length === 7, `## Install targets has ${t.rows.length} rows, expected 7`);
   const col = (name) => {
     const i = t.header.findIndex((h) => h.replace(/`/g, "") === name);
     assert.ok(i >= 0, `## Install targets has no "${name}" column (header: ${t.header.join(" | ")})`);
@@ -406,6 +406,10 @@ test("(h) Grok Bot is covered by none of init, --tool all or routing wrappers", 
   const grok = t.rows.find((r) => /Grok Bot/.test(splitCells(r)[0]));
   assert.ok(grok, "## Install targets has no Grok Bot row");
   const cells = splitCells(grok);
+  const grokCli = t.rows.find((r) => /Grok CLI/.test(splitCells(r)[0]));
+  assert.ok(grokCli, "## Install targets has no Grok CLI row");
+  for (const name of ["In init", "In --tool all", "Routing wrappers", "doctor"])
+    assert.equal(splitCells(grokCli)[col(name)], "yes", `Grok CLI "${name}" cell, expected "yes"`);
   for (const name of ["In init", "In --tool all", "Routing wrappers"])
     assert.equal(cells[col(name)], "no", `Grok Bot "${name}" cell reads "${cells[col(name)]}", expected "no"`);
   assert.ok(/\((?:docs\/)?cli\.md#grok-bot---tool-grokbot\)/.test(cells[0]),

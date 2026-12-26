@@ -166,7 +166,7 @@ T4 and T5 edit `bin/akili.js`; T6 and T7 edit `akili-constitution.md`. Neither p
 
 ### T9 — Human docs, `AGENTS.md`, `CHANGELOG`
 
-- **Status:** [ ] · **Size:** M · **Depends on:** T2, T5, T7, T8
+- **Status:** [x] · **Size:** M · **Depends on:** T2, T5, T7, T8
 - **Requirements:** FR-2 *Written guidance* in `docs/`; FR-10 *No Cursor hook file for Grok* (docs clause); FR-11 *Docs*
 - **Design:** §7.7, §5.3, §9; DD-13; the open rows of §13
 - **Scope:** the files of design §7.7 and the count rows of §13.1.

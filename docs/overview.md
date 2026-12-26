@@ -4,7 +4,7 @@ The full capability map: every command, every skill, the mechanisms behind them,
 
 ## What AKILI is
 
-AKILI-SPECS is a constitution-first spec-driven methodology, packaged as slash commands and skills for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor and Grok Bot. It keeps product intent, UX direction, technical design, implementation tasks, tests and validation evidence in repository documentation, so humans and agents work from the same durable context instead of rediscovering it every session. It is 100% local methodology files. Each spec runs a propose, specify, execute, test, validate, archive loop; a Kaizen retrospective at archive time turns each spec's evidence into lessons for the next one. See [AKILI Flow](flow.md) for the lifecycle.
+AKILI-SPECS is a constitution-first spec-driven methodology, packaged as slash commands and skills for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI and Grok Bot. It keeps product intent, UX direction, technical design, implementation tasks, tests and validation evidence in repository documentation, so humans and agents work from the same durable context instead of rediscovering it every session. It is 100% local methodology files. Each spec runs a propose, specify, execute, test, validate, archive loop; a Kaizen retrospective at archive time turns each spec's evidence into lessons for the next one. See [AKILI Flow](flow.md) for the lifecycle.
 
 ## Commands
 
@@ -140,7 +140,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 
 ## Install targets
 
-`akili init` and `akili install --tool all` cover the five desktop tools. Grok Bot is selected explicitly and is covered by neither.
+`akili init` and `akili install --tool all` cover the six desktop tools. Grok Bot is selected explicitly and is covered by neither.
 
 | Target | Default path | In init | In --tool all | Routing wrappers | doctor |
 |---|---|---|---|---|---|
@@ -149,6 +149,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | Google Antigravity | `~/.gemini` | yes | yes | yes | yes |
 | OpenAI Codex CLI | `$CODEX_HOME` if set, else `~/.codex` (resources) and `~/.agents/skills` (commands and skills) | yes | yes | yes | yes |
 | Cursor | `$CURSOR_CONFIG_DIR` if set, else `~/.cursor` (resources) and `~/.agents/skills` (commands and skills) | yes | yes | yes | yes |
+| [Grok CLI](cli.md#grok-cli---tool-grok) | `$GROK_HOME` if set, else `~/.grok` (resources) and `~/.agents/skills` (commands and skills); routing wrappers in `.grok/agents/` | yes | yes | yes | yes |
 | [Grok Bot](cli.md#grok-bot---tool-grokbot) | `$AKILI_GROKBOT_TARGET` if set, else `/home/box/agent-data/workflows` (run on the box) | no | no | no | yes |
 
 The full flag list and layouts are in the [CLI Reference](cli.md#install-targets).

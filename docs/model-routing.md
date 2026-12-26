@@ -145,7 +145,9 @@ plan-gating paragraph below; Cursor IDs ← `grok models` (grok 2.0.25, signed i
 <https://docs.grok.com/build/agents-window/subagents>, plan limits ←
 <https://docs.grok.com/build/agents-window/models-and-pricing> (**Last verified: 2026-12-23**) — a
 multi-vendor roster: the Plus plan has only Grok and Composer models, and third-party ones need
-Premium or above.
+Premium or above. Grok CLI ids ← `grok models` (grok 2.0.25, **Last verified: 2026-12-26**). The Grok
+CLI picks equal the Cursor column's; only the T4 fallback differs (`claude-opus-5-6`, because
+`grok models` does not list `claude-sonnet-5-6`).
 
 **The dollar figures are not request counts.** At most 20 % of the allowance can be spent in 5 hours
 and 50 % in a week (<https://opencode.ai/docs/go>), and DeepSeek models carry a 2x multiplier in peak
@@ -238,10 +240,21 @@ becomes Hydrogen, and author ≠ auditor holds.
 `gemini-helium-tiered-xhigh` and `flash` ran `gemini-4-hydrogen-tiered-high`, so Helium ids bind `pro`
 and Hydrogen ids bind `flash`; the tier's own rung (Medium for T2) does not reach the wrapper. The
 vendor page does not state this binding, so it can change. Neon, Carbon and Claude ids have no wrapper
-value (on 2026-10-18 `agy plugin validate` rejected all 16 candidate values it was given), so on the
-packaged roster the Leader and Reviewer wrappers are skipped with a reason. Run the session on
-`gemini-4-neon-high`: an unwrapped Reviewer is a generic subagent that inherits the session model, so
-it differs from the `pro` Implementer. It is then read-only by instruction, not by `tools`.
+value (on 2026-10-18 `agy plugin validate` rejected all 16 candidate values it was given).
+
+**The wrapper value follows one rule per role.** The wrapper's value can differ from the table's model:
+the table names what the tier wants, the wrapper names what the host accepts.
+
+| Role | `model:` value |
+|---|---|
+| Leader | `inherit`, for every T1 pick. It follows the session, so start the session on the T1 model |
+| Implementer, Tester | The tier value of the T2 pick; none (Neon, Carbon, Claude, unknown id) skips the role with a reason |
+| Reviewer | The T3 pick's tier value. When it has none, the first value in the roster that differs from the Implementer's, looking at the T3 candidates and then the rest. None: skipped, and the report says which family (Hydrogen or Helium) to add |
+
+A Reviewer never takes the Implementer's value or `inherit`. On the packaged roster that gives Leader
+`inherit`, Implementer and Tester `pro`, Reviewer `flash`, although the table shows Neon for T1 and T3.
+Which model `pro` and `flash` run on agy 1.6.4 is `UNVERIFIED` (the 2026-12-23 probe above was on
+1.6.3).
 
 **Argon is no longer a pick; use Carbon.** Antigravity's page lists it for Enterprise only, and
 Google's model page says "`gemini-4-argon` is deprecated and is no longer available to select in
@@ -486,7 +499,8 @@ personas there:
 |---|---|---|
 | Claude Code | `.claude/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level) | Alias from the registry (`model: sonnet`, `model: opus`, `model: haiku`) |
 | OpenCode | Project agent config (`.opencode/agent/*.md` or the `agent` block of `opencode.json`, per your OpenCode version) | Provider slug from the registry (`model: opencode-go/deepseek-v4.1-flash`) |
-| Antigravity | `.agents/agents/akili-{leader,implementer,reviewer,tester}/agent.md` (project-level; flat `.agents/agents/<name>.md` is equivalent) | `model:` `pro` for a Helium pick, `flash` for a Hydrogen pick, never the ID; a Neon, Carbon or Claude pick has no wrapper value, so its role is skipped (see *Why these models* above) |
+| Antigravity | `.agents/agents/akili-{leader,implementer,reviewer,tester}/agent.md` (project-level; flat `.agents/agents/<name>.md` is equivalent) | A tier value, never an ID: Leader `inherit`; the others `pro` (Helium) or `flash` (Hydrogen), by the per-role rule in *Why these models* above |
+| Grok CLI | `.grok/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level) | `model:` the registry's Grok CLI id; the Reviewer alone adds `tools: read_file, grep, list_dir`; no effort rung |
 | Codex | `.codex/agents/akili-{leader,implementer,reviewer,tester}.toml` (project-level) | `model =` from the registry's Codex column, plus `model_reasoning_effort =` — see below |
 | Cursor | `.cursor/agents/akili-{leader,implementer,reviewer,tester}.md` (project-level; the `grok` CLI does not read this folder — see below) | `model:` a concrete ID from the registry's Cursor column, with `[effort=…]` only for a confirmed rung; the Reviewer wrapper alone adds `readonly: true` — see below |
 
@@ -547,10 +561,19 @@ that "don't override the parent configuration when placed in a custom agent file
 as read-only by instruction. The denied write observed on 2026-09-17 (codex-cli 0.154.0) came from a
 whole session run with that sandbox, not from an agent file.
 
+**Grok CLI wrappers carry caveats.** `akili routing` writes `.grok/agents/`, which grok prefers over a
+same-named `.claude/agents/` file (`grok inspect`, grok 2.0.25). A `[subagents.models]` pin wins over the
+wrapper's `model:`, and grok's guide says that with *Subagent model inheritance* on and only xAI models in
+the picker, "subagents then always inherit the parent's model"; the packaged roster includes other
+vendors' models. `UNVERIFIED`: that grok runs a subagent on the model its wrapper names, that a pin wins
+over it, that grok enforces the `tools:` list, and what grok does with a Claude alias in a
+`.claude/agents/` wrapper it also sees. Check the model a Reviewer run reports, and treat the Reviewer as
+read-only by instruction.
+
 **Cursor binds the Reviewer's guarantee through a `readonly` field, but only where the wrapper is
 read.** The `grok` CLI reads `.grok/agents/`, not `.cursor/agents/` (`grok inspect`, grok 2.0.25,
-2026-12-23), and AKILI writes only the second. In that CLI neither the model binding nor `readonly`
-applies, so check the Reviewer's model yourself. For the apps that do read the folder, the subagents
+2026-12-23). In that CLI neither the model binding nor `readonly` of a Cursor wrapper applies; select
+the Grok CLI host to bind the roles there. For the apps that do read the folder, the subagents
 page as read on 2026-10-01 (<https://cursor.com/docs/context/subagents>) said that `readonly: true`
 means "restricted write permissions (no file edits, no state-changing shell commands)", that
 `.cursor/` wins a name clash with `.claude/agents/` and `.codex/agents/`, and that "the main
@@ -599,6 +622,7 @@ product name is not reliably the command.
 | OpenCode | `opencode` |
 | Antigravity | **`agy`** — not `antigravity`, not `ag` |
 | Codex | `codex` — invocation is `$akili-<name>` (skills, not slash commands) |
+| Grok CLI | `grok` — commands are skills typed `/akili-<name>` (grok's skills guide; `UNVERIFIED` by AKILI) |
 | Cursor (Grok Build) | `agent` or `grok` — both start grok 2.0.25 (2026-12-23); **not** `cursor`. Commands are skills invoked `/akili-<name>` (<https://cursor.com/docs/context/skills>, read 2026-10-01). The installer's doctor probes `cursor-agent` |
 
 Antigravity is the case that proves the rule: sessions have repeatedly concluded the CLI *does not
@@ -705,7 +729,7 @@ model column.
 | Your registry entry | What to do when a newer model ships |
 |---|---|
 | **Floating alias** (`opus` / `sonnet` / `haiku`, Claude Code) | **Nothing.** The alias auto-resolves to the latest generation of that family — this is exactly what alias-first buys you. Zero edits. |
-| **Concrete slug** (OpenCode `opencode-go/...`, an Antigravity, Codex or Cursor id, or a pin such as `claude-fable-5-2`) | **Change it** — no alias mechanism absorbs the change. Follow the 3 steps below. |
+| **Concrete slug** (OpenCode `opencode-go/...`, an Antigravity, Codex, Cursor or Grok CLI id, or a pin such as `claude-fable-5-2`) | **Change it** — no alias mechanism absorbs the change. Follow the 3 steps below. |
 | **You want to re-map a tier** (promote a new model into T1/T2/T3, e.g. GLM-5.3-Flash → T2) | Re-place the model on the tier (`<id>@T<n>` in the host's full `--models` list) — same 3 steps. Treat it as a *promotion to evaluate*, not an auto-swap (does it fit the tier? does it keep author ≠ auditor?). |
 
 **The 3 steps (concrete-slug or re-map case):**
@@ -764,8 +788,9 @@ a web host, a publisher or an MCP server author needs nothing else.
 
 ### Example
 
-The excerpt shows one host. A real file has all five (`claude`, `opencode`, `antigravity`, `codex`,
-`cursor`), each with the same fields.
+The excerpt shows one host. A file must hold `claude`, `opencode`, `antigravity`, `codex` and `cursor`,
+each with the same fields; `grok` is optional. A file without it is valid and the `grok` entry comes from
+the installed package. The packaged registry and the export hold all six.
 
 ```json
 {
@@ -822,8 +847,9 @@ exception: only the publisher check applies them. An optional field, when presen
 | `version` | number | yes | Exactly `1` (the string `"1"` is rejected) |
 | `revision` | integer | yes | 1 to 999999999 |
 | `updatedAt` | string | yes | ISO 8601 UTC, `YYYY-MM-DDTHH:MM:SS` then an optional fraction of 1 to 3 digits, then `Z`. Seconds are required, offsets such as `+00:00` are not accepted, and the date must exist |
-| `crossHost.T6` | string | yes | One of the five host keys: the host named for T6 (multimodal) dispatch |
-| `hosts` | object | yes | Holds all five host keys |
+| `crossHost.T6` | string | yes | One of the six host keys: the host named for T6 (multimodal) dispatch. `grok` is accepted even when the file has no `grok` entry |
+| `hosts` | object | yes | Holds the five host keys above |
+| `hosts.grok` | object | no | Same rules as any host. Present but invalid, `null` included, rejects the whole file with the reason |
 | `hosts.<host>.lastVerified` | string | yes | A real date, `YYYY-MM-DD` |
 | `hosts.<host>.models` | array | yes | At least one model object |
 | `models[].id` | string | yes | A model id, not a YAML word, unique within its host |
@@ -1055,6 +1081,9 @@ curl -s https://akili.com.co/methodology/mcp -H 'Content-Type: application/json'
   With Step 8E wrappers in place, the triad routes itself from `.codex/agents/akili-*.toml`
   (Implementer on **Luna**, Reviewer on **Sol**, each with its own `model_reasoning_effort`) — the
   Leader session is the one seat you still set by hand.
+- **Grok CLI:** start the **Leader session** on the T1 id (`/model` in grok is `UNVERIFIED` by AKILI).
+  With Step 8E wrappers, the triad routes from `.grok/agents/` (see the caveats under *Enforced routing*).
+- **Antigravity:** start the session on the T1 model, since the Leader wrapper is `inherit`.
 - **Cursor (Grok Build):** switch with `/model` in the CLI ("You can select a model for the CLI using
   the /model slash command.", <https://cursor.com/docs/cli/reference/configuration>, read 2026-10-01)
   or with the IDE's model picker; `/model` inside the IDE is
@@ -1072,7 +1101,7 @@ curl -s https://akili.com.co/methodology/mcp -H 'Content-Type: application/json'
 - **No installer changes.** Nothing here is force-injected. `akili routing` (run by
   `/akili-constitution` Step 8C, or by you) writes a fenced project copy of this registry into the
   root `AGENTS.md`, never into `CLAUDE.md` — identical handling across Claude Code, OpenCode, Google
-  Antigravity, Codex, and Cursor. The one writer of models is `akili routing`: it writes them only at
+  Antigravity, Codex, Cursor, and Grok CLI. The one writer of models is `akili routing`: it writes them only at
   the user's request, into agent wrappers and the project registry, never into commands — `install`
   and `update` still inject nothing.
 - **Per-project override.** To pin different models, re-run `akili routing`, or remove the fence and

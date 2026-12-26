@@ -6,7 +6,7 @@ AKILI-SPECS is not affiliated with the Impeccable project. Impeccable is by Paul
 
 ## Purpose
 
-Impeccable owns the design rules, commands and references: visual direction, page mode, craft floor, critique, audit and polish. AKILI ships it so every install carries the same design instructions, whichever of the six targets you use.
+Impeccable owns the design rules, commands and references: visual direction, page mode, craft floor, critique, audit and polish. AKILI ships it so every install carries the same design instructions, whichever of the seven targets you use.
 
 Which skill leads each design activity is decided in the routing matrix, `impeccable-bridge` → `references/design-routing.md`.
 
@@ -35,8 +35,8 @@ The engine binary is **not** in the package. The vendored launcher (`scripts/imp
 
 ## Install behavior
 
-- `akili install` copies the folder to all six targets (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok Bot) wherever the target receives skills, and the launcher is executable afterward. `akili doctor` counts `impeccable` like any other packaged skill.
-- An `impeccable/` you installed yourself is never overwritten silently. On Claude Code, OpenCode, Antigravity, Codex and Cursor, an existing `impeccable/` is AKILI's only when it holds AKILI's `UPSTREAM.md`; otherwise it is skipped as foreign (with its version when readable). `akili install --force` replaces it whole, never merged. Grok Bot follows the installer's ownership record instead.
+- `akili install` copies the folder to all seven targets (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok CLI, Grok Bot) wherever the target receives skills, and the launcher is executable afterward. `akili doctor` counts `impeccable` like any other packaged skill.
+- An `impeccable/` you installed yourself is never overwritten silently. On Claude Code, OpenCode, Antigravity, Codex, Cursor and Grok CLI, an existing `impeccable/` is AKILI's only when it holds AKILI's `UPSTREAM.md`; otherwise it is skipped as foreign (with its version when readable). `akili install --force` replaces it whole, never merged. Grok Bot follows the installer's ownership record instead.
 - A foreign copy still leads: the bridge records the skill source as `user-installed (<version>)`.
 
 ## Using it outside AKILI
