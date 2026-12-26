@@ -4,7 +4,7 @@ Thank you for your interest in improving AKILI-SPECS. This project packages a sp
 
 ## Ground Rules
 
-- **All changes go through a pull request.** `master` and `dev` are protected: PR-only, the six `CLI on <os> / Node <18|22>` checks green and the branch up to date, enforced for admins too. Branch from `dev` and open your PR into `dev` (from a fork, or from a branch for collaborators).
+- **All changes go through a pull request.** `master` and `dev` are protected: PR-only, the four `CLI on <ubuntu|windows>-latest / Node <18|22>` checks green and the branch up to date, enforced for admins too. Branch from `dev` and open your PR into `dev` (from a fork, or from a branch for collaborators).
 - **One focused change per PR.** Small, reviewable PRs are merged faster than large mixed ones.
 - **Every user-facing change updates `CHANGELOG.md`** under the `## [Unreleased]` section. This includes methodology changes (commands, skills, templates), installer behavior, and documentation that users rely on.
 - **Releases are maintainer-only.** Do not bump `version` in `package.json` or add release sections to the changelog — the maintainer runs the release process (`npm run release:*`) after merging.

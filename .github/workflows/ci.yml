@@ -4,11 +4,18 @@ name: CI
 # Windows is the load-bearing leg: os.homedir() paths, .cmd shims via execCliSync
 # (CVE-2024-27980 shell guard), and fs copy semantics are reasoned about in
 # review but only proven here.
+#
+# Which legs run (locked by test/branching-flow.test.js):
+#   pull_request                         -> Linux + Windows (the required checks)
+#   push to master / workflow_dispatch   -> Linux + Windows + macOS
+#   schedule (weekly)                    -> macOS only
 
 on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    - cron: '0 8 * * 1' # Mondays 08:00 UTC, macOS leg only
   workflow_dispatch:
     inputs:
       pty_loops:
@@ -20,28 +27,33 @@ on:
         type: boolean
         default: false
 
+# A scheduled run also has github.ref == refs/heads/master, so it gets its own
+# group: neither it nor a master push run can queue behind or cancel the other.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   cli:
     name: CLI on ${{ matrix.os }} / Node ${{ matrix.node }}
+    if: github.event_name != 'schedule'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [18, 22]
-        exclude:
-          - os: macos-latest
-            node: 18
-    steps:
+    # The shared steps read these instead of `matrix`, which cli-macos lacks.
+    env:
+      CLI_LEG_OS: ${{ matrix.os }}
+      CLI_LEG_NODE: ${{ matrix.node }}
+    steps: &cli-steps
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node }}
+          node-version: ${{ env.CLI_LEG_NODE }}
 
       - name: Syntax check (CLI + helper scripts)
         run: |
@@ -98,7 +110,7 @@ jobs:
         if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: pty-transcripts-${{ matrix.os }}-node${{ matrix.node }}
+          name: pty-transcripts-${{ env.CLI_LEG_OS }}-node${{ env.CLI_LEG_NODE }}
           path: ${{ runner.temp }}/pty-transcripts
           if-no-files-found: ignore
 
@@ -122,3 +134,15 @@ jobs:
 
       - name: Pack dry-run (no stray files enter the tarball)
         run: npm run pack:dry-run
+
+  # Kept off pull requests. The steps are the matrix job's own list, reused
+  # through a YAML anchor so the two jobs cannot drift apart.
+  cli-macos:
+    name: CLI on macos-latest / Node 22
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      CLI_LEG_OS: macos-latest
+      CLI_LEG_NODE: 22
+    steps: *cli-steps

@@ -33,6 +33,15 @@ test("release-status.yml: push block names master and dev", () => {
   assert.match(block, /\bdev\b/);
 });
 
+// Lines of one job under `jobs:`, from its key to the next two-space key.
+function jobLines(text, id) {
+  const lines = text.split(/\r?\n/);
+  const start = lines.indexOf(`  ${id}:`, lines.indexOf("jobs:"));
+  assert.notEqual(start, -1, `no job ${id}`);
+  const end = lines.findIndex((l, i) => i > start && /^ {2}\S/.test(l));
+  return lines.slice(start + 1, end === -1 ? undefined : end);
+}
+
 test("ci.yml keeps triggers, inputs, job name and matrix", () => {
   const t = read("ci.yml");
   for (const s of [
@@ -40,15 +49,61 @@ test("ci.yml keeps triggers, inputs, job name and matrix", () => {
     "workflow_dispatch:",
     "pty_loops",
     "pty_inject_failure",
-    "os: [ubuntu-latest, macos-latest, windows-latest]",
-    "node: [18, 22]",
   ]) {
     assert.ok(t.includes(s), `missing ${s}`);
   }
-  assert.ok(
-    t.split(/\r?\n/).includes("    name: CLI on ${{ matrix.os }} / Node ${{ matrix.node }}"),
-    "job name line changed"
+  // Together these lines produce the four check names branch protection requires.
+  const cli = jobLines(t, "cli");
+  for (const l of [
+    "    name: CLI on ${{ matrix.os }} / Node ${{ matrix.node }}",
+    "        os: [ubuntu-latest, windows-latest]",
+    "        node: [18, 22]",
+  ]) {
+    assert.ok(cli.includes(l), `cli job line changed: ${l}`);
+  }
+  assert.ok(!cli.some((l) => /^ {8}(exclude|include):/.test(l)), "cli matrix gained include/exclude");
+});
+
+test("ci.yml: Linux and Windows run on every event but schedule; macOS on every event but pull_request", () => {
+  const t = read("ci.yml");
+  const lines = t.split(/\r?\n/);
+  const jobIfs = (id) => jobLines(t, id).filter((l) => /^ {4}if:/.test(l));
+  assert.deepEqual(jobIfs("cli"), ["    if: github.event_name != 'schedule'"]);
+  assert.deepEqual(jobIfs("cli-macos"), ["    if: github.event_name != 'pull_request'"]);
+
+  const on = lines.slice(lines.indexOf("on:") + 1, lines.indexOf("jobs:"));
+  assert.deepEqual(
+    on.filter((l) => /^ {2}\w+:\s*$/.test(l)).map((l) => l.trim()),
+    ["push:", "pull_request:", "schedule:", "workflow_dispatch:"],
+    "a new trigger needs a decision on which legs it runs"
   );
+  assert.deepEqual(on.filter((l) => /cron:/.test(l)).map((l) => l.match(/'([^']+)'/)[1]), ["0 8 * * 1"]);
+});
+
+test("ci.yml: the macOS job is Node 22, time-boxed, and reuses the matrix job's steps", () => {
+  const t = read("ci.yml");
+  const mac = jobLines(t, "cli-macos");
+  for (const l of [
+    "    name: CLI on macos-latest / Node 22",
+    "    runs-on: macos-latest",
+    "    timeout-minutes: 20",
+    "      CLI_LEG_NODE: 22",
+    "    steps: *cli-steps",
+  ]) {
+    assert.ok(mac.includes(l), `cli-macos job line changed: ${l}`);
+  }
+  const cli = jobLines(t, "cli");
+  assert.ok(cli.includes("    steps: &cli-steps"), "steps anchor missing");
+  assert.ok(cli.some((l) => /^ {4}timeout-minutes: \d+$/.test(l)), "cli job has no timeout");
+  // cli-macos has no matrix, so a shared step reading `matrix.*` gets an empty value there.
+  const steps = cli.slice(cli.indexOf("    steps: &cli-steps") + 1);
+  assert.deepEqual(steps.filter((l) => /\bmatrix\./.test(l)), []);
+});
+
+test("ci.yml: scheduled runs have their own concurrency group and master is never cancelled", () => {
+  const lines = read("ci.yml").split(/\r?\n/);
+  assert.ok(lines.includes("  group: ci-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}"));
+  assert.ok(lines.includes("  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}"));
 });
 
 test("release-status.yml keeps pull_request and workflow_dispatch", () => {

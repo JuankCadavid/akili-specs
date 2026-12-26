@@ -720,10 +720,14 @@ test("FR-15 a generated types/ never lands by --force or by doctor --fix of a de
 
 // ------------------------------------------------------------------- NFR-7
 
-test("NFR-7 CI runs `npm test` on ubuntu, macOS and Windows at Node 18 and 22, and `npm test` is node --test", () => {
+test("NFR-7 CI runs `npm test` on ubuntu and Windows at Node 18 and 22 and on macOS at Node 22, and `npm test` is node --test", () => {
   const ci = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
-  assert.match(ci, /os: \[ubuntu-latest, macos-latest, windows-latest\]/);
+  assert.match(ci, /os: \[ubuntu-latest, windows-latest\]/);
   assert.match(ci, /node: \[18, 22\]/);
+  // The macOS job reuses the matrix job's steps, `npm test` included; which
+  // events run it is locked in test/branching-flow.test.js.
+  assert.match(ci, /^ {4}steps: &cli-steps\s*$/m);
+  assert.match(ci, /^ {4}runs-on: macos-latest\s*$[\s\S]*^ {4}steps: \*cli-steps\s*$/m);
   assert.match(ci, /^\s+run: npm test\s*$/m);
   assert.equal(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")).scripts.test, "node --test");
 });
