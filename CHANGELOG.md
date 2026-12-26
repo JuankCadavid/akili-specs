@@ -20,6 +20,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - **`/akili-execute`, `/akili-validate` and `/akili-archive` can now stop on a deployed change:** a deploy task checks its target first, a gate that is FAIL or BLOCKED keeps the spec from PASS, and one that is FAIL, BLOCKED or absent keeps it from archive readiness. A deployed spec validated before this version runs `/akili-test` and `/akili-validate` again before its archive.
 - **`/akili-propose`, `/akili-specify`, `/akili-validate` and `/akili-constitution` know OpenDesign.** Propose offers it and records `Generated mockup (open-design)`; specify and validate read `mockup/opendesign/`; the constitution's design routing block names it on request. An existing install keeps its old command files until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **The `Hosted today?` row of the remote registry contract now says the registry JSON is live.** No contract rule changed. `docs/cli.md` now lists every entry of `.mcp.json.example`.
+- **`akili-panel` is 1.2.1.** `SKILL_CATALOG` in `flow.mjs` gains `open-design` (conditional), so the pane's `Skills` list matches the shipped set. The plugin version moves from `1.2.0` to `1.2.1` so marketplace installs pick up the change.
 
 ## [2.52.0] - 2026-12-25
 
