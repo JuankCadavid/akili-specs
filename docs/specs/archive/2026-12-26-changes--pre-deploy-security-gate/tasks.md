@@ -32,7 +32,7 @@ Order: T1 → T2.
 
 ### T2 — Document the gate
 
-- **Status:** [ ] · **Size:** S · **Depends on:** T1
+- **Status:** [x] · **Size:** S · **Depends on:** T1
 - **Requirements:** FR-9, NFR-1
 - **Design:** §4
 - **Scope:** the documentation files in design §4, `CHANGELOG.md`, and their assertions in `test/pre-deploy-gate.test.js`.

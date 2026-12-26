@@ -26,3 +26,20 @@
 - **ADVISORY:** the G3.2 evidence cell contradicted the wildcard rule the Leader had just added: corrected in the design, the reference and the test. Open, recorded: no test pins "redacted evidence" in `/akili-test` Phase 4.
 - **spawns:** implementer 22 calls over 3 turns, 163,406 tokens, ended complete; reviewer 13 calls over 2 turns, 152,431 tokens, ended complete.
 - **Gate:** `auto-approved (pre-approved mode)`.
+
+### T2 — Document the gate · PASS (attempt 2) · 2026-12-26
+
+- **Files:** `docs/commands/akili-{constitution,specify,execute,test,validate,archive}.md`, `docs/skills/software-architect.md`, `docs/flow.md`, `docs/overview.md`, `CHANGELOG.md`, `test/pre-deploy-gate.test.js`.
+- **Requirements:** FR-9, NFR-1.
+- **Red run:** 10 of 10 new FR-9 assertions red before the text (`# pass 56 # fail 10`).
+- **Attempt 1 — Reviewer FAIL, 1 issue:** `docs/flow.md` said CORS is for "named origins only or off" and left out the wildcard exception of G3.2.
+- **Attempt 2 — Reviewer PASS:** the Leader applied the Reviewer's wording as given, with one assertion. The `CHANGELOG.md` *Changed* line now also covers an absent gate and specs validated before this version.
+- **Evidence re-run by the Leader:** `VERIFIED`, in `test-report.md` §2.
+- **T1 advisory closed here:** "redacted evidence" in `/akili-test` is now pinned.
+- **ADVISORY:** none open.
+- **spawns:** implementer 9 calls, ended complete; reviewer 7 calls over 2 turns, ended complete.
+- **Gate:** `auto-approved (pre-approved mode)`.
+
+## 3. Summary
+
+2 of 2 tasks done, 4 review rounds against 3 (`budget note:` one rework per task, below the stop threshold). Lines: 159 authored against ~170, 49 prose against ~80, 644 test against ~300; test lines never stop a run.
