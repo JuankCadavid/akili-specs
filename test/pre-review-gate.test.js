@@ -143,3 +143,35 @@ test(`${SPEC} FR-4 the four conditions, overrides a to g and the never-waived ru
   assert.deepEqual(between(step23(), "| # | Override |", "**The evidence re-run").match(/^\| [a-z] \|/gm), [..."abcdefg"].map((c) => `| ${c} |`));
   hasAll(step23(), ["**The re-run is never waived — by any category, predicate, mode, or approval setting.**"]);
 });
+
+// ---------------------------------------------- FR-1, FR-2, FR-3, FR-5: design template and docs pages
+
+const page = (name) => read("docs", "commands", `${name}.md`);
+const flow = () => section(read("docs", "flow.md"), "6. Multi-Agent Harness (`/akili-execute` Triad and `/akili-test` Testers)");
+
+clause("FR-1 template: Step 7 carries the rule and names its definition", () => line(section(read(".claude", "commands", "akili-constitution.md"), "Step 7: Create or Enhance General Setup Templates"), "2. `design.md`"), ["how overlapping results combine, what clears them, and what is never dropped", "`/akili-specify` Step 2.2 *Overlapping results in one message area*", "never redefined here"]);
+clause("FR-5 constitution page: the template line follows", () => line(page("akili-constitution"), "- `docs/specs/general-setup/design.md`"), ["how overlapping results combine, what clears them, and what is never dropped", "*Overlapping results in one message area*"]);
+clause("FR-5 specify page: the rule and the task's checks", () => line(section(page("akili-specify"), "Key Rules"), "- **Shared message areas.**"), ["how overlapping results combine, what clears them, and what is never dropped", "both arrival orders", "task that builds or changes the area"]);
+const loopSection = () => between(flow(), "**Loop:**", "**Why this exists:**");
+clause("FR-5 flow: the gate line holds the re-run and no Reviewer before it", () => line(loopSection(), "Leader re-runs"), ["whole verification (pre-review gate)", "no Reviewer before the gate allows it"]);
+clause("FR-5 flow example session: the gate line", () => line(section(read("docs", "flow.md"), "Primary Lifecycle"), "     ✓ Leader re-runs"), ["pre-review gate", "no Reviewer until the gate allows it"]);
+clause("FR-5 execute page: loop step 6 is the gate", () => line(section(page("akili-execute"), "Per-task loop"), "6. "), ["Pre-review gate", "no Reviewer is spawned before it allows it"]);
+
+const guardrail = (opener) => () => line(section(page("akili-execute"), "Guardrails"), opener);
+clause("FR-3 execute page: a MISMATCH needs a valid run", guardrail("  - In a valid run,"), ["fails, or differs from the report, is a `MISMATCH`"]);
+test(`${SPEC} FR-3 execute page: the exclusions sit before the first case`, () => {
+  const text = section(page("akili-execute"), "Guardrails");
+  const gate = text.slice(text.indexOf("- **No Reviewer before the pre-review gate.**"));
+  const intro = gate.slice(0, gate.indexOf("\n  - "));
+  hasAll(intro, ["spoiled by something other than the change is recorded and run again", "A check or manual step whose `Disqualifier` holds has no valid result, red or green", "never make a `MISMATCH`", "`NOT GREEN` case", "A valid red of another check still matches the `MISMATCH` case first", "the first case below that matches decides"]);
+});
+clause("FR-3 execute page: the gate guardrail points to its definition", guardrail("- **No Reviewer before the pre-review gate.**"), ["`/akili-execute` Step 2.3, *Pre-review gate*"]);
+clause("FR-3 execute page: a continuation uses no attempt", guardrail("  - A report that lacks"), ["is a continuation", "no attempt used, no Reviewer yet"]);
+clause("FR-3 execute page: NOT GREEN uses no attempt", guardrail("  - A check or manual step that cannot run"), ["`NOT GREEN`: no Reviewer, no attempt used", "`[~]` and goes to the user"]);
+clause("FR-3 flow: the outcomes, conditions and order stay in the command", () => line(loopSection(), "  outcomes "), ["outcomes FAIL, continuation, NOT GREEN and VERIFIED", "conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate"]);
+clause("FR-3 flow: what each outcome costs", () => line(loopSection(), "  cost: "), ["FAIL uses an attempt", "a continuation and NOT GREEN use none", "NOT GREEN sets the task [~] and goes to the user"]);
+test(`${SPEC} FR-3 flow: the Loop section restates no outcome conditions`, () => {
+  ["valid red", "Disqualifier"].forEach((n) => assert.ok(!loopSection().includes(n), `restated: ${n}`));
+});
+clause("FR-5 flow: rework feedback when no Reviewer ran", () => line(flow(), "if FAIL and attempts < 3"), ["(or the re-run's MISMATCH evidence when no Reviewer ran)"]);
+clause("FR-5 flow: no close by Review intensity before the gate allows it", () => line(flow(), "if PASS,"), ["the gate allows it"]);

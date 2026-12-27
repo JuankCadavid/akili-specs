@@ -59,12 +59,12 @@
 
 | Field | Value |
 |---|---|
-| Final status | HALT (`[~]`), waiting for the user's decision |
+| Final status | PASS, after a HALT and a user-authorized 4th attempt |
 | Date | 2026-12-27 |
-| Attempts | 3 of 3 |
+| Attempts | 4 (3, then 1 authorized by the user) |
 | Requirements | FR-1, FR-2, FR-3, FR-5, NFR-2, NFR-3 |
 
-- **Files (uncommitted in the working tree):** `.claude/commands/akili-constitution.md`, `docs/commands/akili-constitution.md`, `docs/commands/akili-specify.md`, `docs/commands/akili-execute.md`, `docs/flow.md`, `test/pre-review-gate.test.js`
+- **Files:** `.claude/commands/akili-constitution.md`, `docs/commands/akili-constitution.md`, `docs/commands/akili-specify.md`, `docs/commands/akili-execute.md`, `docs/flow.md`, `test/pre-review-gate.test.js`
 - **Attempt 1:** pre-review gate: VERIFIED (3900 pass, 0 fail). Reviewer FAIL, 2 issues: the rework line in `docs/flow.md` ignored a FAIL with no Reviewer; both `MISMATCH` sentences omitted the valid-run condition.
 - **Attempt 2:** pre-review gate: VERIFIED (3907 pass, 0 fail). Reviewer FAIL, 1 issue: with "the first case that matches decides", a red check whose `Disqualifier` holds still reached `MISMATCH` on both pages.
   - Spoiled run, recorded and run again: the Leader's first re-run had 1 failure of 3907 in `test/install-grokbot-edge.test.js`, where `doctor` reported `playwright-cli` as found in one call and not found in the other. Probable cause, not proven: the probe's 5-second limit (`bin/akili.js:2324`) under a load average of 25 to 35; the tool answers in 0.2 s when run alone. T3 touches neither file. The second run used `--test-concurrency=4`.
@@ -75,3 +75,12 @@
 - **Pattern:** the three rounds share one cause. The docs pages restate an ordered table in prose, and each rewrite lost one condition of the order. The Leader's brief for attempt 3 asked for self-contained lines in `docs/flow.md`, which produced the last gap.
 - **ADVISORY:** (Reliability) six execute-page texts can be deleted with the new tests still green. (Readability) the execute page's gate guardrail does not name Step 2.3 *Pre-review gate* as its definition.
 - **Budget:** review rounds 5 of 10
+- **User decision on the HALT (2026-12-27):** "One more attempt (Recommended)": `docs/flow.md` stops restating the outcomes and points to the command's table; the test is scoped to its section.
+- **Attempt 4:** red run on the attempt-3 wording, 4 of 62 fail, for example `error: 'missing: \`/akili-execute\` Step 2.3, *Pre-review gate*'`.
+- pre-review gate: VERIFIED
+- **Evidence re-run (Leader, inline):** full suite 3910 pass (2216 + 1694), 0 fail, 0 skipped; `git diff --check` clean.
+- **Falsifiers (scratch copy):** pointer removed from flow, continuation cost changed in flow, "no attempt used" removed from the execute page, rule sentence removed from Step 7: one test red each.
+- **Reviewer:** PASS. "Both issues from the third review are closed, and I found no docs sentence that contradicts its command."
+- **ADVISORY (attempt 4):** (Readability) the flow cost line omits that the Leader first tests the assumption, and its outcome list omits the case with no automated check. (Reliability) five execute-page texts have no test of their own.
+- **Budget:** tasks 3 of 5; authored 43 of 50; test 177 of 230; prose 22 of 35; review rounds 6 of 10
+- **Continue gate:** `auto-approved (pre-approved mode)`
