@@ -1,6 +1,6 @@
 # Proposal: Trim two command prompts and make the review skip usable
 
-**Recommendation (Option A):** move detailed text of `/akili-specify` and `/akili-execute` into reference files read at a stated moment, and correct the two override rules that make *Review intensity* fire on every new task. Both prompts shrink by at least a fifth. In execute the moved text is mostly for exceptions a normal run never meets. In specify, 17.0 of the 20.9 KB moved is still read by every full run, only later. The benchmark supports a saving of about 2% of execute tokens, and the targets say so.
+**Recommendation (Option A):** move detailed text of `/akili-specify` and `/akili-execute` into reference files read at a stated moment, and correct the two override rules that make *Review intensity* fire on every new task. Both prompts shrink by at least a fifth. In execute the moved text is mostly for exceptions a normal run never meets. In specify, 17.0 of the 21.0 KB moved is still read by every full run, only later. The benchmark supports a saving of about 2% of execute tokens, and the targets say so.
 
 ## 1. Document Control
 

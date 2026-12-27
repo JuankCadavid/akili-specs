@@ -15,3 +15,9 @@
 | JD-9 | A-11 to A-15, J-10 to J-16 | info | Counts, citations and wording | Corrected |
 
 User gate: severe findings stopped the run as the rules require. JC answered "20% limit, say deferred" and "At least 2% fewer" on 2026-12-27.
+
+## Round 2 — scoped re-judgment of `b9c19b6`, same judges
+
+JD-1 to JD-8 closed by both; JD-9 closed by A and partly by B (two citations). No severe defect. Info rows R-1 to R-6 of B and R-1 to R-5 of A (ledger row for the sibling freeze, an owner for the "deferred" wording, override (b) limited to outside readers, a lower T2 cap, citations) are corrected in the commit that adds this section.
+
+JUDGMENT: APPROVED ✅
