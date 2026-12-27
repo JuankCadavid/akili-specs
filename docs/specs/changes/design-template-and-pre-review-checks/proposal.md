@@ -101,7 +101,7 @@ Option B. It is the smallest change that covers both requests and the cause the 
 - **Two definitions of the re-run.** The gate must cite the existing paragraph, not restate it.
 - **Unstated outcomes** (KZ-004): the gate lists every input, including a check that cannot run and a task with no automated check.
 - **Attempt accounting** must not change: only a red or different result is a `MISMATCH`.
-- One bench run is thin evidence; no attempt count is promised.
+- One bench run is thin evidence; no attempt count is promised, and a rerun is one more run, on a version that also holds other changes.
 
 Open questions: none.
 
@@ -110,6 +110,8 @@ Open questions: none.
 - The three commands carry the rules, and contract tests fail when any one of them is removed.
 - A walk of the T5 events against the new text names a planned check for each of the message-order defects before attempt 1.
 - `npm test`, `npm run verify:cli`, `npm run pack:dry-run` and `git diff --check` pass.
+
+- **Measured effect (added by Juan Carlos, 2026-12-27):** a benchmark rerun after this ships, compared with the 2026-12-27 baseline (full loop 107.3 min, 53.34M tokens, 5 stops; execute 68.1 min, 35.03M tokens). Criteria: `requirements.md` FR-6. The CHANGELOG draft carries placeholders until then.
 
 ## 14. Next Step
 

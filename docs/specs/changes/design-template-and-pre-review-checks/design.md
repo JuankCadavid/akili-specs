@@ -49,7 +49,7 @@ Blast-radius triggers: `consumer` (numbered steps and command text that tests an
 | `docs/flow.md` | §6 *Loop*, and the example session | The gate line |
 | `docs/commands/akili-execute.md` | *Per-task loop* steps 5 to 7; *Guardrails* | `NOT GREEN`, and no Reviewer before the gate |
 | `docs/commands/akili-specify.md`, `docs/commands/akili-constitution.md` | The design and template lines | The overlap rule |
-| `CHANGELOG.md` | *Unreleased* | Entry with the update step for an existing install (`akili install --force` or `akili update`, both overwrite local edits; an existing design template is not rewritten, and `/akili-specify` applies the rule anyway). No claim that checks ran late, no promised number of attempts |
+| `CHANGELOG.md` | *Unreleased* | Entry with the update step for an existing install (`akili install --force` or `akili update`, both overwrite local edits; an existing design template is not rewritten, and `/akili-specify` applies the rule anyway). No claim that checks ran late, no promised number of attempts. A performance paragraph per §5.5 |
 | `test/pre-review-gate.test.js` | new | Contract tests |
 
 No persona file changes, so `digests.json` and the `since=` markers stay as they are. No data model, API or backend module exists here.
@@ -89,6 +89,10 @@ One result is held back so that the overlap is real. Sources on one code path ma
 
 One line per attempt: `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`, plus `; spoiled run: <cause>` when one happened. The list of final statuses does not change: a task stopped by the gate is `[~]`, recorded as a blocker is today.
 
+### 5.5 Performance paragraph (FR-6)
+
+The entry gives, for execute and for the full loop, the baseline value and the placeholder `[TBD % after post-fix benchmark rerun]` per metric: execute 68.1 min and 35.03M tokens; full loop 107.3 min, 53.34M tokens and 5 stops. It says that the comparison is one run against one run and that the measured version also holds the other changes of its release. A test fails when any released section still holds `[TBD`, so the placeholder can live in *Unreleased* only.
+
 ## 6. Design Decisions
 
 | ID | Decision | Rejected | Reason |
@@ -99,12 +103,13 @@ One line per attempt: `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check
 | DD-4 | A check that cannot run stops the task without using an attempt | Counting it as FAIL; sending the Reviewer anyway | Nothing was shown to be wrong, and the brief asks for checks that ran and passed |
 | DD-5 | No persona edit; the brief asks for script path and setup | Restating the gate in `leader.md`; a new report field in `implementer.md` | The Leader reads the command on every run, and a copy can drift; the brief reaches projects whose personas are older |
 | DD-6 | An incomplete report is an owed item | Sending it to the user | The existing continuation rule already covers it, with its cap |
+| DD-7 | A 10% execute target, and only "lower" for the full loop | A higher number; no number | Two of the nine execute attempts were T5 reworks that planned checks could have avoided; other phases are not touched by this change. The figure is a target, never a claim |
 
 No decision reverts delivered behavior, so there is no reversion to challenge. DD-4 settles a case the text left open.
 
 ## 7. Clause Walk
 
-Rows walked: 24. Rows fixed: 6, after round one (marked *).
+Rows walked: 26. Rows fixed: 6, after round one (marked *).
 
 | Row | Clause it implements |
 |---|---|
@@ -132,16 +137,18 @@ Rows walked: 24. Rows fixed: 6, after round one (marked *).
 | §5.3 valid run * | "is not a valid run"; "must NOT be repeated until it passes"; duration; Verifier |
 | §5.4 record * | "records the gate's result, the cause … and the reason" |
 | §4 spawn brief | "the Reviewer's brief carries the re-run's result" |
+| §5.5 placeholder | "must NOT state an estimated or expected percentage as a result" |
+| §5.5 release test | "MUST NOT ship in a released `CHANGELOG.md` section while a placeholder remains" |
 
 ## 8. Budget
 
 | Row | Estimate |
 |---|---|
-| Tasks | 4 |
+| Tasks | 5 |
 | Authored lines | 50 |
-| Review rounds | 8 |
-| Test lines | 200 |
-| Prose lines | 25 |
+| Review rounds | 10 |
+| Test lines | 230 |
+| Prose lines | 35 |
 | Copied lines | 0 |
 
 Rollback: revert the commits. Nothing is migrated or stored.

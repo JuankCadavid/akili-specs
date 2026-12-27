@@ -129,6 +129,37 @@ The 3-attempt ceiling, what uses an attempt, the *Review intensity* conditions a
 
 `docs/flow.md` and the command pages under `docs/commands/` SHALL match the new behavior, and `CHANGELOG.md` SHALL describe the change and what an existing install must do to receive it. Neither may claim that the bench checks ran late or promise a number of attempts.
 
+### FR-6: The effect is measured before it is announced
+
+Added by Juan Carlos, 2026-12-27. The PR, the `CHANGELOG.md` entry and the release announce this as a performance change, with metrics and percentages against the 2026-12-27 benchmark.
+
+| Metric | Baseline (`arm-full-r1`, akili-specs 2.53.0) | Success criterion for the rerun |
+|---|---|---|
+| Execute, time | 68.1 min | 61.3 min or less (at least 10% lower) |
+| Execute, tokens | 35.03M | 31.53M or less (at least 10% lower) |
+| Full loop, time | 107.3 min | Lower than the baseline |
+| Full loop, tokens | 53.34M | Lower than the baseline |
+| Full loop, human stops | 5 | 4 or fewer, with no HALT in execute |
+| Acceptance checks | 14 of 14 | 14 of 14: a faster run that fails checks does not count |
+
+Source: `~/Development/akili-bench/progress.jsonl`. The full-loop time runs from the first phase's start to the last phase's end. The 10% target is the agent's proposal; the owner may change it.
+
+#### Scenario: Before the rerun
+
+- GIVEN no post-fix benchmark has run
+- WHEN the `CHANGELOG.md` entry is drafted
+- THEN it states the baseline and carries `[TBD % after post-fix benchmark rerun]` in place of each measured percentage
+- BUT it must NOT state an estimated or expected percentage as a result
+
+#### Scenario: After the rerun
+
+- GIVEN the same brief, models and approval mode were run again on the version that holds this change
+- THEN each placeholder is replaced by the measured value, `(new - baseline) / baseline`, whether it is better or worse
+- AND the entry says it compares one run with one run, and names the other changes in the measured version
+- AND IT MUST NOT ship in a released `CHANGELOG.md` section while a placeholder remains
+
+The rerun happens after this spec's commits. Until then `/akili-validate` reports the criterion as pending, never as met.
+
 ## 7. Non-Functional Requirements
 
 | ID | Requirement |
@@ -145,8 +176,9 @@ The 3-attempt ceiling, what uses an attempt, the *Review intensity* conditions a
 | An input with no stated outcome (KZ-004) | Reviewer enumeration; test on the outcome table |
 | Two definitions of one rule, or a stale restatement | Reviewer read of the whole step |
 | A rule an agent reads differently than meant | No automated check. Substitute: the T5 walk with a held-out case (T4) |
-| Real effect on attempts | Accepted risk: not measurable without a new bench run |
+| No real effect on time or tokens | The FR-6 rerun, after this spec; one run per side, so a small difference may be noise |
+| A placeholder released as if it were a result | Contract test over the released `CHANGELOG.md` sections |
 
 ## 8. Requirement ID Index
 
-FR-1, FR-2: `/akili-specify`, `/akili-constitution` · FR-3, FR-4: `/akili-execute` · FR-5: docs · NFR-1 to NFR-3: all tasks
+FR-1, FR-2: `/akili-specify`, `/akili-constitution` · FR-3, FR-4: `/akili-execute` · FR-5: docs · FR-6: `CHANGELOG.md` and the benchmark rerun · NFR-1 to NFR-3: all tasks
