@@ -30,11 +30,11 @@ Blast-radius triggers: `consumer` fires (rules text that other files cite). `liv
 
 **DD-1. A list item after "defined here, and only here" (FR-1).** It sits outside both tables, so neither changes. Text:
 
-> - **Standing option.** The trial this predicate shipped with in AKILI-SPECS 2.27.0 is closed (*not exercised, no escaped defect*), and the predicate remains a standing option with its conditions and overrides unchanged.
+> - **Standing option.** The trial this predicate shipped with in AKILI-SPECS 2.27.0 is closed (*not exercised, no escaped defect*: no task in the AKILI-SPECS repository was ever skipped, so the verdict says nothing about how safe a skip is), and the predicate remains a standing option with its conditions and overrides unchanged.
 
-It carries no date and no counts; those live in the changelog, where they do not go stale. Rejected: a paragraph above the conditions table, which every run would read before the rule itself.
+It carries no date and no counts; those live in the changelog, where they do not go stale. This departs from proposal §5, which put a date in the sentence. Rejected: a paragraph above the conditions table, which every run would read before the rule itself.
 
-**DD-2. One bullet under `[Unreleased]` → `### Changed` (FR-2).** Lead: `**The Review intensity trial is closed: not exercised, no escaped defect.**` It then states what ends, the §4 data, why zero defects proves nothing, and the missing product data.
+**DD-2. One bullet under `[Unreleased]` → `### Changed` (FR-2).** Lead: `**The Review intensity trial is closed: not exercised, no escaped defect.**` It then states the closing date (2026-12-26, not the 2026-10-31 of the unapproved draft), what ends, the §4 data, why zero defects proves nothing, and the missing product data.
 
 **DD-3. `test/review-intensity-trial-closed.test.js` (FR-3).** It finds the *Review intensity* block first and asserts inside it. For the changelog it takes the first section in document order that contains the lead (P-6). An environment variable points it at a scratch copy, as `test/streamline-gates-reviews.test.js` does. The test does not freeze the predicate: a later approved spec may change it.
 

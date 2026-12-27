@@ -59,6 +59,7 @@ Leaders who read `/akili-execute`; maintainers who read the changelog.
 - WHEN it reads the block
 - THEN it learns that the trial is closed and the predicate remains a standing option
 - BUT the sentence must NOT add, remove or relax a condition or an override
+- AND it must NOT present zero escaped defects as evidence that skipping is safe; it names the AKILI-SPECS repository as the scope of the verdict
 - AND the four conditions and the overrides MUST be byte-identical to `501dae9`
 
 ### FR-2: The changelog records the verdict and its data
@@ -69,7 +70,7 @@ Leaders who read `/akili-execute`; maintainers who read the changelog.
 
 - GIVEN the 2.27.0 note that announced the trial
 - WHEN the maintainer searches the changelog for its outcome
-- THEN the note gives the verdict *not exercised, no escaped defect*, the number of specs measured, the three claims and the zero skips
+- THEN the note gives the verdict *not exercised, no escaped defect*, the closing date (2026-12-26, the day Option A was approved), the 55 specs measured, the three claims and the zero skips
 - AND it MUST say that no data was collected from product projects
 - BUT it must NOT present zero escaped defects as evidence that skipping is safe
 - AND the 2.27.0 section MUST stay unchanged
@@ -97,7 +98,8 @@ The suite SHALL fail when the sentence or the note is removed or loses its verdi
 | Sentence or note missing | contract test (FR-3) |
 | A predicate byte changed | `git diff 501dae9 -- .claude/commands/akili-execute.md` shows one added line and no removed line |
 | Wrong number in the note | the Reviewer compares it with §4 and re-runs the searches |
-| Sentence read as a change of behavior | no automated check; the Reviewer reads it |
+| Sentence read as a change of behavior, or either text read as proof that skipping is safe | no automated check; the Reviewer reads both |
+| Missing product-data statement in the note | contract test (FR-3) |
 
 ## 8. Requirement ID Index
 
