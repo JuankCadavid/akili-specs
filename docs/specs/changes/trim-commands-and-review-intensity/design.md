@@ -79,7 +79,7 @@ One paragraph, *Reference files*, sits before Step 0 of each command: read the n
 | DD-8 | The skip record says `VERIFIED — verification PASS` | It satisfies the Step 8F hook (P-11) without editing `/akili-constitution` or hooks already deployed | Editing the hook script |
 | DD-9 | The condition 4 duty is written in the predicate, not in the *evidence re-run* paragraph | That paragraph stays mechanical, and a sibling branch freezes it (P-13) | Editing both |
 
-**Reversion challenge (overrides b and c): what does narrowing these break?** A new internal symbol with a wrong signature can now pass unreviewed. It is caught when its first reader is built and reviewed, and FR-4 4a names it to that Reviewer. If no later task is reviewed, `/akili-test` and `/akili-validate` are the remaining checks. Contracts seen outside the spec, security, data loss, rework and rules text stay reviewed.
+**Reversion challenge (overrides b and c): what does narrowing these break?** A new internal symbol with a wrong signature can now pass unreviewed. It is caught when its first reader is built and reviewed, and FR-4 4a names it to that Reviewer. If no later task is reviewed, `/akili-test` and `/akili-validate` are the remaining checks. Contracts seen outside the spec, stored data, events and API responses (3g), security, data loss, rework and rules text stay reviewed.
 
 ## 5. Surfaces that state the predicate
 

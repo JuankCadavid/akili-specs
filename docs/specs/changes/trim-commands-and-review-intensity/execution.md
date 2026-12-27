@@ -48,7 +48,7 @@
 - ADVISORY, recorded: (1) **spec gap, see below**; (2) nothing says how to establish that no one "already reads" a changed symbol; (3) a later task that uses a skipped symbol without declaring the dependency gets no 4a line; (4) the pseudo-code and Step 2.3 item 2 do not name the `Review` field; (5) the Step 2.2 line "when its own verification may be the gate" does not name the two values or the Done criteria; (6) two sentences of `akili-specify.md` have no test; (7) a `tasks.md` approved before this release listed only `skip-eligible` tasks at its gate.
 - spawns: Implementer 11 calls, 121,288 tokens, ended complete; Reviewer 13 calls, 128,377 tokens, ended complete.
 
-### Spec gap: override (b) and stored data (awaiting JC)
+### Spec gap: override (b) and stored data (resolved: JC approved it, see the amendment below)
 
 - FR-3's new override (b) lists "a stored format" among external contracts, and the closing words "that users or systems outside the project read" can be read as limiting the whole list. A new database column or an internal event that nothing reads yet would then not fire (b). The base override covered "a stored field" with no such limit.
 - Proposed amendment to FR-3 and the command: "(an API response, an emitted event, or a stored format or field, whoever reads it; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read)".
@@ -58,7 +58,7 @@
 - Evidence re-run (Leader), attempt 2: VERIFIED. Full suite: tests 3890 pass 3890 fail 0; `verify:cli`, `pack:dry-run` and `git diff --check` exit 0.
 - Reviewer (opus), attempt 2: **PASS**. "'Only when every condition below holds' still requires all of conditions 1 to 5."
 - spawns: Implementer (resumed) 6 calls, 129,539 tokens, ended complete; Reviewer (resumed) 1 call, 130,430 tokens, ended complete.
-- Until JC answers the spec gap, T4 and T5 wait: both restate override (b).
+- T4 and T5 waited for JC's answer on the spec gap, since both restate override (b). Answered 2026-12-27.
 - Budget: tasks 3 of 5; review rounds 5 of 8 (stop at 13).
 
 **Final status: PASS** (2 attempts), against FR-3 as approved
@@ -147,7 +147,7 @@ Two opus agents that wrote none of the text, each limited by its brief to an iso
 - The walkthrough ran before the five citation edits of T2, attempt 2. They change no rule and no sentence quoted in the answer table, and the cases were not run again.
 - Reviewer (opus), attempt 1: **FAIL**, 4 issues, all in this record: a false "the move did not create them", an unstated context leak, "the falsifier holds" too strong, limits of the wording not stated. Leader adjudication: all valid, corrected above; the first also reopens T2. Reviewer: 10 calls, 121,528 tokens, ended fail.
 
-## Stop: `PRODUCT_BUG` from `/akili-test`, 2026-12-27 (awaiting JC)
+## Stop: `PRODUCT_BUG` from `/akili-test`, 2026-12-27 (resolved: JC approved the fix)
 
 - Tester (opus, not the Implementer's model): `STATUS: PRODUCT_BUG`, minor, FR-1 1d. `.claude/skills/verification-anti-patterns/SKILL.md:51` cites "the Step 3.2 *Consumer Sweep*" of `/akili-specify`; the name now stands only in `specify-verification.md`. Red kept in `test/trim-commands-gaps.test.js`.
 - Same class, from the T5 Reviewer: three citations in `/akili-execute` whose target moved.
@@ -167,3 +167,15 @@ Two opus agents that wrote none of the text, each limited by its brief to an iso
 - Budget: tasks 5 of 5; review rounds 11 of 8 (stop at 13). Over the estimate by three: the FR-3 amendment (two) and the reopened T2 with the T5 record (one more than planned).
 
 **Final status: T2 PASS (2 attempts); T5 PASS (2 attempts)**
+
+## Final totals against the budget
+
+| Row | Actual | Estimate |
+|---|---|---|
+| Tasks | 5 | 5 |
+| Authored lines (`.claude/`) | 73 | 130 (stop at 280) |
+| Review rounds | 11 | 8 (stop at 13) |
+| Test lines | 729 in two new files | 300 |
+| Prose lines (docs, CHANGELOG, flow data) | 31 | 40 |
+
+The per-task line totals that the *Budget Tripwire* asks for were not logged as the run went; no threshold was reached at any point. Validation auditor (opus): 17 calls, 151,254 tokens, ended complete.
