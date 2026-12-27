@@ -65,7 +65,7 @@
 ## T5 — LITE for live software
 
 - **Status:** [ ]
-- **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2f), FR-5 (verdict table), FR-8 (8a to 8h), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-14
+- **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2g), FR-5 (verdict table), FR-8 (8a to 8h), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-14
 - **Scope:** the four rules files in design section 6 and their tests. New tests go in `test/size-routing-live.test.js`. The existing L7 assertion in `test/size-routing.test.js` follows the amended requirement; no other existing assertion is loosened.
 - **Falsifier:** in a scratch copy, remove the rule that a Reviewer judges the control rows, and the rule that BLOCKED is `FAIL`; each goes red.
 - **Red run:** predicted — greenfield artifact

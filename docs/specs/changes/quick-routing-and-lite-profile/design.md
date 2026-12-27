@@ -80,7 +80,7 @@ Blast radius: triggered, because the design changes rules that other commands re
 | File | Change | Serves |
 |---|---|---|
 | `references/size-routing.md` | L7 row; unclear-deployment rule; one *Live software* section with the FR-8 rules; two conditions in the LITE verdict table | FR-2, FR-8 |
-| `references/pre-deploy-gate.md` | *Verdict*, *Release step* and *Reuse* also name the LITE close of `/akili-execute` and its report; the `no` rule keeps its words | FR-8, NFR-3 |
+| `references/pre-deploy-gate.md` | *Verdict* and *Release step* also name the LITE close of `/akili-execute`; nothing else changes | FR-8, NFR-3 |
 | `.claude/commands/akili-specify.md` | *Deployed Surface Mode* item 1 (unclear under `pre-approved`, with or without a proposal) and item 4 (release after the LITE close); *LITE Profile*: the mechanism check before approval | FR-2, FR-8 |
 | `.claude/commands/akili-execute.md` | *LITE Profile*: read *Live software*; the gate checks run before every Reviewer of the last task | FR-8 |
 | Docs, `AGENTS.md`, `CHANGELOG.md` | Where they describe LITE, its gate or the pre-deploy gate | FR-8 |

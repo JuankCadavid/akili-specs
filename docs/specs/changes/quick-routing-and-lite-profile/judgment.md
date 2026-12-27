@@ -49,3 +49,7 @@ Design gate: `auto-approved (pre-approved mode)`.
 | JD-22 | A | warning | FR-8 starts only on a `yes` row | It applies whenever the gate applies, per the *Classify rule* |
 | JD-23 | both | info | The exclusion of new exposure is the designer's, not confirmed by JC | Ask JC |
 | JD-24 | A, B | info | Edit sites and ranges: *Traffic*, *Reuse*, "FR-1..FR-7"; the specify rule must cover a spec with no proposal | Correct them |
+
+## Reopened design — re-judgment
+
+Both judges: every finding closed, no severe item, no unsafe path. Both still said REJECT over the same warnings, each with one right answer, now applied: an existing local app read two ways; `docs/infrastructure.md` existing is not a sign of deployment; FR-5 and FR-8 disagreed on a waived review; the *Reuse* edit broke NFR-3.

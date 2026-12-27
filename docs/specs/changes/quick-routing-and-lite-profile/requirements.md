@@ -77,7 +77,7 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 | L8 | Clear | The request states what the user will observe, and no architecture decision is open |
 
 - **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
-- **What shows that an app is local:** the request binds a new app to the local host or says it runs on the user's machine, AND nothing in the request or the repository shows a deployment (deploy configuration, a pipeline, a public hostname, `docs/infrastructure.md`). An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs. In a LITE spec the last Reviewer checks every `no` against the *Classify rule* of `pre-deploy-gate.md`; a `no` the change contradicts is a `FAIL` issue and L7 no longer holds.
+- **What shows that an app is local:** the request or the repository binds the app to the local host, or says it runs only on the user's machine, AND nothing in the request or the repository shows a deployment (deploy configuration, a deploy pipeline, a public hostname, or a deployed environment named in `docs/infrastructure.md`; that file existing shows nothing by itself). An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs. In a LITE spec the last Reviewer checks every `no` against the *Classify rule* of `pre-deploy-gate.md`; a `no` the change contradicts is a `FAIL` issue and L7 no longer holds.
 - **Unclear criterion:** ask one question. If it stays unclear, or under `pre-approved` when the brief does not settle it, the criterion fails.
 - **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. `/akili-specify` *Deployed Surface Mode* item 1 SHALL say the same for every spec. An assumed `yes` does not show that the software is already live, so L7 fails and the Standard flow runs. The rule covers a spec with or without a proposal. A `gated` run still asks one question.
 - Both limits in L1 are judgment values, and the Reference says so. The Todo app took about 560, 690 and 1,760 lines without tests in the quick, plain and full arms. Nothing in the benchmark supports the 300 figure. The user confirmed 800 on 2026-12-27.
@@ -90,6 +90,7 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 - **2d** GIVEN a `pre-approved` run where the deployment is unclear, THEN `Deployed Surface: yes` is recorded with the assumption, AND the Standard flow runs, BUT the run must NOT stop to ask.
 - **2e** GIVEN the benchmark Todo prompt (a new app on host `127.0.0.1`, with no deployment shown), THEN it records `no — local only, no deployment requested` and stays LITE.
 - **2f** GIVEN a fix in an app whose repository has a deploy pipeline, and a request that says "work only in this repository", THEN it does NOT record `no`.
+- **2g** GIVEN a later fix to the local Todo app, bound to `127.0.0.1` with no deployment shown, THEN it records `no` and may be LITE.
 
 ### FR-3: LITE documents and approval
 
@@ -160,7 +161,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 - A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
 - For a UI task, the task closes with its `Design route:` evidence. The report lists the `/akili-validate` design review as not run.
-- On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it. On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
+- On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it. On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. The waived review of a live change is the exception: its tasks stay `[x]` and both commands are owed (FR-8). Otherwise `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
 - If the run ends before the reports exist, `/akili-test` and `/akili-validate` are the fallback.
 
 #### Scenarios
