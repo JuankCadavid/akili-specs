@@ -37,7 +37,7 @@
 
 ## T3 — LITE in specify, execute and test
 
-- **Status:** [ ]
+- **Status:** [x]
 - **Size:** M · **Depends on:** T1 · **Covers:** FR-3, FR-4, FR-5, FR-6 (6a), FR-7 · **Design:** section 2, DD-3 to DD-8
 - **Tests:** in `test/size-routing-profile.test.js`, because T2 runs at the same time in `test/size-routing.test.js`.
 - **Scope:** the edit sites that design section 2 lists for `akili-specify.md`, `akili-execute.md` and `akili-test.md`. Sentences that tests pin stay word for word.

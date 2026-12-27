@@ -66,3 +66,18 @@
 - Evidence: Implementer reports 375/375 over the five suites. The Reviewer ran the new suite (10/10) and seven mutations.
 - Reviewer (`opus`): `STATUS: FAIL`, nine issues: route table narrower than *Routes*; older specs lowered to LITE; LITE bug diagnosed inline; last re-run placed after `[x]`; `/goal` condition met before the reports exist; Approval Mode source lost on escalation; a restated limit; no template fallback for `leader.md` in `/akili-test`; six sentences with no test.
 - Advisories, recorded only: a run that dies between a `FAIL` report and `[~]`; Step 3.3 may show a *Review Design* recommendation that LITE does not run.
+
+**Attempt 2: FAIL.** Implementer `sonnet`, effort high.
+
+- Reviewer (`opus`): `STATUS: FAIL`, one issue. All nine earlier issues fixed. New: in `/akili-specify`, the "names a heavier route" row always gives the Standard flow, so "use LITE" on a quick-size request goes Standard.
+- Advisories, recorded only: `/akili-test` "seed the Tester with it" reads loosely; the two from attempt 1 stand.
+- Full `npm test` after attempt 2 (Leader): 3883/3883.
+
+**Attempt 3: PASS.** Implementer `sonnet`, effort xhigh.
+
+- Evidence re-run (Leader): `VERIFIED`. 417/417 over the related suites, and a full `npm test` with no failure.
+- Reviewer (`opus`): `STATUS: PASS`. Three sizes by four requests walked, plus five cases with a recorded route or an existing spec. One outcome each.
+- ADVISORY, recorded only: the table does not say which wins when the user's words now differ from the proposal's `Route` row.
+- Totals: 3 of 4 tasks, 8 of 8 review rounds, 234 authored of 190, 431 test lines of 250.
+- budget note: 234 authored lines vs 190, and 8 review rounds with T4 left. Cause: the waiver rule, and a route table in `/akili-specify` that the first draft lacked. The stop is at 340 lines or 13 rounds.
+- Continue gate: `auto-approved (pre-approved mode)`.
