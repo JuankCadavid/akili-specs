@@ -51,3 +51,18 @@
 - Totals: 2 of 4 tasks, 5 of 8 review rounds.
 - budget note: 5 review rounds with two tasks left against 8 estimated.
 - Continue gate: `auto-approved (pre-approved mode)`.
+
+**Follow-up after the PASS.** `1817fbc` left `test/flow-data.test.js` red: `assets/flow/akili-flow.json` quotes two sentences of `/akili-quick` that T2 replaced.
+
+- Cause: `tasks.md` asks for the full `npm test` in every evidence re-run, and the Leader ran only the suites in `Consumers`, which did not list this one. The same shortcut was taken for T1.
+- Fix (Leader, factual correction): both quotes updated; the arrows are unchanged. 105/105 flow tests pass, and `build-flow.js --check` finds no stale image.
+- A full `npm test` before the fix: 3881 of 3882, with only this failure. Full runs apply to T3 and T4 before they close.
+
+## T3 — LITE in specify, execute and test
+
+**Attempt 1: FAIL.** Implementer `sonnet`, effort medium, one continuation for three gaps the Leader's sweep found (waived criterion, `Route` row, defect-class line).
+
+- Files: `akili-specify.md`, `akili-execute.md`, `akili-test.md`, `test/size-routing-profile.test.js`.
+- Evidence: Implementer reports 375/375 over the five suites. The Reviewer ran the new suite (10/10) and seven mutations.
+- Reviewer (`opus`): `STATUS: FAIL`, nine issues: route table narrower than *Routes*; older specs lowered to LITE; LITE bug diagnosed inline; last re-run placed after `[x]`; `/goal` condition met before the reports exist; Approval Mode source lost on escalation; a restated limit; no template fallback for `leader.md` in `/akili-test`; six sentences with no test.
+- Advisories, recorded only: a run that dies between a `FAIL` report and `[~]`; Step 3.3 may show a *Review Design* recommendation that LITE does not run.
