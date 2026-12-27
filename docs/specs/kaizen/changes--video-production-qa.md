@@ -59,7 +59,7 @@
 | Target | `docs/specs/general-setup/task.md` |
 | Edit | Under the Disqualifier field guidance, add: "A Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower slice; when a Reviewer finds an instance of the requirement's own failing condition, it is a FAIL, never an ADVISORY." |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-26: the target `docs/specs/general-setup/task.md` does not exist in this repository, and changes/streamline-gates-reviews delivered the rule at its source — `.claude/commands/akili-constitution.md:351`, the `task.md` template: "the rule that a Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one"; the FAIL-never-ADVISORY half is in `.claude/templates/reviewer.md:36`) |
 
 ### P2
 
@@ -69,7 +69,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2 task-quality rules and `.agents/reviewer.md`: a task Disqualifier that restates a requirement keeps its full failing condition; a Reviewer finding that matches a requirement's failing condition is a FAIL even when the task's narrower Disqualifier does not hold (changes/video-production-qa: NFR-1 list-order residues were filed ADVISORY at T7/T8 and failed validation). |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-26: already delivered by changes/streamline-gates-reviews — `.claude/commands/akili-specify.md:490`: "A Disqualifier that restates a requirement or NFR keeps that requirement's whole failing condition, never a narrower one"; `.claude/templates/reviewer.md:36`: "A finding that meets the failing condition of a requirement the task covers is a `FAIL` issue on that requirement's own failing condition, even when the Disqualifier is narrower and does not hold; it is never filed as `ADVISORY`.") |
 
 ### P3
 

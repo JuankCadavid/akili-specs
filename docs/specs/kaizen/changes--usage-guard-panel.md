@@ -58,7 +58,7 @@
 | Target | methodology |
 | Edit | `/akili-execute` *Error Handling & Pivot Protocol*, revised-direction step: "List every closed task whose output describes the behaviour the pivot changes (CHANGELOG entry, README, user docs) and reopen it with the amendment, or quote-check the named lines in the same pass. A pivot record that amends only spec documents leaves shipped summaries stale until validation." |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-26: already delivered by changes/streamline-gates-reviews — `.claude/commands/akili-execute.md:455`, *Closed work made stale*: "Each listed task is reopened, or its named lines are added to the scope and Done criteria of the task that implements the change. An amendment that updates only spec documents does not close while a listed line is still stale.") |
 
 ### P2
 

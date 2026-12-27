@@ -8,8 +8,8 @@
 |---|---|
 | Parent Spec Path | `changes/go-backend-routing` (slug derived from the free-text argument; it matches the worktree name) |
 | Created | 2026-11-01 |
-| Last Updated | 2026-11-02 (child 2 specified) |
-| Family Status | `open` (both proposals approved by JC, 2026-11-01 9:56 UTC-5: child 1 Option A, child 2 Option B, minor for both) |
+| Last Updated | 2026-12-26 (family closed); before that 2026-11-02 (child 2 specified) |
+| Family Status | `complete` (closed 2026-12-26, approved by JC: every child is archived; both proposals approved by JC, 2026-11-01 9:56 UTC-5: child 1 Option A, child 2 Option B, minor for both) |
 | Source | JC brief, 2026-11-01 (pasted into the session): Go skill + backend/architecture skill routing; Claude (Opus) to decide spec vs family |
 | Decided by | Claude (Opus 5.5), on JC's delegation in the brief |
 
