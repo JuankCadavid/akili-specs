@@ -65,9 +65,9 @@
 ## T5 — LITE for live software
 
 - **Status:** [ ]
-- **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2e), FR-8 (8a to 8f), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-13
+- **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2f), FR-5 (verdict table), FR-8 (8a to 8h), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-14
 - **Scope:** the four rules files in design section 6 and their tests. New tests go in `test/size-routing-live.test.js`. The existing L7 assertion in `test/size-routing.test.js` follows the amended requirement; no other existing assertion is loosened.
-- **Falsifier:** in a scratch copy, remove the rule that the gate waits for the last Reviewer, and the rule that BLOCKED is `FAIL`; each goes red.
+- **Falsifier:** in a scratch copy, remove the rule that a Reviewer judges the control rows, and the rule that BLOCKED is `FAIL`; each goes red.
 - **Red run:** predicted — greenfield artifact
 - **Disqualifier:** a control, an evidence rule or a verdict row copied out of `pre-deploy-gate.md` counts as a failure.
 - **Consumers:** `test/size-routing*.test.js`, `test/pre-deploy-gate.test.js`, `test/command-contracts.test.js`, `test/streamline-gates-reviews.test.js`, `test/tasks-gate.test.js`, `test/flow-data.test.js`

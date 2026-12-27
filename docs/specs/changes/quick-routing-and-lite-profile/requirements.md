@@ -76,9 +76,10 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 | L7 | Plain software, no new exposure | `AI Agent: no`, `Deliverable: software`, and either `Deployed Surface: no`, or `yes` when the software is already live and the change opens no new exposure (FR-8) |
 | L8 | Clear | The request states what the user will observe, and no architecture decision is open |
 
-- **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`. An app that the request binds to the local host, or keeps inside the local repository, is local: it is not unclear.
+- **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
+- **What shows that an app is local:** the request binds a new app to the local host or says it runs on the user's machine, AND nothing in the request or the repository shows a deployment (deploy configuration, a pipeline, a public hostname, `docs/infrastructure.md`). An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs. In a LITE spec the last Reviewer checks every `no` against the *Classify rule* of `pre-deploy-gate.md`; a `no` the change contradicts is a `FAIL` issue and L7 no longer holds.
 - **Unclear criterion:** ask one question. If it stays unclear, or under `pre-approved` when the brief does not settle it, the criterion fails.
-- **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. `/akili-specify` *Deployed Surface Mode* item 1 SHALL say the same for every spec. L7 is then judged on that `yes`. A `gated` run still asks one question.
+- **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. `/akili-specify` *Deployed Surface Mode* item 1 SHALL say the same for every spec. An assumed `yes` does not show that the software is already live, so L7 fails and the Standard flow runs. The rule covers a spec with or without a proposal. A `gated` run still asks one question.
 - Both limits in L1 are judgment values, and the Reference says so. The Todo app took about 560, 690 and 1,760 lines without tests in the quick, plain and full arms. Nothing in the benchmark supports the 300 figure. The user confirmed 800 on 2026-12-27.
 
 #### Scenarios
@@ -86,8 +87,9 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 - **2a** GIVEN a request that meets L1–L8, THEN LITE is used without the user asking for it.
 - **2b** GIVEN a 40-line change that renames a field other packages read, THEN it fails L5 and is not LITE.
 - **2c** GIVEN an unclear criterion under `pre-approved`, THEN it counts as failed, BUT the run must NOT stop to ask.
-- **2d** GIVEN a `pre-approved` run where the deployment is unclear, THEN `Deployed Surface: yes` is recorded with the assumption, AND the run does not stop.
-- **2e** GIVEN the benchmark Todo prompt (host `127.0.0.1`, work inside the local repository), THEN it records `no — local only, no deployment requested` and stays LITE.
+- **2d** GIVEN a `pre-approved` run where the deployment is unclear, THEN `Deployed Surface: yes` is recorded with the assumption, AND the Standard flow runs, BUT the run must NOT stop to ask.
+- **2e** GIVEN the benchmark Todo prompt (a new app on host `127.0.0.1`, with no deployment shown), THEN it records `no — local only, no deployment requested` and stays LITE.
+- **2f** GIVEN a fix in an app whose repository has a deploy pipeline, and a request that says "work only in this repository", THEN it does NOT record `no`.
 
 ### FR-3: LITE documents and approval
 
@@ -152,8 +154,8 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1 | A scenario has no evidence, or its test or check failed or was inconclusive | `FAIL`, not archive-ready |
-| 2 | Any task closed with a `REVIEW_WAIVED` record, or a baseline failure remains | `WARN` |
+| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (FR-8) | `FAIL`, not archive-ready |
+| 2 | Any task closed with a `REVIEW_WAIVED` record, a baseline failure remains, or the pre-deploy gate is WARN | `WARN` |
 | 3 | Otherwise | `PASS` |
 
 - A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
@@ -190,18 +192,29 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 
 ### FR-8: LITE for software that is already live (added by JC, 2026-12-27)
 
-A change to live software SHALL be LITE when L1 to L8 hold. **New exposure** fails L7: a first deployment; a new route, method, webhook, hostname or other public entry point; or a change to authentication, CORS, security headers, throttling, alerts, or the deploy pipeline or its target.
+A change to software that the request or the repository shows is already live SHALL be LITE when L1 to L8 hold. JC confirmed on 2026-12-27 that **new exposure** fails L7. New exposure is a first deployment; a new entry point (route, method, webhook, hostname); a new source of untrusted input; or a change to authentication, CORS, security headers, throttling, alerts, or the deploy pipeline or its target. A route is one the server answers.
 
-`pre-deploy-gate.md` stays the only home of the 15 controls, the evidence rules, the verdict and the traffic rule. All of them apply to a LITE spec with `Deployed Surface: yes`:
+| Change to live software | L7 |
+|---|---|
+| A fix or new logic inside an existing function, page or worker | Holds |
+| An optional field added to a response | Holds, and L5 holds: an added optional field alters no contract |
+| A page or view that only the client renders, over existing routes | Holds |
+| A new server route, also one behind sign-in | Fails |
+| A worker that reads a new queue, a new upload, or a new request parameter | Fails |
+| A control mechanism the app lacks today (alerts, throttling, headers, deploy guard) | Fails |
+
+`/akili-specify` SHALL check before approval that a mechanism exists for each applicable control. A missing one fails L7, so the Standard flow adds it. One found missing during execution is a Pivot, and uses no rework attempt.
+
+`pre-deploy-gate.md` stays the only home of the 15 controls, the evidence rules, the verdict and the traffic rule. All of them apply to a LITE spec whenever that gate applies, by its *Classify rule*, and not only when the row says `yes`:
 
 | Step | Rule |
 |---|---|
 | Specify | *Deployed Surface Mode* items 2 to 6 apply in the one pass, and the single approval makes their checks. Controls may be grouped and prior `PASS` evidence reused only as the reference allows |
-| Checks | In the last task's evidence re-run, before the last Reviewer spawn, the Leader runs the negative checks that can run locally or in a non-production environment, and records one row or group per control, all 15 IDs. Never the Implementer alone. It never deploys, probes production or a third party, or sends load |
-| Review | The last Reviewer gets those rows and the reference, and judges every control. A `FAIL`, a missing row, or a `PENDING` or `N/A` that breaks a rule is a `FAIL` issue |
+| Checks | Before every Reviewer spawn of the last task, on that attempt's final code, someone who did not write the code (the Leader, or a Verifier when the Leader wrote any of it) runs the negative checks that can run locally or in a non-production environment, and records one row or group per control, all 15 IDs. They never deploy, probe production or a third party, or send load |
+| Review | That Reviewer gets those rows, the reference, the mechanisms in `design.md` and the diff of the whole spec, and judges every control. A `FAIL`, a missing row, or a `PENDING` or `N/A` that breaks a rule is a `FAIL` issue |
 | Close | `test-report.md` carries the *Pre-Deploy Gate* section, and `validation-report.md` the gate verdict, the row that decided it, and `CLEARED` or `NOT CLEARED for production traffic` |
-| Verdict | Gate FAIL or BLOCKED makes the LITE verdict `FAIL`. Gate WARN makes it `WARN` |
-| Waived review | When the last task closed with `REVIEW_WAIVED`, nobody independent judged the controls, so the gate is BLOCKED |
+| Verdict | Gate FAIL or BLOCKED joins row 1 of the FR-5 verdict table (`FAIL`), and gate WARN joins row 2 (`WARN`) |
+| Waived review | When the last task closed with `REVIEW_WAIVED`, nobody independent judged the controls. For a live change this wins over the `WARN` of FR-5: the verdict is `FAIL`, the tasks stay `[x]`, and `/akili-test`, then `/akili-validate`, are owed |
 | Release | A deploy that opens production traffic stays a release step after the close, never a task, and waits for `CLEARED`. Neither pre-approval nor a LITE waiver changes this. After a `NOT CLEARED` deploy to a closed target, `/akili-validate` runs again as the reference says |
 
 When a criterion is waived, the close writes no reports, so `/akili-test` and `/akili-validate` own the gate, in full.
@@ -213,6 +226,8 @@ When a criterion is waived, the close writes no reports, so `/akili-test` and `/
 - **8c** GIVEN the Todo app with a request to put it online, THEN it fails L7, because it is a first deployment.
 - **8d** GIVEN a LITE spec whose alert check still needs the target environment, THEN the verdict is `WARN` and `NOT CLEARED for production traffic`, AND no production traffic opens.
 - **8e** GIVEN a control with no row, THEN the task does not reach `[x]`, BUT it must NOT close as LITE without the gate.
+- **8g** GIVEN a live app with no alerts, THEN `/akili-specify` finds the missing mechanism before approval and uses the Standard flow.
+- **8h** GIVEN a live LITE change whose review was waived, THEN it is `FAIL` and not archive-ready until `/akili-test` and `/akili-validate` have run.
 - **8f** GIVEN a `pre-approved` LITE run, THEN it still never deploys to production by itself.
 
 ## 5. Non-Functional Requirements

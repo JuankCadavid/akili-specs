@@ -35,7 +35,7 @@ Design gate: `auto-approved (pre-approved mode)`.
 
 # Reopened design (FR-8) — round one
 
-**Not approved. Stopped for the owner before any fix.** Judge A `sonnet`, Judge B `opus`, blind to each other. Premises P-11 to P-14 hold.
+**Not approved. Stopped for the owner before any fix.** JC's answers, 2026-12-27: "Fix all, re-check (Recommended)" and "No new exposure (Recommended)". Judge A `sonnet`, Judge B `opus`, blind to each other. Premises P-11 to P-14 hold.
 
 | ID | Judges | Severity (A / B) | Finding | Proposed fix |
 |---|---|---|---|---|

@@ -118,6 +118,8 @@
 | 3 | LITE for software already online | "Yes, LITE must also cover software that is already live, starting now: update the spec (requirements, design, tasks) through the methodology, keep the mandatory pre-deploy security review and monitoring rule for anything going to production, add tests, and re-validate" |
 | 4 | Announcement targets | "He accepts the announcement targets (at least 75% less time and tokens, 80% fewer stops)" |
 
+After the design judgment (JD-15 to JD-24), JC also answered "Fix all, re-check" and, on scope, "No new exposure".
+
 W-1 is closed by answer 1. Answers 2 and 3 reopen the spec: FR-2, new FR-8, NFR-3, design section 6, tasks T5 and T6. The reopened work has its own budget from `a68b0c7`. JC's mandate for it: "Then continue to /akili-archive. Local commits only, no push."
 
 ## Record Completed At Validation
