@@ -52,6 +52,7 @@ Source: `~/Development/akili-bench/progress.jsonl`. The brief adds that the full
 - A reference file that owns the routes, the LITE gate, the LITE profile and the escalation signals.
 - Pointers in `/akili-quick`, `/akili-propose`, `/akili-specify` and `/akili-execute`.
 - After the design review, with the user's approval on 2026-12-27: `/akili-test` finds the installed persona, and the pre-deploy gate's `no` rule names local-only apps.
+- Reopened by JC on 2026-12-27: LITE covers small changes to live software, and unclear deployment is treated as deployed under `pre-approved` (FR-8, FR-2).
 - `AGENTS.md`, the docs pages, README, CHANGELOG and contract tests.
 
 ## 6. Non-Goals
@@ -72,8 +73,8 @@ Users of the four commands on every host. The new file ships with the `software-
 
 ## 9. Requirement Delta Preview
 
-- **ADDED:** route table; LITE gate; LITE profile; LITE close; escalation out of LITE.
-- **MODIFIED:** quick's first escalation target; propose's routing; specify's gates and judgment-day under LITE; execute's behavior without `.agents/` and after the last LITE task.
+- **ADDED:** route table; LITE gate; LITE profile; LITE close; escalation out of LITE; LITE for live software.
+- **MODIFIED:** quick's first escalation target; propose's routing; specify's gates and judgment-day under LITE; execute's behavior without `.agents/` and after the last LITE task; what is recorded when the deployment is unclear.
 - **REMOVED:** none.
 
 ## 10. Approach Options
@@ -92,7 +93,7 @@ Option B, with the same spec file names as today. The panel, `/akili-resume`, `/
 
 | Risk | Handling |
 |---|---|
-| Risky work slips into LITE | The gate excludes security, shared contracts, stored-data changes, deployed surfaces, AI agents and video |
+| Risky work slips into LITE | The gate excludes security, shared contracts, stored-data changes, new exposure on live software, AI agents and video |
 | Fewer checks let an edge defect escape | A fixed edge sweep turns each edge case into a scenario the Reviewer gates on |
 | The size limits are judgment values | Stated as such; the user confirmed 800 lines |
 | LITE's real cost is unmeasured | The CHANGELOG draft holds placeholders until the rerun, and a test stops a release that still has one |
@@ -101,7 +102,7 @@ Option B, with the same spec file names as today. The panel, `/akili-resume`, `/
 
 - The benchmark Todo app routes to LITE, and a copy edit still routes to quick.
 - A LITE spec on a gated run asks for one approval between the request and the finished work; a bug also has its diagnosis approval.
-- Specs without the marker behave exactly as before, with the one local-app exception in `requirements.md` 7a.
+- Specs without the marker behave exactly as before, with the local-app and unclear-deployment exceptions in `requirements.md`.
 - A post-fix rerun of the Todo app meets the targets in `requirements.md` NFR-4: at least 75% less time and tokens and 80% fewer human stops than the full-loop baseline, with no loss of quality (added by JC, 2026-12-27).
 
 ## 14. Next Step

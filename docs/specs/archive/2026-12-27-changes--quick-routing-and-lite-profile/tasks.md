@@ -66,7 +66,7 @@
 
 - **Status:** [x]
 - **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2h), FR-5 (verdict table), FR-8 (8a to 8h), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-14
-- **Scope:** the four rules files in design section 6 and their tests. New tests go in `test/size-routing-live.test.js`. The existing L7 assertion in `test/size-routing.test.js` follows the amended requirement; no other existing assertion is loosened.
+- **Scope:** the four rules files in design section 6 and their tests. New tests go in `test/size-routing-live.test.js`. The assertions on verdict rows 1 and 2 in `test/size-routing-contract-gaps.test.js` follow the amended FR-5; no other existing assertion is loosened.
 - **Falsifier:** in a scratch copy, remove the rule that a Reviewer judges the control rows, and the rule that BLOCKED is `FAIL`; each goes red.
 - **Red run:** predicted — greenfield artifact
 - **Disqualifier:** a control, an evidence rule or a verdict row copied out of `pre-deploy-gate.md` counts as a failure.

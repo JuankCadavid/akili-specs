@@ -15,7 +15,7 @@
 
 ## 2. Summary
 
-Two suites, two Testers in parallel. The Leader ran the package checks and fixed the expected routes before Tester A started; Tester A did not see them.
+Two suites, two Testers in parallel. The Leader ran the package checks and fixed the expected routes before Tester A started; Tester A did not see them. After the reopening, a third suite of 14 live-software cases ran with Tester C under the same rule.
 
 | Command | Result |
 |---|---|
@@ -37,7 +37,7 @@ Two suites, two Testers in parallel. The Leader ran the package checks and fixed
 
 Tester B removed or inverted 109 clauses, one at a time. The author suites caught 35; the other 74 stayed green. With the new file all 109 are caught. Tester B aimed at weak spots, so 35 of 109 is not a coverage rate.
 
-For the reopened rules the T5 Reviewer ran 38 mutations: 27 stayed green on the first attempt, none on the last. For the docs, 14 of 44 secondary phrases have no test of their own.
+For the reopened rules the T5 Reviewer ran 38 mutations: 27 stayed green on the first attempt, none on the last. For the docs, the T6 Reviewer ran 46 mutations on the first attempt (32 green) and 44 on the last (14 green); the other two targeted removed text. Those 14 phrases have no test of their own.
 
 ## 4. Frontend Unit Tests
 
@@ -96,7 +96,7 @@ Not run. A live LITE run is the NFR-4 rerun.
 | Requirement | Test Type | Evidence | Result | Gap |
 |---|---|---|---|---|
 | FR-1 routes (1a–1e) | Contract, held-out | `size-routing`, `-contract-gaps`; cases 1–8, 10, 11, 15 | PASS | |
-| FR-2 gate (2a–2c) | Contract, held-out | same; cases 2, 3, 7–9, 16 | PASS | |
+| FR-2 gate (2a–2c) | Contract, held-out | same; cases 2, 3, 7–9, 16 | PASS | GAP in 2c: when it is unclear whether the software is an AI agent, `/akili-specify` still asks one question under `pre-approved` |
 | FR-3 documents (3a–3d) | Contract | `-profile`, `-contract-gaps` | PASS | 3c needs a live run |
 | FR-4 execution (4a–4c) | Contract, held-out | same; case 13 | PASS | 4a needs a live run |
 | FR-5 close (5a, 5b) | Contract | same | PASS | 5a needs a live run |
@@ -116,7 +116,7 @@ None required.
 ## 9. Accepted Gaps And Observations
 
 - These tests prove that the instructions exist and that one reader follows them. They do not prove a live run. That also applies to scenarios 3a, 3b, 4c and 5b.
-- The transcripts of the 16 routes and the 109 mutations are not saved in the repository. The routes are recorded here as reported; the mutations can be repeated against the committed tests.
+- The transcripts of the 16 routes, the 14 live-software cases and the 109 mutations are not saved in the repository. The routes are recorded here as reported; the mutations can be repeated against the committed tests.
 - **Closed:** LITE did not cover deployed software in the first run. JC reopened the spec for it (FR-8).
 - Observed by Tester C, recorded only:
   - Under `pre-approved`, `/akili-propose` still asks its requirement and visual source questions when the brief is silent (D, G). That rule predates this spec.

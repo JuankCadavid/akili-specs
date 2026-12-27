@@ -118,7 +118,7 @@
 | 3 | LITE for software already online | "Yes, LITE must also cover software that is already live, starting now: update the spec (requirements, design, tasks) through the methodology, keep the mandatory pre-deploy security review and monitoring rule for anything going to production, add tests, and re-validate" |
 | 4 | Announcement targets | "He accepts the announcement targets (at least 75% less time and tokens, 80% fewer stops)" |
 
-After the design judgment (JD-15 to JD-24), JC also answered "Fix all, re-check" and, on scope, "No new exposure".
+After the design judgment (JD-15 to JD-24), JC also answered "Fix all, re-check" and, on scope, "No new exposure". On how an existing app proves it is local, the answer was "Need a clear statement".
 
 W-1 is closed by answer 1. Answers 2 and 3 reopen the spec: FR-2, new FR-8, NFR-3, design section 6, tasks T5 and T6. The reopened work has its own budget from `a68b0c7`. JC's mandate for it: "Then continue to /akili-archive. Local commits only, no push."
 
@@ -190,3 +190,9 @@ Budget base `a68b0c7`.
 - Continue gate: `auto-approved (pre-approved mode)`.
 
 **Correction after T6 (Leader, single-answer).** Two sentences of *Close* in `size-routing.md`, and FR-5, said "waived review" where FR-8 says the last one. Found by the held-out Tester; corrected with their two assertions. The validation auditor checks it.
+
+## Record Completed At Re-validation
+
+- **Leader checks on failed attempts:** full suites ran on T5 attempts 1 and 2 and T6 attempt 1. Each overlapped the next attempt's edits, so none is counted. Only the final text of each task has a counted run.
+- **Final size of the reopened work, from `a68b0c7`:** 52 authored lines of 60; 182 test lines of 140 (119 in the new suite, 61 for docs, 2 updated); 37 prose lines of 30; 5 review rounds of 4. No stop was reached.
+- **First audit after the reopening: FAIL**, on stale spec text only (proposal, design section 6, T5 scope, test report, the old validation report). No shipped rule was at fault. Corrected here.

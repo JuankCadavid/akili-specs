@@ -84,7 +84,7 @@ Blast radius: triggered, because the design changes rules that other commands re
 | `.claude/commands/akili-specify.md` | *Deployed Surface Mode* item 1 (unclear under `pre-approved`, with or without a proposal) and item 4 (release after the LITE close); *LITE Profile*: the mechanism check before approval | FR-2, FR-8 |
 | `.claude/commands/akili-execute.md` | *LITE Profile*: read *Live software*; the gate checks run before every Reviewer of the last task | FR-8 |
 | Docs, `AGENTS.md`, `CHANGELOG.md` | Where they describe LITE, its gate or the pre-deploy gate | FR-8 |
-| `test/size-routing*.test.js`, `test/pre-deploy-gate.test.js` | New contract tests; one existing L7 assertion follows the amended requirement | FR-2, FR-8 |
+| `test/size-routing-live.test.js`, `test/size-routing-docs.test.js`, `test/size-routing-contract-gaps.test.js` | New contract tests; in the last file, the assertions on verdict rows 1 and 2 follow the amended FR-5 | FR-2, FR-8 |
 
 | ID | Decision | Why | Rejected |
 |---|---|---|---|
