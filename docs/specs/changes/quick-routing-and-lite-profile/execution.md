@@ -188,3 +188,5 @@ Budget base `a68b0c7`.
 - budget note: 5 review rounds vs 4. The stop is at 7.
 - spawns: Implementer 138,450 tokens; Reviewer 121,106.
 - Continue gate: `auto-approved (pre-approved mode)`.
+
+**Correction after T6 (Leader, single-answer).** Two sentences of *Close* in `size-routing.md`, and FR-5, said "waived review" where FR-8 says the last one. Found by the held-out Tester; corrected with their two assertions. The validation auditor checks it.

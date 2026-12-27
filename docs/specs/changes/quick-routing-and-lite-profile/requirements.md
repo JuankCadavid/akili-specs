@@ -162,7 +162,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 - A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
 - For a UI task, the task closes with its `Design route:` evidence. The report lists the `/akili-validate` design review as not run.
-- On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it. On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. The waived review of a live change is the exception: its tasks stay `[x]` and both commands are owed (FR-8). Otherwise `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
+- On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it. On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. The waived last review of a live change is the exception: its tasks stay `[x]` and both commands are owed (FR-8). Otherwise `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
 - If the run ends before the reports exist, `/akili-test` and `/akili-validate` are the fallback.
 
 #### Scenarios
