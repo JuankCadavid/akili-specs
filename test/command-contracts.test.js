@@ -19,6 +19,7 @@ const path = require("path");
 const ROOT = process.env.COMMAND_CONTRACTS_TEST_ROOT || path.join(__dirname, "..");
 const CMD = (name) => path.join(ROOT, ".claude", "commands", `akili-${name}.md`);
 const TEMPLATE = (name) => path.join(ROOT, ".claude", "templates", `${name}.md`);
+const REF = (name) => path.join(ROOT, ".claude", "skills", "software-architect", "references", `${name}.md`);
 const JUDGMENT_DAY = path.join(ROOT, ".claude", "skills", "judgment-day", "SKILL.md");
 
 const read = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
@@ -54,6 +55,12 @@ function line(text, prefix) {
   assert.ok(found, `expected a line starting ${JSON.stringify(prefix)}`);
   return found;
 }
+
+// A specify section plus the block of it that moved to a Reference.
+const withRef = (commandHeading, ref, refHeading) =>
+  [section(read(CMD("specify")), commandHeading), section(read(REF(ref)), refHeading)].join("\n");
+const videoMode = () => withRef("### Video Mode", "specify-modes", "## Video Mode");
+const step32Text = () => withRef("#### Step 3.2", "specify-verification", "## Falsifiability");
 
 const FOUR = ["specify", "execute", "test", "validate"];
 
@@ -130,7 +137,7 @@ test("FR-13 BUT: execute loop pseudo-code names the tier ceiling, no bump and no
 });
 
 test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at xhigh, both recorded", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /`xhigh` on T2, because `max` is barred on a cheaper tier/);
   assert.match(bullet, /\*\*escalate with a distinct auditor\*\* when a Reviewer model exists that differs from the T3 pick/);
   assert.match(bullet, /and is at least as strong — the registry's frontier escalation pin when the host has one, or cross-host dispatch:/);
@@ -139,12 +146,12 @@ test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at
 });
 
 test("FR-13 BUT: Effort Ceiling rung fires only at the ceiling, not on the default medium start", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /on the default `medium` start attempt 3 runs at `xhigh` and the rung never fires/);
 });
 
 test("FR-13 THEN/BUT/AND: with no distinct Reviewer the rung holds xhigh, never shares a model, ceiling stays 3", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /\*\*Otherwise hold:\*\* keep T2 at `xhigh` as a fresh Implementer spawn carrying the full Attempt History/);
   assert.match(bullet, /never letting Implementer and Reviewer share a model/);
   assert.match(bullet, /record `effort ceiling: held xhigh` in the entry/);
@@ -236,7 +243,7 @@ test("FR-6 Recorded downstream: propose Step 2 item 1 records Delivery beside De
 });
 
 test("FR-6 Recorded downstream: specify Video Mode copies the Delivery row beside Deliverable", () => {
-  const mode = section(read(CMD("specify")), "### Video Mode");
+  const mode = videoMode();
   assert.match(line(mode, "- **Copy the `Delivery` row**"), /^- \*\*Copy the `Delivery` row\*\* \(`render \| deferred`\) from the proposal into `requirements\.md` Document Control, beside `Deliverable`, for the same reason: `\/akili-validate` reads it there\. An absent row means `render`\.$/);
 });
 
@@ -283,7 +290,7 @@ test("FR-9 THEN: Step 3.2 field list lets Red run read predicted — greenfield 
 });
 
 test("FR-9 AND IT MUST: Falsifiability item 8 requires the red observed and quoted in execution.md", () => {
-  const item = line(section(read(CMD("specify")), "#### Step 3.2"), "  8. **Executed, not predicted**");
+  const item = line(step32Text(), "  8. **Executed, not predicted**");
   assert.match(item, /\*\*Greenfield exception:\*\* when the falsifier's target does not exist at specify time/);
   assert.match(item, /write `predicted — greenfield artifact \(observed in <task>\)` and name the task that creates the artifact\./);
   assert.match(item, /That task's `Red run` field and Done criteria require the red observed and quoted verbatim in its `execution\.md` entry before the task closes \(`\/akili-execute` enforces it, the Reviewer audits the quoted red\)/);
@@ -291,7 +298,7 @@ test("FR-9 AND IT MUST: Falsifiability item 8 requires the red observed and quot
 });
 
 test("FR-9 BUT: the greenfield exception never applies to an existing target", () => {
-  const item = line(section(read(CMD("specify")), "#### Step 3.2"), "  8. **Executed, not predicted**");
+  const item = line(step32Text(), "  8. **Executed, not predicted**");
   assert.match(item, /It never applies to a falsifier whose target exists at specify time\./);
 });
 

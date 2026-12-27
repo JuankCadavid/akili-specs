@@ -583,7 +583,7 @@ Leader picks the next task → spawns Implementer with task + persona
 Implementer writes code, runs verification → reports back
 if the Implementer reports STATUS: CHECKPOINT: no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
 Leader re-runs the whole verification (pre-review gate): no Reviewer before the gate allows it
-  outcomes FAIL, continuation, NOT GREEN and VERIFIED, their conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate
+  outcomes FAIL, continuation, NOT GREEN and VERIFIED, their conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate (table: execute-exceptions.md, section Gate)
   cost: FAIL uses an attempt; a continuation and NOT GREEN use none; NOT GREEN sets the task [~] and goes to the user
 If the gate allows it: Leader extracts git diff → spawns Reviewer with diff + persona, unless Review intensity (Step 2.3) is met and no override applies
 Reviewer returns STATUS: PASS, STATUS: FAIL, or STATUS: FATAL_FAIL

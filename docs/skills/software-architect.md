@@ -29,6 +29,18 @@ It owns the backend routing matrix, `references/backend-routing.md`, which decid
 
 It also owns `references/pre-deploy-gate.md`, the one place where the gate for a deployed change is defined: when it applies (the spec's `Deployed Surface` row), 15 controls in five areas, the evidence states, the verdict and the traffic rule. The commands that set the baseline, plan, execute, test, validate and archive a deployed change read it by path, without activating the skill. It picks no vendor or product, and it is not a repository vulnerability search (`/akili-security`). Summary: [AKILI Flow](../flow.md#12-pre-deploy-gate).
 
+## Command References
+
+Five files in `references/` hold `/akili-execute` and `/akili-specify` text that only some runs need, or that a run needs only from a later phase. The two commands read them by path at a stated moment, without activating the skill.
+
+| File | Command | Read when |
+|---|---|---|
+| `execute-exceptions.md` | `/akili-execute` | A runtime event, a pre-review gate that is not plainly green, checkpoint, a report with owed items, retry at the effort ceiling, a budget overrun or change, a reshaped module, HALT, pivot or spec amendment, waiver or blocked `[x]` write |
+| `execute-hosts.md` | `/akili-execute` | The host is not Claude Code or OpenCode, or the user asks for an unattended run |
+| `specify-modes.md` | `/akili-specify` | The spec records `Deliverable: video`, `AI Agent: yes` or `Deployed Surface: yes` |
+| `specify-premise-ledger.md` | `/akili-specify` | Phase 2 starts (every full run) |
+| `specify-verification.md` | `/akili-specify` | Step 3.2 starts (every full run) |
+
 ## Best Paired Commands
 
 - `/akili-constitution` — runs the full spine in Step 5; hands the tier decision to Step 6.
