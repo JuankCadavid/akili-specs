@@ -7,7 +7,7 @@
 | Field | Value |
 |---|---|
 | Spec Path | `changes/quick-routing-and-lite-profile` |
-| Requirements | `requirements.md`, FR-1..FR-7, NFR-1..NFR-3 |
+| Requirements | `requirements.md`, FR-1..FR-7, NFR-1..NFR-5 |
 | Verified at | `8d74473` |
 | Design gate | See `judgment.md` |
 
@@ -17,12 +17,14 @@
 |---|---|---|
 | `.claude/skills/software-architect/references/size-routing.md` | New. Sections: *Routes*, *LITE gate*, *LITE profile* (documents, execution, close), *Escalation*, *Compatibility* | FR-1..FR-7 |
 | `.claude/skills/software-architect/SKILL.md` | One row in the read table | NFR-1 |
-| `.claude/commands/akili-quick.md` | *Automatic Escalation*: the first bullet names LITE and the Reference | FR-6 |
-| `.claude/commands/akili-propose.md` | Step 1: a *Route by size* paragraph after the type table. *Next Step*: the LITE ending | FR-1, FR-2 |
-| `.claude/commands/akili-specify.md` | A *LITE Profile* mode section beside Bug and Video Mode; the depth table's Lite row; the judgment-day sentence in *Approval Mode*; one line at each of the three phase menus; one checklist line | FR-3, FR-6 |
-| `.claude/commands/akili-execute.md` | A *LITE Profile* section before *Behavior*; the two "`.agents/` is missing" lines; Step 5 | FR-4, FR-5, FR-6 |
+| `.claude/commands/akili-quick.md` | *Automatic Escalation*: the logic bullet and the bug bullet point at the route table | FR-1, FR-6 |
+| `.claude/commands/akili-propose.md` | Step 1: a *Route by size* paragraph after the type table. The two Bug Track lines that send logic to Lite (*Fix strategy* bullet and *Fix Strategy* template) point at the route table. *Next Step*: the LITE ending | FR-1, FR-2 |
+| `.claude/commands/akili-specify.md` | A *LITE Profile* mode section beside Bug and Video Mode; the depth table's Lite row; both judgment-day sentences (*Approval Mode* and Step 2.5); one line at each of the three phase menus; one checklist line | FR-3, FR-6 |
+| `.claude/commands/akili-execute.md` | A *LITE Profile* section before *Behavior*; the two "`.agents/` is missing" lines; the *Budget Tripwire* sentence that skips `Lite`; Step 5 | FR-4, FR-5, FR-6 |
+| `.claude/commands/akili-test.md` | The lines that require `.agents/tester.md` accept the installed template for a spec with a `Profile` row | FR-4 |
+| `.claude/skills/software-architect/references/pre-deploy-gate.md` | The `no` rule names local-only apps | FR-2 |
 | `AGENTS.md` | *Trivial Fast-Track* names LITE; one *Size routing* bullet | FR-1 |
-| Docs: `docs/flow.md`, `docs/overview.md`, `docs/commands/{README,akili-quick,akili-propose,akili-specify,akili-execute}.md`, `docs/skills/software-architect.md`, `README.md`, `CHANGELOG.md` | Describe the routes and LITE; correct sentences that say quick is the only light path | FR-1, NFR-2 |
+| Docs: `docs/flow.md`, `docs/overview.md`, `docs/commands/{README,akili-quick,akili-propose,akili-specify,akili-execute}.md`, `docs/skills/software-architect.md`, `README.md`, `CHANGELOG.md` | Describe the routes and LITE; correct sentences that say quick is the only light path | FR-1, NFR-2, NFR-5 |
 | `test/size-routing.test.js` | New contract tests | all |
 | `test/install-cursor.test.js` | `SKILL_FILE_EXPECTED` plus 1 | NFR-3 |
 
@@ -39,11 +41,15 @@
 | DD-7 | Leaving LITE during execution is a Pivot | The Pivot Protocol is already a hard stop, so the closed list stays as it is | A new hard stop |
 | DD-8 | Author ≠ tester is not kept as a separate role in LITE: the Implementer writes the tests, and the Reviewer checks the test behind each scenario | A Tester spawn would bring back a phase. This is a real reduction in independence and the docs say so | Always spawn a Tester |
 
+| DD-9 | The release guard is a test on released CHANGELOG sections | The placeholder must live in *Unreleased* until the rerun, and a release moves that text into a version section | A manual reminder |
+
 **Reversion challenge (DD-3, DD-8): what does removing these break?** Judgment-day guards design premises: L8 admits no open architecture decision, so little is left to judge. A separate Tester guards against tests that agree with their author; the Reviewer's per-scenario test check covers part of that, not all. Accepted for the size and risk L1–L7 allow.
 
 ## 4. Premise Ledger
 
-7 rows. 0 `UNVERIFIED`.
+10 rows. 0 `UNVERIFIED`. All verified at `8d74473`, so *Settled by* is `cited` for each.
+
+Blast radius: triggered, because the design changes rules that other commands read. Consumers are P-2, P-3, P-7 and P-10.
 
 | # | Class | Premise | Citation as run | Impact | If false |
 |---|---|---|---|---|---|
@@ -52,7 +58,10 @@
 | P-3 | behavior | `/akili-archive` accepts a spec whose two reports exist and hold no FAIL | `.claude/commands/akili-archive.md`, Step 1 | High | DD-5 |
 | P-4 | behavior | The tasks hook needs `PASS` in `execution.md` before a new `[x]` | `.claude/commands/akili-constitution.md`, Step 8F script, `grep -q "PASS"` | Med | FR-4: the Reviewer `PASS` supplies it |
 | P-5 | behavior | Two lines in `/akili-execute` stop when `.agents/` is missing | `.claude/commands/akili-execute.md:53` and `:447` | High | FR-4 edit sites |
-| P-6 | data-env | Every host installs the personas under an `akili/templates/` folder | `.claude/commands/akili-constitution.md:444-451` | High | FR-4 fallback |
+| P-6 | data-env | Every target, Grok Bot included, gets the personas in `templates/` under its AKILI resource root | `bin/akili.js:162-219` (resource roots), `:2229-2232` (templates) | High | FR-4 fallback |
+| P-8 | behavior | The tripwire skips `Lite` specs today | `grep -n "simply skips this check" .claude/commands/akili-execute.md` → 1 hit, line 303 | High | FR-4, FR-6 size stop |
+| P-9 | behavior | The pre-deploy `no` rule names only a local-only CLI | `.claude/skills/software-architect/references/pre-deploy-gate.md:10` | High | FR-2 L7 |
+| P-10 | consumer | Tests pin the *Approval Mode* paragraphs of specify and execute | `test/command-contracts.test.js:117-123`, `:335-343`; `test/streamline-gates-reviews.test.js:375-396` | Med | T3 `Consumers` |
 | P-7 | consumer | One test pins the shipped skill file count | `grep -n "SKILL_FILE_EXPECTED =" test/install-cursor.test.js` → 1 hit, line 269 | Low | T1 scope |
 
 ## 5. Budget
@@ -60,8 +69,8 @@
 | Row | Estimate |
 |---|---|
 | Tasks | 4 |
-| Authored lines | 170 |
+| Authored lines | 190 |
 | Review rounds | 8 |
-| Test lines | 220 |
+| Test lines | 250 |
 | Prose lines | 90 |
 | Copied lines | 0 |

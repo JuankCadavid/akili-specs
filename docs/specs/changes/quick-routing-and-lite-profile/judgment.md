@@ -20,3 +20,7 @@ Target: `requirements.md` and `design.md` as first committed. Judge A ran on `so
 | JD-12 | B | warning | What a typed command means as a route is undefined | A typed command alone does not name a heavier route |
 | JD-13 | B | warning | Lens reviewers, the reversion challenge, a missing model registry and already-failing tests have no LITE rule | One rule each |
 | JD-14 | A, B | info | "LITE" also names an architecture tier; the ledger lacks two columns | One sentence; add the columns |
+
+## Round one: decision and fixes
+
+JC, 2026-12-27: "Fix all, re-review", and a limit of about 800 lines for a new app. JD-1 to JD-14 are fixed in `requirements.md` and `design.md`. JC also added NFR-4 and NFR-5 (measured targets and the CHANGELOG draft), which the re-review reads as part of the delta.

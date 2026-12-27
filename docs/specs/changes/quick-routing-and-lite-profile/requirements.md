@@ -30,7 +30,9 @@
 - The quick gate accepts only cosmetic or copy edits of about 20 lines (`.claude/commands/akili-quick.md`, *Triviality Gate*).
 - `Lite` is today a documentation depth. It removes no phase (`.claude/commands/akili-specify.md`, depth table).
 - The panel marks test and validate as done when `test-report.md` and `validation-report.md` exist (`.claude/skills/akili-panel/hooks/flow.mjs:379-380`). `/akili-resume` Step 0 and `/akili-archive` Step 1 look for the same files.
-- `/akili-specify` runs judgment-day on every pre-approved spec (*Approval Mode (inherited)*: "Judgment-day itself always runs").
+- `/akili-specify` runs judgment-day on every pre-approved spec. Two places say so: *Approval Mode (inherited)* and Step 2.5.
+- `/akili-execute` skips the *Budget Tripwire* for a spec "with no recorded budget (written before this existed, or `Lite` depth)".
+- `/akili-test` and `/akili-execute` stop when the project has no `.agents/` persona.
 
 ## 4. Functional Requirements
 
@@ -40,16 +42,21 @@ The Reference SHALL hold the only route table. Rows are taken in order and the f
 
 | Order | Condition | Route |
 |---|---|---|
-| 1 | The user names a route | A heavier route than the table gives is used as asked. A lighter one whose gate fails is a stop: name the failed criterion and let the user decide |
+| 1 | The user names a route in words ("full loop", "Standard", "use quick") | A heavier route than the table gives is used as asked. A lighter one whose gate fails is a stop: name the failed criterion and let the user decide |
 | 2 | Passes the `/akili-quick` *Triviality Gate* | `/akili-quick <name>` |
 | 3 | Passes the LITE gate | LITE: `/akili-specify <spec-path>` with no proposal. A bug is diagnosed first with the `/akili-propose` *Bug Track* |
-| 4 | Anything else | `/akili-propose`, then the Standard flow |
+| 4 | Anything else | The Standard flow, from `/akili-propose`. When the user already typed `/akili-specify`, it continues there as today |
+
+- Typing `/akili-propose`, `/akili-specify` or `/akili-quick` is an entry point, not a named route: each applies this table.
+- An existing `proposal.md` does not rule LITE out. When the gate passes, it is the approved intent and LITE is used, unless it records that the user chose a heavier route.
+- This table also replaces older size routing for bugs: a bug with logic is LITE only when the LITE gate passes, else it takes the Standard flow in Bug Mode.
 
 #### Scenarios
 
 - **1a** GIVEN a one-word copy fix, WHEN it is routed, THEN the route is `/akili-quick`.
 - **1b** GIVEN the benchmark Todo app request, WHEN it is routed, THEN it fails the quick gate, passes the LITE gate and goes to LITE.
 - **1c** GIVEN a small change to sign-in, WHEN it is routed, THEN it goes to the Standard flow, BUT it must NOT go to LITE because it is short.
+- **1e** GIVEN a bug in sign-in logic, THEN it is diagnosed in `/akili-propose` and specified in the Standard flow, in Bug Mode.
 - **1d** GIVEN a LITE-size request and a user who asks for the full loop, THEN the full loop is used, with no argument.
 
 ### FR-2: LITE gate
@@ -67,9 +74,9 @@ A request passes only when **every** criterion holds.
 | L7 | Plain software | `Deployed Surface: no`, `AI Agent: no`, `Deliverable: software` |
 | L8 | Clear | The request states what the user will observe, and no architecture decision is open |
 
-- **L7 and local apps:** an app that only runs on the developer's machine, with no deployment in the request, records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
+- **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
 - **Unclear criterion:** ask one question. If it stays unclear, or under `pre-approved` when the brief does not settle it, the criterion fails.
-- The limits in L1 come from one benchmark run, and the Reference says so.
+- Both limits in L1 are judgment values, and the Reference says so. The Todo app took about 560, 690 and 1,760 lines without tests in the quick, plain and full arms. Nothing in the benchmark supports the 300 figure. The user confirmed 800 on 2026-12-27.
 
 #### Scenarios
 
@@ -85,12 +92,13 @@ For a LITE spec, `/akili-specify` SHALL:
 |---|---|
 | Marker | Write `Profile: LITE` in the `requirements.md` Document Control, beside `Type`, and a `LITE gate` row that says how each criterion is met |
 | Approval Mode | With no proposal to inherit from, write the `Approval Mode` row in `requirements.md`: `pre-approved` only on the user's explicit mandate, quoted, else `gated`. Later commands read it there |
-| Files | Write `requirements.md`, `design.md` and `tasks.md` in one pass, with today's names. Write no `proposal.md`, except for a bug |
+| Format | The rows below are the format when `docs/specs/general-setup/` is missing |
+| Files | Write `requirements.md`, `design.md` and `tasks.md` in one pass, with today's names. Write no `proposal.md`; a bug has one from its diagnosis, and an existing one stays |
 | `requirements.md` | Document Control, a short intent, the requirements with a scenario each, and the edge sweep |
 | `design.md` | The decisions that matter, the budget, and the Premise Ledger |
 | `tasks.md` | One task, two at most, with every task field that `/akili-specify` Step 3.2 lists |
 | Approval | One gate over the three files replaces the three phase gates, and makes their checks. Under `pre-approved` it is logged as `auto-approved (pre-approved mode)` |
-| Not run | Judgment-day, scouts and design agents, and the mockup offer |
+| Not run | Judgment-day, scouts and design agents, and the mockup offer. The Step 2.3 reversion challenge still applies as written |
 | Review field | Never `skip-eligible` |
 
 **Edge sweep.** `requirements.md` SHALL turn each row below into a scenario or record `n/a — <reason>`: the same data changed from a second tab or client; an action repeated or double-clicked; a restart or reload; empty, missing and largest input; a failed write or request; untrusted text shown to a user.
@@ -99,7 +107,7 @@ A project without baseline docs or `docs/specs/general-setup/` does not stop a L
 
 #### Scenarios
 
-- **3a** GIVEN a `gated` LITE spec, WHEN `/akili-specify` runs, THEN the user is asked to approve once, after `tasks.md` is written.
+- **3a** GIVEN a `gated` LITE spec that is not a bug, WHEN `/akili-specify` runs, THEN the user is asked to approve once, after `tasks.md` is written. A bug also has the diagnosis approval of `/akili-propose` before it.
 - **3b** GIVEN a `pre-approved` LITE spec, THEN judgment-day does not run, AND the skip is recorded in `design.md`.
 - **3c** GIVEN the Todo app, THEN its spec holds a scenario for a second tab changing the same list.
 - **3d** GIVEN a Lite-depth spec that fails the LITE gate, THEN it keeps short documents and the Standard flow, and has no `Profile: LITE` row.
@@ -108,20 +116,25 @@ A project without baseline docs or `docs/specs/general-setup/` does not stop a L
 
 For a LITE spec, `/akili-execute` SHALL keep one Implementer and one Reviewer on a different model per attempt, the non-author evidence re-run, the 3-attempt ceiling, and every hard stop.
 
+- One Reviewer runs per attempt, with the lens checklist. Parallel lens reviewers are not used at any effort.
+- With no model registry or wrapper, the Reviewer takes any model the host offers that differs from the Implementer's. When there is none, the existing Reviewer ladder applies, up to the `REVIEW_WAIVED` stop.
 - It MUST NOT close a task with `REVIEW_SKIPPED`, and MUST NOT let the Leader write the code to save a spawn.
 - The Reviewer's brief SHALL ask for the test, or the recorded manual check, that proves each scenario. A scenario with neither is a `FAIL` issue.
 - With two tasks, there is no pause between them in any mode: the single approval covers both.
-- When `.agents/` is missing, the personas are read from the `akili/templates/` folder installed for the active tool, and `.agents/` is not created. When neither exists, the command stops and names `/akili-constitution`.
+- When `.agents/` is missing, the personas are read from the `akili/templates/` folder installed for the active tool, and `.agents/` is not created. When neither exists, the command stops and names `/akili-constitution`. `/akili-test` does the same. This holds for every spec with a `Profile` row, so also after an escalation.
+- The *Budget Tripwire* checks a LITE spec's recorded budget at every finalize.
 
 #### Scenarios
 
 - **4a** GIVEN a repository with no `.agents/` and AKILI installed, WHEN a LITE spec runs, THEN it runs with the installed personas.
-- **4b** GIVEN a spec with no `Profile: LITE` row and no `.agents/`, THEN the command stops as before.
+- **4b** GIVEN a spec with no `Profile` row and no `.agents/`, THEN the command stops as before.
 - **4c** GIVEN a scenario with no test and no manual check, THEN the Reviewer fails the task.
 
 ### FR-5: LITE close
 
 The last task's evidence re-run SHALL also run the project's whole test suite and its build, type-check and lint commands where they exist. A failure is a `MISMATCH`, handled as today.
+
+For a change to existing code, the Leader runs those commands once before the first Implementer spawn and records the result. A failure already in that baseline is not a `MISMATCH`: it is listed in `validation-report.md`. A new failure is.
 
 After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
@@ -130,7 +143,15 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 | `test-report.md` | Commands with results, and one row per scenario: test or manual check, result |
 | `validation-report.md` | Verdict, the Reviewer's model and its final verdict, open advisories, checks not run, and archive readiness |
 
-- The verdict is `PASS` only when every scenario has evidence and the last Reviewer verdict is `PASS`. A `REVIEW_WAIVED` task gives `WARN`.
+- The verdict takes the first row that matches:
+
+| Order | Condition | Verdict |
+|---|---|---|
+| 1 | A scenario has no evidence, or its test or check failed or was inconclusive | `FAIL`, not archive-ready |
+| 2 | Any task closed with a `REVIEW_WAIVED` record, or a baseline failure remains | `WARN` |
+| 3 | Otherwise | `PASS` |
+
+- A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
 - For a UI task, the task closes with its `Design route:` evidence. The report lists the `/akili-validate` design review as not run.
 - The next command is `/akili-archive`, whenever the user wants it. `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
 - If the run ends before the reports exist, `/akili-test` and `/akili-validate` are the fallback.
@@ -149,7 +170,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 | In `/akili-execute` | A criterion L2–L8 stops holding | Pivot Protocol. After the user approves, the row becomes `Profile: Standard (escalated from LITE, <date>, <criterion>)`, and `/akili-test` and `/akili-validate` are owed |
 | In `/akili-execute` | Size grows | The *Budget Tripwire* decides, not the L1 number |
 
-A run MUST NOT lower a spec to LITE once it has started in the Standard flow, unless the user asks and the gate passes.
+A spec has started in the Standard flow once `requirements.md` exists without `Profile: LITE`. From then on a run MUST NOT lower it to LITE, unless the user asks and the gate passes.
 
 #### Scenarios
 
@@ -158,15 +179,33 @@ A run MUST NOT lower a spec to LITE once it has started in the Standard flow, un
 
 ### FR-7: Older specs are unchanged
 
-An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow. If the Reference cannot be read, the command says so and uses the Standard flow.
+An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow; only the persona fallback of FR-4 reads a non-LITE value. If the Reference cannot be read, the command says so and uses the Standard flow.
 
 - **7a** GIVEN a spec written before this change, THEN no command behaves differently on it.
 
 ## 5. Non-Functional Requirements
 
 - **NFR-1 Single source.** Route order, criteria and limits appear only in the Reference. Commands and docs name them and do not restate the numbers.
-- **NFR-2 No unmeasured claim.** No shipped text says how much LITE saves. Benchmark figures are given as one run, with the fact that the quick arm's gate was overridden.
-- **NFR-3 Contained change.** Personas, `bin/`, the panel and the other commands are not edited.
+- **NFR-2 No unmeasured claim.** Until the rerun of NFR-4, shipped text gives the measured change only as the placeholder `[TBD % after post-fix benchmark rerun]`. Targets are called targets. Benchmark figures are given as one run, with the fact that the quick arm's gate was overridden.
+- **NFR-3 Contained change.** Personas, `bin/`, the panel, `/akili-validate`, `/akili-archive` and `/akili-resume` are not edited. `/akili-test` changes only where it looks for its persona. `pre-deploy-gate.md` changes only its `no` rule; its 15 controls do not change.
+
+- **NFR-4 Measured performance (added by JC, 2026-12-27).** A post-fix rerun of the same Todo prompt, taken by LITE, SHALL be compared with the full-loop arm of 2026-12-27:
+
+| Metric | Baseline (full loop) | Target for LITE | Reduction |
+|---|---|---|---|
+| Wall time, request to archive | 107.3 min | 26.8 min or less | 75% or more |
+| Tokens, same span | 53.34M | 13.3M or less | 75% or more |
+| Human stops, same span | 5 | 1 or fewer | 80% or more |
+| `/akili-execute` time, LITE close included | 68.1 min | 17.0 min or less | 75% or more |
+| `/akili-execute` tokens, LITE close included | 35.03M | 8.8M or less | 75% or more |
+| Acceptance | 14/14 | 14/14 | no loss |
+| Escaped edge defects | 0 | 0 | no loss |
+
+  - The targets are proposed values, not predictions. Reduction is `(baseline - rerun) / baseline`, from the same collector (`collect_usage.mjs`).
+  - The rerun happens after this spec ships its code and is not run here. A missed target is reported with its real number; the target is not edited to fit.
+  - The comparison is LITE against the full loop on one small app. No text may say that the full loop itself became faster.
+
+- **NFR-5 Announcement draft.** `CHANGELOG.md` *Unreleased* SHALL carry a performance entry with the baseline figures, the targets and one placeholder per measured metric. A released version section MUST NOT contain the placeholder.
 
 ## 6. Defect Classes And Gates
 
@@ -176,8 +215,9 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 | A surviving sentence that contradicts LITE | Reviewer reads each edited command; validation repeats it |
 | An old contract broken | `npm test` |
 | An agent routes a real request wrongly | A Tester routes held-out requests from the shipped text alone |
-| LITE does not lower real cost | No gate here. Accepted risk, for benchmark Round 2 |
+| LITE does not lower real cost | The NFR-4 rerun, after this spec. Until then the criterion is open and `/akili-validate` reports it as `WARN` |
+| A release announces an unmeasured figure | `test/size-routing.test.js` fails when a released CHANGELOG section holds the placeholder |
 
 ## 7. Requirement Index
 
-FR-1 routes · FR-2 gate · FR-3 documents · FR-4 execution · FR-5 close · FR-6 escalation · FR-7 compatibility · NFR-1..3
+FR-1 routes · FR-2 gate · FR-3 documents · FR-4 execution · FR-5 close · FR-6 escalation · FR-7 compatibility · NFR-1..5

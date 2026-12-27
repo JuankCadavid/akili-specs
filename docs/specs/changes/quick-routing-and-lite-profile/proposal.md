@@ -51,6 +51,7 @@ Source: `~/Development/akili-bench/progress.jsonl`. The brief adds that the full
 
 - A reference file that owns the routes, the LITE gate, the LITE profile and the escalation signals.
 - Pointers in `/akili-quick`, `/akili-propose`, `/akili-specify` and `/akili-execute`.
+- After the design review, with the user's approval on 2026-12-27: `/akili-test` finds the installed persona, and the pre-deploy gate's `no` rule names local-only apps.
 - `AGENTS.md`, the docs pages, README, CHANGELOG and contract tests.
 
 ## 6. Non-Goals
@@ -58,7 +59,7 @@ Source: `~/Development/akili-bench/progress.jsonl`. The brief adds that the full
 - Widening the `/akili-quick` gate. It stays copy-only and cosmetic.
 - Cutting the cost of the Standard and Full loop.
 - Removing the independent Reviewer, the non-author evidence re-run or any hard stop.
-- Changing personas, the CLI, the side panel, the tasks hook, or `/akili-test`, `/akili-validate`, `/akili-archive` and `/akili-resume`.
+- Changing personas, the CLI, the side panel, the tasks hook, or `/akili-validate`, `/akili-archive` and `/akili-resume`.
 - Running benchmark Round 2.
 
 ## 7. Affected Users, Systems, And Specs
@@ -94,13 +95,14 @@ Option B, with the same spec file names as today. The panel, `/akili-resume`, `/
 | Risky work slips into LITE | The gate excludes security, shared contracts, stored-data changes, deployed surfaces, AI agents and video |
 | Fewer checks let an edge defect escape | A fixed edge sweep turns each edge case into a scenario the Reviewer gates on |
 | The size limits rest on one benchmark run | Stated as such; Round 2 is the check |
-| LITE's real cost is unmeasured | No saving is claimed anywhere until it is measured |
+| LITE's real cost is unmeasured | The CHANGELOG draft holds placeholders until the rerun, and a test stops a release that still has one |
 
 ## 13. Success Criteria
 
 - The benchmark Todo app routes to LITE, and a copy edit still routes to quick.
-- A LITE spec on a gated run asks for one approval between the request and the finished work.
+- A LITE spec on a gated run asks for one approval between the request and the finished work; a bug also has its diagnosis approval.
 - Specs without the marker behave exactly as before.
+- A post-fix rerun of the Todo app meets the targets in `requirements.md` NFR-4: at least 75% less time and tokens and 80% fewer human stops than the full-loop baseline, with no loss of quality (added by JC, 2026-12-27).
 
 ## 14. Next Step
 
