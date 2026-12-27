@@ -90,6 +90,22 @@
 - **Done:** five results recorded with the sentence each one rests on
 - **Skills:** none
 
+## T6: A check reported as unable to run goes to the Leader first
+
+- [x] **Status:** done · **Size:** S · **Depends on:** T5
+- **Origin:** W-1 of `validation-report.md`; added with Juan Carlos's approval, 2026-12-27
+- **Requirements:** FR-3 *Outcomes*, rows 3 and 4 (row 3 amended); FR-5 (docs pages); NFR-2
+- **Design:** §5.3, *Outcomes*
+- **Scope:** row 3 of the *Pre-review gate* table and the row 3 branch of the Step 2 loop in `.claude/commands/akili-execute.md`; the continuation case in `docs/commands/akili-execute.md`; `test/pre-review-gate.test.js`
+- **Verification:** `node --test test/pre-review-gate.test.js`; full suite; `git diff --check`
+- **Falsifier:** remove the clause from the table, the loop or the docs page: a test goes red each time
+- **Red run:** the new assertions fail on the text at `57c891a`
+- **Disqualifier:** a report with a missing result and no reason that no longer reaches row 3
+- **Consumers:** none beyond the full suite
+- **Review:** full — an ordered outcome table
+- **Done:** table, loop, docs page and requirement agree; falsifiers quoted
+- **Skills:** none
+
 ## Coverage
 
 | Requirement | Owner |
@@ -97,6 +113,7 @@
 | FR-1 Shared message area; No shared message area; Existing project | T1; the template half of the opening sentence: T3 |
 | FR-2 every clause | T1 |
 | FR-3 every scenario; FR-4 | T2 |
+| FR-3 *Outcomes* row 3, as amended | T6 |
 | FR-5 docs pages · CHANGELOG clauses | T3 · T4 |
 | FR-6 Before the rerun; the release guard | T4 |
 | FR-6 After the rerun; the criteria table | Juan Carlos, before the release; pending at `/akili-validate` |

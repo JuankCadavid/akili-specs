@@ -1,6 +1,6 @@
 # Test Report — Design Template and Pre-Review Checks
 
-**Overall: PASS with accepted gaps.** 3932 tests pass, 0 fail. No product bug. Every clause that a text test can judge now has one. The effect on time and tokens is not measured yet: that is the FR-6 rerun.
+**Overall: PASS with accepted gaps.** 3933 tests pass, 0 fail. No product bug. Every clause that a text test can judge now has one. The effect on time and tokens is not measured yet: that is the FR-6 rerun.
 
 ## 1. Document Control
 
@@ -15,10 +15,10 @@
 
 | Check | Result |
 |---|---|
-| Full suite, two shards | 2216 + 1716 pass, 0 fail, 0 skipped |
-| `test/pre-review-gate.test.js` | 84 pass: 66 from the Implementers, 18 added by the Tester |
+| Full suite, two shards | 2216 + 1717 pass, 0 fail, 0 skipped |
+| `test/pre-review-gate.test.js` | 85 pass: 67 from the Implementers (one added by T6, after this phase), 18 added by the Tester |
 | `npm run verify:cli`, `npm run pack:dry-run`, `git diff --check` | exit 0 |
-| Clause mutations | 186 run, 175 killed, 11 survived |
+| Clause mutations | 186 run, 175 killed, 11 survived (before T6; T6's three falsifiers are in `execution.md`) |
 
 - The Implementers' tests alone killed 125 of the 186 mutants. The 18 added tests (25 lines) closed the difference. 17 were quoted red on a mutant; `a reported failure is a FAIL` killed 3 mutants, its message not captured.
 - The Leader ran the full suite, `verify:cli` and `pack:dry-run` again after the Tester, with the same result. The mutation figures are the Tester's.

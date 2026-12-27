@@ -100,7 +100,7 @@ The first row that matches decides.
 |---|---|---|
 | 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
 | 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
-| 3 | The report lacks a check's result, or what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of the existing continuation rule: no attempt used, no Reviewer yet |
+| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of the existing continuation rule: no attempt used, no Reviewer yet |
 | 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (*Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
 | 5 | The task has no automated check | Its manual steps passed. Recorded with the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
 | 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |

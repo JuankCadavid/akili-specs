@@ -97,7 +97,7 @@ clause("FR-3 covers: manual steps fail the gate, nothing unnamed is added", bull
 clause("FR-3 checks: deterministic and reproducible", bullet("Each automated check"), ["a command with a pass/fail result", "a scripted browser session with assertions counts", "a non-author can run it from the report", "Manual steps alone never count as an automated check"]);
 clause("FR-3 row 1: could not fix", row(1), ["a verification it could not fix", "Implicit FAIL, as today; no re-run is needed"]);
 clause("FR-3 row 2: red", row(2), ["In a valid run", "automated check or manual step fails", "differs from the report", "`MISMATCH`: implicit FAIL, one attempt used, no Reviewer"]);
-clause("FR-3 row 3: owed item", row(3), ["lacks a check's result, or what a non-author needs to run it", "owed item", "accounting, cap and modes", "no attempt used, no Reviewer yet"]);
+clause("FR-3 row 3: owed item", row(3), ["lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it", "owed item", "accounting, cap and modes", "no attempt used, no Reviewer yet"]);
 clause("FR-3 row 4: cannot run", row(4), ["check or manual step cannot run, or its `Disqualifier` holds", "`NOT GREEN`: no Reviewer and no attempt used", "first tests the assumption", "*Deferring a check*", "its result decides", "`[~]` and goes to the user"]);
 clause("FR-3 row 5: no automated check", row(5), ["no automated check", "manual steps passed", "Record the reason", "condition 2 of *Review intensity* is not met, so a Reviewer is owed"]);
 clause("FR-3 row 6: green", row(6), ["Every automated check and manual step passes with the reported results", "`VERIFIED`", "*Review intensity* then decides whether a Reviewer is owed"]);
@@ -128,6 +128,7 @@ test(`${SPEC} FR-3 loop: exits for an owed item and NOT GREEN keep the attempt`,
   hasAll(between(loop(), "  elif report lacks", "  elif NOT GREEN"), ["continuation", "attempt unchanged", "continue loop"]);
   hasAll(between(loop(), "  elif NOT GREEN", "  elif Review intensity"), ["mark task [~], escalate to user", "attempt unchanged", "exit loop"]);
 });
+clause("FR-3 loop: a check reported as unable to run is not an owed item", () => line(loop(), "  elif report lacks a result"), ["lacks a result and does not say the check could not run, or lacks what the re-run needs:"]);
 test(`${SPEC} FR-3 loop: branches follow the table order`, () => {
   const s = loop();
   const at = ["if MISMATCH:", "report lacks a result", "NOT GREEN:", "Review intensity met", "spawn Reviewer"].map((h) => s.indexOf(h));
@@ -166,7 +167,7 @@ test(`${SPEC} FR-3 execute page: the exclusions sit before the first case`, () =
   hasAll(intro, ["spoiled by something other than the change is recorded and run again", "A check or manual step whose `Disqualifier` holds has no valid result, red or green", "never make a `MISMATCH`", "`NOT GREEN` case", "A valid red of another check still matches the `MISMATCH` case first", "the first case below that matches decides"]);
 });
 clause("FR-3 execute page: the gate guardrail points to its definition", guardrail("- **No Reviewer before the pre-review gate.**"), ["`/akili-execute` Step 2.3, *Pre-review gate*"]);
-clause("FR-3 execute page: a continuation uses no attempt", guardrail("  - A report that lacks"), ["is a continuation", "no attempt used, no Reviewer yet"]);
+clause("FR-3 execute page: a continuation uses no attempt", guardrail("  - A report that lacks"), ["lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it", "is a continuation", "no attempt used, no Reviewer yet"]);
 clause("FR-3 execute page: NOT GREEN uses no attempt", guardrail("  - A check or manual step that cannot run"), ["`NOT GREEN`: no Reviewer, no attempt used", "`[~]` and goes to the user"]);
 clause("FR-3 flow: the outcomes, conditions and order stay in the command", () => line(loopSection(), "  outcomes "), ["outcomes FAIL, continuation, NOT GREEN and VERIFIED", "conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate"]);
 clause("FR-3 flow: what each outcome costs", () => line(loopSection(), "  cost: "), ["FAIL uses an attempt", "a continuation and NOT GREEN use none", "NOT GREEN sets the task [~] and goes to the user"]);

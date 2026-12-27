@@ -414,6 +414,28 @@ The table shows the planned checks (cases 1 to 4) and the outcome (case 5).
 - spawns: reader 1: 1 call, 80439 tokens, ended complete; reader 2: 1 call, 78726 tokens, ended complete; reviewer 7 calls, 90765 tokens, ended fail; the same reviewer resumed: 8 calls, 94646 tokens as the host reports it, ended complete
 - **Budget:** tasks 5 of 5; authored 43 of 50; test 205 of 230; prose 29 of 35; copied 0; review rounds 9 of 10
 
+### T6: a check reported as unable to run goes to the Leader first
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-27 |
+| Attempts | 1 |
+| Requirements | FR-3 *Outcomes* (row 3 amended), FR-5, NFR-2 |
+
+- **Origin:** W-1 of `validation-report.md`. Juan Carlos approved the change to the requirement, the command and its docs page, with a test and a review; the 10% target of FR-6 stays until the rerun confirms it.
+- **Files:** `.claude/commands/akili-execute.md` (row 3 and its loop branch), `docs/commands/akili-execute.md`, `test/pre-review-gate.test.js`; the Leader amended `requirements.md` FR-3 and `design.md` §5.3
+- **Red run:** 3 of 85 fail on the earlier text, for example `missing: lacks a result and does not say the check could not run, or lacks what the re-run needs:`
+- pre-review gate: VERIFIED
+- **Evidence re-run (Leader, inline):** full suite 3933 pass (2216 + 1717), 0 fail, 0 skipped; `git diff --check` clean
+- **Falsifiers (scratch copy):** the clause removed from the table, the loop or the docs page turns one test red each
+- **Reviewer (full):** PASS. "The table, the Step 2 loop, the docs page and FR-3 row 3 carry the same condition, and every input you listed has one outcome across those four."
+- **After the review:** the Leader narrowed the new `design.md` sentence as the Reviewer suggested: a report that gives nothing to re-run the check still goes to row 3
+- **ADVISORY:** (Reliability) no row's state names a check reported as unable to run that simply works in the re-run; row 4's "If the check then runs, its result decides" covers it
+- spawns: implementer 7 calls, 81325 tokens, ended complete; reviewer 5 calls, 98839 tokens, ended complete
+- **Budget:** a task outside the approved five; authored 43 of 50; test 231 of 230 (reported only); prose 29 of 35; review rounds 10 of 10. No tripwire
+- **Continue gate:** the user asked to continue to `/akili-archive`
+
 ## Execution summary
 
 | Task | Result | Attempts | Commit |
@@ -422,7 +444,8 @@ The table shows the planned checks (cases 1 to 4) and the outcome (case 5).
 | T2 pre-review gate in `/akili-execute` | PASS | 1 | `d3e59cb` |
 | T3 design template and docs pages | PASS | 4, the last one authorized by the user after a HALT | `539df7d` |
 | T4 CHANGELOG draft | PASS | 1 | `ad29e05` |
-| T5 walkthrough | PASS | 2 | this commit |
+| T5 walkthrough | PASS | 2 | `02181d7` |
+| T6 gate row 3 (from W-1) | PASS | 1 | the commit that adds this entry |
 
 - **Pending, owned by Juan Carlos before the release:** the benchmark rerun of FR-6 and the final edit of the CHANGELOG paragraph.
 - **For the retrospective:** T3 needed four attempts because docs pages restated an ordered table in prose; a pointer to the one definition ended it.
