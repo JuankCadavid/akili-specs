@@ -82,7 +82,7 @@ One result is held back so that the overlap is real. Sources on one code path ma
 - **Covers:** what the re-run covers today, whole, on each attempt; nothing the task does not name. Manual steps stay in the re-run, and a failed one is a `MISMATCH`. Manual steps alone never count as an automated check.
 - **Deterministic:** a command with a pass/fail result; a scripted browser session with assertions counts. **Reproducible:** a non-author can run it from the report.
 - **Outcomes:** the six ordered rows of FR-3 *Outcomes*, with every obligation of each cell. The first match decides, so a valid red wins over a check that cannot run. Row 3 is raised by the gate under item 0's accounting, cap and modes; item 0's own trigger does not change. Row 5 adds no override: with no command there is no "command with a pass/fail result", so condition 2 is not met.
-- **Valid run:** a run spoiled by the Leader's command error, leftover data or another agent's edits is recorded with its cause and run again with the leftover data gone and no other agent editing; the change itself is never cleaned or restored. A valid red is never repeated until it passes. Durations and timestamps are not results.
+- **Valid run:** a run spoiled by the Leader's command error, leftover data or another agent's edits is recorded with its cause and run again with the leftover data gone and no other agent editing; the change itself is never cleaned or restored. A run whose `Disqualifier` holds is not valid either and goes to row 4, red or green. A valid red is never repeated until it passes. Durations and timestamps are not results.
 - **Verifier death:** the Leader runs it inline.
 
 ### 5.4 Record
