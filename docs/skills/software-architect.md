@@ -29,6 +29,10 @@ It owns the backend routing matrix, `references/backend-routing.md`, which decid
 
 It also owns `references/pre-deploy-gate.md`, the one place where the gate for a deployed change is defined: when it applies (the spec's `Deployed Surface` row), 15 controls in five areas, the evidence states, the verdict and the traffic rule. The commands that set the baseline, plan, execute, test, validate and archive a deployed change read it by path, without activating the skill. It picks no vendor or product, and it is not a repository vulnerability search (`/akili-security`). Summary: [AKILI Flow](../flow.md#12-pre-deploy-gate).
 
+## Size Routing
+
+It also owns `references/size-routing.md`, the one place where the size routes are defined: `/akili-quick`, the LITE profile or the Standard flow, the LITE gate and its limits, what a LITE spec runs, and when it escalates. The commands that route, specify, execute and test read it by path, without activating the skill. The LITE profile sizes the process; it is not the LITE architecture tier of this skill. Summary: [AKILI Flow](../flow.md#lite-profile-for-small-changes).
+
 ## Best Paired Commands
 
 - `/akili-constitution` — runs the full spine in Step 5; hands the tier decision to Step 6.

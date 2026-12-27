@@ -19,7 +19,7 @@ Examples:
 ## Use When
 
 - A proposal has been approved and needs full specification.
-- A small change is clear enough to specify directly.
+- A small change is clear enough to specify directly, including every LITE spec (see *LITE Profile*).
 - A feature needs behavior, design, task, and verification traceability before coding.
 
 ## Inputs
@@ -53,6 +53,17 @@ docs/specs/<spec-path>/tasks.md
 | Standard | Normal features and enhancements |
 | Full | Risky, cross-cutting, API, data, auth, migration, or high-impact work |
 
+Depth sets how long the documents are. The LITE profile below sets the process.
+
+## LITE Profile
+
+Before drafting, the command applies the [size routing reference](../../.claude/skills/software-architect/references/size-routing.md). A spec that passes the LITE gate gets `Profile: LITE` in `requirements.md`, and:
+
+- `requirements.md` (with a fixed edge-case sweep), `design.md` and `tasks.md` are written in one pass, with few tasks.
+- One approval covers the three files. A bug also has its diagnosis approval first.
+- `judgment-day`, scouts, design agents and the mockup offer do not run, and `/akili-constitution` is not required. There is no separate Tester later either, so LITE checks are lighter than the full loop.
+- Before approval, if a criterion that is not waived fails, or the task cap is exceeded (waiver or not), the spec continues in the Standard flow.
+
 ## Key Rules
 
 - Requirements describe observable behavior, not implementation details.
@@ -83,7 +94,7 @@ docs/specs/<spec-path>/tasks.md
 - **AI Agent Mode:** every spec records `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row (an absent row means `no`). When `yes`, specify loads `ai-agent-development` before writing `requirements.md`, which gains a **Guardrails** section and an **Evals** section; `design.md` records the eval seam and an online monitoring plan, and `tasks.md` carries an eval-gate task. Each gate checks what its phase produces: Phase 1 the `AI Agent` row and the Guardrails and Evals sections, Phase 2 the eval seam and the monitoring plan in `design.md`, Phase 3 the eval-gate task and `ai-agent-development` on every task. It is orthogonal to Bug Mode and Video Mode.
 - **Deployed Surface Mode:** every spec records `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row, decided with the rules of `software-architect` → `references/pre-deploy-gate.md`; a `no` spec gains only its row. When `yes`, `requirements.md` carries the applicable controls (one that does not apply records `N/A` with its reason), `design.md` records the mechanism per control and the release step (a deploy that opens production traffic, run after `/akili-validate`), and `tasks.md` gives an owning task per control. One requirement, row or task may own several controls, and the release step is never a task. Each phase gate checks what its phase produces. A missing reference file is reported at every gate and never turns the gate off.
 - **Bug Mode:** when the spec is a bug (`Type: Bug`, a `bugfix/*` path, or framed as a defect), specify frames requirements around the corrected behavior from the confirmed root cause and **requires a regression test** — at least one task adds a test that is red before the fix and green after. The root cause is confirmed with `systematic-debugging` if no proposal diagnosis exists.
-- The user approves requirements, design, and tasks before implementation begins. The design summary prints the Premise Ledger's count line as written and every open `UNVERIFIED` row in full, so a row the user could correct never stays buried in the document; an open row of `High` impact makes **Review Design** the recommendation, and **Continue** stays available.
+- The user approves requirements, design, and tasks before implementation begins (once, over all three, for a LITE spec). The design summary prints the Premise Ledger's count line as written and every open `UNVERIFIED` row in full, so a row the user could correct never stays buried in the document; an open row of `High` impact makes **Review Design** the recommendation, and **Continue** stays available.
 - **Scope Chunking** mirrors `/akili-propose`'s manifest contract: splitting a proposal into children writes/updates the parent's `family.md` before any child folder exists. Running `/akili-specify` on a manifest-listed child reads that parent manifest first and warns (never blocks) if a dependency child isn't `done` yet.
 
 ## Next Step

@@ -25,7 +25,7 @@ This repository borrows useful documentation and workflow ideas from OpenSpec wh
 | Baseline | Change/spec artifacts are central | Constitution is central before feature specs |
 | Skills | Uses slash commands and agent instructions | Ships Claude/OpenCode skills alongside commands |
 | Existing projects | Brownfield-friendly workflow | Explicit existing-project constitution mode with optional CodeGraph analysis |
-| Validation | Workflow validation through commands | Dedicated `/akili-test` and `/akili-validate` reports before archive |
+| Validation | Workflow validation through commands | Dedicated `/akili-test` and `/akili-validate` reports before archive (a LITE spec gets both from `/akili-execute`, unless a criterion is waived or the spec escalated) |
 | SEO | Not a core workflow in OpenSpec | `/akili-seo` handles Google Search Console setup and audits |
 | Continuous improvement | Not a core workflow in OpenSpec | The Kaizen Loop: `/akili-archive` runs a bounded retrospective and later commands read the accumulated `## Active Lessons` digest |
 | Package target | `@fission-ai/openspec` | `akili-specs` |
@@ -39,6 +39,8 @@ Use AKILI if you want this opinionated Claude/OpenCode workflow:
 ```text
 constitution → proposal → spec → execute → test → validate → archive
 ```
+
+That is the full loop. Small changes can take the [LITE profile](flow.md#lite-profile-for-small-changes).
 
 Use the comparison as design guidance only. The AKILI command prompts in `.claude/commands/` are the implementation source of truth for this package.
 

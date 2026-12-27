@@ -51,7 +51,7 @@
 
 ## T4 — Guides, docs and the performance CHANGELOG draft
 
-- **Status:** [ ]
+- **Status:** [x]
 - **Size:** M · **Depends on:** T2, T3 · **Covers:** FR-1, NFR-2, NFR-4, NFR-5 · **Design:** section 2, DD-9
 - **Scope:** `AGENTS.md`, the docs pages in design section 2, `README.md`, and `CHANGELOG.md` *Unreleased*. The CHANGELOG entry presents the change as a performance change: the NFR-4 baseline, the targets, and `[TBD % after post-fix benchmark rerun]` per measured metric, plus the span and mode notes. A test fails when a released version section holds the placeholder.
 - **Falsifier:** move the placeholder into the 2.53.0 section of a scratch copy; the guard goes red.

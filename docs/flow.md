@@ -107,6 +107,8 @@ Eight anytime commands run outside this loop, at any time: `/akili-resume`, `/ak
 
 Run `/akili-constitution` first in a new repository, after a major product pivot, or when the baseline docs are missing. For an established repository with a good baseline, start at `/akili-propose <change-name>` or `/akili-specify <spec-path>`.
 
+Small changes and small apps that pass the LITE gate take a path with fewer phases: see [LITE Profile](#lite-profile-for-small-changes). A logic bug starts in `/akili-propose`.
+
 **Brand-new project? Don't re-propose the seed prompt.** After the seed drives `/akili-constitution`, the PRD *is* that intent — already reviewed. The next step is `/akili-propose <first-milestone>`, which reads the PRD and decomposes the v1 scope into bounded, ordered chunks (or `/akili-specify` directly when v1 is one bounded piece). See [Day 1 on a Brand-New Project](#day-1-on-a-brand-new-project-from-seed-prompt-to-first-spec).
 
 Use `/akili-propose` when the change needs review before full specification. For very small, obvious work, you may start directly with `/akili-specify <spec-path>`.
@@ -221,7 +223,30 @@ AI:  ✓ checks the triviality gate (cosmetic/copy-only, no behavior/data/API/au
      ✓ commits with [SPEC:quick/login-button-color]
 ```
 
-If the change fails the gate (it has logic, touches data/API/auth, needs a new design token, or is bigger than a tweak), `/akili-quick` stops and escalates to `/akili-specify` (Lite) or `/akili-propose`. This keeps spec-to-code traceability intact while sparing small changes the full flow.
+If the change fails the gate (it has logic, touches data/API/auth, needs a new design token, or is bigger than a tweak), `/akili-quick` stops and names the next route: [LITE](#lite-profile-for-small-changes) when the LITE gate passes, else `/akili-propose`. This keeps spec-to-code traceability intact while sparing small changes the full flow.
+
+## LITE Profile for Small Changes
+
+A change that is too big for `/akili-quick` but small and self-contained takes the **LITE profile** by default, when it passes the LITE gate. The route order, the gate and its limits are defined only in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md).
+
+```text
+/akili-specify <spec-path>     no proposal (a logic bug starts in /akili-propose); you approve once
+/akili-execute <spec-path>     builds and reviews
+/akili-archive <spec-path>     after PASS or WARN; a FAIL stops the run
+```
+
+| Part | In LITE |
+|---|---|
+| Runs | `requirements.md`, `design.md` and `tasks.md` in one pass, with few tasks; one Implementer and one Reviewer on a different model; the non-author evidence re-run; the project's whole test suite and checks at the end |
+| Does not run | A proposal (a bug keeps its diagnosis), the three phase gates, `judgment-day`, scouts and design agents, parallel lens reviewers, a separate Tester |
+| Reports | Unless a criterion is waived or the spec escalated, `/akili-execute` writes `test-report.md` and `validation-report.md`, and `/akili-test` and `/akili-validate` do not run |
+| Approval | One, over the three files. A bug also has its diagnosis approval in `/akili-propose` first |
+| Project setup | Neither `/akili-constitution` nor `.agents/` is required |
+| Escalates | A criterion that is not waived stops holding, or the task cap is exceeded: before approval it moves to the Standard flow; during execution it stops through the [Pivot Protocol](#3-the-pivot-protocol), except growth in size alone, which the budget tripwire decides |
+
+**LITE checks are lighter than the full loop.** There is no separate Tester and no `judgment-day`: the Implementer writes the tests and the Reviewer checks the evidence behind each scenario.
+
+Ask for the full loop by name and you get it. If you keep LITE although a criterion fails, the waiver is recorded, neither report is written, and `/akili-test` and `/akili-validate` are owed.
 
 ## Handling Bugs
 
@@ -242,9 +267,10 @@ AI:  runs in Bug Mode — frames requirements around the corrected behavior and 
 Routing by size:
 
 - **Cosmetic bug** (e.g. a visible typo, wrong static label) → `/akili-quick`.
-- **Bug with logic/behavior** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute` → `/akili-test` → `/akili-validate`.
+- **Bug with logic/behavior that passes the LITE gate** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute`, on the [LITE profile](#lite-profile-for-small-changes).
+- **Any other bug** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute` → `/akili-test` → `/akili-validate`.
 
-The regression test is the non-negotiable evidence that the bug is actually fixed and stays fixed. `/akili-validate` then carries any unresolved `PRODUCT_BUG` from the test evidence through as a FAIL.
+The regression test is the non-negotiable evidence that the bug is actually fixed and stays fixed. In the Standard flow, `/akili-validate` then carries any unresolved `PRODUCT_BUG` from the test evidence through as a FAIL.
 
 ## Project Modes
 
@@ -273,8 +299,8 @@ For Legacy and Active-AKILI-SPECS modes, CodeGraph is preferred when `.codegraph
 | `docs/specs/<spec-path>/design.md` | `/akili-specify` | Implementation approach and trade-offs |
 | `docs/specs/<spec-path>/tasks.md` | `/akili-specify` | Small executable tasks with verification |
 | `docs/specs/<spec-path>/execution.md` | `/akili-execute` | Task execution history and evidence |
-| `docs/specs/<spec-path>/test-report.md` | `/akili-test` | Requirement-to-test matrix and coverage gaps |
-| `docs/specs/<spec-path>/validation-report.md` | `/akili-validate` | Final conformance audit |
+| `docs/specs/<spec-path>/test-report.md` | `/akili-test` (LITE close: `/akili-execute`) | Requirement-to-test matrix and coverage gaps |
+| `docs/specs/<spec-path>/validation-report.md` | `/akili-validate` (LITE close: `/akili-execute`) | Final conformance audit |
 | `docs/specs/audits/drift-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-audit` | One report per audit run: conformance auditing of documentation vs. codebase reality. Readers take the most recent `drift-*.md` by `Date of Audit` header, falling back to legacy `docs/specs/drift-report.md` only when the directory holds no `drift-*.md` file |
 | `docs/specs/audits/modern-web-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-audit modern-web` | One opt-in, report-only scan per run of web UI source for modern-platform replacements: the pin, the path, the gate state, kept and dropped counts, and each kept finding routed to `/akili-quick` or `/akili-propose`. Never a drift source |
 | `docs/specs/audits/security-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-security` | One redacted index per audit run: counts by verdict and severity, and opaque `S-n` rows for `confirmed` / `needs_validation` records, plus the *LLM assessment* section with `llm-observed` rows. Full findings stay in the run directory (always outside the target); never a drift source |
@@ -302,6 +328,8 @@ AKILI keeps humans in control at each important transition.
 | Validation | No unresolved FAIL findings remain |
 | Archive | Warnings and follow-ups are accepted; Kaizen lessons are recorded and standardizations approved or deferred |
 
+A LITE spec has one approval over Requirements, Design and Tasks, and no separate Proposal step (a bug keeps its diagnosis approval). It has no separate Testing or Validation step, unless a criterion is waived or the spec escalated.
+
 ## Review Points
 
 Before implementation, review:
@@ -327,11 +355,12 @@ Use the lightest documentation that still makes the work clear and verifiable.
 |---|---|---|
 | Quick (`/akili-quick`) | Genuinely trivial cosmetic/copy changes (button color, title text, small paragraph) | No spec docs — a one-line `quick-log.md` entry + `[SPEC:quick/<name>]` commit; escalates if not trivial |
 | Lite | Small bugfixes, copy updates, narrow UI tweaks | Problem, affected requirement, scenario, focused task, verification command |
+| LITE profile (process, not depth) | A change or small app that passes the [LITE gate](../.claude/skills/software-architect/references/size-routing.md) | Three short documents, one approval, few tasks, and, unless a criterion is waived or the spec escalated, the two reports written by `/akili-execute` |
 | Standard | Normal features and enhancements | Requirements, scenarios, design decisions, tasks, tests |
 | Full | Risky, cross-cutting, API, data, auth, migration, or SEO work | Business context, alternatives, data/API contracts, rollout, risks, observability, rollback, explicit traceability |
 | Full plus constitution review | Cross-cutting architecture | Updates to project baseline docs and affected specs |
 
-Lite mode does not skip rigor. It keeps the documents short, but every requirement still needs a testable scenario, every task still needs a done criterion, and validation still needs evidence. `/akili-quick` is the only path that skips the spec documents — gated to genuinely trivial changes, and it auto-escalates anything larger to `/akili-specify` (Lite) or `/akili-propose`.
+Lite depth does not skip rigor. It keeps the documents short, but every requirement still needs a testable scenario, every task still needs a done criterion, and validation still needs evidence. Depth and profile differ: a Lite-depth spec that fails the LITE gate keeps the Standard flow. The [LITE profile](#lite-profile-for-small-changes) does drop phases, so its checks are lighter than the full loop. `/akili-quick` is the only path that skips the spec documents — gated to genuinely trivial changes, and it auto-escalates anything larger to the LITE profile or `/akili-propose`.
 
 ## Spec Folder Shape
 
@@ -344,8 +373,8 @@ docs/specs/<spec-path>/
 ├── design.md
 ├── tasks.md
 ├── execution.md          # created by /akili-execute
-├── test-report.md        # created by /akili-test
-├── validation-report.md  # created by /akili-validate
+├── test-report.md        # created by /akili-test (LITE close: `/akili-execute`)
+├── validation-report.md  # created by /akili-validate (LITE close: `/akili-execute`)
 └── archive-summary.md    # created by /akili-archive before moving
 ```
 
@@ -567,7 +596,7 @@ Rather than manually compiling assertion results during `/akili-test`:
 
 `/akili-execute` is implemented as a multi-agent orchestration rather than a single-agent script. The Leader role does not write production code; it delegates implementation and audit to two subordinate roles, then enforces a strict PASS/FAIL gate before the task advances.
 
-**Roles** — all three live in the project's `.agents/` directory, scaffolded by `/akili-constitution`:
+**Roles** — all three live in the project's `.agents/` directory, scaffolded by `/akili-constitution` (for a spec with a `Profile` row, the installed templates are used when `.agents/` is missing):
 
 | Role | File | Responsibilities |
 |---|---|---|
@@ -627,6 +656,8 @@ One repo can hold all four tenants without collision — no file name is shared:
 | Standard/Full with one substantial suite | One Tester |
 | Multiple **independent** suites | One Tester per suite, **in parallel** |
 | Suites sharing files/fixtures | Testers run sequentially |
+
+A LITE spec does not owe `/akili-test`. When a criterion is waived or the spec escalated, `/akili-test` and `/akili-validate` are owed. You may still run it, and it then runs in full.
 
 Each Tester gets only its suite's requirements, scenarios, and test command (never the full spec set), explicitly covers negative constraints and strict validations, runs a bounded 3-attempt self-correction inner loop, and returns `STATUS: PASS`, `STATUS: FAIL`, or `STATUS: PRODUCT_BUG` — keeping a correct test red on a genuine product defect instead of rewriting it to pass. The Leader aggregates the per-suite coverage slices into the `test-report.md` requirement-to-test matrix. Ideally a Tester runs on a different model than the Implementer that wrote the code (author ≠ tester).
 
@@ -792,8 +823,8 @@ The controls, summarised by area:
 - **User-Facing Summaries:** All major commands (`/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-validate`, `/akili-test`, `/akili-constitution`) generate a short, digestible summary on the screen before proceeding to the next step, ensuring developers always understand what the agent just did.
 - `/akili-constitution` establishes the project baseline docs (`docs/prd.md`, `docs/ux-ui/design.md`, `docs/trd/trd.md`, `docs/infrastructure.md`) and `docs/specs/general-setup/` templates, and scaffolds the project `.agents/` harness (Leader, Implementer, Reviewer, Tester).
 - `/akili-propose` creates a lightweight proposal before full specification. Evaluates massive instructions for **Scope Chunking** to split work into manageable modules. Integrates with **Figma MCP** and **Jira MCP** to extract visual context, requirements, and user stories.
-- `/akili-specify` must follow those templates when generating module specs. Enforces **Human-in-the-loop (HITL)** approval pauses after Requirements, Design, and Tasks. Promotes rigorous BDD scenarios (`BUT it must NOT`, `AND IT MUST`), allows blind adversarial design reviews via the `judgment-day` skill, outputs a final **Lines of Code (LOC) estimate** to recommend a safe Pull Request strategy, and explicitly injects **Design Impact** rules (from Figma contexts) into UI tasks and components.
-- `/akili-execute` orchestrates a Leader → Implementer → Reviewer rework loop (max 3 retries) to implement tasks from an approved spec path.
+- `/akili-specify` must follow those templates when generating module specs (a LITE spec can run without them). Enforces **Human-in-the-loop (HITL)** approval pauses after Requirements, Design, and Tasks (a LITE spec has one approval over the three). Promotes rigorous BDD scenarios (`BUT it must NOT`, `AND IT MUST`), allows blind adversarial design reviews via the `judgment-day` skill, outputs a final **Lines of Code (LOC) estimate** to recommend a safe Pull Request strategy, and explicitly injects **Design Impact** rules (from Figma contexts) into UI tasks and components.
+- `/akili-execute` orchestrates a Leader → Implementer → Reviewer rework loop (max 3 retries) to implement tasks from an approved spec path. For a LITE spec with no waived criterion it also writes `test-report.md` and `validation-report.md`.
 - `/akili-test` runs a Leader → Tester(s) harness: the Leader partitions testing into suites and delegates each to a Tester subagent (inline for trivial/Lite work; one Tester per independent suite, in parallel, otherwise). It validates requirement-to-test traceability, explicitly checking for negative constraints and strict boundaries.
 - `/akili-validate` audits implementation conformance against the spec (including rigorous boundary validations) and constitutional baseline.
 - `/akili-archive` preserves completed specs under `docs/specs/archive/` after validation, runs the Kaizen retrospective (measure → learn → standardize → record) into one entry file at `docs/specs/kaizen/<safe-spec-slug>.md`, syncs agent guides (child `CLAUDE.md`/`AGENTS.md` + the parent `## Module Guides` index) from the spec's `## Constitution Impact` notes, and recommends a CodeGraph re-index. Off the apply-capable branch (a spec branch, or the default branch while an `Integration Branch:` pin exists) the guide, factual-sweep, and TRD/ADR edits are recorded as pending items instead of written, and applied later on the apply-capable branch.

@@ -6,6 +6,25 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Performance
+
+- **Small changes and small apps that pass the LITE gate can now take a path with fewer phases and approvals: the LITE profile (minor).** One approval instead of three, few tasks, and no separate test and validate runs, with an independent Reviewer kept; a logic bug still starts in `/akili-propose`. With a waived criterion, `/akili-test` and `/akili-validate` are owed. LITE has no separate Tester and no `judgment-day`, so its checks are lighter than the full loop. See `docs/flow.md` → *LITE Profile for Small Changes*.
+
+  | Metric | Baseline (full loop, 2026-12-27) | Target for LITE | Measured change |
+  |---|---|---|---|
+  | Wall time, request to archive | 107.3 min | 26.8 min or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
+  | Tokens, same span | 53.34M | 13.3M or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
+  | Human stops, same span | 5 | 1 or fewer (80% or more lower) | [TBD % after post-fix benchmark rerun] |
+  | `/akili-execute` time, LITE close included | 68.1 min | 17.0 min or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
+  | `/akili-execute` tokens, LITE close included | 35.03M | 8.7M or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
+  | Acceptance | 14/14 | 14/14, no loss | [TBD % after post-fix benchmark rerun] |
+  | Escaped edge defects | 0 | 0, no loss | [TBD % after post-fix benchmark rerun] |
+
+  - **Targets are goals, not results.** Nothing has been measured for LITE yet.
+  - **One run of one small Todo app.** It compares LITE with the full loop. The full loop did not become faster.
+  - **Span and mode.** The 107.3 min runs from start to end of the full arm and includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need; without it the baseline is 103.2 min, 49.64M tokens, 4 stops. The full arm ran `pre-approved`, and the LITE rerun will run `pre-approved` too.
+  - **Sources.** The "0 escaped edge defects" baseline comes from the maintainer, not the log. The `/akili-quick` arm of the same benchmark ran with its gate overridden, so it is not evidence for using quick on small apps.
+
 ### Added
 
 - **Grok CLI is an install target of its own (minor).** `akili install --tool grok` writes commands and skills to `~/.agents/skills` and resources to `$GROK_HOME/akili` (else `~/.grok/akili`), with `--grok-target`, `--grok-skills-target`, `--target` and `--local`; `doctor` checks it and shows a `grok` environment row. It writes no hook or config file. It is not Grok Bot (`grokbot`) and not the `cursor` host. See `docs/cli.md` → *Grok CLI*.
@@ -22,6 +41,10 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - An existing install keeps its old copy until you run `akili install --force` or `akili update` (both overwrite local edits).
 - **The six official NestJS skills are pinned at v0.1.4, was v0.1.1** (commit `bbcc011`, npm shasum `a16d33aea273a265b559533df20168e6ad11f0ba`). The instructions are the same: all 16 upstream files are byte-identical, and only AKILI's `metadata` source line, `NOTICE` and `UPSTREAM.md` change. Upstream moved its skill folders to `plugins/nestjs/skills/` in v0.1.3, and `scripts/sync-nestjs-skills.js` (maintainer-only) now reads that path; it refuses a checkout with the older layout.
 - **The four bundled OpenSEO skills are at v0.1.38 (plugin 1.0.41), was v0.1.36 (plugin 1.0.38),** commit `326d05619022b6d31d6cf99f086730af4c6767bc`. License and AKILI's declared adaptations are unchanged. `openseo-audit` and `ai-visibility-audit` now lead the verdict with the first change and give the deciding evidence apart from it. `seo-report` follows the OpenSEO server's editing instructions through the final check; its own fallback page, for servers without `get_report_format`, gains step-by-step writing rules. `ai-visibility-audit` also posts up to three short progress updates in chat. `seo-project-setup` is the same text. No OpenSEO tool name is added or removed.
+- **`/akili-quick`, `/akili-propose` and `/akili-specify` route requests by size (minor).** Quick, LITE or the Standard flow, first match wins, defined in `software-architect` → `references/size-routing.md`. LITE is the default when its gate passes; name the full loop to get it.
+- **A LITE spec runs differently.** `/akili-specify` asks for one approval over the three documents, and `/akili-execute` writes `test-report.md` and `validation-report.md` itself; with a waived criterion it writes neither. Specs without a `Profile: LITE` row are unchanged, apart from the local-app rule below.
+- **A spec with a `Profile` row does not need `.agents/`.** When it is missing, `/akili-execute` and `/akili-test` read the installed persona templates.
+- **An app that only runs on your machine, with no deployment requested, is `Deployed Surface: no`.** Deploying it later is a separate spec that records `yes`.
 - **`--tool all` now means six desktop tools,** Grok CLI included (never Grok Bot). `akili init` keeps inputs 1 to 6, `7` is all six and `8` is Grok CLI.
 - **Antigravity gets a Leader and a Reviewer wrapper.** The Leader is `inherit`, so start the session on the T1 model. A Reviewer pick with no tier value borrows one that differs from the Implementer's: on the packaged roster Implementer and Tester are `pro` and the Reviewer `flash`. Which model each value runs on agy 1.6.4 is unverified. Existing wrappers are kept without `--force`.
 - **Antigravity finds AKILI's commands.** `--local` also writes `./.agents/skills`, and the next steps say commands are skills typed `/akili-<name>` (observed only as the agy 1.6.4 CLI expanding it to a skill call; the App, the IDE and `/skills reload` are not observed). No file an earlier version installed is removed or moved.

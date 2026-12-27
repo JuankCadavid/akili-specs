@@ -81,3 +81,30 @@
 - Totals: 3 of 4 tasks, 8 of 8 review rounds, 234 authored of 190, 431 test lines of 250.
 - budget note: 234 authored lines vs 190, and 8 review rounds with T4 left. Cause: the waiver rule, and a route table in `/akili-specify` that the first draft lacked. The stop is at 340 lines or 13 rounds.
 - Continue gate: `auto-approved (pre-approved mode)`.
+
+## T4 — Docs and CHANGELOG performance draft
+
+**Attempt 1: FAIL.** Implementer `sonnet`, effort medium.
+
+- Files: `AGENTS.md`, `README.md`, `CHANGELOG.md`, `docs/flow.md`, `docs/overview.md`, six pages in `docs/commands/`, `docs/skills/software-architect.md`, `test/size-routing-docs.test.js`.
+- Evidence: Implementer reports a full `npm test` of 3888/3888. Red seen: placeholder moved into 2.53.0 fails the release guard.
+- Reviewer (`opus`): `STATUS: FAIL`, five issues: statements without their condition; old sentences that still describe only the full loop; the task cap restated; two placeholders without `%`; the bug route missing in `AGENTS.md`. All figures match requirements and log.
+- ADVISORY, recorded only: any cell with a digit passes the test as measured, a copied target included. The rerun has to be checked by a person.
+
+**Attempt 2: FAIL.** Implementer `sonnet`, effort high.
+
+- Reviewer (`opus`): `STATUS: FAIL`, two issues, both added by the sweep: three statements ignore the waiver; the templates rule is loosened for every spec. The five earlier issues are fixed.
+- ADVISORY, taken into attempt 3 because they concern the same lines or this task's tests: the docs' bug route has no test; *Escalates* row wording; waiver repeated four times in one section.
+
+**Attempt 3: PASS.** Implementer `sonnet`, effort xhigh, closed list.
+
+- Evidence re-run (Leader): `VERIFIED`. Full `npm test` on the final text: 3892/3892, with no agent editing. The Leader's two earlier runs overlapped edits and are not counted.
+- Reviewer (`opus`): `STATUS: PASS`. Every changed sentence read for LITE, waived, escalated and no `Profile` row. Five mutations red.
+- ADVISORY, recorded only: literal backticks inside the folder-tree code block of `docs/flow.md`; "LITE close" is not defined on that page.
+- Totals: 4 of 4 tasks, 11 of 8 review rounds. Authored rules text is unchanged at 234 lines; no file under `.claude/` was edited in T4.
+- budget note: 11 review rounds vs 8. Below the stop at 13.
+- Continue gate: `auto-approved (pre-approved mode)`.
+
+## Constitution Impact
+
+- `AGENTS.md` gained the *Size Routing* bullet in T4. No module was created.
