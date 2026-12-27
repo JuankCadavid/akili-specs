@@ -4,11 +4,11 @@ description: Populate a project's shared OpenSEO context — site scope, goals, 
 license: MIT
 metadata:
   author: "Ben Senescu (OpenSEO)"
-  source: "https://github.com/every-app/open-seo (90ec204eea64ac7ee6347f01ddd50f3c8edbd246, plugin v1.0.38)"
+  source: "https://github.com/every-app/open-seo (326d05619022b6d31d6cf99f086730af4c6767bc, plugin v1.0.41)"
   adapted-by: "Juan Carlos Cadavid — jcadavid.com"
   adapted-for: "AKILI-SPECS (adapted; see NOTICE and UPSTREAM.md)"
   binding: conditional
-  version: "1.0.38"
+  version: "1.0.41"
 ---
 
 # OpenSEO SEO Project Setup

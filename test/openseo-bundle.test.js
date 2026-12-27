@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 
 const SKILLS = path.join(__dirname, "..", ".claude", "skills");
-const PIN = "90ec204eea64ac7ee6347f01ddd50f3c8edbd246";
+const PIN = "326d05619022b6d31d6cf99f086730af4c6767bc";
 const LICENSE_SHA = "c23e0aa0cdc924726993ffc8eb96e5283a7e8aaa7e068f1200277eb6df0f0f06";
 
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
@@ -29,36 +29,36 @@ const BUNDLE = {
     adaptations: ["A2", "A3"],
     upstream: "88b3e255c15c40ee49f5367d1dd41767ae3d54129d811e3151ae67eb8d62ca94",
     shipped: {
-      "SKILL.md": "c9812051ca330222bda9ad6b94a040e93dd9d5f4cdfb283a49cadb699bced6f1",
+      "SKILL.md": "e1013d64ce771c8035e5452dc5c516d599fa39eaa79b4e386ff800f508b33532",
       LICENSE: LICENSE_SHA,
-      NOTICE: "fb2e66852a136e7de0b16448e1f1d8a093910308e43c993178f3a54fde5cd3d2",
+      NOTICE: "1084717218491dbded4a4edace512b33c181108ad2f669886845de79f9d7ab97",
     },
   },
   "openseo-audit": {
     adaptations: ["A1", "A2", "A4"],
-    upstream: "a1c18062ebb489332817d2ae1af497429d24591bbe448043acc369f5f99081db",
+    upstream: "96442ad63480e54d10ef05ea1e4d0739f87c7e33e58711b09f717dda0efb1b24",
     shipped: {
-      "SKILL.md": "25021351531604a098b22082d2ac5ed8ee700fb35a2a2a4fa915b9d047c734a6",
+      "SKILL.md": "05429ce6a286bd308a2ff2d25bae83869c9b8810788d5717108e4a717dc97eec",
       LICENSE: LICENSE_SHA,
-      NOTICE: "6d9298e1d1c57748522da3fee4bfd90162379f8ceba5b0fff93c555cda14daa8",
+      NOTICE: "225b92f101c38092e160f504296d8c29dd105c643313a664724510d5bf94db47",
     },
   },
   "seo-report": {
     adaptations: ["A2"],
-    upstream: "084583fd91f0642b847972760d2c47d9110c606ab454785374ff36453afd7cc3",
+    upstream: "e8829c8b2030ca9694f289a32b2834841edae6e4ac2501668aff4cc6a3782f4c",
     shipped: {
-      "SKILL.md": "974f778104b17f8eea83ea424615a694cccac7e6e6d012be57b8fb73f4c896f2",
+      "SKILL.md": "9c5cccedace70c5396ae6f8260e43d25100f372fd6dac94197bc48632cb54228",
       LICENSE: LICENSE_SHA,
-      NOTICE: "06a9e98d117d10d966052ab3cea79b15127de7ea6c4eca11d7ab83a3042d68b7",
+      NOTICE: "1e791468b8274a5acd5b9a52520cce11ce41dbbe4d9cea05b6b7e61bbcf07f04",
     },
   },
   "ai-visibility-audit": {
     adaptations: ["A2", "A4"],
-    upstream: "03d18e44077e0072bc0768385c59b704a71e37c4704ec9eee01bd53dc3233651",
+    upstream: "d77494d7692cf43e4868c07edb9948b3ed71fbfb84370f871c3eddf445208234",
     shipped: {
-      "SKILL.md": "22c5149cfea0c60e33a91cc75526cedaf3f520f7caa29ef5eff065b128c27232",
+      "SKILL.md": "1dda60885f36d3cdf3f13396c455c2bf26e79a02a7bbef18e8b4248ec83f07fe",
       LICENSE: LICENSE_SHA,
-      NOTICE: "6455e9d4217fb9df7cb2daf13d22da7b3b5d2379b954fced7acb56325cc8a005",
+      NOTICE: "02676e9340e7fec839db2f51c5c86d8272d8593dcba209071bad72a4b45c62cb",
     },
   },
 };
@@ -79,11 +79,11 @@ const A2_BLOCK = Buffer.from(
     "license: MIT",
     "metadata:",
     '  author: "Ben Senescu (OpenSEO)"',
-    `  source: "https://github.com/every-app/open-seo (${PIN}, plugin v1.0.38)"`,
+    `  source: "https://github.com/every-app/open-seo (${PIN}, plugin v1.0.41)"`,
     '  adapted-by: "Juan Carlos Cadavid — jcadavid.com"',
     '  adapted-for: "AKILI-SPECS (adapted; see NOTICE and UPSTREAM.md)"',
     "  binding: conditional",
-    '  version: "1.0.38"',
+    '  version: "1.0.41"',
     "",
   ].join("\n"),
   "utf8",
@@ -162,8 +162,8 @@ test("4. frontmatter provenance fields", () => {
     assert.ok(fm.includes("\nlicense: MIT\n"), `${folder}: license MIT`);
     assert.ok(fm.includes('\n  author: "Ben Senescu (OpenSEO)"\n'), `${folder}: author`);
     assert.ok(
-      fm.includes(`\n  source: "https://github.com/every-app/open-seo (${PIN}, plugin v1.0.38)"\n`),
-      `${folder}: source carries the full SHA and v1.0.38`,
+      fm.includes(`\n  source: "https://github.com/every-app/open-seo (${PIN}, plugin v1.0.41)"\n`),
+      `${folder}: source carries the full SHA and v1.0.41`,
     );
     assert.ok(fm.includes('\n  adapted-by: "Juan Carlos Cadavid — jcadavid.com"\n'), `${folder}: adapted-by`);
     assert.ok(fm.includes("\n  binding: conditional\n"), `${folder}: binding conditional`);
@@ -230,8 +230,8 @@ test("10. NOTICE carries holder, license, pin, A-rows verbatim and non-affiliati
     assert.ok(n.includes("Ben Senescu"), at("copyright holder Ben Senescu"));
     assert.ok(n.includes("| License | MIT"), at("license MIT"));
     assert.ok(n.includes(`| Pinned commit | \`${PIN}\` |`), at("pinned commit"));
-    assert.ok(n.includes("| Repo tag | `v0.1.36` |"), at("repo tag"));
-    assert.ok(n.includes("| Plugin version | `1.0.38` |"), at("plugin version"));
+    assert.ok(n.includes("| Repo tag | `v0.1.38` |"), at("repo tag"));
+    assert.ok(n.includes("| Plugin version | `1.0.41` |"), at("plugin version"));
     assert.ok(n.includes("https://github.com/every-app/open-seo"), at("source URL"));
     assert.ok(n.includes(A2_BLOCK.toString("utf8")), at("the A2 lines verbatim"));
     for (const id of BUNDLE[folder].adaptations) {
@@ -251,8 +251,8 @@ test("11. UPSTREAM.md has non-empty Source, Tag, Plugin version and Vendored row
     const u = raw(`${folder}/UPSTREAM.md`).toString("utf8").replace(/\r\n/g, "\n");
     const row = (field) => (u.match(new RegExp(`^\\| ${field} \\| (.+?) \\|$`, "m")) || [])[1];
     assert.equal(row("Source"), "https://github.com/every-app/open-seo", `${folder}/UPSTREAM.md Source`);
-    assert.equal(row("Tag"), "v0.1.36", `${folder}/UPSTREAM.md Tag`);
-    assert.equal(row("Plugin version"), "1.0.38", `${folder}/UPSTREAM.md Plugin version`);
+    assert.equal(row("Tag"), "v0.1.38", `${folder}/UPSTREAM.md Tag`);
+    assert.equal(row("Plugin version"), "1.0.41", `${folder}/UPSTREAM.md Plugin version`);
     assert.match(row("Vendored") || "", /^\d{4}-\d{2}-\d{2}$/, `${folder}/UPSTREAM.md Vendored date`);
     assert.ok(u.includes(A2_BLOCK.toString("utf8")), `${folder}/UPSTREAM.md lacks the A2 lines`);
   }

@@ -8,9 +8,9 @@ This folder is vendored third-party work, used under its original MIT license.
 |---|---|
 | Skill | `seo-report` (upstream folder `skills/seo-report`) |
 | Source | https://github.com/every-app/open-seo (plugin `openseo`) |
-| Pinned commit | `90ec204eea64ac7ee6347f01ddd50f3c8edbd246` |
-| Repo tag | `v0.1.36` |
-| Plugin version | `1.0.38` |
+| Pinned commit | `326d05619022b6d31d6cf99f086730af4c6767bc` |
+| Repo tag | `v0.1.38` |
+| Plugin version | `1.0.41` |
 | Copyright holder | Ben Senescu (the upstream `LICENSE` line reads `Copyright (c) 2026 Ben Senescu`) |
 | License | MIT, see `LICENSE` in this folder (the upstream file, byte-identical) |
 
@@ -26,11 +26,11 @@ These lines are appended immediately before the closing `---` of the `SKILL.md` 
 license: MIT
 metadata:
   author: "Ben Senescu (OpenSEO)"
-  source: "https://github.com/every-app/open-seo (90ec204eea64ac7ee6347f01ddd50f3c8edbd246, plugin v1.0.38)"
+  source: "https://github.com/every-app/open-seo (326d05619022b6d31d6cf99f086730af4c6767bc, plugin v1.0.41)"
   adapted-by: "Juan Carlos Cadavid — jcadavid.com"
   adapted-for: "AKILI-SPECS (adapted; see NOTICE and UPSTREAM.md)"
   binding: conditional
-  version: "1.0.38"
+  version: "1.0.41"
 ```
 
 The pin moves only through a new AKILI spec. There is no sync script.

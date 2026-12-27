@@ -1,4 +1,4 @@
-Vendored from https://github.com/nestjs/agent-skills at 68e1d54a7c241ffd2bc37ea60df6f176fb66d3d4 (v0.1.1), path skills/nestjs-testing/.
+Vendored from https://github.com/nestjs/agent-skills at bbcc011bd4b90fa5d7408a0e9966ea8c4eaf09f2 (v0.1.4), path plugins/nestjs/skills/nestjs-testing/.
 
 Copyright (c) 2026-present Kamil Mysliwiec <https://kamilmysliwiec.com>
 Licensed under the MIT License; the upstream LICENSE is reproduced unaltered in this folder.

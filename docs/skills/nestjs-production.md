@@ -9,8 +9,8 @@
 | Author | Kamil Mysliwiec (NestJS) |
 | License | MIT |
 | Binding | `stack` |
-| Upstream | https://github.com/nestjs/agent-skills, path `skills/nestjs-production/`, tag `v0.1.1` |
-| Pin | `68e1d54a7c241ffd2bc37ea60df6f176fb66d3d4` (hash-locked; the pin moves only through the sync script and a new AKILI spec) |
+| Upstream | https://github.com/nestjs/agent-skills, path `plugins/nestjs/skills/nestjs-production/`, tag `v0.1.4` |
+| Pin | `bbcc011bd4b90fa5d7408a0e9966ea8c4eaf09f2` (hash-locked; the pin moves only through the sync script and a new AKILI spec) |
 | Source | `../../.claude/skills/nestjs-production/SKILL.md` |
 
 ## Purpose

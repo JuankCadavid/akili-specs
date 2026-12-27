@@ -4,10 +4,10 @@
 |---|---|
 | Source | https://github.com/every-app/open-seo |
 | Path | `skills/seo-report/` of plugin `openseo` |
-| Commit | 90ec204eea64ac7ee6347f01ddd50f3c8edbd246 |
-| Tag | v0.1.36 |
-| Plugin version | 1.0.38 |
-| Vendored | 2026-12-20 |
+| Commit | 326d05619022b6d31d6cf99f086730af4c6767bc |
+| Tag | v0.1.38 |
+| Plugin version | 1.0.41 |
+| Vendored | 2026-12-26 |
 | Synced by | by hand; no sync script |
 
 ## Modifications
@@ -20,11 +20,11 @@ These lines are appended immediately before the closing `---` of the `SKILL.md` 
 license: MIT
 metadata:
   author: "Ben Senescu (OpenSEO)"
-  source: "https://github.com/every-app/open-seo (90ec204eea64ac7ee6347f01ddd50f3c8edbd246, plugin v1.0.38)"
+  source: "https://github.com/every-app/open-seo (326d05619022b6d31d6cf99f086730af4c6767bc, plugin v1.0.41)"
   adapted-by: "Juan Carlos Cadavid — jcadavid.com"
   adapted-for: "AKILI-SPECS (adapted; see NOTICE and UPSTREAM.md)"
   binding: conditional
-  version: "1.0.38"
+  version: "1.0.41"
 ```
 
 ## Checksums
@@ -34,14 +34,14 @@ metadata:
 upstream
 
 ```text
-084583fd91f0642b847972760d2c47d9110c606ab454785374ff36453afd7cc3  SKILL.md
+e8829c8b2030ca9694f289a32b2834841edae6e4ac2501668aff4cc6a3782f4c  SKILL.md
 c23e0aa0cdc924726993ffc8eb96e5283a7e8aaa7e068f1200277eb6df0f0f06  LICENSE
 ```
 
 shipped
 
 ```text
-974f778104b17f8eea83ea424615a694cccac7e6e6d012be57b8fb73f4c896f2  SKILL.md
+9c5cccedace70c5396ae6f8260e43d25100f372fd6dac94197bc48632cb54228  SKILL.md
 c23e0aa0cdc924726993ffc8eb96e5283a7e8aaa7e068f1200277eb6df0f0f06  LICENSE
-06a9e98d117d10d966052ab3cea79b15127de7ea6c4eca11d7ab83a3042d68b7  NOTICE
+1e791468b8274a5acd5b9a52520cce11ce41dbbe4d9cea05b6b7e61bbcf07f04  NOTICE
 ```
