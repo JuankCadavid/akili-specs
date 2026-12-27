@@ -10,7 +10,7 @@
 
 | Field | Value |
 |---|---|
-| Status | [ ] |
+| Status | [x] |
 | Size | S |
 | Depends on | none |
 | Requirements | FR-1, FR-2, FR-3 (every scenario, `BUT` and `AND` clause); NFR-1 |
