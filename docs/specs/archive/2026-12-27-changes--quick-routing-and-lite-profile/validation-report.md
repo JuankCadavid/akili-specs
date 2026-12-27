@@ -16,10 +16,10 @@
 | # | Level | Point | Status |
 |---|---|---|---|
 | W-1 | Closed | The Leader's waiver and two-task-cap amendments | Accepted by JC, 2026-12-27 |
-| W-2 | WARN | Scenario 2c: a `pre-approved` run must not stop to ask. Closed for deployment by JC's answer. *AI Agent Mode* in `/akili-specify` still asks one question when it is unclear whether the software is an AI agent. Not a security bypass: an unclear value fails L7 | Follow-up: JC decides what to record |
+| W-2 | WARN | Scenario 2c: a `pre-approved` run must not stop to ask. Closed for deployment by JC's answer. *AI Agent Mode* in `/akili-specify` still asks one question when it is unclear whether the software is an AI agent. Not a security bypass: an unclear value fails L7 | Closed after archive: JC confirmed the stop. 2c now has the exception and the rule says it holds in every mode |
 | W-3 | WARN | NFR-4 is not measured | Follow-up: benchmark rerun, then fill the seven CHANGELOG placeholders. The release test blocks a release until then |
 
-**Residual risk, not yet put to JC:** when the user waives the last independent review, only the Leader checks a `Deployed Surface: no`. If the Leader misses a wrong one, the spec closes as `WARN`. The *Classify rule* in `/akili-archive` is the remaining check.
+**Residual risk, NOT accepted by JC (2026-12-27), fixed after archive:** when the user waives the last independent review, a wrong or unproved `Deployed Surface: no` is now a hard `FAIL` and blocks the close, where it used to end as `WARN`. `/akili-validate` and `/akili-archive` classify the change again. What remains: a wrong label that the Leader and the archive check both miss cannot be failed by any rule.
 
 ## 3. Task Completion
 

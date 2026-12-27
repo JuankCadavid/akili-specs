@@ -96,7 +96,7 @@ Not run. A live LITE run is the NFR-4 rerun.
 | Requirement | Test Type | Evidence | Result | Gap |
 |---|---|---|---|---|
 | FR-1 routes (1a–1e) | Contract, held-out | `size-routing`, `-contract-gaps`; cases 1–8, 10, 11, 15 | PASS | |
-| FR-2 gate (2a–2c) | Contract, held-out | same; cases 2, 3, 7–9, 16 | PASS | GAP in 2c: when it is unclear whether the software is an AI agent, `/akili-specify` still asks one question under `pre-approved` |
+| FR-2 gate (2a–2c) | Contract, held-out | same; cases 2, 3, 7–9, 16 | PASS | 2c: `/akili-specify` asks when it is unclear whether the software is an AI agent; JC confirmed this exception after archive |
 | FR-3 documents (3a–3d) | Contract | `-profile`, `-contract-gaps` | PASS | 3c needs a live run |
 | FR-4 execution (4a–4c) | Contract, held-out | same; case 13 | PASS | 4a needs a live run |
 | FR-5 close (5a, 5b) | Contract | same | PASS | 5a needs a live run |

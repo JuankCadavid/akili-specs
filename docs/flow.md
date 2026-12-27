@@ -257,8 +257,9 @@ The 15 security and monitoring controls of the [Pre-Deploy Gate](#12-pre-deploy-
 * The independent Reviewer judges them inside `/akili-execute`, and nothing opens to production until `CLEARED`.
 * LITE never deploys to production.
 * With a waived criterion, `/akili-test` and `/akili-validate` judge them instead. A waived last review of a live change fails the verdict and leaves both commands owed.
+* If the last review was waived and the "not deployed" label (`Deployed Surface: no`) is wrong or unproved, the run fails and the spec cannot close or be archived. It is never a warning, and nobody can accept it away.
 
-**Where the software runs.** When neither the request nor the repository shows it, a `pre-approved` run treats it as deployed, takes the full loop and does not stop to ask. A normal run asks one question. This also holds for Standard specs.
+**Where the software runs.** When neither the request nor the repository shows it, a `pre-approved` run treats it as deployed, takes the full loop and does not stop to ask. A normal run asks one question. This also holds for Standard specs. It covers only where the software runs: when it is unclear whether the software is an AI agent, every run stops and asks, `pre-approved` included.
 
 A localhost setting in existing code proves nothing about an app being local; the rules that do are in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md).
 

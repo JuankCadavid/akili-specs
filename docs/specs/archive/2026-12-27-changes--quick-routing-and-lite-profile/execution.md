@@ -196,3 +196,13 @@ Budget base `a68b0c7`.
 - **Leader checks on failed attempts:** full suites ran on T5 attempts 1 and 2 and T6 attempt 1. Each overlapped the next attempt's edits, so none is counted. Only the final text of each task has a counted run.
 - **Final size of the reopened work, from `a68b0c7`:** 52 authored lines of 60; 182 test lines of 140 (119 in the new suite, 61 for docs, 2 updated); 37 prose lines of 30; 5 review rounds of 4. No stop was reached.
 - **First audit after the reopening: FAIL**, on stale spec text only (proposal, design section 6, T5 scope, test report, the old validation report). No shipped rule was at fault. Corrected here.
+
+## After Archive — JC's answers, 2026-12-27
+
+| Question | Answer | Result |
+|---|---|---|
+| "No new exposure" as the scope of LITE for live software | Confirmed | No change |
+| Unclear whether the software is an AI agent, under `pre-approved` | Confirmed: stop and ask | The rule now says it holds in every mode; 2c has the exception |
+| Risk when the last independent review is waived | Not accepted: a wrong "not deployed" label must fail | Hard `FAIL` in the LITE close, `/akili-validate` and `/akili-archive` |
+
+Change: `quick/lite-waived-review-wrong-label`, in `docs/specs/quick/quick-log.md`.

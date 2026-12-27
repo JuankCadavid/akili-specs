@@ -50,8 +50,8 @@ WARN. After the reopening, the first audit failed on stale spec text only; the t
 | # | Follow-up | Owner |
 |---|---|---|
 | 1 | NFR-4: rerun the benchmark with LITE and fill the seven `[TBD % after post-fix benchmark rerun]` cells. **A test blocks the release until then** | JC |
-| 2 | Scenario 2c: when it is unclear whether the software is an AI agent, a `pre-approved` run still asks one question. Decide what to record | JC |
-| 3 | Residual risk, not yet put to JC: with the last independent review waived, only the Leader checks a `Deployed Surface: no`; a missed wrong one closes as `WARN` | JC |
+| 2 | Scenario 2c: when it is unclear whether the software is an AI agent, a `pre-approved` run still asks one question | Closed: JC confirmed the stop, 2026-12-27 |
+| 3 | Risk with the last independent review waived: a wrong `Deployed Surface: no` could close as `WARN` | Closed: not accepted by JC, 2026-12-27. It is now a hard `FAIL` (`quick/lite-waived-review-wrong-label`) |
 | 4 | Push, pull request into `dev` and release (minor) | JC |
 
 Advisories are in `validation-report.md` section 7 and `test-report.md` section 9.

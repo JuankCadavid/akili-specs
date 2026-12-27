@@ -8,9 +8,10 @@ The **LITE profile** is not the **LITE architecture tier** of `software-architec
 |---|---|
 | `/akili-propose` | Step 1, to route the request by size; again when it names the next step |
 | `/akili-specify` | Before drafting: the gate, documents and approval, live software, escalation |
-| `/akili-execute` | Before the first task of a spec with a `Profile` row: execution, close, live software, escalation |
+| `/akili-execute` | Before the first task of a spec with a `Profile` row: the gate's L7 bullets, execution, close, live software, escalation |
 | `/akili-test` | When the spec has a `Profile` row and `.agents/tester.md` is missing |
 | `/akili-quick` | When a quick criterion fails, to name the next route |
+| `/akili-validate`, `/akili-archive` | When the last review of a LITE spec was waived and it records `Deployed Surface: no`: the gate's L7 bullets and close |
 
 | Term | Meaning |
 |---|---|
@@ -52,7 +53,8 @@ The gate passes when every criterion holds or is waived by the user. "Passes the
 - **L7, local apps:** an app that only runs on the developer's machine, when the request asks for no deployment, records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
 - **L7, what shows that an app is local:** one of these holds: the request says the app runs only on the user's machine; the request creates a new app and binds it to the local host; or an earlier spec of that app recorded `no — local only`. AND nothing in the request or the repository shows a deployment (deploy configuration, a deploy pipeline, a public hostname, or a deployed environment named in `docs/infrastructure.md`; that file existing shows nothing by itself). A localhost bind found in the code of an existing app proves nothing: a live app behind a proxy has one too. When something shows a deployment, record `yes`. With neither, the deployment is unclear. An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs.
 - **L7, checking a `no`:** the last Reviewer of every LITE spec checks it (*Execution*).
-- **Unclear criterion:** ask one question. If it stays unclear, the criterion fails. Under `pre-approved`, when the brief does not settle it, the criterion fails and the run does not stop to ask.
+- **Unclear criterion:** ask one question. If it stays unclear, the criterion fails. Under `pre-approved`, when the brief does not settle it, the criterion fails and the run does not stop to ask. The next bullet is the exception.
+- **Unclear AI agent:** when it is unclear whether the software is an AI agent, stop and ask one question in every mode, `pre-approved` included, and wait for the answer. Never assume a value (*AI Agent Mode* of `/akili-specify`).
 - **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. An assumed `yes` does not show that the software is already live, so L7 fails and the Standard flow runs. This covers a spec with or without a proposal. A `gated` run still asks one question.
 
 ## LITE profile
@@ -97,7 +99,7 @@ For a LITE spec, `/akili-execute` keeps one Implementer and one Reviewer on a di
 - Never close a task with `REVIEW_SKIPPED`, and never let the Leader write the code to save a spawn.
 - The Reviewer's brief asks for the test, or the recorded manual check, that proves each scenario. A scenario with neither is a `FAIL` issue.
 - With two tasks, there is no pause between them in any mode: the single approval covers both.
-- In every LITE spec, whether or not the pre-deploy gate applies, the last Reviewer's brief asks it to check a `Deployed Surface: no` against the *Classify rule* of `pre-deploy-gate.md`, against the diff of the whole spec, which the Leader puts in that brief. When that last review is waived, the Leader makes the check and records the result in `execution.md`. A `no` the change contradicts is a `FAIL` issue either way, and L7 no longer holds.
+- In every LITE spec, whether or not the pre-deploy gate applies, the last Reviewer's brief asks it to check a `Deployed Surface: no` against the *Classify rule* of `pre-deploy-gate.md`, against the diff of the whole spec, which the Leader puts in that brief. When that last review is waived, the Leader makes the check under *Waived last review of a `no`* (*Close*). A `no` the change contradicts is a `FAIL` issue either way, and L7 no longer holds.
 - When the pre-deploy gate applies, *Live software* adds checks before the last task's review, and that Reviewer also judges the controls.
 
 These two rules hold for every spec with a `Profile` row, whatever its value, so also after an escalation:
@@ -126,14 +128,22 @@ The verdict takes the first row that matches:
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (*Live software*) | `FAIL`, not archive-ready |
+| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (*Live software*); or the last review was waived and a `Deployed Surface: no` is wrong or unproved (below) | `FAIL`, not archive-ready |
 | 2 | Any task closed with a `REVIEW_WAIVED` record, a baseline failure remains, or the pre-deploy gate is WARN (*Live software*) | `WARN` |
 | 3 | Otherwise | `PASS` |
+
+**Waived last review of a `no`.** When the last task closed with `REVIEW_WAIVED` and the spec records `Deployed Surface: no`, the Leader checks that row before the verdict: against the *Classify rule* of `pre-deploy-gate.md`, the signs of a deployment listed under *LITE gate* (L7), and the diff of the whole spec. `execution.md` records what was read for each sign.
+
+- **Wrong:** a `no` that the change, the request or the repository contradicts is a hard `FAIL`, never a `WARN`, whoever finds it and whenever: the Leader, `/akili-validate` or `/akili-archive`. A `WARN` already written becomes `FAIL`.
+- **Unproved:** a check that is missing or settles nothing counts as wrong until it is made and settles the row.
+- **Nothing lifts it:** not the review waiver, a waived criterion, pre-approval, or a user who accepts the finding. With a waived criterion there are no reports, so the `FAIL` goes in `execution.md` and the run stops.
+- **Way out of a wrong one:** the last task goes back to `[~]`, also when the software is live, and the Pivot Protocol corrects the row to `yes`. `/akili-test`, then `/akili-validate`, are then owed, also when L7 was waived.
+- **Right and proved:** the `WARN` of row 2 stands.
 
 - A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
 - For a UI task, the task closes with its `Design route:` evidence. The report lists the `/akili-validate` design review as not run.
 - On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it.
-- On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. The waived last review of a live change is the exception: its tasks stay `[x]` and both commands are owed (*Live software*).
+- On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. The waived last review of a live change is the exception: its tasks stay `[x]` and both commands are owed (*Live software*), except with a wrong `no` (*Way out of a wrong one*).
 - Unless a criterion is waived, or the last review of a live change was waived (*Live software*), `/akili-test` and `/akili-validate` are not owed; the user may still run either, and it then runs in full.
 - If the run ends before the reports exist, `/akili-test` and `/akili-validate` are the fallback.
 
@@ -161,7 +171,7 @@ A change to software that the request or the repository shows is already live is
 | Review | That Reviewer gets those rows, `pre-deploy-gate.md`, the mechanisms in `design.md` and the diff of the whole spec, and judges every control. A `FAIL`, a missing row, or a `PENDING` or `N/A` that breaks a rule is a `FAIL` issue |
 | Close | `test-report.md` carries the *Pre-Deploy Gate* section, and `validation-report.md` the gate verdict, the row that decided it, and `CLEARED` or `NOT CLEARED for production traffic` |
 | Verdict | Gate FAIL or BLOCKED joins row 1 of the verdict table (`FAIL`), and gate WARN joins row 2 (`WARN`) |
-| Waived review | When the last task closed with `REVIEW_WAIVED`, nobody independent judged the controls. For a live change this wins over the `WARN` of the verdict table: the verdict is `FAIL`, the tasks stay `[x]`, and `/akili-test`, then `/akili-validate`, are owed |
+| Waived review | When the last task closed with `REVIEW_WAIVED`, nobody independent judged the controls. For a live change this wins over the `WARN` of the verdict table: the verdict is `FAIL`, the tasks stay `[x]`, and `/akili-test`, then `/akili-validate`, are owed. A wrong `no` follows *Way out of a wrong one* (*Close*) instead |
 | Release | A deploy that opens production traffic stays a release step after the close, never a task, and waits for `CLEARED`. With a waived criterion or a waived last review, it follows `/akili-validate`, not the LITE close. Neither pre-approval nor a LITE waiver changes this. After a `NOT CLEARED` deploy to a closed target, `/akili-validate` runs again as `pre-deploy-gate.md` says |
 
 When a criterion is waived, the close writes no reports, so `/akili-test` and `/akili-validate` own the gate, in full.

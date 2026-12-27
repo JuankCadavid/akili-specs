@@ -77,7 +77,7 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 | L8 | Clear | The request states what the user will observe, and no architecture decision is open |
 
 - **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
-- **What shows that an app is local:** one of these holds: the request says the app runs only on the user's machine; the request creates a new app and binds it to the local host; or an earlier spec of that app recorded `no — local only`. AND nothing in the request or the repository shows a deployment (deploy configuration, a deploy pipeline, a public hostname, or a deployed environment named in `docs/infrastructure.md`; that file existing shows nothing by itself). A localhost bind found in the code of an existing app proves nothing: a live app behind a proxy has one too. When something shows a deployment, record `yes`. With neither, the deployment is unclear. An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs. In a LITE spec the last Reviewer checks every `no` against the *Classify rule* of `pre-deploy-gate.md`, on the diff of the whole spec; when that review is waived, the Leader does it and records the result; a `no` the change contradicts is a `FAIL` issue and L7 no longer holds.
+- **What shows that an app is local:** one of these holds: the request says the app runs only on the user's machine; the request creates a new app and binds it to the local host; or an earlier spec of that app recorded `no — local only`. AND nothing in the request or the repository shows a deployment (deploy configuration, a deploy pipeline, a public hostname, or a deployed environment named in `docs/infrastructure.md`; that file existing shows nothing by itself). A localhost bind found in the code of an existing app proves nothing: a live app behind a proxy has one too. When something shows a deployment, record `yes`. With neither, the deployment is unclear. An instruction to the agent, such as "work only in this repository" or "do not push", says nothing about where the software runs. In a LITE spec the last Reviewer checks every `no` against the *Classify rule* of `pre-deploy-gate.md`, on the diff of the whole spec; when that review is waived, the Leader does it and records the result; a `no` the change contradicts is a `FAIL` issue and L7 no longer holds. *Amended after archive (JC, 2026-12-27):* with the last review waived, a wrong or unproved `no` is a hard `FAIL`, never a `WARN`, whoever finds it, and nobody can accept it away.
 - **Unclear criterion:** ask one question. If it stays unclear, or under `pre-approved` when the brief does not settle it, the criterion fails.
 - **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. `/akili-specify` *Deployed Surface Mode* item 1 SHALL say the same for every spec. An assumed `yes` does not show that the software is already live, so L7 fails and the Standard flow runs. The rule covers a spec with or without a proposal. A `gated` run still asks one question.
 - Both limits in L1 are judgment values, and the Reference says so. The Todo app took about 560, 690 and 1,760 lines without tests in the quick, plain and full arms. Nothing in the benchmark supports the 300 figure. The user confirmed 800 on 2026-12-27.
@@ -86,7 +86,7 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 
 - **2a** GIVEN a request that meets L1–L8, THEN LITE is used without the user asking for it.
 - **2b** GIVEN a 40-line change that renames a field other packages read, THEN it fails L5 and is not LITE.
-- **2c** GIVEN an unclear criterion under `pre-approved`, THEN it counts as failed, BUT the run must NOT stop to ask.
+- **2c** GIVEN an unclear criterion under `pre-approved`, THEN it counts as failed, BUT the run must NOT stop to ask. *Exception confirmed by JC, 2026-12-27:* when it is unclear whether the software is an AI agent, the run stops and asks in every mode.
 - **2d** GIVEN a `pre-approved` run where the deployment is unclear, THEN `Deployed Surface: yes` is recorded with the assumption, AND the Standard flow runs, BUT the run must NOT stop to ask.
 - **2e** GIVEN the benchmark Todo prompt (a new app on host `127.0.0.1`, with no deployment shown), THEN it records `no — local only, no deployment requested` and stays LITE.
 - **2f** GIVEN a fix in an app whose repository has a deploy pipeline, and a request that says "work only in this repository", THEN it does NOT record `no`.
@@ -156,7 +156,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 | Order | Condition | Verdict |
 |---|---|---|
-| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (FR-8) | `FAIL`, not archive-ready |
+| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (FR-8); or the last review was waived and a `Deployed Surface: no` is wrong or unproved | `FAIL`, not archive-ready |
 | 2 | Any task closed with a `REVIEW_WAIVED` record, a baseline failure remains, or the pre-deploy gate is WARN | `WARN` |
 | 3 | Otherwise | `PASS` |
 
@@ -169,6 +169,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 - **5a** GIVEN a LITE spec whose last task passes, THEN both reports exist when `/akili-execute` ends, AND the user was asked nothing after the approval.
 - **5b** GIVEN the suite fails in the last re-run, THEN the task does not reach `[x]`, AND no report claims `PASS`.
+- **5c** GIVEN a LITE spec whose last review was waived and whose `Deployed Surface: no` is wrong or unproved, THEN the verdict is `FAIL`, AND `/akili-validate` and `/akili-archive` give the same result when they find it, BUT it must NOT close as `WARN`, also when the user accepts the finding. *(Added after archive.)*
 
 ### FR-6: Escalation out of LITE
 
