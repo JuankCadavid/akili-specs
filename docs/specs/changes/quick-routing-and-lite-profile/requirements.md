@@ -22,7 +22,7 @@
 | Reference | `.claude/skills/software-architect/references/size-routing.md`, created by this spec |
 | LITE gate | The criteria in FR-2 |
 | LITE spec | A spec whose `requirements.md` Document Control has the row `Profile: LITE` |
-| LITE close | The step that writes both reports at the end of `/akili-execute` (FR-5) |
+| LITE close | The last re-run, the two reports and the verdict at the end of `/akili-execute` (FR-5) |
 | Standard flow | The behavior of every command before this spec |
 
 ## 3. Context And Scope
@@ -49,6 +49,7 @@ The Reference SHALL hold the only route table, and SHALL say that the LITE profi
 
 - Typing `/akili-propose`, `/akili-specify` or `/akili-quick` is an entry point, not a named route: each applies this table.
 - An existing `proposal.md` does not rule LITE out. When the gate passes, it is the approved intent and LITE is used, unless it records that the user chose a heavier route.
+- When the user keeps LITE although a criterion fails, the `LITE gate` row records that criterion as `waived by the user`, with the date. A waived criterion no longer triggers escalation. The baseline and the last whole-suite re-run still apply; only the two reports and the verdict of the LITE close are skipped, and baseline failures go in `execution.md`. `/akili-test` and `/akili-validate` are owed. A waiver never lifts the cap of two tasks.
 - This table also replaces older size routing for bugs: a bug with logic is LITE only when the LITE gate passes, else it takes the Standard flow in Bug Mode.
 
 #### Scenarios
@@ -61,7 +62,7 @@ The Reference SHALL hold the only route table, and SHALL say that the LITE profi
 
 ### FR-2: LITE gate
 
-A request passes only when **every** criterion holds.
+The gate passes when **every** criterion holds or is waived by the user (FR-1). "Fails the gate" and "passes the gate" have this meaning everywhere.
 
 | # | Criterion | Holds when |
 |---|---|---|
@@ -166,8 +167,8 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 | When | Signal | Action |
 |---|---|---|
 | In `/akili-quick` | A quick criterion fails | Stop as today. Name LITE when the LITE gate passes, else `/akili-propose` |
-| In `/akili-specify`, before approval | A LITE criterion fails, or a third task is needed | Drop the `Profile` row and continue in the Standard flow, with its three gates. Tell the user which criterion failed |
-| In `/akili-execute` | A criterion L2–L8 stops holding | Pivot Protocol. After the user approves, the row becomes `Profile: Standard (escalated from LITE, <date>, <criterion>)`, and `/akili-test` and `/akili-validate` are owed |
+| In `/akili-specify`, before approval | A LITE criterion that is not waived fails, or a third task is needed, waiver or not | Drop the `Profile` row and continue in the Standard flow, with its three gates. Tell the user which criterion failed |
+| In `/akili-execute` | A criterion L2–L8 that is not waived stops holding, or a third task is needed, waiver or not | Pivot Protocol. After the user approves, the row becomes `Profile: Standard (escalated from LITE, <date>, <criterion>)`, and `/akili-test` and `/akili-validate` are owed |
 | In `/akili-execute` | Size grows | The *Budget Tripwire* decides, not the L1 number |
 
 A spec has started in the Standard flow once `requirements.md` exists without `Profile: LITE`. From then on a run MUST NOT lower it to LITE, unless the user asks and the gate passes.
@@ -179,7 +180,7 @@ A spec has started in the Standard flow once `requirements.md` exists without `P
 
 ### FR-7: Older specs are unchanged
 
-An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow; only the persona fallback of FR-4 reads a non-LITE value. If the Reference cannot be read, the command says so and uses the Standard flow.
+An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow; only the persona fallback and the *Budget Tripwire* rule of FR-4 read a non-LITE value. If the Reference cannot be read, the command says so and uses the Standard flow.
 
 - **7a** GIVEN a spec written before this change, THEN no command behaves differently on it. One exception: an older local-only app with a missing or contradicted `Deployed Surface` row now classifies as not deployed.
 
@@ -202,7 +203,7 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 | Escaped edge defects | 0 | 0 | no loss |
 
   - **Span.** 107.3 min is start to end of the full arm. It includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need. The result is therefore also given without it: 103.2 min, 49.64M tokens, 4 stops.
-  - **Rerun conditions.** The same starting repository with AKILI installed and no constitution, the same prompt, a `pre-approved` mandate for routine gates, and `/akili-archive` included. The stop target covers whatever still stops. The announcement names the mode of both runs, because part of the drop in stops comes from it.
+  - **Rerun conditions.** The same starting repository with AKILI installed and no constitution, the same prompt, a `pre-approved` mandate for routine gates, and `/akili-archive` included. The full arm also ran `pre-approved` (its proposal and archive record it), so its 5 stops and the rerun's are counted under the same mode. The announcement says so.
   - "0 escaped edge defects" comes from JC's brief; the log does not record it.
   - The targets are proposed values, not predictions. Reduction is `(baseline - rerun) / baseline`, from the same collector (`collect_usage.mjs`).
   - The rerun happens after this spec ships its code and is not run here. A missed target is reported with its real number; the target is not edited to fit.

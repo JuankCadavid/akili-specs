@@ -11,7 +11,7 @@
 
 ## T1 — Reference file and local-only rule
 
-- **Status:** [ ]
+- **Status:** [x]
 - **Size:** M · **Depends on:** none · **Covers:** FR-1 to FR-7, NFR-1, NFR-2 · **Design:** section 2, DD-1 to DD-8
 - **Scope:** create `references/size-routing.md` with every rule, table and limit of FR-1 to FR-7; add its row to `software-architect/SKILL.md`; name local-only apps in the `no` rule of `pre-deploy-gate.md`; raise `SKILL_FILE_EXPECTED` by 1; start `test/size-routing.test.js`.
 - **Falsifier:** remove criterion L5 from the Reference; its test goes red.
@@ -39,6 +39,7 @@
 
 - **Status:** [ ]
 - **Size:** M · **Depends on:** T1 · **Covers:** FR-3, FR-4, FR-5, FR-6 (6a), FR-7 · **Design:** section 2, DD-3 to DD-8
+- **Tests:** in `test/size-routing-profile.test.js`, because T2 runs at the same time in `test/size-routing.test.js`.
 - **Scope:** the edit sites that design section 2 lists for `akili-specify.md`, `akili-execute.md` and `akili-test.md`. Sentences that tests pin stay word for word.
 - **Falsifier:** restore "or `Lite` depth) simply skips this check" in execute; its test goes red.
 - **Red run:** predicted — greenfield artifact (observed in T3)
