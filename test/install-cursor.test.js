@@ -232,7 +232,7 @@ const SKILL_DIRS = fs
   .filter((e) => e.isDirectory() && !isPluginEntry(path.join(SOURCE_SKILLS, e.name)));
 const SKILL_FILE_COUNT = SKILL_DIRS.reduce((n, e) => n + countFiles(path.join(SOURCE_SKILLS, e.name)), 0);
 const SKILL_DIR_COUNT = SKILL_DIRS.length;
-const SHARED_ROOT_FILE_COUNT = COMMAND_COUNT + SKILL_FILE_COUNT; // real files on disk: 15 + 398 = 413
+const SHARED_ROOT_FILE_COUNT = COMMAND_COUNT + SKILL_FILE_COUNT; // real files on disk: 15 + 397 = 412
 const RESOURCE_FILE_COUNT = 8; // gsc_verify.py, parse_tests.js, leader/implementer/reviewer/tester.md, digests.json, .mcp.json.example
 // The installer's OWN install/skip/overwrite counters (and the printed
 // "install "/"skip existing " lines) are per top-level operation, not per
@@ -248,7 +248,7 @@ const SHARED_ROOT_OPERATION_COUNT = COMMAND_COUNT + SKILL_DIR_COUNT; // 15 + 46 
 test(
   "@akili-spec changes/cursor-install-target FR-2/FR-4 (Codex and Cursor share one skills root): Codex installs fresh, Cursor skips every shared-root file while its own resources install",
   (t) => {
-    // 318 = 247 (the 30 skills before Impeccable) + 58 upstream Impeccable (63 since the skill-v4.11.0 sync)
+    // 318 = 247 (the 30 skills before Impeccable) + 58 upstream Impeccable (63 at the skill-v4.11.0 sync, 62 since skill-v4.13.21)
     // files + 3 AKILI provenance files (LICENSE, NOTICE, UPSTREAM.md) = 61 under
     // .claude/skills/impeccable/ (changes/impeccable-hardening, FR-3), + 1
     // impeccable-bridge/references/design-routing.md (changes/design-skill-routing),
@@ -266,11 +266,11 @@ test(
     // + 1 software-architect/references/pre-deploy-gate.md (changes/pre-deploy-security-gate),
     // + 3 open-design files (SKILL.md + references/setup.md + references/mcp-tools.md; changes/open-design-alternative),
     // + 1 impeccable-bridge/references/design-tools.md (changes/open-design-alternative).
-    const SKILL_FILE_EXPECTED = 246 + 63 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1 + 1 + 3 + 1;
+    const SKILL_FILE_EXPECTED = 246 + 62 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1 + 1 + 3 + 1;
     assert.equal(
       SKILL_FILE_COUNT,
       SKILL_FILE_EXPECTED,
-      `expected ${SKILL_FILE_EXPECTED} (247 + 63 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md + 1 pre-deploy-gate.md + 3 open-design + 1 design-tools.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
+      `expected ${SKILL_FILE_EXPECTED} (247 + 62 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md + 1 pre-deploy-gate.md + 3 open-design + 1 design-tools.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
         "if the packaged skill set changed, this count (and the shared-root fixtures below) must be updated"
     );
     assert.equal(COMMAND_COUNT, 15, `expected 15 packaged commands under .claude/commands; counted ${COMMAND_COUNT}`);
@@ -364,7 +364,7 @@ test(
 
     // File-level proof (the "every skill FILE skipped" half of the scenario,
     // not just every top-level directory operation): the shared root holds
-    // exactly the real 413 files (15 command SKILL.md + 398 packaged skill
+    // exactly the real 412 files (15 command SKILL.md + 397 packaged skill
     // files), and the Cursor block rewrote none of them -- content is
     // byte-identical to what the Codex block alone wrote.
     const sharedFileList = listRelativeFiles(skillsShared);
