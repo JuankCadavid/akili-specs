@@ -106,7 +106,7 @@ The first row that matches decides.
 | 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
 
 - AND a run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run: its cause is recorded and it is run again with the leftover data gone and no other agent editing, the change itself untouched
-- AND a run whose `Disqualifier` holds is not a valid run either: row 4 applies, red or green
+- AND a check whose `Disqualifier` holds has no valid result, red or green: row 4 applies to that check, and a valid red of another check still matches row 2 first
 - BUT a valid red must NOT be repeated until it passes
 - AND a difference only in duration or timestamps is not a different result
 - AND when a Verifier dies, the Leader runs the re-run inline
