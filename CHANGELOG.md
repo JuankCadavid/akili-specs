@@ -22,7 +22,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
   - **Targets are goals, not results.** Nothing has been measured for LITE yet.
   - **One run of one small Todo app.** It compares LITE with the full loop. The full loop did not become faster.
-  - **Span and mode.** The 107.3 min runs from start to end of the full arm and includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need; without it the baseline is 103.2 min, 49.64M tokens, 4 stops. The full arm ran `pre-approved`, and the LITE rerun will run `pre-approved` too.
+  - **Span and mode.** The 107.3 min runs from start to end of the full arm and includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need; without it the baseline is 103.2 min, 49.64M tokens, 4 stops. That run had no `/akili-propose` phase and did not run `/akili-test`, so a complete loop would cost more than this baseline. The full arm ran `pre-approved`, and the LITE rerun will run `pre-approved` too.
   - **Sources.** The "0 escaped edge defects" baseline comes from the maintainer, not the log. The `/akili-quick` arm of the same benchmark ran with its gate overridden, so it is not evidence for using quick on small apps.
 
 ### Added

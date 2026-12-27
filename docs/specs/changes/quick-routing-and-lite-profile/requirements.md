@@ -202,8 +202,8 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 | Acceptance | 14/14 | 14/14 | no loss |
 | Escaped edge defects | 0 | 0 | no loss |
 
-  - **Span.** 107.3 min is start to end of the full arm. It includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need. The result is therefore also given without it: 103.2 min, 49.64M tokens, 4 stops.
-  - **Rerun conditions.** The same starting repository with AKILI installed and no constitution, the same prompt, a `pre-approved` mandate for routine gates, and `/akili-archive` included. The full arm also ran `pre-approved` (its proposal and archive record it), so its 5 stops and the rerun's are counted under the same mode. The announcement says so.
+  - **Span.** 107.3 min is start to end of the full arm. It includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need. The result is therefore also given without it: 103.2 min, 49.64M tokens, 4 stops. That run had no `/akili-propose` phase and did not run `/akili-test` (its archive summary records the accepted gap), so the baseline is lower than a complete loop would be.
+  - **Rerun conditions.** The same starting repository with AKILI installed and no constitution, the same prompt, a `pre-approved` mandate for routine gates, and `/akili-archive` included. The full arm also ran `pre-approved` (its `execution.md` and `archive-summary.md` record it), so its 5 stops and the rerun's are counted under the same mode. The announcement says so.
   - "0 escaped edge defects" comes from JC's brief; the log does not record it.
   - The targets are proposed values, not predictions. Reduction is `(baseline - rerun) / baseline`, from the same collector (`collect_usage.mjs`).
   - The rerun happens after this spec ships its code and is not run here. A missed target is reported with its real number; the target is not edited to fit.
@@ -220,7 +220,7 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 | An old contract broken | `npm test` |
 | An agent routes a real request wrongly | A Tester routes held-out requests from the shipped text alone |
 | LITE does not lower real cost | The NFR-4 rerun, after this spec. Until then the criterion is open and `/akili-validate` reports it as `WARN` |
-| A release announces an unmeasured figure | `test/size-routing.test.js` fails when a released CHANGELOG section holds the placeholder |
+| A release announces an unmeasured figure | `test/size-routing-docs.test.js` fails when a released CHANGELOG section holds the placeholder |
 
 ## 7. Requirement Index
 

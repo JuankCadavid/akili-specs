@@ -101,7 +101,7 @@ Option B, with the same spec file names as today. The panel, `/akili-resume`, `/
 
 - The benchmark Todo app routes to LITE, and a copy edit still routes to quick.
 - A LITE spec on a gated run asks for one approval between the request and the finished work; a bug also has its diagnosis approval.
-- Specs without the marker behave exactly as before.
+- Specs without the marker behave exactly as before, with the one local-app exception in `requirements.md` 7a.
 - A post-fix rerun of the Todo app meets the targets in `requirements.md` NFR-4: at least 75% less time and tokens and 80% fewer human stops than the full-loop baseline, with no loss of quality (added by JC, 2026-12-27).
 
 ## 14. Next Step

@@ -15,8 +15,8 @@
 - Evidence re-run (Leader): `VERIFIED`. 130/130 pass over size-routing, install-cursor, pre-deploy-gate and stack-detection. Red run repeated: L5 removed from a scratch copy gives `expected exactly one row "L5", found 0`.
 - Reviewer (`opus`): `STATUS: FAIL`. (1) One assertion searches the whole file, which the task's Disqualifier rules out. (2) Five safety rules could be deleted with the suite green: the Pivot row's signal and owed commands, the failed last re-run, the stop on `FAIL`, the rules for every `Profile` value, and the stop with no `Profile` row and no `.agents/`.
 - Advisory: the *Baseline* rule sits under *Close* but runs before the first spawn.
-- **Spec tension raised by the Reviewer:** FR-1 lets the user keep LITE after a failed criterion, while FR-3 and FR-6 leave that state undefined. Decision made by the Leader within FR-1's approved user authority, reported to JC: the waiver is recorded and holds, and the full test and validate steps are owed. Requirements FR-1 amended.
-- Factual corrections by the Leader: both benchmark arms compared in NFR-4 ran `pre-approved`; FR-7 names the *Budget Tripwire* rule beside the persona fallback.
+- **Spec tension raised by the Reviewer:** FR-1 lets the user keep LITE after a failed criterion, while FR-3 and FR-6 leave that state undefined. Decision made by the Leader within FR-1's approved user authority, **not yet confirmed by JC** (see *Open Decision*): the waiver is recorded and holds, and the full test and validate steps are owed. Requirements FR-1 amended.
+- Factual corrections by the Leader: the full benchmark arm ran `pre-approved`, and the LITE rerun of NFR-4 will too; FR-7 names the *Budget Tripwire* rule beside the persona fallback.
 
 **Attempt 2: FAIL.** Implementer `sonnet`, effort high.
 
@@ -108,3 +108,27 @@
 ## Constitution Impact
 
 - `AGENTS.md` gained the *Size Routing* bullet in T4. No module was created.
+
+## Open Decision
+
+Between approval and T1's close, the Leader amended FR-1, FR-2 and FR-6: what happens when the user keeps LITE after a failed criterion, and a two-task cap that no waiver lifts. This adds obligations to approved requirements, so it should have stopped as a Pivot. It did not. JC's confirmation is pending; the validation report carries it as `WARN`.
+
+## Record Completed At Validation
+
+- All tasks ran on 2026-12-27.
+- **Files outside the design's edit list:** `docs/README.md` and `docs/openspec-comparison.md` (T4, attempt 2) described the full loop as the only path. `assets/flow/akili-flow.json` (T2 follow-up) quotes a sentence T2 changed.
+- **Leader checks on failed attempts:** T3 attempt 2 had a full `npm test` of 3883/3883. T3 attempt 1 was read, not re-run. The Leader's runs on T4 attempts 1 and 2 overlapped edits and do not count.
+- **Final size against the budget:** 234 authored lines of 190; about 917 test lines of 250, 308 of them from the gap suite; about 126 prose lines of 90; 11 review rounds of 8. The stops at 340 authored lines and 13 rounds were not reached. The test-line overrun was not flagged while it happened.
+
+Spawns, as the host reported them (tokens per report, not summed across continued agents):
+
+| Role | Task | Tokens by attempt |
+|---|---|---|
+| Implementer | T1 | 103,072; 112,478; 130,323 |
+| Reviewer | T1 | 93,542; 107,220; 118,451 |
+| Implementer | T2 | 117,163; 122,602 |
+| Reviewer | T2 | 84,106; 92,823 |
+| Implementer | T3 | 173,508, then 176,756 (attempt 1); 266,136; 271,670 |
+| Reviewer | T3 | 144,779; 161,817; 164,633 |
+| Implementer | T4 | 174,376; 222,075; 232,145 |
+| Reviewer | T4 | 160,513; 181,114; 188,322 |

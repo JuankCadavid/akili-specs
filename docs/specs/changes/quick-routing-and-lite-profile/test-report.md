@@ -8,7 +8,7 @@
 |---|---|
 | Spec Path | `changes/quick-routing-and-lite-profile` |
 | Date | 2026-12-27 |
-| Commit under test | `bbfc9eb` |
+| Commit under test | `bbfc9eb`, plus the gap suite committed in `f6ee350` |
 | Implementer model | `sonnet` |
 | Tester model | `opus`, both Testers (author ≠ tester) |
 | Approval Mode | `pre-approved` |
@@ -90,7 +90,8 @@ None required.
 
 ## 9. Accepted Gaps And Observations
 
-- These tests prove that the instructions exist and that one reader follows them. They do not prove a live run.
+- These tests prove that the instructions exist and that one reader follows them. They do not prove a live run. That also applies to scenarios 3a, 3b, 4c and 5b.
+- The transcripts of the 16 routes and the 109 mutations are not saved in the repository. The routes are recorded here as reported; the mutations can be repeated against the committed tests.
 - **LITE does not cover deployed software.** L7 needs `Deployed Surface: no`, so a one-function fix in a live app takes the Standard flow. This follows the approved FR-2. It limits who benefits, and is a decision for the maintainer.
 - Wording the held-out Tester found unclear, with the route still right; recorded only:
   - A waiver answer when two criteria fail (case 10).
