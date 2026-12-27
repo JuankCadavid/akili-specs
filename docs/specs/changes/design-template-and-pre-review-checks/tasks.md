@@ -17,7 +17,7 @@
 
 ## T1: `/akili-specify` — the overlap rule and its checks
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done · **Size:** S · **Depends on:** none
 - **Requirements:** FR-1 (all scenarios), FR-2 (all clauses), NFR-1 to NFR-3
 - **Design:** §4 (rows 1 to 3), §5.1, §5.2, DD-1, DD-2
 - **Scope:** in `.claude/commands/akili-specify.md`: (1) one bullet in Step 2.2 *Guidelines* that opens "**Overlapping results in one message area.**"; (2) one bullet in Step 3.2 *Task quality rules*, naming the Step 2.2 rule and listing the four checks with "in both arrival orders"; (3) one *Verification Checklist* item. Create the test file with one test per clause. Nothing else in the command changes.
