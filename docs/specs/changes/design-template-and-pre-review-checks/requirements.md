@@ -74,6 +74,7 @@ Architects writing `design.md`; Leaders, Implementers and Reviewers running `/ak
 - THEN the Verification of the task that builds or changes the area lists automated checks for: each pair of sources that can overlap, in both arrival orders; the same result twice; a message whose text contains another message's text; and what clears the area
 - AND IT MUST make the results really overlap, by holding one of them back
 - AND sources that share one code path may share a check, when the task says which
+- AND when the project cannot automate one of them, the task lists it as a manual step with the reason
 - BUT the checks must NOT be left for a later task or for the Reviewer to find
 
 ### FR-3: No Reviewer before the checks are green
@@ -84,28 +85,41 @@ Architects writing `design.md`; Leaders, Implementers and Reviewers running `/ak
 
 - GIVEN a completion report
 - WHEN the gate runs
-- THEN the re-run covers every automated check of the task's Verification and every suite its `Consumers` field names, the whole set on each attempt
-- AND the check must be deterministic (a command with a pass/fail result) and reproducible (a non-author can run it from the report: command, script path, setup)
+- THEN the re-run covers the task's whole Verification, the test suites its `Consumers` field names included, on every attempt
+- AND the gate is decided by the automated checks: each is deterministic (a command with a pass/fail result; a scripted browser session with assertions counts) and reproducible (a non-author can run it from the report)
+- AND the Implementer's brief asks the report for each check's command, script path, setup and result
+- AND manual steps stay part of the re-run, as today
 - BUT it must NOT add a check that the task does not name
+- AND a checkpoint report must NOT run the gate, as today
 
 #### Scenario: Outcomes
 
-| Result of the re-run | What follows |
-|---|---|
-| Every check passes, with the same results as the report | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
-| Any check fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
-| A check cannot run, cannot be reproduced from the report, or its `Disqualifier` holds | Not green: no Reviewer and no attempt used. The Leader first tests the assumption (*Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
-| The task has no automated check | Recorded as `no automated check — <reason>`; the Reviewer is owed as today |
+The first row that matches decides.
 
-- AND IT MUST NOT turn a red result green by repeating it: a check that passes only on a repeat is a `MISMATCH`
+| # | State | What follows |
+|---|---|---|
+| 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
+| 2 | In a valid run, any automated check fails or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
+| 3 | The report lacks what a non-author needs to run a check | An owed item, handled by the existing continuation rule: no attempt used, no Reviewer yet |
+| 4 | A check cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (*Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
+| 5 | The task has no automated check | Recorded with the reason; a Reviewer is owed whatever *Review intensity* says |
+| 6 | Every automated check passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
+
+- AND a run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run: its cause is recorded and it is run again in a clean, quiet tree
+- BUT a valid red must NOT be repeated until it passes
 - AND a difference only in duration or timestamps is not a different result
+- AND when a Verifier dies, the Leader runs the re-run inline
 
 #### Scenario: Order the Leader follows
 
 - GIVEN the numbered steps for a completion report
 - THEN the gate is a numbered step between the report check and the Reviewer spawn
 - AND the Reviewer's brief carries the re-run's result beside the Implementer's evidence
-- BUT a checkpoint report must NOT run the gate, as today
+
+#### Scenario: Record
+
+- GIVEN any attempt that reached the gate
+- THEN its `execution.md` entry records the gate's result, the cause of any `NOT GREEN` or spoiled run, and the reason when there is no automated check
 
 ### FR-4: What stays the same
 
@@ -113,13 +127,13 @@ The 3-attempt ceiling, what uses an attempt, the *Review intensity* conditions a
 
 ### FR-5: Documentation
 
-`docs/flow.md` SHALL show the gate in the harness loop, and `CHANGELOG.md` SHALL describe the change and what an existing install must do to receive it. Neither may claim that the bench checks ran late or promise a number of attempts.
+`docs/flow.md` and the command pages under `docs/commands/` SHALL match the new behavior, and `CHANGELOG.md` SHALL describe the change and what an existing install must do to receive it. Neither may claim that the bench checks ran late or promise a number of attempts.
 
 ## 7. Non-Functional Requirements
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | The rules name no framework, tool or project |
+| NFR-1 | The rules depend on no framework, tool or project; a citation of the source evidence is allowed |
 | NFR-2 | Every new rule has a contract test that fails when the rule is removed |
 | NFR-3 | Existing tests stay green and unedited |
 

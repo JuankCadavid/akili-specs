@@ -11,24 +11,26 @@
 
 ## 2. Executive Summary
 
-Four command and docs surfaces change, by addition. The overlap rule has one full text, in `/akili-specify` Step 2.2; the task rule and the constitution point to it. The pre-review gate is a short block next to the existing re-run paragraph. It cites that paragraph and adds only what is missing: what the gate covers, the four outcomes, and its place in the numbered steps.
+Three commands and their docs pages change, by addition. The overlap rule has one full text, in `/akili-specify` Step 2.2; the task rule and the constitution point to it. The pre-review gate is a short block next to the existing re-run paragraph. It cites that paragraph and adds only what is missing: what decides the gate, the six outcomes, its place in the numbered steps, and its record.
 
 ## 3. Premise Ledger
 
-7 verified · 0 `UNVERIFIED`
+9 verified · 0 `UNVERIFIED`
 Blast-radius triggers: `consumer` (numbered steps and command text that tests and docs read). No user action, shared state or lifecycle is changed.
 
 "T5 log" is `~/Development/akili-bench/arm-full-r1/docs/specs/archive/2026-12-27-changes--todo-app/execution.md`, outside this repository.
 
 | # | Claim | Class | Citation (as run) | Verified at | If false | Settled by |
 |---|---|---|---|---|---|---|
-| P-1 | No shipped text states how overlapping results in one message area combine | existence | `grep -rniE "message area\|overlapping\|status message" .claude/commands .claude/templates docs/*.md` → 0 hits | `8d74473` | FR-1 is unnecessary. High | — |
+| P-1 | No shipped text states how overlapping results in one message area combine | existence | `grep -rniE "message area\|overlapping\|status message" .claude/commands .claude/templates docs/*.md` → 0 hits; a judge searched `.claude/skills` and found no contrary rule | `8d74473` | FR-1 is unnecessary. High | — |
 | P-2 | T5's checks passed, and were re-run by the Leader, on every failed attempt | data-env | T5 log, lines 301 to 371: attempts 1, 2 and 3 each read "Evidence re-run (Leader, inline): VERIFIED" and then a Reviewer **FAIL** | bench `d29bb7a` | DD-1 and DD-3 change. High | — |
 | P-3 | The package ships no `design.md` template; `/akili-constitution` Step 7 item 2 describes what the project's template holds | location | `ls .claude/templates` (no `design.md`); `.claude/commands/akili-constitution.md:350` | `8d74473` | The rule goes to a file instead. High | — |
 | P-4 | The loop pseudocode already puts the re-run before the Reviewer, and the numbered steps omit it | location | `.claude/commands/akili-execute.md:148-156` against `:259-277` (items 0, 1, 2) | `8d74473` | DD-3 changes. High | — |
 | P-5 | A red or different re-run is already an implicit FAIL that uses an attempt | other | `.claude/commands/akili-execute.md:242` | `8d74473` | FR-4 changes. High | — |
 | P-6 | Only item 0 of the Step 2.3 numbered steps is cited by number, so later items may be renumbered | consumer | `grep -rnE "Step 2\.3 item\|item [0-9]\b.*Step 2\.3\|2\.3.{0,20}item" .claude docs/*.md test AGENTS.md` → 1 hit, `akili-execute.md:440`, item 0 | `8d74473` | A pointer goes stale. Low | — |
 | P-7 | No test pins the text of the edited sentences | consumer | `grep -nE "evidence re-run\|re-execut\|conformance Reviewer with\|Extracts the\|Checks the report" test/*.js` → 1 hit, `streamline-gates-reviews.test.js:356`, on the *Review round* bullet, which stays | `8d74473` | A test must change. Low | — |
+| P-8 | Suites named in `Consumers` are already part of a task's Verification, so the gate does not widen the re-run | other | `.claude/commands/akili-specify.md`, Step 3.2 *Consumer Sweep*: "those files are part of the Verification" | `8d74473` | DD-3 changes. Low | — |
+| P-9 | The Implementer's report shape asks for the command and its output, not for a script path or setup | location | `.claude/templates/implementer.md`, *Reporting Completion*, fields 2 and 3 | `8d74473` | The brief edit is unnecessary. Low | — |
 
 ## 4. Surfaces
 
@@ -38,12 +40,16 @@ Blast-radius triggers: `consumer` (numbered steps and command text that tests an
 | same | Step 3.2, *Task quality rules* | New bullet: the checks (§5.2) |
 | same | *Verification Checklist* | One item for both |
 | `.claude/commands/akili-constitution.md` | Step 7, item 2 | The rule's sentence in the frontend section, naming Step 2.2 as its definition |
-| `.claude/commands/akili-execute.md` | Step 2 loop | The re-run line names the gate and its not-green branch |
+| `.claude/commands/akili-execute.md` | Step 2 loop | The re-run line gains `NOT GREEN`, with its exit: `[~]`, user |
+| same | Step 2.2, the *verification command* bullet | The brief asks the report for each check's command, script path, setup and result |
 | same | Step 2.3, after *The evidence re-run* | New block: **Pre-review gate** (§5.3) |
 | same | Step 2.3, numbered steps | New item 2, the gate; the spawn becomes item 3 and its brief gains the re-run's result |
 | same | Step 2.4, *Evidence Re-Run Never Waived* | One sentence: no Reviewer before the gate is green |
+| same | *Execution Log Format*, task entry | New line: `pre-review gate:` (§5.4) |
 | `docs/flow.md` | §6 *Loop*, and the example session | The gate line |
-| `CHANGELOG.md` | *Unreleased* | Entry |
+| `docs/commands/akili-execute.md` | *Per-task loop* steps 5 to 7; *Guardrails* | `NOT GREEN`, and no Reviewer before the gate |
+| `docs/commands/akili-specify.md`, `docs/commands/akili-constitution.md` | The design and template lines | The overlap rule |
+| `CHANGELOG.md` | *Unreleased* | Entry with the update step for an existing install (`akili install --force` or `akili update`, both overwrite local edits; an existing design template is not rewritten, and `/akili-specify` applies the rule anyway). No claim that checks ran late, no promised number of attempts |
 | `test/pre-review-gate.test.js` | new | Contract tests |
 
 No persona file changes, so `digests.json` and the `since=` markers stay as they are. No data model, API or backend module exists here.
@@ -68,14 +74,20 @@ The task that builds or changes the area lists, in its own Verification, automat
 | A message whose text contains another's | Attempt 3 |
 | What clears the area | — |
 
-One result is held back so that the overlap is real. Sources on one code path may share a check, and the task says which. The checks are never deferred to a later task.
+One result is held back so that the overlap is real. Sources on one code path may share a check, and the task says which. A check the project cannot automate is listed as a manual step with the reason. The checks are never deferred to a later task.
 
 ### 5.3 Pre-review gate (FR-3)
 
-- **Covers:** every automated check in the task's Verification and every suite in `Consumers`, all of them on each attempt, and nothing the task does not name. Manual checks and reads stay with the Reviewer.
-- **Deterministic:** a command with a pass/fail result. **Reproducible:** a non-author can run it from the report alone (command, script path, setup).
-- **Outcomes:** the four rows of FR-3's *Outcomes* scenario, with every obligation of each cell.
-- **Two limits:** a red check is never repeated until it passes; durations and timestamps are not results.
+- **Runs on:** every completion report, rework included. Never on a checkpoint.
+- **Covers:** what the re-run covers today, whole, on each attempt; nothing the task does not name. Manual steps stay in the re-run. The automated checks decide the gate.
+- **Deterministic:** a command with a pass/fail result; a scripted browser session with assertions counts. **Reproducible:** a non-author can run it from the report.
+- **Outcomes:** the six ordered rows of FR-3 *Outcomes*, with every obligation of each cell. The first match decides, so a valid red wins over a check that cannot run.
+- **Valid run:** a run spoiled by the Leader's command error, leftover data or another agent's edits is recorded with its cause and run again in a clean, quiet tree. A valid red is never repeated until it passes. Durations and timestamps are not results.
+- **Verifier death:** the Leader runs it inline.
+
+### 5.4 Record
+
+One line per attempt: `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`, plus `; spoiled run: <cause>` when one happened. The list of final statuses does not change: a task stopped by the gate is `[~]`, recorded as a blocker is today.
 
 ## 6. Design Decisions
 
@@ -85,37 +97,51 @@ One result is held back so that the overlap is real. Sources on one code path ma
 | DD-2 | The rule's one definition is in `/akili-specify` | A definition in the constitution | A project with an older template still gets it |
 | DD-3 | The gate cites the existing re-run and leaves it as it is | A second set of runs before the Reviewer | P-4 and P-5: the run exists; a second one costs time and proves nothing new |
 | DD-4 | A check that cannot run stops the task without using an attempt | Counting it as FAIL; sending the Reviewer anyway | Nothing was shown to be wrong, and the brief asks for checks that ran and passed |
-| DD-5 | No persona edit | Restating the gate in `leader.md` | The Leader reads the command on every run; a copy can drift |
+| DD-5 | No persona edit; the brief asks for script path and setup | Restating the gate in `leader.md`; a new report field in `implementer.md` | The Leader reads the command on every run, and a copy can drift; the brief reaches projects whose personas are older |
+| DD-6 | An incomplete report is an owed item | Sending it to the user | The existing continuation rule already covers it, with its cap |
 
 No decision reverts delivered behavior, so there is no reversion to challenge. DD-4 settles a case the text left open.
 
 ## 7. Clause Walk
 
-Rows walked: 11 (four outcome rows, five §5.2 and §5.3 rules, two §5.1 states). Rows fixed: 0.
+Rows walked: 24. Rows fixed: 6, after round one (marked *).
 
 | Row | Clause it implements |
 |---|---|
-| Green | "`VERIFIED`; *Review intensity* then decides whether a Reviewer is owed" |
-| Red or different | "`MISMATCH`: implicit FAIL, one attempt used, no Reviewer" |
-| Cannot run | "Not green: no Reviewer and no attempt used" |
-| No automated check | "the Reviewer is owed as today" |
-| Never repeated until green | "AND IT MUST NOT turn a red result green by repeating it" |
-| Nothing the task does not name | "BUT it must NOT add a check that the task does not name" |
-| Never deferred | "BUT the checks must NOT be left for a later task or for the Reviewer to find" |
-| Held back | "AND IT MUST make the results really overlap" |
-| Shared check | "when the task says which" |
-| No such area | "the UI section says so in one line with the reason" |
-| No UI | "a design with no UI must NOT be asked for anything" |
+| §5.1 content | "how overlapping results combine, what clears them, and what is never dropped" |
+| §5.1 sources | "a background refresh or a late response counts as a source" |
+| §5.1 list | "a list of the messages one by one must NOT count as that statement" |
+| §5.1 no such area | "the UI section says so in one line with the reason" |
+| §5.1 no UI | "a design with no UI must NOT be asked for anything" |
+| §5.2 table | "each pair of sources that can overlap, in both arrival orders; the same result twice; a message whose text contains another message's text; and what clears the area" |
+| §5.2 held back | "AND IT MUST make the results really overlap" |
+| §5.2 shared check | "when the task says which" |
+| §5.2 manual * | "the task lists it as a manual step with the reason" |
+| §5.2 never deferred | "must NOT be left for a later task or for the Reviewer to find" |
+| §5.3 covers | "the task's whole Verification … on every attempt" |
+| §5.3 nothing unnamed | "must NOT add a check that the task does not name" |
+| §5.3 checkpoint * | "a checkpoint report must NOT run the gate" |
+| §5.3 manual steps * | "manual steps stay part of the re-run" |
+| §4 brief * | "each check's command, script path, setup and result" |
+| Outcome 1 | "Implicit FAIL, as today" |
+| Outcome 2 | "one attempt used, no Reviewer" |
+| Outcome 3 | "An owed item, handled by the existing continuation rule" |
+| Outcome 4 | "no Reviewer and no attempt used" |
+| Outcome 5 | "a Reviewer is owed whatever *Review intensity* says" |
+| Outcome 6 | "*Review intensity* then decides" |
+| §5.3 valid run * | "is not a valid run"; "must NOT be repeated until it passes"; duration; Verifier |
+| §5.4 record * | "records the gate's result, the cause … and the reason" |
+| §4 spawn brief | "the Reviewer's brief carries the re-run's result" |
 
 ## 8. Budget
 
 | Row | Estimate |
 |---|---|
 | Tasks | 4 |
-| Authored lines | 35 |
+| Authored lines | 50 |
 | Review rounds | 8 |
-| Test lines | 170 |
-| Prose lines | 15 |
+| Test lines | 200 |
+| Prose lines | 25 |
 | Copied lines | 0 |
 
 Rollback: revert the commits. Nothing is migrated or stored.
