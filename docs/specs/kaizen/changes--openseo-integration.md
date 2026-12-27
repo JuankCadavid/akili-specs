@@ -89,7 +89,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` design checklist: before the design gate, walk each design row that implements a requirement (error rows, flow steps, DD rules that relax another rule) against the exact THEN / BUT / AND IT MUST clause it implements, and quote that clause beside the row. A row that contradicts its clause is fixed before approval, not at execute. |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-26: already delivered by changes/streamline-gates-reviews — `.claude/commands/akili-specify.md:326`, *Clause walk*: "Before Step 2.5, compare every error row, flow step, and decision that relaxes another rule with the exact `THEN`, `BUT` or `AND IT MUST` clause of the requirement it implements, and quote that clause beside the row. A row that contradicts its clause is fixed before the gate.") |
 
 ### P5
 

@@ -2,6 +2,10 @@
 
 **Recommendation (Option A):** record the trial's verdict as **"not exercised, no escaped defect"** and end it. Keep the `skip-eligible` / `REVIEW_SKIPPED` predicate as a documented option, with no running trial. Remove nothing. Across 33 specs and 190 tasks with a `Review` field, one task claimed `skip-eligible` and none skipped. The data shows the predicate does not fire in this repository. It does not show whether it fires in product projects, so it is no basis for deleting the predicate from the package.
 
+> **Approved 2026-12-26: Option A.** JC approved it in a direct chat, with routine gates pre-approved. The verdict stands; the numbers in this document are the 2026-10-31 reading.
+>
+> **Correction, 2026-12-26 (KZ-002 re-run).** Claims 3 to 5 undercount. The search in claim 4 matched one written form of the `Review` field, and specs use several. Three tasks claimed `skip-eligible`, not one: `review-intensity-routing` T6, `archify-diagrams` T5 and `video-deliverable-track` T12. All three were reviewed. Claim 6 (zero skips) is confirmed. Current figures: `requirements.md` §4. The text below is kept as approved.
+
 ## 1. Document Control
 
 | Field | Value |
@@ -10,12 +14,12 @@
 | Slug | `close-review-intensity-trial`, derived from the free-text argument ("Close the review-intensity trial with measured data …") |
 | Type | **Change** |
 | Deliverable | software (methodology text) |
-| Approval Mode | `gated`. JC's decision of 2026-10-31 16:51 UTC-5, verbatim: "Aprueba la versión que mejor se adapte a nuestras necesidades". JC delegated the choice, and JC's assistant chose to **open** this proposal. Approving its content is a separate gate, still open |
+| Approval Mode | `pre-approved` (JC, 2026-12-26: "Routine methodology gates are pre-approved by JC: proceed through them without stopping, and stop only for something important or risky"). Before that: `gated`. JC's decision of 2026-10-31 16:51 UTC-5, verbatim: "Aprueba la versión que mejor se adapte a nuestras necesidades". JC delegated the choice, and JC's assistant chose to **open** this proposal. Approving its content is a separate gate, closed on 2026-12-26 with Option A |
 | Depends on | none. Replaces `changes/review-intensity-trial-terms`, discarded 2026-10-31 (`df28500`) |
 | Parallel-safe | yes. It touches `CHANGELOG.md` `Unreleased` (append-only) and at most one paragraph of `.claude/commands/akili-execute.md` Step 2.3 |
 | Date | 2026-10-31 |
 | Requirement source | The brief, the 2.27.0 CHANGELOG notes and the archive data below. No Jira ticket. `source questions skipped`: supplied by the brief (methodology text, no visual) |
-| Status | **Draft**, awaiting approval |
+| Status | **Approved** (Option A), 2026-12-26 |
 
 ## 2. Intent
 
@@ -95,7 +99,7 @@ The trial approved on 2026-09-19 promised a verdict. The trial is over and the d
 | # | Item |
 |---|---|
 | R-1 | Option A keeps a rule that, by this data, never fires in this repository. Whether that is dead weight is JC's call (Q-1) |
-| Q-1 | **For JC:** A (keep), B (remove) or C (demote)? |
+| Q-1 | **Answered 2026-12-26:** A (keep) |
 | Q-2 | Release class: A is a patch (text only) |
 | KZ | KZ-002 applies: the CHANGELOG note's numbers must be the grep results quoted in §3, re-run at execute |
 
