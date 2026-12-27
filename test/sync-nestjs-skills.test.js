@@ -4,7 +4,7 @@
 //
 // Locks scripts/sync-nestjs-skills.js (FR-2, NFR-2, design 7.1). Every test
 // builds a throwaway git repo shaped like upstream (root LICENSE and
-// package.json, skills/<six names>/) and a throwaway AKILI root; nothing here
+// package.json, plugins/nestjs/skills/<six names>/) and a throwaway AKILI root; nothing here
 // touches the real .claude/skills/ or the network. The script is pointed at
 // the throwaway root through NESTJS_SYNC_ROOT, and its 6(b) rename fault is
 // injected through NESTJS_SYNC_FAIL_RENAME_AT (test-only seams).
@@ -19,6 +19,8 @@ const { spawnSync } = require("child_process");
 
 const SCRIPT = path.join(__dirname, "..", "scripts", "sync-nestjs-skills.js");
 const NAMES = ["nestjs", "nestjs-feature", "nestjs-auth", "nestjs-data", "nestjs-testing", "nestjs-production"];
+// Upstream layout since v0.1.3; it was `skills/` up to v0.1.2.
+const UPSTREAM_SKILLS = "plugins/nestjs/skills";
 const SHASUM = "8c70e8b504866f6f7530b515da2c9cad6615f744";
 const LICENSE_TEXT = "(The MIT License)\n\nCopyright (c) 2025 Kamil Mysliwiec\n\nPermission is hereby granted.\n";
 
@@ -54,10 +56,10 @@ function makeUpstream(dir, { variant = "one", omit = [], extraFront = {}, versio
   }
   fs.writeFileSync(path.join(dir, "LICENSE"), LICENSE_TEXT);
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "@nestjs/skills", version }) + "\n");
-  fs.rmSync(path.join(dir, "skills"), { recursive: true, force: true });
+  fs.rmSync(path.join(dir, "plugins"), { recursive: true, force: true });
   for (const name of NAMES) {
     if (omit.includes(name)) continue;
-    const base = path.join(dir, "skills", name);
+    const base = path.join(dir, ...UPSTREAM_SKILLS.split("/"), name);
     fs.mkdirSync(path.join(base, "references"), { recursive: true });
     fs.writeFileSync(path.join(base, "SKILL.md"), skillMd(name, `body ${name} ${variant}`, extraFront[name] || ""));
     fs.writeFileSync(path.join(base, "references", "a.md"), `ref a ${name} ${variant}\nline2\n`);
@@ -138,13 +140,21 @@ test("refuses a shasum that is not 40 lowercase hex", () => {
 
 test("refuses a dirty upstream checkout and writes nothing", () => {
   const { up, root, sha2, old } = pinnedRoot("dirty");
-  fs.appendFileSync(path.join(up, "skills", "nestjs", "SKILL.md"), "uncommitted\n");
+  fs.appendFileSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs", "SKILL.md"), "uncommitted\n");
   assertRefused(run(goodArgs(up, sha2), root), /dirty/, root, old);
 });
 
-test("refuses ignored content under skills/", () => {
+// @akili-spec changes/update-vendorized-skills FR-2
+test("refuses a checkout that only has the pre-v0.1.3 skills/ layout", () => {
+  const { up, root, old } = pinnedRoot("oldlayout");
+  git(up, "mv", UPSTREAM_SKILLS, "skills");
+  git(up, "commit", "-q", "-m", "old layout");
+  assertRefused(run(goodArgs(up, git(up, "rev-parse", "HEAD")), root), /no files under plugins\/nestjs\/skills\/nestjs\//, root, old);
+});
+
+test("refuses ignored content under the upstream skills folder", () => {
   const { up, root, sha2, old } = pinnedRoot("ignored");
-  fs.writeFileSync(path.join(up, "skills", "nestjs-auth", "debug.log"), "x\n");
+  fs.writeFileSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs-auth", "debug.log"), "x\n");
   assertRefused(run(goodArgs(up, sha2), root), /dirty|ignored/, root, old);
 });
 
@@ -184,9 +194,10 @@ test("success: hashes equal git-object bytes, the shasum argument is recorded, p
   let upstreamFiles = 0;
   for (const name of NAMES) {
     const dir = path.join(root, ".claude", "skills", name);
-    const listed = git(up, "ls-tree", "-r", "--name-only", sha, "--", `skills/${name}/`).split("\n");
+    const listed = git(up, "ls-tree", "-r", "--name-only", sha, "--", `${UPSTREAM_SKILLS}/${name}/`).split("\n");
     const upstreamMd = fs.readFileSync(path.join(dir, "UPSTREAM.md"), "utf8");
     assert.ok(upstreamMd.includes(`| npm shasum | ${SHASUM} |`), `${name}: shasum row`);
+    assert.ok(upstreamMd.includes(`| Path | \`${UPSTREAM_SKILLS}/${name}/\` |`), `${name}: path row`);
     assert.ok(upstreamMd.includes(`| Commit | ${sha} |`), `${name}: commit row`);
     assert.ok(upstreamMd.includes("| Tag | v0.1.1 |"), `${name}: tag row`);
     assert.ok(upstreamMd.includes("| npm version | 0.1.1 |"), `${name}: npm version row`);
@@ -194,7 +205,7 @@ test("success: hashes equal git-object bytes, the shasum argument is recorded, p
     const lines = upstreamMd.match(/^[0-9a-f]{64} {2}\S.*$/gm) || [];
     assert.equal(lines.length, listed.length, `${name}: one checksum line per upstream file`);
     for (const full of listed) {
-      const rel = full.slice(`skills/${name}/`.length);
+      const rel = full.slice(`${UPSTREAM_SKILLS}/${name}/`.length);
       const blob = spawnSync("git", ["show", `${sha}:${full}`], { cwd: up }).stdout;
       assert.ok(lines.includes(`${sha256(blob)}  ${rel}`), `${name}/${rel}: hash line equals git blob hash`);
       const shipped = fs.readFileSync(path.join(dir, rel));
@@ -219,7 +230,7 @@ test("success: hashes equal git-object bytes, the shasum argument is recorded, p
     const onDisk = listTree(dir);
     assert.deepEqual(
       onDisk,
-      [...listed.map((f) => f.slice(`skills/${name}/`.length)), "LICENSE", "NOTICE", "UPSTREAM.md"].sort(),
+      [...listed.map((f) => f.slice(`${UPSTREAM_SKILLS}/${name}/`.length)), "LICENSE", "NOTICE", "UPSTREAM.md"].sort(),
       `${name}: upstream files plus exactly three provenance files`
     );
     assert.deepEqual(fs.readFileSync(path.join(dir, "LICENSE")), Buffer.from(LICENSE_TEXT));
@@ -242,8 +253,8 @@ test("second sync prints the per-file diff summary against the current pin", () 
 
 test("Observe text changes are printed first", () => {
   const { up, root } = pinnedRoot("observe");
-  const body = fs.readFileSync(path.join(up, "skills", "nestjs-auth", "references", "a.md"), "utf8");
-  fs.writeFileSync(path.join(up, "skills", "nestjs-auth", "references", "a.md"), body + "Observe the output first.\n");
+  const body = fs.readFileSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs-auth", "references", "a.md"), "utf8");
+  fs.writeFileSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs-auth", "references", "a.md"), body + "Observe the output first.\n");
   git(up, "add", "-A");
   git(up, "commit", "-q", "-m", "observe");
   const sha3 = git(up, "rev-parse", "HEAD");
@@ -278,9 +289,9 @@ test("rollback on a first run: no current folders, a failure leaves none", () =>
 test("bytes come from git objects: autocrlf=true with CRLF in the working tree still hashes the LF blob", () => {
   const { up, root, sha } = seed("crlf");
   git(up, "config", "core.autocrlf", "true");
-  fs.rmSync(path.join(up, "skills", "nestjs", "references", "a.md"));
-  git(up, "checkout", "--", "skills/nestjs/references/a.md");
-  const wt = fs.readFileSync(path.join(up, "skills", "nestjs", "references", "a.md"));
+  fs.rmSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs", "references", "a.md"));
+  git(up, "checkout", "--", `${UPSTREAM_SKILLS}/nestjs/references/a.md`);
+  const wt = fs.readFileSync(path.join(up, ...UPSTREAM_SKILLS.split("/"), "nestjs", "references", "a.md"));
   assert.ok(wt.includes("\r\n"), "precondition: the working tree copy has CRLF");
   assert.equal(git(up, "status", "--porcelain"), "", "precondition: checkout is clean");
   const r = run(goodArgs(up, sha), root);

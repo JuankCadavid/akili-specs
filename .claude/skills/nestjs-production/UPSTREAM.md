@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Source | https://github.com/nestjs/agent-skills |
-| Path | `skills/nestjs-production/` |
-| Commit | 68e1d54a7c241ffd2bc37ea60df6f176fb66d3d4 |
-| Tag | v0.1.1 |
-| npm version | 0.1.1 |
-| npm shasum | 8c70e8b504866f6f7530b515da2c9cad6615f744 |
-| Vendored | 2026-11-23 |
+| Path | `plugins/nestjs/skills/nestjs-production/` |
+| Commit | bbcc011bd4b90fa5d7408a0e9966ea8c4eaf09f2 |
+| Tag | v0.1.4 |
+| npm version | 0.1.4 |
+| npm shasum | a16d33aea273a265b559533df20168e6ad11f0ba |
+| Vendored | 2026-12-26 |
 | Synced by | `scripts/sync-nestjs-skills.js` |
 
 ## Modification

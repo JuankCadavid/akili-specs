@@ -32,6 +32,8 @@ const STAGING = path.join(WORK, "staging");
 const ASIDE = path.join(WORK, "aside");
 const NAMES = ["nestjs", "nestjs-feature", "nestjs-auth", "nestjs-data", "nestjs-testing", "nestjs-production"];
 const SOURCE_URL = "https://github.com/nestjs/agent-skills";
+// Upstream moved the folders here in v0.1.3; up to v0.1.2 they were under `skills/`.
+const UPSTREAM_SKILLS = "plugins/nestjs/skills";
 const PROVENANCE = ["LICENSE", "NOTICE", "UPSTREAM.md"];
 
 class Refusal extends Error {}
@@ -114,7 +116,7 @@ function inventory(args) {
     fail(`not a usable git checkout, or --commit does not resolve: ${from}`);
   }
   if (wanted !== head) fail(`--commit ${args.commit} (${wanted}) is not the checkout HEAD (${head}); run git checkout first`);
-  const dirty = git(from, ["status", "--porcelain", "--ignored", "--", "skills", "LICENSE"]);
+  const dirty = git(from, ["status", "--porcelain", "--ignored", "--", UPSTREAM_SKILLS, "LICENSE"]);
   if (dirty !== "") fail(`upstream checkout is dirty (uncommitted, untracked or ignored content):\n${dirty}`);
 
   let version;
@@ -132,7 +134,7 @@ function inventory(args) {
 
   const folders = [];
   for (const name of NAMES) {
-    const prefix = `skills/${name}/`;
+    const prefix = `${UPSTREAM_SKILLS}/${name}/`;
     const out = gitBuf(from, ["ls-tree", "-r", "-z", head, "--", prefix]).toString("utf8");
     const files = [];
     for (const rec of out.split("\0").filter(Boolean)) {
@@ -197,7 +199,7 @@ function stage(inv, npmShasum) {
     fs.writeFileSync(
       path.join(dir, "NOTICE"),
       [
-        `Vendored from ${SOURCE_URL} at ${inv.head} (${tag}), path skills/${folder.name}/.`,
+        `Vendored from ${SOURCE_URL} at ${inv.head} (${tag}), path ${UPSTREAM_SKILLS}/${folder.name}/.`,
         "",
         inv.copyright,
         "Licensed under the MIT License; the upstream LICENSE is reproduced unaltered in this folder.",
@@ -220,7 +222,7 @@ function stage(inv, npmShasum) {
         "| Field | Value |",
         "|---|---|",
         `| Source | ${SOURCE_URL} |`,
-        `| Path | \`skills/${folder.name}/\` |`,
+        `| Path | \`${UPSTREAM_SKILLS}/${folder.name}/\` |`,
         `| Commit | ${inv.head} |`,
         `| Tag | ${tag} |`,
         `| npm version | ${inv.version} |`,
