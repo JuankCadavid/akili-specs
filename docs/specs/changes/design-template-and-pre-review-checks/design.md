@@ -11,7 +11,7 @@
 
 ## 2. Executive Summary
 
-Three commands and their docs pages change, by addition. The overlap rule has one full text, in `/akili-specify` Step 2.2; the task rule and the constitution point to it. The pre-review gate is a short block next to the existing re-run paragraph. It cites that paragraph and adds only what is missing: what decides the gate, the six outcomes, its place in the numbered steps, and its record.
+Three commands and their docs pages change, by addition. The overlap rule has one full text, in `/akili-specify` Step 2.2; the task rule and the constitution point to it. The pre-review gate is a short block next to the existing re-run paragraph. It cites that paragraph and adds only what is missing: what the gate checks, the six outcomes, its place in the numbered steps, and its record.
 
 ## 3. Premise Ledger
 
@@ -79,15 +79,15 @@ One result is held back so that the overlap is real. Sources on one code path ma
 ### 5.3 Pre-review gate (FR-3)
 
 - **Runs on:** every completion report, rework included. Never on a checkpoint.
-- **Covers:** what the re-run covers today, whole, on each attempt; nothing the task does not name. Manual steps stay in the re-run. The automated checks decide the gate.
+- **Covers:** what the re-run covers today, whole, on each attempt; nothing the task does not name. Manual steps stay in the re-run, and a failed one is a `MISMATCH`. Manual steps alone never count as an automated check.
 - **Deterministic:** a command with a pass/fail result; a scripted browser session with assertions counts. **Reproducible:** a non-author can run it from the report.
-- **Outcomes:** the six ordered rows of FR-3 *Outcomes*, with every obligation of each cell. The first match decides, so a valid red wins over a check that cannot run.
-- **Valid run:** a run spoiled by the Leader's command error, leftover data or another agent's edits is recorded with its cause and run again in a clean, quiet tree. A valid red is never repeated until it passes. Durations and timestamps are not results.
+- **Outcomes:** the six ordered rows of FR-3 *Outcomes*, with every obligation of each cell. The first match decides, so a valid red wins over a check that cannot run. Row 3 is raised by the gate under item 0's accounting, cap and modes; item 0's own trigger does not change. Row 5 adds no override: with no command there is no "command with a pass/fail result", so condition 2 is not met.
+- **Valid run:** a run spoiled by the Leader's command error, leftover data or another agent's edits is recorded with its cause and run again with the leftover data gone and no other agent editing; the change itself is never cleaned or restored. A valid red is never repeated until it passes. Durations and timestamps are not results.
 - **Verifier death:** the Leader runs it inline.
 
 ### 5.4 Record
 
-One line per attempt: `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`, plus `; spoiled run: <cause>` when one happened. The list of final statuses does not change: a task stopped by the gate is `[~]`, recorded as a blocker is today.
+One line per attempt for rows 2, 4, 5 and 6: `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`, plus `; spoiled run: <cause>` when one happened. Row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The list of final statuses does not change: a task stopped by the gate is `[~]`, recorded as a blocker is today.
 
 ### 5.5 Performance paragraph (FR-6)
 
@@ -126,13 +126,13 @@ Rows walked: 26. Rows fixed: 6, after round one (marked *).
 | §5.3 covers | "the task's whole Verification … on every attempt" |
 | §5.3 nothing unnamed | "must NOT add a check that the task does not name" |
 | §5.3 checkpoint * | "a checkpoint report must NOT run the gate" |
-| §5.3 manual steps * | "manual steps stay part of the re-run" |
+| §5.3 manual steps * | "manual steps stay part of the re-run, as today, and a failed one fails the gate like any check" |
 | §4 brief * | "each check's command, script path, setup and result" |
 | Outcome 1 | "Implicit FAIL, as today" |
 | Outcome 2 | "one attempt used, no Reviewer" |
-| Outcome 3 | "An owed item, handled by the existing continuation rule" |
+| Outcome 3 | "raises it as an owed item, under the accounting, cap and modes of the existing continuation rule" |
 | Outcome 4 | "no Reviewer and no attempt used" |
-| Outcome 5 | "a Reviewer is owed whatever *Review intensity* says" |
+| Outcome 5 | "condition 2 of *Review intensity* is not met, so a Reviewer is owed" |
 | Outcome 6 | "*Review intensity* then decides" |
 | §5.3 valid run * | "is not a valid run"; "must NOT be repeated until it passes"; duration; Verifier |
 | §5.4 record * | "records the gate's result, the cause … and the reason" |

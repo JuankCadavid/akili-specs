@@ -86,9 +86,9 @@ Architects writing `design.md`; Leaders, Implementers and Reviewers running `/ak
 - GIVEN a completion report
 - WHEN the gate runs
 - THEN the re-run covers the task's whole Verification, the test suites its `Consumers` field names included, on every attempt
-- AND the gate is decided by the automated checks: each is deterministic (a command with a pass/fail result; a scripted browser session with assertions counts) and reproducible (a non-author can run it from the report)
+- AND manual steps stay part of the re-run, as today, and a failed one fails the gate like any check
+- AND each automated check is deterministic (a command with a pass/fail result; a scripted browser session with assertions counts) and reproducible (a non-author can run it from the report)
 - AND the Implementer's brief asks the report for each check's command, script path, setup and result
-- AND manual steps stay part of the re-run, as today
 - BUT it must NOT add a check that the task does not name
 - AND a checkpoint report must NOT run the gate, as today
 
@@ -99,13 +99,13 @@ The first row that matches decides.
 | # | State | What follows |
 |---|---|---|
 | 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
-| 2 | In a valid run, any automated check fails or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
-| 3 | The report lacks what a non-author needs to run a check | An owed item, handled by the existing continuation rule: no attempt used, no Reviewer yet |
-| 4 | A check cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (*Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
-| 5 | The task has no automated check | Recorded with the reason; a Reviewer is owed whatever *Review intensity* says |
-| 6 | Every automated check passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
+| 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
+| 3 | The report lacks a check's result, or what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of the existing continuation rule: no attempt used, no Reviewer yet |
+| 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (*Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
+| 5 | The task has no automated check | Its manual steps passed. Recorded with the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
+| 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
 
-- AND a run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run: its cause is recorded and it is run again in a clean, quiet tree
+- AND a run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run: its cause is recorded and it is run again with the leftover data gone and no other agent editing, the change itself untouched
 - BUT a valid red must NOT be repeated until it passes
 - AND a difference only in duration or timestamps is not a different result
 - AND when a Verifier dies, the Leader runs the re-run inline
@@ -118,7 +118,7 @@ The first row that matches decides.
 
 #### Scenario: Record
 
-- GIVEN any attempt that reached the gate
+- GIVEN any attempt whose re-run ran or could not run (rows 2, 4, 5 and 6; row 1 is logged as a FAIL and row 3 on the `continuations:` line, as today)
 - THEN its `execution.md` entry records the gate's result, the cause of any `NOT GREEN` or spoiled run, and the reason when there is no automated check
 
 ### FR-4: What stays the same
