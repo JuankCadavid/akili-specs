@@ -4,9 +4,10 @@
 |---|---|
 | Target | `requirements.md` and `design.md` at `aab170a` |
 | Judges | Two blind, read-only judges (`sonnet`); the author ran on `opus` |
-| Round | 1 |
+| Rounds | 1, then two fix rounds, each re-judged |
 | Premise Ledger | 7 of 7 rows reproduced by both judges |
-| State | Round-one correction awaits the user (severe findings stop under `pre-approved`) |
+| State | approved |
+| Round-one correction | Approved by the user, 2026-12-27: "Fix all, re-judge"; the overlap checks of FR-2 are kept |
 
 ## Confirmed severe (both judges)
 
@@ -33,3 +34,28 @@
 - The gate adds the `Consumers` suites to the re-run; the re-run paragraph must say so.
 - With no automated check, *Review intensity* condition 2 must not pass as vacuously true.
 - NFR-1 against the bench citation; the surface count in §2; a wider scope for P-1; the clause walk is partial.
+
+## Round one: fix and re-judgment
+
+Fix `a95ac2d`. Both judges: JD-1 to JD-6 closed. Defects caused by the fix:
+
+| ID | Severity | Finding | Fixed in |
+|---|---|---|---|
+| R1-1 | severe (both) | A failed manual step could end `VERIFIED` | `601fb5d` |
+| R1-2 | warning | Outcome 5 read as a new override; outcome 3 did not fit item 0's trigger; no log value for rows 1 and 3; a missing result matched no row | `601fb5d` |
+| R1-3 | suggestion | "Clean tree" could prompt an agent to clean the change itself | `601fb5d` |
+
+## Round two: fix and re-judgment
+
+FR-6 was added by the user during round one (`79b72b3`) and judged in the same delta. Its baseline figures match `progress.jsonl` for both judges.
+
+| ID | Severity | Finding | Fixed in |
+|---|---|---|---|
+| R2-1 | severe (one judge), warning (the other) | §5.5 dropped clauses of FR-6 | `d092508` |
+| R2-2 | warning | No outcome for a missed criterion; DD-7 counted nine attempts, the log shows ten | `d092508` |
+| R2-3 | warning | A `Disqualifier` could hide a valid red of another check | the commit after `d092508` |
+| R2-4 | suggestion | Figures after an early release; paragraph tests after its removal | FR-6, §5.5 and T4, with this record |
+
+Final verdict of both judges at `d092508`: no severe finding. R2-3 and R2-4 were corrected after it.
+
+JUDGMENT: APPROVED ✅

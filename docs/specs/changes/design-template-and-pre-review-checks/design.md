@@ -7,7 +7,7 @@
 | Spec Path | `changes/design-template-and-pre-review-checks` |
 | Depth | Standard |
 | Approval Mode | `pre-approved (Juan Carlos, 2026-12-27)` |
-| Phase 2 gate | see §9 |
+| Phase 2 gate | `auto-approved (pre-approved mode)`, 2026-12-27, after judgment-day (`judgment.md`) |
 
 ## 2. Executive Summary
 
@@ -98,7 +98,7 @@ One line per attempt for rows 2, 4, 5 and 6: `pre-review gate: <VERIFIED | MISMA
 | After the rerun | Each placeholder becomes `(new - baseline) / baseline`, better or worse. The entry says one run against one run and names the other changes in that version. The PR and the release use the same figures |
 | Missed criterion or failed acceptance check | Values are published; the change is not called a performance improvement |
 | Owner of the rerun and the final edit | Juan Carlos, before the release. `/akili-validate` reports FR-6's criterion as pending |
-| Guard | A test fails when a released section holds `[TBD`. A release cut before the rerun removes the paragraph, so the guard never holds back an unrelated release for long |
+| Guard | A test fails when a released section holds `[TBD`. A release cut before the rerun removes the paragraph, and the figures go in the next release's entry, naming the version measured; so the guard never holds back an unrelated release for long |
 
 ## 6. Design Decisions
 
@@ -163,7 +163,3 @@ Rows walked: 30. Rows fixed: 10, after judgment (marked *).
 | Copied lines | 0 |
 
 Rollback: revert the commits. Nothing is migrated or stored.
-
-## 9. Phase 2 Gate
-
-Pending judgment-day.
