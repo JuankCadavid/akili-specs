@@ -13,7 +13,7 @@ const path = require("path");
 const m = require("../bin/model-registry");
 
 const REGISTRY_PATH = path.join(__dirname, "..", ".claude", "templates", "model-registry.json");
-const HOSTS = ["claude", "opencode", "antigravity", "codex", "cursor"];
+const HOSTS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok"];
 const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
 const packagedRegistry = () => JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8"));
 
@@ -88,7 +88,8 @@ const REJECTED = {
     ["no crossHost", (r) => delete r.crossHost],
   ],
   hosts: [["not an object", (r) => (r.hosts = [])]],
-  ...Object.fromEntries(HOSTS.map((h) => [`hosts.${h}`, [["missing", (r) => delete r.hosts[h]]]])),
+  // `grok` is optional in an outside registry (routing-grok.test.js).
+  ...Object.fromEntries(HOSTS.filter((h) => h !== "grok").map((h) => [`hosts.${h}`, [["missing", (r) => delete r.hosts[h]]]])),
   "hosts.claude.lastVerified": [
     ["30 February", (r) => (C(r).lastVerified = "2026-02-30")],
     ["other format", (r) => (C(r).lastVerified = "23/12/2026")],
@@ -364,12 +365,12 @@ test("publishable: pricing is found anywhere", () => {
 // ---- packaged registry (FR-1) -----------------------------------------------
 
 // Hash of the packaged content without `revision` and `updatedAt`.
-const LOCK = { revision: 1, sha256: "9a66363dad5bbc85569744cb945ed26fa2d946cbfe2e8f6842418c55c2bd056a" };
+const LOCK = { revision: 2, sha256: "847ff35feaf18d5a476aaf1a869f46e65459dff158507c63be432e34bbce9af0" };
 
 test("packaged registry: carries revision and updatedAt", () => {
   const registry = packagedRegistry();
-  assert.equal(registry.revision, 1);
-  assert.equal(registry.updatedAt, "2026-12-25T00:00:00Z");
+  assert.equal(registry.revision, 2);
+  assert.equal(registry.updatedAt, "2026-12-26T00:00:00Z");
 });
 
 test("packaged registry: a content change needs a new revision", () => {

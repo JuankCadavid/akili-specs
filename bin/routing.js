@@ -8,9 +8,9 @@ const crypto = require("crypto");
 const path = require("path");
 const { SECTION_OPEN_RE, SECTION_CLOSE_RE } = require("./persona.js");
 
-// The five install targets, in the registry table's column order (§5.7
-// `--hosts`: "validated against the five keys").
-const HOST_KEYS = ["claude", "opencode", "antigravity", "codex", "cursor"];
+// The six routing hosts, in the registry table's column order (§5.7
+// `--hosts`: "validated against the six keys").
+const HOST_KEYS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok"];
 const ACCEPTED_HOSTS = HOST_KEYS.join(", ");
 
 function splitList(str) {
@@ -32,7 +32,7 @@ function parseHosts(str) {
 }
 
 // One `<host>=<rest>` flag value -> { host, rest } or { error }. The host must
-// be one of the five keys and selected in `--hosts`.
+// be one of the six keys and selected in `--hosts`.
 function splitHostValue(flag, item, hosts) {
   const value = String(item);
   const eq = value.indexOf("=");
@@ -74,7 +74,7 @@ function parseCli(list, hosts) {
 }
 
 // `--t3-cross-host <host>=<other>` (repeatable) -> { crossHost: { host: other } }
-// or { error }. `other` is any of the five keys except the host itself.
+// or { error }. `other` is any of the six keys except the host itself.
 function parseCrossHost(list, hosts) {
   const crossHost = {};
   for (const item of list || []) {
@@ -185,6 +185,17 @@ function fallbackOf(cands, primary) {
   return next === undefined ? "—" : next;
 }
 
+// One tier's candidates, in order (steps 1 and 2): user placements at the head,
+// in roster order, then the packaged list, limited to roster ids and placeholders.
+function tierCandidates(roster, hostRegistry, t) {
+  const ids = roster.map((e) => e.id);
+  const list = [];
+  for (const x of roster.filter((e) => e.source === "user" && e.tiers.includes(t)).map((e) => e.id).concat(hostRegistry.tierPreference[t])) {
+    if (!list.includes(x)) list.push(x);
+  }
+  return list.filter((x) => ids.includes(x) || isPlaceholder(x));
+}
+
 // §5.3 preference-list intersection for one host. roster = the host's entries
 // ({ id, source, tiers? }, roster order); hostRegistry = registry.hosts[host].
 // opts: crossHost (the `--t3-cross-host` other host, or undefined),
@@ -193,17 +204,8 @@ function fallbackOf(cands, primary) {
 // crossHost? } }, authorAuditor, notes[] }. Pure: list order is the only order.
 function deriveTiers(roster, hostRegistry, opts = {}) {
   const ids = roster.map((e) => e.id);
-  const pref = hostRegistry.tierPreference;
   const cands = {};
-  for (const t of TIERS) {
-    // Step 1: user placements at the head, in roster order, then the packaged list.
-    const list = [];
-    for (const x of roster.filter((e) => e.source === "user" && e.tiers.includes(t)).map((e) => e.id).concat(pref[t])) {
-      if (!list.includes(x)) list.push(x);
-    }
-    // Step 2: keep roster ids and placeholders.
-    cands[t] = list.filter((x) => ids.includes(x) || isPlaceholder(x));
-  }
+  for (const t of TIERS) cands[t] = tierCandidates(roster, hostRegistry, t);
   const mapping = {};
   const tierNotes = {};
   for (const t of TIERS) tierNotes[t] = [];
@@ -498,11 +500,15 @@ function packagedColumn(hostRegistry) {
   return col;
 }
 
+// The hosts a registry holds, in HOST_KEYS order: rendering follows the registry
+// in use (the frozen v2.34.0–v2.50.0 one has no `grok`).
+const hostsIn = (registry) => HOST_KEYS.filter((h) => registry.hosts[h]);
+
 // Every host's column: its mapping when the answers hold one (selected, or
 // filled on an earlier run — C3), else the packaged default.
 function tableColumns(mappingByHost, registry) {
   const cols = {};
-  for (const h of HOST_KEYS) cols[h] = (mappingByHost || {})[h] || packagedColumn(registry.hosts[h]);
+  for (const h of hostsIn(registry)) cols[h] = (mappingByHost || {})[h] || packagedColumn(registry.hosts[h]);
   return cols;
 }
 
@@ -510,7 +516,7 @@ function tableColumns(mappingByHost, registry) {
 // table order (host, tier, primary then fallback).
 function collectPins(cols, roster) {
   const pins = [];
-  for (const h of HOST_KEYS) {
+  for (const h of Object.keys(cols)) {
     const entries = (roster || {})[h] || [];
     for (const t of TIERS) {
       for (const id of [cols[h][t].primary, cols[h][t].fallback]) {
@@ -531,23 +537,24 @@ function cellValue(x, host, pins) {
 function tableParts(mappingByHost, registry, roster) {
   const cols = tableColumns(mappingByHost, registry);
   const pins = collectPins(cols, roster);
+  const hosts = hostsIn(registry);
   const lines = [
-    "| Tier | Claude Code | OpenCode | Antigravity | Codex | Cursor | Fallback |",
-    "|---|---|---|---|---|---|---|",
+    `| Tier | ${hosts.map((h) => label(registry, h)).join(" | ")} | Fallback |`,
+    `|---|${hosts.map(() => "---|").join("")}---|`,
   ];
   for (const t of TIERS) {
-    const hostCells = HOST_KEYS.map((h) => {
+    const hostCells = hosts.map((h) => {
       const c = cols[h][t];
       return cellValue(c.primary, h, pins) + (c.note ? ` ${c.note}` : "");
     });
-    const fallbacks = HOST_KEYS.filter((h) => cols[h][t].fallback !== "—")
+    const fallbacks = hosts.filter((h) => cols[h][t].fallback !== "—")
       .map((h) => `${cellValue(cols[h][t].fallback, h, pins)} (${registry.hosts[h].label})`);
     lines.push(`| ${TIER_LABELS[t]} | ${hostCells.join(" | ")} | ${fallbacks.length ? fallbacks.join(" · ") : "—"} |`);
   }
   return { table: lines.join("\n"), pins, cols };
 }
 
-// §5.4 item 4: always 7 columns. roster supplies the dated-id pin markers.
+// §5.4 item 4: Tier, one column per registry host, Fallback. roster supplies the dated-id pin markers.
 function renderRegistryTable(mappingByHost, registry, roster) {
   return tableParts(mappingByHost, registry, roster).table;
 }
@@ -555,13 +562,14 @@ function renderRegistryTable(mappingByHost, registry, roster) {
 // Placeholder cells per host column (primary, fallback or note) — `--json`.
 function placeholdersByColumn(cols) {
   const out = {};
-  for (const h of HOST_KEYS) {
+  for (const h of Object.keys(cols)) {
     out[h] = TIERS.filter((t) => [cols[h][t].primary, cols[h][t].fallback, cols[h][t].note].some((x) => String(x).includes("<CONFIRM"))).length;
   }
   return out;
 }
 
-const label = (registry, h) => registry.hosts[h].label;
+// A host the registry does not hold renders as its key.
+const label = (registry, h) => (registry.hosts[h] ? registry.hosts[h].label : h);
 
 // The dial map v2.34.0 to v2.50.0 rendered. Frozen: the previous rendering
 // (design §5.3) must reproduce those bodies byte for byte.
@@ -588,7 +596,8 @@ function sectionContext(answers, registry, opts = {}) {
     ? "No dated model ID is pinned."
     : ["**Pinned model IDs** (the reason is recorded next to the pin):", ""]
         .concat(pins.map((p) => `- [pin ${p.n}] \`${p.id}\` (${label(registry, p.host)}): ${p.reason}`)).join("\n");
-  const aaLines = HOST_KEYS.map((h) => {
+  const rendered = hostsIn(registry);
+  const aaLines = rendered.map((h) => {
     const t2 = cols[h].T2.primary;
     const t3 = cols[h].T3.primary;
     const v = aa[h];
@@ -602,7 +611,7 @@ function sectionContext(answers, registry, opts = {}) {
   const sel = (h) => (hosts.includes(h) ? "" : " (not selected in this run)");
   const owner = registry.crossHost.T6;
   const cross = [`T6 Multimodal → ${label(registry, owner)} (packaged default)${sel(owner)}.`];
-  for (const h of HOST_KEYS) {
+  for (const h of rendered) {
     const other = cols[h].T3.crossHost;
     if (other) cross.push(`${label(registry, h)} T3 Reviewer → ${label(registry, other)}${sel(other)}.`);
   }
@@ -614,9 +623,9 @@ function sectionContext(answers, registry, opts = {}) {
     authorAuditorNotes: ["**Author ≠ auditor per host:**", ""].concat(aaLines).join("\n"),
     // C8: only a confirmed invocation for a selected host; never the suggestion.
     cliInvocationRow: [
-      `| ${HOST_KEYS.map((h) => label(registry, h)).join(" | ")} |`,
-      `|${HOST_KEYS.map(() => "---|").join("")}`,
-      `| ${HOST_KEYS.map((h) => (hosts.includes(h) && cli[h] ? `\`${cli[h]}\`` : "`<CONFIRM>`")).join(" | ")} |`,
+      `| ${rendered.map((h) => label(registry, h)).join(" | ")} |`,
+      `|${rendered.map(() => "---|").join("")}`,
+      `| ${rendered.map((h) => (hosts.includes(h) && cli[h] ? `\`${cli[h]}\`` : "`<CONFIRM>`")).join(" | ")} |`,
     ].join("\n"),
     crossHostLine: cross.join(" "),
     regenerateHint: "*Generated by `akili routing` from `.agents/model-routing.json`; a hand edit inside this fence is refused on the next run unless `--force`.*",
@@ -662,11 +671,45 @@ function wrapperPath(host, role, hostRegistry, decisions) {
   return hostRegistry.wrapper.location.replace("<role>", role);
 }
 
-// One wrapper, or why it is not written: { relPath, content, model } or
+// The Antigravity tier value of a registry entry; undefined when it has none.
+function tierValue(hostRegistry, id) {
+  const entry = hostRegistry.models.find((m) => m.id === id);
+  return entry && entry.wrapperModel ? entry.wrapperModel : undefined;
+}
+
+// The `model:` of an Antigravity wrapper (changes/antigravity-grok-cli FR-1):
+// { model, from } (`from`: the roster id a Reviewer borrowed it from) or { skipText }.
+// The Leader follows the session. A Reviewer whose pick has no tier value takes
+// the first one unlike the Implementer's: T3 candidates, then the rest of the roster.
+function agyModel(role, tierMap, roster, hostRegistry) {
+  if (role === "leader") return { model: "inherit" };
+  const pick = tierMap[ROLE_TIER[role]].primary;
+  const own = tierValue(hostRegistry, pick);
+  if (own) return { model: own };
+  if (role !== "reviewer") return { skipText: `no wrapper — \`${pick}\` has no Antigravity wrapper model (flash | pro)` };
+  const entries = roster || [];
+  const impl = tierMap.T2 ? tierValue(hostRegistry, tierMap.T2.primary) : undefined;
+  const order = tierCandidates(entries, hostRegistry, "T3").concat(entries.map((e) => e.id));
+  const from = order.find((id) => tierValue(hostRegistry, id) !== undefined && tierValue(hostRegistry, id) !== impl);
+  if (from !== undefined) return { model: tierValue(hostRegistry, from), from };
+  if (impl === undefined) return { skipText: "no wrapper — no roster model has a tier value; add a Gemini Hydrogen or Gemini Helium model" };
+  const family = impl === "pro" ? "Gemini Hydrogen" : "Gemini Helium";
+  return { skipText: `no wrapper — no roster model has a tier value other than the Implementer's \`${impl}\`; add a ${family} model` };
+}
+
+// FR-2: the line for a wrapper whose `model:` is not its role's table pick.
+function agyNote(role, model, pick, from) {
+  const head = `wrapper model \`${model}\`, table pick \`${pick}\``;
+  if (role === "leader") return `${head} — it runs on the session's model, so start the session on \`${pick}\``;
+  return from === undefined ? undefined : `${head} — tier value borrowed from roster model \`${from}\``;
+}
+
+// One wrapper, or why it is not written: { relPath, content, model, note? } or
 // { relPath, skipKind: "cross-host", other } / { relPath, skipText }.
 // DD-7 / S1: nothing unconfirmed reaches a frontmatter value — a placeholder
-// tier or an Antigravity id without `wrapperModel` skips the role (reported).
-function planWrapper(host, role, tierMap, decisions, registry) {
+// tier, or an Antigravity role with no tier value, skips the role (reported).
+// `roster` (the host's entries) is what an Antigravity Reviewer borrows from.
+function planWrapper(host, role, tierMap, decisions, registry, roster) {
   const hr = registry.hosts[host];
   const dec = decisions || {};
   const relPath = wrapperPath(host, role, hr, dec);
@@ -678,13 +721,16 @@ function planWrapper(host, role, tierMap, decisions, registry) {
   const entry = hr.models.find((m) => m.id === cell.primary);
   const reviewer = role === "reviewer";
   let model = cell.primary;
+  let note;
   const fields = [];
   switch (hr.wrapper.shape) {
     case "agy-yaml": {
       // Antigravity — akili-constitution.md:739-784 (no vendor URL, P-26):
-      // `model` is `flash` | `pro` from the roster entry, never the id (C4).
-      if (!entry || !entry.wrapperModel) return { relPath, skipText: `no wrapper — \`${cell.primary}\` has no Antigravity wrapper model (flash | pro)` };
-      model = entry.wrapperModel;
+      // `model` is a tier value (`inherit` | `flash` | `pro`), never the id (C4).
+      const agy = agyModel(role, tierMap, roster, hr);
+      if (agy.skipText) return { relPath, skipText: agy.skipText };
+      model = agy.model;
+      note = agyNote(role, model, cell.primary, agy.from);
       fields.push(`model: ${model}`, "subagent: true", `mainAgent: ${role === "leader"}`);
       const tools = dec.antigravityTools || [];
       if (reviewer && tools.length > 0) fields.push("tools:", ...tools.map((t) => `  - ${t}`));
@@ -715,15 +761,17 @@ function planWrapper(host, role, tierMap, decisions, registry) {
       fields.push(`model: ${yamlScalar(model)}`);
       if (reviewer && hr.wrapper.restriction === "tools") fields.push("tools: Read, Grep, Glob");
       if (reviewer && hr.wrapper.restriction === "readonly") fields.push("readonly: true");
+      // Grok CLI (.grok/agents) — read-only tool names; only the Reviewer.
+      if (reviewer && hr.wrapper.restriction === "grok-tools") fields.push("tools: read_file, grep, list_dir");
     }
   }
   const content = ["---", `name: akili-${role}`, `description: ${ROLE_DESC[role]}`, ...fields, "---", personaSentence(role)].join("\n");
-  return { relPath, model, content };
+  return { relPath, model, content, note };
 }
 
 // FR-5 / §7: { relPath, content } or null for a role that is not written.
-function renderWrapper(host, role, mapping, decisions, registry) {
-  const w = planWrapper(host, role, mapping, decisions, registry);
+function renderWrapper(host, role, mapping, decisions, registry, roster) {
+  const w = planWrapper(host, role, mapping, decisions, registry, roster);
   return w.content === undefined ? null : { relPath: w.relPath, content: w.content };
 }
 
@@ -910,7 +958,7 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
       for (const flag of notApplied(h, answers, heldHosts[h], registry.hosts[h])) reports.push(`${hl}: ${flag} not applied — the host is held`);
     }
     for (const role of WRAPPER_ROLES) {
-      const w = planWrapper(h, role, mapping[h], decisions[h], registry);
+      const w = planWrapper(h, role, mapping[h], decisions[h], registry, roster[h]);
       if (holdAll) {
         writes.push({ relPath: w.relPath, token: TOKEN_FENCE_REFUSED, content: null });
         continue;
@@ -965,6 +1013,9 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
         writes.push(entry);
       }
     }
+    for (const role of WRAPPER_ROLES) {
+      if (planned[role] && planned[role].note) reports.push(`${hl} ${ROLE_LABEL[role]}: ${planned[role].note}`);
+    }
     // DD-7: every omitted restriction / effort bracket is a summary line.
     if (planned.reviewer && registry.hosts[h].wrapper.restriction === "none") {
       reports.push(`${hl} Reviewer: read-only by instruction (restriction shape unconfirmed — Step 8E rule 2)`);
@@ -994,7 +1045,7 @@ function buildPlan(answers, registry, pkgVersion, snapshot, now, opts = {}) {
   // Stale ids (§5.4 mode policy, FR-10): packaged-sourced ids the roster no
   // longer ships, from every host's roster and then its mapping, each once.
   const stale = [];
-  for (const h of HOST_KEYS) {
+  for (const h of hostsIn(registry)) {
     const packaged = registry.hosts[h].models.map((m) => m.id);
     const userIds = (roster[h] || []).filter((e) => e.source === "user").map((e) => e.id);
     const mapped = mapping[h] ? TIERS.flatMap((t) => [mapping[h][t].primary, mapping[h][t].fallback]) : [];
@@ -1365,7 +1416,7 @@ function hostFlagGiven(models, host) {
 // answered by a flag asks nothing. Previous answers (`.agents/model-routing.json`)
 // are final under `--yes` or without a TTY, and pre-fill the prompt otherwise
 // (FR-6 *Pre-fill*: `[x]` pre-checked, Enter keeps it).
-//   1. hosts — multi-select over the five hosts                     (--hosts)
+//   1. hosts — multi-select over the six hosts                      (--hosts)
 //   2. per selected host, in host order: roster — multi-select over the
 //      packaged ids (+ previous user ids, pre-checked), Cursor-style
 //      families and *other*; a typed id outside the packaged roster ->

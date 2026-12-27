@@ -1,6 +1,6 @@
 # Command Reference
 
-AKILI commands are installed as slash-command prompts for Claude Code and OpenCode, as workflows for Google Antigravity, as skills (`$akili-<name>`) for OpenAI Codex CLI, and as skills (`/akili-<name>`) for Cursor. The installable source files live in `.claude/commands/`.
+AKILI commands are installed as slash-command prompts for Claude Code and OpenCode, as skills (`/akili-<name>`) for Google Antigravity, Cursor and Grok CLI, and as skills (`$akili-<name>`) for OpenAI Codex CLI. What was observed of that invocation differs per tool: see [Antigravity](../cli.md#invocation-and-reload) and [Grok CLI](../cli.md#grok-cli---tool-grok). The installable source files live in `.claude/commands/`.
 
 ## Command Map
 

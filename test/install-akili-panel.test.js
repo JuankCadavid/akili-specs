@@ -48,9 +48,10 @@ const SKILL_DIRS = {
   ],
   codex: [path.join(".agents", "skills")],
   cursor: [path.join(".agents", "skills")],
+  grok: [path.join(".agents", "skills")],
   grokbot: [path.join("gb", "workflows")],
 };
-const NON_CLAUDE = ["opencode", "antigravity", "codex", "cursor", "grokbot"];
+const NON_CLAUDE = ["opencode", "antigravity", "codex", "cursor", "grok", "grokbot"];
 
 function stripAnsi(text) {
   // eslint-disable-next-line no-control-regex
@@ -69,6 +70,7 @@ function envFor(home) {
     USERPROFILE: home,
     CODEX_HOME: path.join(home, ".codex-env-unused"),
     CURSOR_CONFIG_DIR: path.join(home, ".cursor-env-unused"),
+    GROK_HOME: path.join(home, ".grok"),
     AKILI_GROKBOT_TARGET: path.join(home, "gb", "workflows"),
   });
 }

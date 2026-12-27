@@ -316,14 +316,15 @@ test("FR-10 / P-5: `install --tool all --dry-run` lists video-production for eve
         USERPROFILE: home,
         CODEX_HOME: path.join(home, ".codex"),
         CURSOR_CONFIG_DIR: path.join(home, ".cursor"),
+        GROK_HOME: path.join(home, ".grok"),
         NO_COLOR: "1",
       },
     });
     assert.equal(result.status, 0, `dry-run failed:\n${result.stderr}`);
     const out = result.stdout.replace(/\x1b\[[0-9;]*m/g, "");
-    const blocks = out.split(/\n(?=(?:CLAUDE|OPENCODE|ANTIGRAVITY|CODEX|CURSOR) target:)/).slice(1);
+    const blocks = out.split(/\n(?=(?:CLAUDE|OPENCODE|ANTIGRAVITY|CODEX|CURSOR|GROK) target:)/).slice(1);
     const tools = blocks.map((b) => b.match(/^(\w+) target:/)[1]);
-    assert.deepEqual(tools, ["CLAUDE", "OPENCODE", "ANTIGRAVITY", "CODEX", "CURSOR"]);
+    assert.deepEqual(tools, ["CLAUDE", "OPENCODE", "ANTIGRAVITY", "CODEX", "CURSOR", "GROK"]);
     for (const block of blocks) {
       const tool = block.match(/^(\w+)/)[1];
       assert.match(block, /would install \S+[\\/]skills[\\/]video-production\b/, `${tool} dry-run does not list video-production`);

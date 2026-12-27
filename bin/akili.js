@@ -129,6 +129,15 @@ const defaultPaths = {
       ? resolveUserPath(process.env.CURSOR_CONFIG_DIR.trim())
       : path.join(os.homedir(), ".cursor"),
   cursorSkills: path.join(os.homedir(), ".agents", "skills"),
+  // @akili-spec changes/antigravity-grok-cli — FR-5: Grok CLI's home follows
+  // $GROK_HOME when set and non-blank (global default only — --local keeps
+  // ./.grok). Its skills root is the shared Agent Skills root; AKILI writes
+  // nothing else under the Grok home than its resources (NFR-1).
+  grok:
+    process.env.GROK_HOME && process.env.GROK_HOME.trim() !== ""
+      ? resolveUserPath(process.env.GROK_HOME.trim())
+      : path.join(os.homedir(), ".grok"),
+  grokSkills: path.join(os.homedir(), ".agents", "skills"),
   // @akili-spec changes/grokbot-target — T1 (FR-2, DD-2): Grok Bot's workflows
   // root follows $AKILI_GROKBOT_TARGET when set and non-blank (global default
   // only — --local keeps ./.grokbot/workflows, and --grokbot-target/--target
@@ -142,8 +151,8 @@ const defaultPaths = {
 
 // Tool Registry defining target directories mapping per tool. Each entry is a
 // function of a `roots` object ({ root } for the three tools whose skills and
-// resources live under one directory; { root, skillsRoot } for Codex and
-// Cursor, each of whose Agent Skills root is shared with other tools and
+// resources live under one directory; { root, skillsRoot } for Codex, Cursor
+// and Grok CLI, each of whose Agent Skills root is shared with other tools and
 // lives outside its config home) so no entry has to know how CLI flags map to
 // paths.
 const TOOL_REGISTRY = {
@@ -159,7 +168,14 @@ const TOOL_REGISTRY = {
     resources: path.join(roots.root, "akili"),
     legacyResources: path.join(roots.root, "sdd-jc"),
   }),
+  // @akili-spec changes/antigravity-grok-cli — FR-3, FR-4 (DD-8, DD-9):
+  // `discoveryRoot` is the one folder doctor judges. `sharedRoot` (--local, no
+  // custom target) is agy's workspace folder ./.agents/skills, fourth in
+  // `skills`; detection, retired-skill cleanup and the stale scan skip it.
+  // The `*_workflows` folders are legacy and still written.
   antigravity: (roots) => ({
+    discoveryRoot: roots.sharedRoot || path.join(roots.root, "config", "skills"),
+    sharedRoot: roots.sharedRoot,
     commands: [
       path.join(roots.root, "antigravity", "global_workflows"),
       path.join(roots.root, "antigravity-cli", "global_workflows"),
@@ -169,6 +185,7 @@ const TOOL_REGISTRY = {
       path.join(roots.root, "config", "skills"),
       path.join(roots.root, "skills"),
       path.join(roots.root, "antigravity-cli", "skills"),
+      ...(roots.sharedRoot ? [roots.sharedRoot] : []),
     ],
     resources: path.join(roots.root, "config", "akili"),
     legacyResources: path.join(roots.root, "config", "sdd-jc"),
@@ -187,6 +204,16 @@ const TOOL_REGISTRY = {
   // sharing the Agent Skills root. detectByResourcesOnly (DD-2) keys detection
   // on the resources root only, never the shared command-skill probe.
   cursor: (roots) => ({
+    commands: [],
+    skills: [roots.skillsRoot],
+    resources: path.join(roots.root, "akili"),
+    legacyResources: null,
+    commandsAsSkills: true,
+    sharedSkillsRoot: true,
+    detectByResourcesOnly: true,
+  }),
+  // @akili-spec changes/antigravity-grok-cli — Grok CLI: the Cursor shape.
+  grok: (roots) => ({
     commands: [],
     skills: [roots.skillsRoot],
     resources: path.join(roots.root, "akili"),
@@ -229,21 +256,25 @@ Commands:
   help      Show this help
 
 Options:
-  --tool <name>        Install target: claude, opencode, antigravity, codex, cursor, grokbot, both, or all.
-                       "both" = Claude Code + OpenCode. "all" = all five desktop targets (not grokbot).
+  --tool <name>        Install target: claude, opencode, antigravity, codex, cursor, grok, grokbot, both, or all.
+                       "both" = Claude Code + OpenCode. "all" = all six desktop targets (not grokbot).
                        When omitted, install/update/doctor auto-detect already-installed
                        targets; if none are found they default to claude.
   --target <path>      Target config directory for selected single tool.
-                       For --tool codex or --tool cursor this selects a single-root
+                       For --tool codex, cursor or grok this selects a single-root
                        sandbox layout: <path>/akili (resources) and <path>/skills (skills).
                        For --tool grokbot: <path>/workflows (skills) and <path>/akili (resources).
   --claude-target      Claude config directory. Default: ~/.claude
   --opencode-target    OpenCode config directory. Default: ~/.config/opencode
   --antigravity-target Antigravity config directory. Default: ~/.gemini
+                       Skills, commands included, are read from <path>/config/skills (--local without a
+                       target: ./.agents/skills). The *_workflows folders are legacy workflow folders, still written.
   --codex-target       Codex config home (resources land at <path>/akili). Default: $CODEX_HOME if set, else ~/.codex
   --codex-skills-target Codex Agent Skills root (shared with other tools). Default: ~/.agents/skills
   --cursor-target       Cursor config home (resources land at <path>/akili). Default: $CURSOR_CONFIG_DIR if set, else ~/.cursor
   --cursor-skills-target Cursor Agent Skills root (shared with other tools). Default: ~/.agents/skills
+  --grok-target         Grok CLI home (resources land at <path>/akili). Default: $GROK_HOME if set, else ~/.grok
+  --grok-skills-target  Grok CLI Agent Skills root (shared with other tools). Default: ~/.agents/skills
   --grokbot-target      Grok Bot workflows root (skills and commands). Default: $AKILI_GROKBOT_TARGET if set, else /home/box/agent-data/workflows
   --grokbot-resources-target Grok Bot resources root. Default: <parent of the workflows root>/akili
   --force              Overwrite existing files
@@ -254,7 +285,7 @@ Options:
   --local, -l          Install locally to the current project instead of globally
 
 Routing options (akili routing; flags pre-answer the wizard):
-  --hosts <a,b>        Hosts to configure: claude, opencode, antigravity, codex, cursor
+  --hosts <a,b>        Hosts to configure: claude, opencode, antigravity, codex, cursor, grok
   --models <host>=<id>[@T<n>[+T<m>]],...  Models for one host (repeatable; last per host wins)
   --cli <host>=<binary>  Confirmed CLI invocation for a host (repeatable)
   --wrappers yes|no    Write native agent wrappers (Step 8E); --yes without it means yes
@@ -284,11 +315,13 @@ Examples:
   akili install --tool claude --target ./.claude
   akili install --tool codex --codex-target ~/.codex --codex-skills-target ~/.agents/skills
   akili install --tool cursor
+  akili install --tool grok
   akili install --tool grokbot
   akili update --tool both --force
   akili doctor --tool all --fix
   akili doctor --tool codex
   akili doctor --tool cursor
+  akili doctor --tool grok
   akili doctor --tool grokbot
   akili list
   akili notifications enable
@@ -335,6 +368,8 @@ function getArgs() {
     "codex-skills-target": { type: "string", default: defaultPaths.codexSkills },
     "cursor-target": { type: "string", default: defaultPaths.cursor },
     "cursor-skills-target": { type: "string", default: defaultPaths.cursorSkills },
+    "grok-target": { type: "string", default: defaultPaths.grok },
+    "grok-skills-target": { type: "string", default: defaultPaths.grokSkills },
     "grokbot-target": { type: "string", default: defaultPaths.grokbot },
     "grokbot-resources-target": { type: "string" },
     force: { type: "boolean", default: false },
@@ -384,8 +419,8 @@ function getArgs() {
       fail("Use only one of --commands-only or --skills-only");
     }
 
-    if (!["claude", "opencode", "antigravity", "codex", "cursor", "grokbot", "both", "all"].includes(values.tool)) {
-      fail("--tool must be one of: claude, opencode, antigravity, codex, cursor, grokbot, both, all");
+    if (!["claude", "opencode", "antigravity", "codex", "cursor", "grok", "grokbot", "both", "all"].includes(values.tool)) {
+      fail("--tool must be one of: claude, opencode, antigravity, codex, cursor, grok, grokbot, both, all");
     }
 
     if (values.target && (values.tool === "both" || values.tool === "all")) {
@@ -400,6 +435,8 @@ function getArgs() {
     const baseCodexSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.codexSkills;
     const baseCursor = values.local ? path.join(process.cwd(), ".cursor") : defaultPaths.cursor;
     const baseCursorSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.cursorSkills;
+    const baseGrok = values.local ? path.join(process.cwd(), ".grok") : defaultPaths.grok;
+    const baseGrokSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.grokSkills;
     const baseGrokbot = values.local ? path.join(process.cwd(), ".grokbot", "workflows") : defaultPaths.grokbot;
 
     // @akili-spec changes/grokbot-target — FR-2 root table: --target with
@@ -458,6 +495,11 @@ function getArgs() {
       claudeTarget: resolveUserPath(resolveToolTarget("claude", values, "claude-target", defaultPaths.claude, baseClaude)),
       opencodeTarget: resolveUserPath(resolveToolTarget("opencode", values, "opencode-target", defaultPaths.opencode, baseOpencode)),
       antigravityTarget: resolveUserPath(resolveToolTarget("antigravity", values, "antigravity-target", defaultPaths.antigravity, baseAntigravity)),
+      // A custom target keeps everything inside it, so it adds no shared root.
+      antigravitySharedTarget:
+        values.local && !(values.target && values.tool === "antigravity") && values["antigravity-target"] === defaultPaths.antigravity
+          ? path.join(process.cwd(), ".agents", "skills")
+          : null,
       codexTarget: resolveUserPath(resolveToolTarget("codex", values, "codex-target", defaultPaths.codex, baseCodex)),
       // --target with --tool codex selects a single-root sandbox layout: resources
       // at <path>/akili (via codexTarget above) and skills at <path>/skills here —
@@ -475,6 +517,13 @@ function getArgs() {
         values.target && values.tool === "cursor"
           ? path.join(values.target, "skills")
           : (values["cursor-skills-target"] !== defaultPaths.cursorSkills ? values["cursor-skills-target"] : baseCursorSkills)
+      ),
+      grokTarget: resolveUserPath(resolveToolTarget("grok", values, "grok-target", defaultPaths.grok, baseGrok)),
+      // --target with --tool grok: the Cursor rule.
+      grokSkillsTarget: resolveUserPath(
+        values.target && values.tool === "grok"
+          ? path.join(values.target, "skills")
+          : (values["grok-skills-target"] !== defaultPaths.grokSkills ? values["grok-skills-target"] : baseGrokSkills)
       ),
       grokbotTarget: grokbotWorkflows,
       grokbotResourcesTarget: grokbotResources,
@@ -533,28 +582,29 @@ function listPlugins() {
 
 function selectedTools(args) {
   if (args.tool === "both") return ["claude", "opencode"];
-  if (args.tool === "all") return ["claude", "opencode", "antigravity", "codex", "cursor"];
+  if (args.tool === "all") return [...ALL_TOOLS];
   return [args.tool];
 }
 
-const ALL_TOOLS = ["claude", "opencode", "antigravity", "codex", "cursor"];
+const ALL_TOOLS = ["claude", "opencode", "antigravity", "codex", "cursor", "grok"];
 
 // @akili-spec changes/grokbot-target — DD-4: auto-detection reads a wider list
 // than `--tool all` acts on. ALL_TOOLS (and selectedTools/toolFlagFor) stay the
-// five desktop targets.
+// six desktop targets.
 const DETECTABLE_TOOLS = [...ALL_TOOLS, "grokbot"];
 
 // A tool counts as installed when any of its target directories exists and is
 // non-empty. Checking commands / skills / resources covers --commands-only and
 // --skills-only installs too, not just full ones.
 //
-// Codex's and Cursor's skills root (`sharedSkillsRoot`) is the exception: it is
+// The skills root of Codex, Cursor and Grok CLI (`sharedSkillsRoot`) is the exception: it is
 // shared with other tools (e.g. a local Codex install populates
 // `~/.agents/skills` with foreign skills too), so a non-empty skills dir is not
-// evidence either one is installed. The split is asymmetric (DD-2): Cursor
-// detects by its own resources root only; Codex detects by its resources root,
-// or by the presence of a command skill file when no sibling tenant's
-// resources root is populated — never the raw skills directory alone.
+// evidence any of them is installed. The split is asymmetric (DD-2): Cursor and
+// Grok CLI detect by their own resources root only; Codex detects by its resources root,
+// or by the presence of a command skill file when no sibling tenant has files of
+// its own (resources; for a local Antigravity also its command folders) — never
+// the raw skills directory alone.
 function isToolInstalled(tool, args) {
   const { paths } = getToolRegistryInfo(tool, args);
   if (paths.sharedSkillsRoot) {
@@ -566,7 +616,7 @@ function isToolInstalled(tool, args) {
     }
     if (resourcesNonEmpty) return true;
     // @akili-spec changes/cursor-install-target — DD-2 (symmetric detection).
-    // A tool flagged detectByResourcesOnly (Cursor) is evidenced ONLY by its own
+    // A tool flagged detectByResourcesOnly (Cursor, Grok CLI) is evidenced ONLY by its own
     // resources root; it never falls through to the shared command-skill probe
     // below, so a Codex-only machine's akili-* skill files never make Cursor
     // auto-detect as installed.
@@ -575,21 +625,24 @@ function isToolInstalled(tool, args) {
     const resolvedSkillDirs = skillDirs.map((dir) => path.resolve(dir));
     // Symmetric half: a tool WITHOUT the flag (Codex) only counts the shared
     // command-skill probe while no sibling tenant resolving to the same skills
-    // root has a populated resources dir of its own — otherwise a Cursor-only
-    // machine's command-skill files (written by the Cursor install itself)
-    // would make `akili update` auto-detect Codex too.
+    // root has files of its own — otherwise a Cursor-only machine's
+    // command-skill files (written by the Cursor install itself) would make
+    // `akili update` auto-detect Codex too. A sibling is any other tool that
+    // writes this folder: a shared-root tool (evidence: its resources), or a
+    // local Antigravity (also its own command folders, for --commands-only).
     const siblingResourcesPopulated = DETECTABLE_TOOLS.some((otherTool) => {
       if (otherTool === tool) return false;
       const { paths: otherPaths } = getToolRegistryInfo(otherTool, args);
-      if (!otherPaths.sharedSkillsRoot) return false;
-      const otherSkillDirs = Array.isArray(otherPaths.skills) ? otherPaths.skills : [otherPaths.skills];
-      const sharesRoot = otherSkillDirs.some((dir) => resolvedSkillDirs.includes(path.resolve(dir)));
-      if (!sharesRoot) return false;
-      try {
-        return fs.existsSync(otherPaths.resources) && fs.readdirSync(otherPaths.resources).length > 0;
-      } catch {
-        return false;
-      }
+      const otherShared = otherPaths.sharedSkillsRoot ? otherPaths.skills : [otherPaths.sharedRoot].filter(Boolean);
+      if (!otherShared.some((dir) => resolvedSkillDirs.includes(path.resolve(dir)))) return false;
+      const evidence = otherPaths.sharedRoot ? [otherPaths.resources, ...otherPaths.commands] : [otherPaths.resources];
+      return evidence.some((dir) => {
+        try {
+          return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
+        } catch {
+          return false;
+        }
+      });
     });
     if (siblingResourcesPopulated) return false;
     return listCommands().some((cmdFile) => {
@@ -598,7 +651,7 @@ function isToolInstalled(tool, args) {
     });
   }
   const skillDirs = Array.isArray(paths.skills) ? paths.skills : [paths.skills];
-  const dirs = [...paths.commands, ...skillDirs, paths.resources];
+  const dirs = [...paths.commands, ...skillDirs.filter((dir) => dir !== paths.sharedRoot), paths.resources];
   return dirs.some((dir) => {
     try {
       return fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
@@ -635,7 +688,7 @@ function resolveTools(args) {
 }
 
 // Map a resolved tool list back to a --tool flag value for verify hints. Returns
-// null when the set is neither the full five-tool "all" set nor the Claude+
+// null when the set is neither the full six-tool "all" set nor the Claude+
 // OpenCode "both" pair — e.g. an auto-detected {claude, antigravity} pair must
 // not be told to check codex, so callers fall back to one hint per tool (W-13).
 function toolFlagFor(tools) {
@@ -907,7 +960,7 @@ function logForeignSkip(entryPath, detail) {
 // @akili-spec changes/nestjs-official-skills T3 (DD-5)
 // @akili-spec changes/openseo-integration T4 (DD-4)
 // The policy for a target WITHOUT an ownership record (Claude Code, OpenCode,
-// Antigravity, Codex, Cursor). It judges each name in VENDORED_ENTRIES
+// Antigravity, Codex, Cursor, Grok CLI). It judges each name in VENDORED_ENTRIES
 // (`impeccable`, the six official NestJS skills and the four bundled OpenSEO
 // skills: seo-project-setup, openseo-audit, seo-report, ai-visibility-audit)
 // and passes every other
@@ -1278,9 +1331,10 @@ function copyDirectoryContents(sourceDir, targetDir, args, policy) {
 const TOOL_ROOT_ARGS = {
   claude: (args) => ({ root: args.claudeTarget }),
   opencode: (args) => ({ root: args.opencodeTarget }),
-  antigravity: (args) => ({ root: args.antigravityTarget }),
+  antigravity: (args) => ({ root: args.antigravityTarget, sharedRoot: args.antigravitySharedTarget }),
   codex: (args) => ({ root: args.codexTarget, skillsRoot: args.codexSkillsTarget }),
   cursor: (args) => ({ root: args.cursorTarget, skillsRoot: args.cursorSkillsTarget }),
+  grok: (args) => ({ root: args.grokTarget, skillsRoot: args.grokSkillsTarget }),
   // @akili-spec changes/grokbot-target — root = resources root, skillsRoot = workflows root
   grokbot: (args) => ({ root: args.grokbotResourcesTarget, skillsRoot: args.grokbotTarget }),
 };
@@ -1326,7 +1380,7 @@ function cleanupLegacyFiles(tool, args) {
   // touched by this loop.
   if (shouldInclude("skills", args) && !paths.sharedSkillsRoot) {
     const skillDirs = Array.isArray(paths.skills) ? paths.skills : [paths.skills];
-    for (const targetSkills of skillDirs) {
+    for (const targetSkills of skillDirs.filter((dir) => dir !== paths.sharedRoot)) {
       for (const { name: skillName, replacement } of RETIRED_SKILLS) {
         const skillDir = path.join(targetSkills, skillName);
         if (fs.existsSync(skillDir)) {
@@ -1771,6 +1825,9 @@ function runInstall(args) {
   } else if (totals.skipped > 0 && !args.force) {
     console.log(`  - ${totals.skipped} existing ${totals.skipped === 1 ? "entry already matches" : "entries already match"} the package.`);
   }
+  if (tools.includes("antigravity") && !args.dryRun) {
+    console.log(`  - In ${colors.cyan}Antigravity${colors.reset} commands are skills, typed ${colors.cyan}/akili-<name>${colors.reset}; ${colors.cyan}/skills reload${colors.reset} refreshes a running session.`);
+  }
   if (tools.includes("opencode") && !args.dryRun) {
     console.log(`  - Restart ${colors.cyan}OpenCode${colors.reset} for installed commands and skills to be loaded.`);
   }
@@ -1779,6 +1836,9 @@ function runInstall(args) {
   }
   if (tools.includes("cursor") && !args.dryRun) {
     console.log(`  - Restart ${colors.cyan}Cursor${colors.reset} or open a new chat for installed commands and skills to be loaded.`);
+  }
+  if (tools.includes("grok") && !args.dryRun) {
+    console.log(`  - Restart ${colors.cyan}Grok CLI${colors.reset} or open a new session for installed commands and skills to be loaded.`);
   }
   // @akili-spec changes/grokbot-target — T4 (FR-7): where Grok Bot reads, the
   // foreign skips, and the explicit takeover command with this run's roots.
@@ -1932,6 +1992,22 @@ function doctorTool(tool, args) {
     return true;
   };
 
+  // @akili-spec changes/antigravity-grok-cli — FR-4: repair in a tool with a
+  // discovery root. A dangling link holds no file, so replacing it changes none;
+  // FIXED is claimed only when the discovery root then has the entry.
+  const dropDanglingLink = (file) => {
+    if (isSymlink(file) && !fs.existsSync(file)) fs.rmSync(file, { force: true });
+  };
+  const reportRepair = (label, name) => {
+    if (hasInstalledSkill([paths.discoveryRoot], name)) {
+      console.log(`  ${colors.cyan}FIXED${colors.reset} ${label}`);
+      fixed += 1;
+    } else {
+      console.log(`  ${colors.red}MISSING${colors.reset} ${label} (not repaired: something else is at its path in ${paths.discoveryRoot})`);
+      missing += 1;
+    }
+  };
+
   if (shouldInclude("commands", args)) {
     console.log(`\n${colors.yellow}Commands:${colors.reset}`);
     for (const command of listCommands()) {
@@ -1944,10 +2020,14 @@ function doctorTool(tool, args) {
       ) {
         continue;
       }
-      const ok = hasInstalledCommand(paths.commands, skillDirs, command);
+      // @akili-spec changes/antigravity-grok-cli — FR-4: a tool with a
+      // discovery root is judged by it alone.
+      const ok = paths.discoveryRoot
+        ? hasInstalledSkill([paths.discoveryRoot], cmdEntry)
+        : hasInstalledCommand(paths.commands, skillDirs, command);
+      const locations = paths.commands.map((dir) => path.join(dir, command));
+      if (paths.commandsAsSkills) locations.push(...skillDirs.map((dir) => path.join(dir, cmdEntry, "SKILL.md")));
       if (ok) {
-        const locations = paths.commands.map((dir) => path.join(dir, command));
-        if (paths.commandsAsSkills) locations.push(...skillDirs.map((dir) => path.join(dir, cmdEntry, "SKILL.md")));
         reportPresent(command, () =>
           mergeLocations(
             locations
@@ -1957,7 +2037,16 @@ function doctorTool(tool, args) {
           )
         );
       } else {
-        if (args.fix) {
+        if (args.fix && paths.discoveryRoot) {
+          // every location that lacks it, never over an existing entry
+          for (const target of locations) {
+            dropDanglingLink(target);
+            const dir = path.dirname(target);
+            if (fs.existsSync(target) || (fs.existsSync(dir) && !fs.statSync(dir).isDirectory())) continue;
+            copySingleFile(path.join(SOURCE_COMMANDS, command), target, { force: false, dryRun: false });
+          }
+          reportRepair(command, cmdEntry);
+        } else if (args.fix) {
           // No paths.commands[0] access when the tool has no raw commands dir
           // (Codex: `commands: []`) — that indexed access on an empty array is
           // undefined, and path.join(undefined, ...) throws (CS-1).
@@ -1992,7 +2081,7 @@ function doctorTool(tool, args) {
       ) {
         continue;
       }
-      const ok = hasInstalledSkill(skillDirs, skill);
+      const ok = hasInstalledSkill(paths.discoveryRoot ? [paths.discoveryRoot] : skillDirs, skill);
       if (ok) {
         // DD-8: install and update never replace a vendored entry (`impeccable/` or
         // a NestJS skill or a bundled OpenSEO skill) without UPSTREAM.md, so a DIFFERS there could never
@@ -2012,10 +2101,22 @@ function doctorTool(tool, args) {
       } else {
         if (args.fix) {
           for (const targetSkills of skillDirs) {
-            copyDirectoryContents(path.join(SOURCE_SKILLS, skill), path.join(targetSkills, skill), { force: true, dryRun: false });
+            const from = path.join(SOURCE_SKILLS, skill);
+            const to = path.join(targetSkills, skill);
+            if (!paths.discoveryRoot) copyDirectoryContents(from, to, { force: true, dryRun: false });
+            // a location without SKILL.md lacks the skill: add only absent files
+            else if (!hasInstalledSkill([targetSkills], skill)) {
+              dropDanglingLink(path.join(to, "SKILL.md"));
+              // follow a link to a folder; the copy itself never follows one
+              const linked = isSymlink(to) && fs.existsSync(to) && fs.statSync(to).isDirectory();
+              copyPluginAbsentSync(from, linked ? fs.realpathSync(to) : to, "");
+            }
           }
-          console.log(`  ${colors.cyan}FIXED${colors.reset} ${skill}`);
-          fixed += 1;
+          if (paths.discoveryRoot) reportRepair(skill, skill);
+          else {
+            console.log(`  ${colors.cyan}FIXED${colors.reset} ${skill}`);
+            fixed += 1;
+          }
         } else {
           console.log(`  ${colors.red}MISSING${colors.reset} ${skill}`);
           missing += 1;
@@ -2066,9 +2167,10 @@ function doctorTool(tool, args) {
     // legacy gsap-* copy there to begin with, so there is nothing of ours to
     // find or remove — a `RETIRED_SKILLS` name match on a foreign dir (e.g. a
     // real `gsap-core` skill some other tool ships) would be a false STALE.
+    // For the same reason a local Antigravity's `sharedRoot` is not scanned.
     if (!paths.sharedSkillsRoot) {
       for (const { name: skillName, replacement } of RETIRED_SKILLS) {
-        for (const targetSkills of skillDirs) {
+        for (const targetSkills of skillDirs.filter((dir) => dir !== paths.sharedRoot)) {
           const skillDir = path.join(targetSkills, skillName);
           if (fs.existsSync(skillDir)) {
             if (args.fix) {
@@ -2195,6 +2297,21 @@ const RECOMMENDED_ENV = [
     installHint:
       "curl https://cursor.com/install -fsS | bash (macOS/Linux/WSL) or, on Windows PowerShell, irm 'https://cursor.com/install?win32=true' | iex",
   },
+  // @akili-spec changes/antigravity-grok-cli — FR-5: informational, like every
+  // row here; the install commands are the two in grok's own guide.
+  {
+    name: "grok",
+    bin: "grok",
+    args: ["--version"],
+    appliesTo: ["grok"],
+    // grok's Windows installer ships grok.exe and no .cmd shim, so this row
+    // probes the bare name through the shell (PATHEXT finds .exe or .cmd).
+    bareOnWindows: true,
+    why: "the Grok CLI itself — required to load and run the Grok-hosted skills this installer writes",
+    withoutIt: "Grok-hosted commands/skills cannot be loaded",
+    installHint:
+      "curl -fsSL https://x.ai/cli/install.sh | bash (macOS/Linux) or, on Windows PowerShell, irm https://x.ai/cli/install.ps1 | iex",
+  },
 ];
 
 // `tools` restricts which rows print: a row with `appliesTo` only applies when
@@ -2204,7 +2321,12 @@ const RECOMMENDED_ENV = [
 function checkEnvironment(tools) {
   return RECOMMENDED_ENV.filter((dep) => !dep.appliesTo || dep.appliesTo.some((t) => tools.includes(t))).map((dep) => {
     try {
-      const version = execCliSync(dep.bin, dep.args, { stdio: ["ignore", "pipe", "ignore"], timeout: 5000 })
+      const options = { stdio: ["ignore", "pipe", "ignore"], timeout: 5000 };
+      // bin and args are static literals from the table above.
+      const output = dep.bareOnWindows && process.platform === "win32"
+        ? execFileSync(dep.bin, dep.args, { ...options, shell: true })
+        : execCliSync(dep.bin, dep.args, options);
+      const version = output
         .toString()
         .trim()
         .split("\n")[0];
@@ -2986,7 +3108,8 @@ async function runInteractiveInit() {
       `  4) OpenAI Codex\n` +
       `  5) Cursor\n` +
       `  6) Both (Claude Code + OpenCode)\n` +
-      `  7) All five\n` +
+      `  7) All six\n` +
+      `  8) Grok CLI\n` +
       `${colors.cyan}>${colors.reset} `,
       process.stdout
     );
@@ -2997,6 +3120,7 @@ async function runInteractiveInit() {
     else if (toolAnswer.trim() === "5") tool = "cursor";
     else if (toolAnswer.trim() === "6") tool = "both";
     else if (toolAnswer.trim() === "7") tool = "all";
+    else if (toolAnswer.trim() === "8") tool = "grok";
 
     console.log("");
     scopeAnswer = await questionOrAbort(
@@ -3038,10 +3162,13 @@ async function runInteractiveInit() {
     args.claudeTarget = path.join(cwd, ".claude");
     args.opencodeTarget = path.join(cwd, ".config", "opencode");
     args.antigravityTarget = path.join(cwd, ".gemini");
+    args.antigravitySharedTarget = path.join(cwd, ".agents", "skills");
     args.codexTarget = path.join(cwd, ".codex");
     args.codexSkillsTarget = path.join(cwd, ".agents", "skills");
     args.cursorTarget = path.join(cwd, ".cursor");
     args.cursorSkillsTarget = path.join(cwd, ".agents", "skills");
+    args.grokTarget = path.join(cwd, ".grok");
+    args.grokSkillsTarget = path.join(cwd, ".agents", "skills");
     console.log(`\n${colors.yellow}Setting up local project installation...${colors.reset}`);
   } else {
     args.claudeTarget = defaultPaths.claude;
@@ -3051,6 +3178,8 @@ async function runInteractiveInit() {
     args.codexSkillsTarget = defaultPaths.codexSkills;
     args.cursorTarget = defaultPaths.cursor;
     args.cursorSkillsTarget = defaultPaths.cursorSkills;
+    args.grokTarget = defaultPaths.grok;
+    args.grokSkillsTarget = defaultPaths.grokSkills;
     console.log(`\n${colors.yellow}Setting up global installation...${colors.reset}`);
   }
 
@@ -3089,7 +3218,7 @@ function readRoutingAnswers(projectDir) {
 }
 
 // Everything buildPlan reads from disk (design §7 snapshot): AGENTS.md,
-// CLAUDE.md, existing wrapper contents at the five hosts' locations (the
+// CLAUDE.md, existing wrapper contents at the six hosts' locations (the
 // OpenCode dir from the answers, else the previous file, else the default),
 // the previous answers, the EOL, the packaged section template, and the frozen
 // v2.34.0–v2.50.0 template and registry (FR-2 of model-routing-2026-12-rebaseline).

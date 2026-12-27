@@ -305,7 +305,7 @@ test("FR-14 the Grok Bot routing line claims nothing bin/routing.js lacks", () =
     assert.ok(/\bno\b|\bnot\b/.test(l), `docs/model-routing.md FR-14 BUT: a Grok Bot line makes a positive routing claim: ${l}`);
   const { HOST_KEYS } = require("../bin/routing.js");
   assert.ok(Array.isArray(HOST_KEYS) && HOST_KEYS.length > 0, "bin/routing.js exports no HOST_KEYS");
-  assert.ok(!HOST_KEYS.some((h) => /grok/i.test(h)), `bin/routing.js HOST_KEYS includes Grok: ${HOST_KEYS.join(", ")}`);
+  assert.ok(!HOST_KEYS.some((h) => /grokbot/i.test(h)), `bin/routing.js HOST_KEYS includes Grok Bot: ${HOST_KEYS.join(", ")}`);
 });
 
 // ------------------------------------------------------------------- FR-17

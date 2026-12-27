@@ -37,9 +37,10 @@ const SKILL_DIRS = {
   ],
   codex: [path.join(".agents", "skills")],
   cursor: [path.join(".agents", "skills")],
+  grok: [path.join(".agents", "skills")],
   grokbot: [path.join("gb", "workflows")],
 };
-const NON_CLAUDE = ["opencode", "antigravity", "codex", "cursor", "grokbot"];
+const NON_CLAUDE = ["opencode", "antigravity", "codex", "cursor", "grok", "grokbot"];
 const posixOnly = { skip: process.platform === "win32" ? "needs POSIX symlinks and a shell stub" : false };
 
 function stripAnsi(text) {
@@ -63,6 +64,7 @@ function runAkili(home, args, opts) {
       USERPROFILE: home,
       CODEX_HOME: path.join(home, ".codex-env-unused"),
       CURSOR_CONFIG_DIR: path.join(home, ".cursor-env-unused"),
+      GROK_HOME: path.join(home, ".grok"),
       AKILI_GROKBOT_TARGET: path.join(home, "gb", "workflows"),
     },
     o.env || {}
@@ -346,7 +348,7 @@ test("FR-2 Upgrade: the real folder in every root and the record; each tool's ru
   writeRecord(home, [...realRecord, PLUGIN]);
   for (const tool of NON_CLAUDE) for (const rel of SKILL_DIRS[tool]) seedRealLeak(path.join(home, rel));
 
-  const expected = { opencode: 1, antigravity: 3, codex: 1, cursor: 0, grokbot: 1 }; // Codex and Cursor share one root
+  const expected = { opencode: 1, antigravity: 3, codex: 1, cursor: 0, grok: 0, grokbot: 1 }; // Codex, Cursor and Grok CLI share one root
   for (const tool of NON_CLAUDE) {
     const run = ok(runAkili(home, ["install", "--tool", tool]), tool);
     const lines = run.stdout.split("\n");
@@ -614,7 +616,7 @@ test("FR-4 Leaked copy: doctor --tool all --fix clears the shared root once and 
   seedRealLeak(path.join(home, ".agents", "skills"));
   const report = runAkili(home, ["doctor", "--tool", "all"]);
   assert.notEqual(report.status, 0);
-  assert.equal(report.stdout.split("\n").filter((l) => /LEAKED\s+akili-panel/.test(l)).length, 2, "one line per tool reading the shared root");
+  assert.equal(report.stdout.split("\n").filter((l) => /LEAKED\s+akili-panel/.test(l)).length, 3, "one line per tool reading the shared root");
   const fix = runAkili(home, ["doctor", "--tool", "all", "--fix"]);
   assert.equal(removedLines(fix.stdout).length, 1, fix.stdout);
   assert.deepEqual(findNamed(home, PLUGIN), [path.join(".claude", "skills", PLUGIN)]);

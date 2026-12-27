@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, "..");
 const SOURCE = require("../bin/registry-source");
 const { MAX_BYTES } = require("../bin/registry-fetch");
 const { validateRegistry, publishableProblems } = require("../bin/model-registry");
-const { HOST_KEYS } = require("../bin/routing");
+const { HOST_KEYS, renderRegistryTable } = require("../bin/routing");
 
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8").replace(/\r\n/g, "\n");
 
@@ -123,4 +123,67 @@ test("docs/model-routing.md excerpt is a valid, publishable document once the ho
   };
   known(excerpt, Object.keys(packaged), "excerpt");
   known(excerpt.hosts.claude, Object.keys(packaged.hosts.claude), "hosts.claude");
+});
+
+// @akili-spec changes/antigravity-grok-cli (FR-11)
+const CONSTITUTION = ".claude/commands/akili-constitution.md";
+
+test("Step 8C Fallback table has the columns the CLI renders", () => {
+  const packaged = JSON.parse(read(".claude", "templates", "model-registry.json"));
+  const rendered = renderRegistryTable({}, packaged, {}).split("\n")[0];
+  const fallback = section(CONSTITUTION, "#### Fallback (no `akili routing`)");
+  const written = fallback.match(/`(\|? ?Tier \|[^`]*)`/);
+  assert.ok(written, "Fallback names no registry table header");
+  const columns = (header) => header.split("|").map((c) => c.trim()).filter(Boolean);
+  assert.deepEqual(columns(written[1]), columns(rendered));
+});
+
+test("Step 8E no longer says the Antigravity Leader and Reviewer go without a wrapper", () => {
+  const step = section(CONSTITUTION, "### Step 8E: Bind Personas to Models (Tool-Native Agent Wrappers)").replace(/\s+/g, " ");
+  assert.doesNotMatch(step, /Leader and Reviewer (\([^)]*\) )?are skipped/i);
+  assert.doesNotMatch(step, /no AKILI entry appears/i);
+});
+
+test("Step 8B names the local and global Antigravity template paths", () => {
+  const step = read(...CONSTITUTION.split("/"));
+  for (const root of ["`./.gemini/config/akili/templates/", "`~/.gemini/config/akili/templates/"]) {
+    assert.ok(step.includes(root), `no ${root} template path`);
+  }
+});
+
+// Presence and absence only: these prove the wording, not the dispatch.
+const command = (name) => read(".claude", "commands", `${name}.md`);
+const bullet = (name, head) => command(name).split("\n").find((l) => l.startsWith(head)) || "";
+
+for (const name of ["akili-execute", "akili-test"]) {
+  test(`/${name} dispatches Antigravity and Grok CLI roles to named wrappers`, () => {
+    assert.doesNotMatch(command(name), /no per-agent model binding/i);
+    const agy = bullet(name, "- **Google Antigravity:**");
+    assert.match(agy, /\.agents\/agents\/akili-[a-z<>]+\/agent\.md/);
+    assert.match(agy, /Otherwise/);
+    const grok = bullet(name, "- **Grok CLI:**");
+    assert.match(grok, /\.grok\/agents\//);
+    assert.match(grok, /Otherwise/);
+    assert.match(grok, /\.claude\/agents.*prefer the persona prompt/i);
+    assert.match(grok, /UNVERIFIED/);
+  });
+}
+
+test("/akili-execute says the Antigravity Reviewer may be the only wrapper missing", () => {
+  assert.match(bullet("akili-execute", "- **Google Antigravity:**"), /Reviewer may be the only one missing/);
+});
+
+test("/akili-audit accepts the FR-1 Antigravity values and flags the rest", () => {
+  const drift = bullet("akili-audit", "* **Model Registry Drift:**");
+  assert.match(drift, /\.grok\/agents\/akili-\*\.md/);
+  assert.match(drift, /Leader on `inherit`/);
+  assert.match(drift, /Reviewer[^.]*differs from the Implementer's/);
+  assert.match(drift, /Reviewer on `inherit` or on the Implementer's value/);
+  const gaps = bullet("akili-audit", "* **Antigravity wrapper gaps");
+  assert.match(gaps, /missing Reviewer[^.]*not a gap/i);
+  // Every Step 8E skip rule is named, with the answers-file values `akili routing` writes.
+  for (const rule of [/`wrappers` is `no`/, /held host/, /`unsatisfiable`/, /<CONFIRM/, /no tier value/, /`cross-host: <host>`/,
+    /equals? that of the Implementer file kept on disk/, /akili routing --force/, /In any other case it is a gap/]) {
+    assert.match(gaps, rule);
+  }
 });

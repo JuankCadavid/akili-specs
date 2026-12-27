@@ -68,6 +68,7 @@ test("FR-1 Install on every host: install --tool all and --tool grokbot into a s
     USERPROFILE: home,
     CODEX_HOME: path.join(home, ".codex"),
     CURSOR_CONFIG_DIR: path.join(home, ".cursor"),
+    GROK_HOME: path.join(home, ".grok"),
     AKILI_GROKBOT_TARGET: path.join(home, "grok", "workflows"),
     AKILI_NO_UPDATE_CHECK: "1",
     NO_COLOR: "1",

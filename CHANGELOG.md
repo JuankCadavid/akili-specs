@@ -6,8 +6,20 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Added
+
+- **Grok CLI is an install target of its own (minor).** `akili install --tool grok` writes commands and skills to `~/.agents/skills` and resources to `$GROK_HOME/akili` (else `~/.grok/akili`), with `--grok-target`, `--grok-skills-target`, `--target` and `--local`; `doctor` checks it and shows a `grok` environment row. It writes no hook or config file. It is not Grok Bot (`grokbot`) and not the `cursor` host. See `docs/cli.md` → *Grok CLI*.
+- **`grok` is a sixth routing host.** `akili routing --hosts grok` writes `.grok/agents/akili-<role>.md`; the Reviewer alone gets `tools: read_file, grep, list_dir`. The packaged registry is revision 2. `grok` is optional in a remote or cached registry, so a published five-host file stays valid, and the v2.53.0 CLI accepts a six-host one. That grok runs a subagent on the wrapper's model, and enforces its `tools` list, is unverified.
+
 ### Changed
 
+- **`--tool all` now means six desktop tools,** Grok CLI included (never Grok Bot). `akili init` keeps inputs 1 to 6, `7` is all six and `8` is Grok CLI.
+- **Antigravity gets a Leader and a Reviewer wrapper.** The Leader is `inherit`, so start the session on the T1 model. A Reviewer pick with no tier value borrows one that differs from the Implementer's: on the packaged roster Implementer and Tester are `pro` and the Reviewer `flash`. Which model each value runs on agy 1.6.4 is unverified. Existing wrappers are kept without `--force`.
+- **Antigravity finds AKILI's commands.** `--local` also writes `./.agents/skills`, and the next steps say commands are skills typed `/akili-<name>` (observed only as the agy 1.6.4 CLI expanding it to a skill call; the App, the IDE and `/skills reload` are not observed). No file an earlier version installed is removed or moved.
+- **`akili doctor` judges Antigravity by the folder it reads** (`config/skills`, or `./.agents/skills` for `--local`). A command present only as a legacy workflow is now `MISSING`. That includes a `--local` install from v2.53.0 or earlier and a global install whose `config/skills` copies were deleted; repair with `akili doctor --tool antigravity --local --fix` or `akili doctor --tool antigravity --fix`. Type `--local` yourself: the repair hint omits it.
+- **The tasks gate script reads Grok payloads** and denies what it cannot read, `hashline_edit` edits to `tasks.md` included. A project keeps its old script: delete it and run `/akili-constitution` Step 8F again. Not yet observed live; the hook on Grok for Windows is unverified (`GROK_SHELL=bash`).
+- **`/akili-constitution`, `/akili-execute`, `/akili-test` and `/akili-audit`** know the six hosts, dispatch each role to its Antigravity or Grok CLI wrapper when it exists, and no longer report an `inherit` Antigravity Leader as drift.
+- **Upgrade as a team if you select `grok`.** An answers file that names it is refused by v2.53.0 and earlier ("unknown host"). Projects that do not select it upgrade without `--force`: an untouched routing fence gains the Grok CLI column.
 - **CI: the macOS leg no longer runs on pull requests (`quick/ci-macos-schedule`).** `CLI on macos-latest / Node 22` runs on push to `master`, weekly and on manual dispatch, with a 20-minute limit; the four required Linux and Windows checks are unchanged. `docs/cli.md` states the new coverage. No CLI or installer change.
 
 ## [2.53.0] - 2026-12-26
