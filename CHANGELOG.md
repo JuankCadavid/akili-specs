@@ -12,18 +12,19 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
   | Metric | Baseline (full loop, 2026-12-27) | Target for LITE | Measured change |
   |---|---|---|---|
-  | Wall time, request to archive | 107.3 min | 26.8 min or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
-  | Tokens, same span | 53.34M | 13.3M or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
-  | Human stops, same span | 5 | 1 or fewer (80% or more lower) | [TBD % after post-fix benchmark rerun] |
-  | `/akili-execute` time, LITE close included | 68.1 min | 17.0 min or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
-  | `/akili-execute` tokens, LITE close included | 35.03M | 8.7M or less (75% or more lower) | [TBD % after post-fix benchmark rerun] |
-  | Acceptance | 14/14 | 14/14, no loss | [TBD % after post-fix benchmark rerun] |
-  | Escaped edge defects | 0 | 0, no loss | [TBD % after post-fix benchmark rerun] |
+  | Wall time, request to archive | 107.3 min | 26.8 min or less (75% or more lower) | 35.7 min, 66.7% lower: target missed |
+  | Tokens, same span | 53.34M | 13.3M or less (75% or more lower) | 13.83M, 74.1% lower: target missed |
+  | Human stops, same span | 5 | 1 or fewer (80% or more lower) | 0, 100% lower: target met |
+  | `/akili-execute` time, LITE close included | 68.1 min | 17.0 min or less (75% or more lower) | 30.3 min, 55.5% lower: target missed |
+  | `/akili-execute` tokens, LITE close included | 35.03M | 8.7M or less (75% or more lower) | 12.11M, 65.4% lower: target missed |
+  | Acceptance | 14/14 | 14/14, no loss | 14/14: target met |
+  | Escaped edge defects | 0 | 0, no loss | 2 minor, both also in the baseline app (see below) |
 
-  - **Targets are goals, not results.** Nothing has been measured for LITE yet.
-  - **One run of one small Todo app.** It compares LITE with the full loop. LITE does not make the full loop faster.
-  - **Span and mode.** The 107.3 min runs from start to end of the full arm and includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need; without it the baseline is 103.2 min, 49.64M tokens, 4 stops. That run had no `/akili-propose` phase and did not run `/akili-test`, so a complete loop would cost more than this baseline. The full arm ran `pre-approved`, and the LITE rerun will run `pre-approved` too.
-  - **Sources.** The "0 escaped edge defects" baseline comes from the maintainer, not the log. The `/akili-quick` arm of the same benchmark ran with its gate overridden, so it is not evidence for using quick on small apps.
+  - **Targets are goals, not results.** LITE was much cheaper than the full loop, but all four time and token targets (75% lower) were missed. Measured on 2026-12-27 at commit `dd2ab9f`.
+  - **One run of one small Todo app.** It compares LITE with the full loop of an earlier version. LITE does not make the full loop faster.
+  - **Span and mode.** The 107.3 min runs from start to end of the full arm and includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need; without it the baseline is 103.2 min, 49.64M tokens, 4 stops, and LITE is 65.4% lower on time and 72.1% on tokens. Without the time spent waiting for a person, it is 35.2 min against 91.4, 61.5% lower. The baseline run had no `/akili-propose` phase and did not run `/akili-test`, so a complete loop would cost more than this baseline. The full arm ran `pre-approved`, and so did the LITE run.
+  - **Edge defects.** LITE's own Reviewer recorded both and left them open: a double-click on a checkbox under *Active* also completes the next todo, and a double-click on *Add* shows a wrong message. The same browser check finds both in the baseline app.
+  - **Sources.** The "0 escaped edge defects" baseline comes from the maintainer, not the log. The original acceptance script was not kept, so 14 new checks were written from the brief before the runs; the baseline app passes them too. The project had 2.53.0 installed for the baseline, but the v2.52.0 commands in the user folder ran, so the comparison includes the 2.53.0 changes. The `/akili-quick` arm of the same benchmark ran with its gate overridden, so it is not evidence for using quick on small apps.
 
 ### Added
 
@@ -38,27 +39,31 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - A check that cannot run, or whose `Disqualifier` holds, is `NOT GREEN`: no Reviewer, no attempt used. The Leader first tests that assumption. If the check then runs, its result decides; if not, the task is `[~]` and goes to you.
   - A task with no automated check still gets a Reviewer once its manual steps pass. `/akili-execute` Step 2.3 says when a Reviewer may start, and points to the full outcome table (`execute-exceptions.md`, section *Gate*).
   - To get this, run `akili install --force` or `akili update` (both overwrite local edits). An existing project's design template is not rewritten, and `/akili-specify` applies the rule anyway.
-  - **Benchmark.** Baseline is `arm-full-r1` (2026-12-27, akili-specs 2.53.0). Execute: 68.1 min ([TBD % after post-fix benchmark rerun]) and 35.03M tokens ([TBD % after post-fix benchmark rerun]). Full loop: 107.3 min ([TBD % after post-fix benchmark rerun]), 53.34M tokens ([TBD % after post-fix benchmark rerun]) and 5 human stops ([TBD % after post-fix benchmark rerun]). The baseline passed 14 of 14 acceptance checks. The rerun uses the same brief, models and approval mode, on the version that holds this change. It compares one run with one run, and that version holds other changes too.
+  - **Benchmark.** The full loop was slower and used more tokens in the rerun, so this is not a performance improvement. Baseline is `arm-full-r1` (2026-12-27, akili-specs 2.53.0 installed in the project, but the v2.52.0 commands in the user folder ran). Execute: 68.1 min (+68.1%) and 35.03M tokens (+65.1%). Full loop: 107.3 min (+33.0%), 53.34M tokens (+38.4%) and 5 human stops (-20.0%). The time and token targets were missed; the stop target was met, with no HALT in execute. The baseline passed 14 of 14 acceptance checks, and so did the rerun. The rerun uses the same brief, models and approval mode, on the version that holds this change. It compares one run with one run, and that version holds other changes too.
 - **`/akili-execute` and `/akili-specify` are shorter, and a low-risk task that proves itself can close without a Reviewer (`changes/trim-commands-and-review-intensity`).** What changes for you:
   - **Which tasks may close without a Reviewer.** A `skip-eligible` or `checklist` task closes as `REVIEW_SKIPPED` when the Implementer's report proves it: the falsifier ran and was seen red, every check is deterministic, `Consumers` is `none` or only test files that the evidence re-run ran green and the task did not modify, every Done criterion was confirmed by command, and no override applies. A new internal symbol that only later tasks of the same spec read no longer forces a review, and derived evidence forces one only when a later gate relies on it without re-running it.
   - **What is always reviewed.** A task that adds, changes or removes an API request or response, an emitted event, or a stored format or field, even one nothing reads yet; a `full` or `lenses` task; a task with no `Review` value; and any task another override catches (rules text, rework after a FAIL, a revert, security or data loss, and the rest of the list in Step 2.3). A LITE spec never uses this rule: every attempt gets a Reviewer.
   - **What does not change.** The independent evidence re-run still runs on every task. A skip stays visible: the tasks gate lists `skip-eligible` and `checklist` tasks, the skip record holds each Done criterion's result, and the Reviewer of a later dependent task is told what was skipped.
   - **What moved, and why.** Text that only some runs need, or that a run needs only from a later phase, moved from the two commands into five Reference files under `software-architect/references/`, each read at a stated moment, so a run starts with a smaller prompt. `/akili-execute` went from 73,520 to 58,649 bytes (20% smaller) and `/akili-specify` from 77,862 to 60,317 (23% smaller). With the LITE rules of this same release they are 58,804 and 62,180 bytes; the LITE detail sits in `references/size-routing.md`. Most of the `/akili-specify` text that moved is still read later in a full run: it is loaded later, not saved.
   - **Update step.** An existing install keeps its old copies until you run `akili install --force` or `akili update` (both overwrite local edits). The new commands need the new Reference files, so update the skills too. A `tasks.md` approved before this version listed only its `skip-eligible` tasks at the gate, while its `checklist` tasks can also close without a Reviewer.
-  - **Performance: targets, not results.** The baseline is one full loop measured on 2026-12-27. The same loop and prompt have not been rerun yet.
+  - **Performance: the full loop did not get cheaper.** The same loop and brief were rerun on 2026-12-27 at commit `dd2ab9f`, and every time and token target was missed.
 
     | Metric | Baseline | Target | Measured change |
     |---|---|---|---|
-    | Execute, tokens | 35.03M | 34.3M or less (at least 2% lower) | [TBD % after post-fix benchmark rerun] |
-    | Execute, time | 68.1 min | below baseline | [TBD % after post-fix benchmark rerun] |
-    | Low-risk tasks that got a Reviewer | 2 of 2 | 1 of 2 | [TBD % after post-fix benchmark rerun] |
-    | Full loop, tokens | 53.34M | below baseline | [TBD % after post-fix benchmark rerun] |
-    | Full loop, time | 107.3 min | below baseline | [TBD % after post-fix benchmark rerun] |
-    | Human stops | 5 | 5 or fewer | [TBD % after post-fix benchmark rerun] |
-    | Acceptance | 14/14 | 14/14 | [TBD % after post-fix benchmark rerun] |
-    | Defects found later in a skipped task | 0 | 0 | [TBD % after post-fix benchmark rerun] |
+    | Execute, tokens | 35.03M | 34.3M or less (at least 2% lower) | 57.83M, 65.1% higher: missed |
+    | Execute, time | 68.1 min | below baseline | 114.5 min, 68.1% higher: missed |
+    | Low-risk tasks that got a Reviewer | 2 of 2 | 1 of 2 | 2 of 2: missed |
+    | Full loop, tokens | 53.34M | below baseline | 73.82M, 38.4% higher: missed |
+    | Full loop, time | 107.3 min | below baseline | 142.7 min, 33.0% higher: missed |
+    | Human stops | 5 | 5 or fewer | 4, 20% lower: met |
+    | Acceptance | 14/14 | 14/14 | 14/14: met |
+    | Defects found later in a skipped task | 0 | 0 | 0, because no task was skipped |
 
-    Caveats: one run per arm, and one run can vary by more than 2%. Two sibling changes ship toward the same baseline, so a combined rerun measures the three together and cannot credit this one alone.
+    - **What differed.** The rerun planned 8 tasks, not 6, and built a browser test suite into the project (2,887 lines of test code in all). Both runs used 10 attempts in execute, so each attempt cost more: 5.78M tokens against 3.50M. The cause was not isolated.
+    - **No task was skipped.** The two low-risk tasks were reviewed. For T1, the log gives the reason: its `Disqualifier` needed a judgment, which condition 2 does not allow.
+    - **Waiting.** Without the time spent waiting for a person, the full loop took 140.0 min against 91.4.
+    - **Quality.** `/akili-validate` found and fixed one display defect. A later check found one that the loop missed: a double-click on *Delete* removes two todos. The baseline app had fixed that one.
+    - **Caveats.** One run per arm, and one run can vary by more than 2%. The rerun's prompt named the full loop, because this version sends a small app to LITE by default. Two sibling changes ship toward the same baseline, so this combined rerun measures the three together and cannot credit this one alone, or blame it. The baseline ran the v2.52.0 commands, so the 2.53.0 changes are in the comparison too.
 - **Impeccable is 4.13.21 (engine 0.1.56), was 4.11.0 (engine 0.1.30).** Re-vendored verbatim with `scripts/sync-impeccable.js` at upstream tag `skill-v4.13.21` (commit `2160106`); the folder holds 65 files (upstream's 62 plus `LICENSE`, `NOTICE` and `UPSTREAM.md`). License unchanged (Apache-2.0). Upstream labels this release "beta" in its notes but publishes it as its latest non-prerelease. What changes for you:
   - The `foundations` command and its reference are gone.
   - `SKILL.md`, `critique`, `document`, `init`, `live` and `polish` are rewritten and shorter (`live` and `document` by about half). `critique` gains an alignment check on rendered pages.
