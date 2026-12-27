@@ -32,3 +32,20 @@ Both judges: no severe finding open. Left over were JD-8 and JD-14, and new warn
 `JUDGMENT: APPROVED`
 
 Design gate: `auto-approved (pre-approved mode)`.
+
+# Reopened design (FR-8) — round one
+
+**Not approved. Stopped for the owner before any fix.** Judge A `sonnet`, Judge B `opus`, blind to each other. Premises P-11 to P-14 hold.
+
+| ID | Judges | Severity (A / B) | Finding | Proposed fix |
+|---|---|---|---|---|
+| JD-15 | both | severe / severe | "Binds to the local host, or keeps inside the local repository, is local" lets a live app be recorded `no` and skip all 15 controls | Local signals count only when nothing in the request or repository shows a deployment; drop "keeps inside the local repository"; the last LITE Reviewer checks every `no` against the *Classify rule* |
+| JD-16 | both | severe / warning | An assumed `yes` does not say whether L7 holds: LITE or Standard | An assumed `yes` does not show the software is live, so L7 fails and the Standard flow runs, without a question |
+| JD-17 | both | warning | A live app that lacks a control: rework or Pivot | `/akili-specify` checks that each mechanism exists; a missing one fails L7 before approval. Found later, it is a Pivot and uses no attempt |
+| JD-18 | both | warning | `REVIEW_WAIVED` is `WARN` in FR-5 and `FAIL` in FR-8, with no exit | For a live change FAIL wins; the tasks stay `[x]` and `/akili-test`, then `/akili-validate`, are owed |
+| JD-19 | both | warning | "New exposure" is unclear for a response field, a client-side page, a new input source | A short example table: an added optional field is not an alteration; "route" means reachable on the server; a new untrusted input source is new exposure |
+| JD-20 | both | warning | The Reviewer may judge stale or partial evidence | The checks run before every Reviewer spawn of the last task, on that attempt's final code; the Reviewer also gets the whole spec diff and the mechanisms |
+| JD-21 | B | warning | The Leader proves controls on code it wrote itself | The checks are run by someone who did not write the code |
+| JD-22 | A | warning | FR-8 starts only on a `yes` row | It applies whenever the gate applies, per the *Classify rule* |
+| JD-23 | both | info | The exclusion of new exposure is the designer's, not confirmed by JC | Ask JC |
+| JD-24 | A, B | info | Edit sites and ranges: *Traffic*, *Reuse*, "FR-1..FR-7"; the specify rule must cover a spec with no proposal | Correct them |
