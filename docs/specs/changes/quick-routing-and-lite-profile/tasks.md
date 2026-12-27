@@ -77,7 +77,7 @@
 
 ## T6 — Docs and CHANGELOG for live software
 
-- **Status:** [ ]
+- **Status:** [x]
 - **Size:** S · **Depends on:** T5 · **Covers:** FR-8, NFR-1, NFR-2 · **Design:** section 6
 - **Scope:** `AGENTS.md`, `docs/flow.md`, `docs/overview.md`, the `docs/commands/` and `docs/skills/` pages that describe LITE or the pre-deploy gate, and `CHANGELOG.md` *Unreleased*.
 - **Falsifier:** in a scratch copy, make the docs say LITE skips the pre-deploy gate; a test goes red.

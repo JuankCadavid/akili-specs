@@ -31,7 +31,7 @@ It also owns `references/pre-deploy-gate.md`, the one place where the gate for a
 
 ## Size Routing
 
-It also owns `references/size-routing.md`, the one place where the size routes are defined: `/akili-quick`, the LITE profile or the Standard flow, the LITE gate and its limits, what a LITE spec runs, and when it escalates. The commands that route, specify, execute and test read it by path, without activating the skill. The LITE profile sizes the process; it is not the LITE architecture tier of this skill. Summary: [AKILI Flow](../flow.md#lite-profile-for-small-changes).
+It also owns `references/size-routing.md`, the one place where the size routes are defined: `/akili-quick`, the LITE profile or the Standard flow, the LITE gate and its limits, what a LITE spec runs, how it treats software that is already live, and when it escalates. The commands that route, specify, execute and test read it by path, without activating the skill. The LITE profile sizes the process; it is not the LITE architecture tier of this skill. Summary: [AKILI Flow](../flow.md#lite-profile-for-small-changes).
 
 ## Best Paired Commands
 

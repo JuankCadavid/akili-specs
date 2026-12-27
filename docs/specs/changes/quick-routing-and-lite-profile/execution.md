@@ -169,3 +169,22 @@ Budget base `a68b0c7`.
 - Totals of the reopened work: 1 of 2 tasks, 3 of 4 review rounds, 52 authored lines of 60, 119 new test lines of 140.
 - spawns: Implementer 138,519 tokens; Reviewer 151,704.
 - Continue gate: `auto-approved (pre-approved mode)`.
+
+## T6 — Docs and CHANGELOG for live software
+
+**Attempt 1: FAIL.** Implementer `sonnet`, effort medium.
+
+- Files: `AGENTS.md`, `CHANGELOG.md`, `docs/flow.md`, `docs/overview.md`, `docs/openspec-comparison.md` (outside the listed pages: one sentence had become false), five pages in `docs/commands/`, `docs/skills/software-architect.md`, `test/size-routing-docs.test.js`.
+- Evidence: Implementer reports 311/311 over nine suites and two reds.
+- Reviewer (`opus`): `STATUS: FAIL`, one issue: "waived review" instead of "waived last review", in ten places. 32 of its 46 mutations stayed green.
+- spawns: Implementer 129,921 tokens; Reviewer 109,924.
+
+**Attempt 2: PASS.** Implementer `sonnet`, effort high, closed list.
+
+- Evidence re-run (Leader): `VERIFIED`. Full `npm test` on the final text: 3963 pass, 0 fail.
+- Reviewer (`opus`): `STATUS: PASS`. All ten places corrected; the changed sentences hold for six kinds of spec.
+- ADVISORY, recorded only: 14 secondary doc phrases have no test of their own.
+- Totals of the reopened work: 2 of 2 tasks, 5 of 4 review rounds, 52 authored lines of 60, 37 prose lines of 30.
+- budget note: 5 review rounds vs 4. The stop is at 7.
+- spawns: Implementer 138,450 tokens; Reviewer 121,106.
+- Continue gate: `auto-approved (pre-approved mode)`.

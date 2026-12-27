@@ -174,3 +174,64 @@ test("FR-1: a logic bug is LITE only when the LITE gate passes", () => {
     assert.equal(count(read(file), "LITE only when the LITE gate passes, else the Standard flow"), 1, file);
   }
 });
+
+// FR-8, NFR-2: what a reader must learn about LITE on live software.
+// Body of one heading, up to the next heading of the same or a higher level.
+function section(file, heading) {
+  if (heading === null) return performanceEntry();
+  const lines = read(file).split("\n");
+  const start = lines.indexOf(heading);
+  assert.ok(start >= 0, `${file}: no heading ${heading}`);
+  const level = heading.match(/^#+/)[0].length;
+  const stop = new RegExp(`^#{1,${level}} `);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((l) => stop.test(l));
+  return rest.slice(0, end < 0 ? rest.length : end).join("\n");
+}
+
+const FLOW = "docs/flow.md";
+const LIVE = "### Live Software";
+// A null heading means the CHANGELOG entry of the LITE release.
+const LIVE_DOCS = [
+  [FLOW, LIVE, "LITE also covers small changes to software that is already live"],
+  [FLOW, LIVE, "a first launch, a new server entry point, a new source of untrusted input, or a change to the app's protections or deploy setup"],
+  [FLOW, LIVE, "So does a live app that lacks a required control"],
+  [FLOW, LIVE, "[Pre-Deploy Gate](#12-pre-deploy-gate) stay mandatory"],
+  [FLOW, LIVE, "The independent Reviewer judges them inside `/akili-execute`, and nothing opens to production until `CLEARED`"],
+  [FLOW, LIVE, "LITE never deploys to production"],
+  [FLOW, LIVE, "a `pre-approved` run treats it as deployed, takes the full loop and does not stop to ask"],
+  [FLOW, LIVE, "A localhost setting in existing code proves nothing"],
+  [FLOW, "### 12. Pre-Deploy Gate", "for a LITE spec the `/akili-execute` close does, unless `/akili-validate` is owed"],
+  [FLOW, LIVE, "With a waived criterion, `/akili-test` and `/akili-validate` judge them instead"],
+  [FLOW, LIVE, "A waived last review of a live change fails the verdict and leaves both commands owed"],
+  [FLOW, LIVE, "A normal run asks one question"],
+  [FLOW, LIVE, "This also holds for Standard specs"],
+  ["CHANGELOG.md", null, "LITE also covers small changes to software that is already live"],
+  ["CHANGELOG.md", null, "a new source of untrusted input, or a change to the app's protections or deploy setup takes the full loop"],
+  ["CHANGELOG.md", null, "controls stay mandatory.** In LITE the independent Reviewer judges them"],
+  ["CHANGELOG.md", null, "nothing opens to production until `CLEARED`"],
+  ["CHANGELOG.md", null, "a `pre-approved` spec treats it as deployed"],
+  ["CHANGELOG.md", null, "does not stop to ask"],
+  ["CHANGELOG.md", null, "A first launch, a new server entry point"],
+  ["CHANGELOG.md", null, "so does a live app that lacks a required control"],
+  ["CHANGELOG.md", null, "LITE never deploys to production"],
+  ["CHANGELOG.md", null, "A waived criterion or a waived last review hands them to `/akili-validate`"],
+  ["CHANGELOG.md", null, "a normal run asks one question"],
+  ["CHANGELOG.md", null, "A localhost setting in existing code does not prove an app is local"],
+  ["docs/commands/akili-execute.md", "## LITE Profile", "gate checks run before the last task's review, that Reviewer judges the controls"],
+  ["docs/commands/akili-specify.md", "## LITE Profile", "a mechanism must exist for each applicable one before approval"],
+  ["docs/commands/akili-test.md", "## Use When", "Both are also owed after a waived last review"],
+  ["docs/commands/akili-validate.md", "## Deployed Surface", "gets this verdict from the `/akili-execute` close, unless `/akili-validate` is owed"],
+  ["docs/commands/README.md", "## Normal Sequence", "a waived last review leaves both owed"],
+  ["docs/overview.md", "## How AKILI works under the hood", "`/akili-validate`, or the LITE close of `/akili-execute`, answers `CLEARED`"],
+  ["AGENTS.md", "## Development Rules", "with the pre-deploy gate still mandatory"],
+];
+
+test("FR-8: the docs say what LITE does with software that is already live", () => {
+  for (const [file, heading, phrase] of LIVE_DOCS) {
+    assert.ok(
+      section(file, heading).includes(phrase),
+      `${file} ${heading || "(LITE entry)"} lacks ${JSON.stringify(phrase)}`,
+    );
+  }
+});

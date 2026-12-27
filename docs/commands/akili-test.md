@@ -14,7 +14,7 @@ Run or create tests for a spec path and produce requirement-level evidence, usin
 - You need a requirement-to-test matrix.
 - Manual gaps must be documented explicitly.
 
-A [LITE](../../.claude/skills/software-architect/references/size-routing.md) spec does not owe this command: `/akili-execute` writes its `test-report.md`. When a criterion is waived or the spec escalated to Standard, no such report replaces it and `/akili-test` and `/akili-validate` are owed. You may run it any time; it then runs in full.
+A [LITE](../../.claude/skills/software-architect/references/size-routing.md) spec does not owe this command: `/akili-execute` writes its `test-report.md`. When a criterion is waived or the spec escalated to Standard, no such report replaces it and `/akili-test` and `/akili-validate` are owed. Both are also owed after a waived last review of a [live change](../flow.md#live-software). You may run it any time; it then runs in full.
 
 ## Multi-Agent Harness
 

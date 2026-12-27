@@ -239,7 +239,7 @@ A change that is too big for `/akili-quick` but small and self-contained takes t
 |---|---|
 | Runs | `requirements.md`, `design.md` and `tasks.md` in one pass, with few tasks; one Implementer and one Reviewer on a different model; the non-author evidence re-run; the project's whole test suite and checks at the end |
 | Does not run | A proposal (a bug keeps its diagnosis), the three phase gates, `judgment-day`, scouts and design agents, parallel lens reviewers, a separate Tester |
-| Reports | Unless a criterion is waived or the spec escalated, `/akili-execute` writes `test-report.md` and `validation-report.md`, and `/akili-test` and `/akili-validate` do not run |
+| Reports | Unless a criterion is waived or the spec escalated, `/akili-execute` writes `test-report.md` and `validation-report.md`, and `/akili-test` and `/akili-validate` do not run, except after a waived last review of a live change |
 | Approval | One, over the three files. A bug also has its diagnosis approval in `/akili-propose` first |
 | Project setup | Neither `/akili-constitution` nor `.agents/` is required |
 | Escalates | A criterion that is not waived stops holding, or the task cap is exceeded: before approval it moves to the Standard flow; during execution it stops through the [Pivot Protocol](#3-the-pivot-protocol), except growth in size alone, which the budget tripwire decides |
@@ -247,6 +247,20 @@ A change that is too big for `/akili-quick` but small and self-contained takes t
 **LITE checks are lighter than the full loop.** There is no separate Tester and no `judgment-day`: the Implementer writes the tests and the Reviewer checks the evidence behind each scenario.
 
 Ask for the full loop by name and you get it. If you keep LITE although a criterion fails, the waiver is recorded, neither report is written, and `/akili-test` and `/akili-validate` are owed.
+
+### Live Software
+
+**LITE also covers small changes to software that is already live.** These take the full loop instead: a first launch, a new server entry point, a new source of untrusted input, or a change to the app's protections or deploy setup. So does a live app that lacks a required control.
+
+The 15 security and monitoring controls of the [Pre-Deploy Gate](#12-pre-deploy-gate) stay mandatory:
+
+* The independent Reviewer judges them inside `/akili-execute`, and nothing opens to production until `CLEARED`.
+* LITE never deploys to production.
+* With a waived criterion, `/akili-test` and `/akili-validate` judge them instead. A waived last review of a live change fails the verdict and leaves both commands owed.
+
+**Where the software runs.** When neither the request nor the repository shows it, a `pre-approved` run treats it as deployed, takes the full loop and does not stop to ask. A normal run asks one question. This also holds for Standard specs.
+
+A localhost setting in existing code proves nothing about an app being local; the rules that do are in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md).
 
 ## Handling Bugs
 
@@ -328,7 +342,7 @@ AKILI keeps humans in control at each important transition.
 | Validation | No unresolved FAIL findings remain |
 | Archive | Warnings and follow-ups are accepted; Kaizen lessons are recorded and standardizations approved or deferred |
 
-A LITE spec has one approval over Requirements, Design and Tasks, and no separate Proposal step (a bug keeps its diagnosis approval). It has no separate Testing or Validation step, unless a criterion is waived or the spec escalated.
+A LITE spec has one approval over Requirements, Design and Tasks, and no separate Proposal step (a bug keeps its diagnosis approval). It has no separate Testing or Validation step, unless a criterion is waived, the spec escalated or the last review of a [live change](#live-software) was waived.
 
 ## Review Points
 
@@ -657,7 +671,7 @@ One repo can hold all four tenants without collision — no file name is shared:
 | Multiple **independent** suites | One Tester per suite, **in parallel** |
 | Suites sharing files/fixtures | Testers run sequentially |
 
-A LITE spec does not owe `/akili-test`. When a criterion is waived or the spec escalated, `/akili-test` and `/akili-validate` are owed. You may still run it, and it then runs in full.
+A LITE spec does not owe `/akili-test`. When a criterion is waived, the spec escalated or the last review of a [live change](#live-software) was waived, `/akili-test` and `/akili-validate` are owed. You may still run it, and it then runs in full.
 
 Each Tester gets only its suite's requirements, scenarios, and test command (never the full spec set), explicitly covers negative constraints and strict validations, runs a bounded 3-attempt self-correction inner loop, and returns `STATUS: PASS`, `STATUS: FAIL`, or `STATUS: PRODUCT_BUG` — keeping a correct test red on a genuine product defect instead of rewriting it to pass. The Leader aggregates the per-suite coverage slices into the `test-report.md` requirement-to-test matrix. Ideally a Tester runs on a different model than the Implementer that wrote the code (author ≠ tester).
 
@@ -801,13 +815,13 @@ Baseline and design documents carry named diagram slots. The packaged `diagram-d
 
 ### 12. Pre-Deploy Gate
 
-A spec that ships or changes a deployed service, API, webhook, web platform or worker, or the configuration that exposes one, records `Deployed Surface: yes` and passes 15 controls before production traffic; any other spec records `no` with a reason. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and `/akili-validate` gives the verdict: production traffic stays closed until it is `CLEARED`. Details: [software-architect](skills/software-architect.md#pre-deploy-gate) (`references/pre-deploy-gate.md`).
+A spec that ships or changes a deployed service, API, webhook, web platform or worker, or the configuration that exposes one, records `Deployed Surface: yes` and passes 15 controls before production traffic; any other spec records `no` with a reason. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and production traffic stays closed until the verdict is `CLEARED`. Details: [software-architect](skills/software-architect.md#pre-deploy-gate) (`references/pre-deploy-gate.md`).
 
 * `/akili-constitution` Step 6C records the project's mechanism per area in the *Pre-Deploy Baseline* of `docs/infrastructure.md`.
 * `/akili-specify` records the row and, when `yes`, plans requirements, mechanism and owning task per control, plus the release step in `design.md`.
 * `/akili-execute` verifies the target environment and account before any deploy, whatever the row says, and keeps production traffic closed while the gate is not `CLEARED`.
 * `/akili-test` plans a pre-deploy gate suite with the negative checks that can run locally or in a non-production environment the spec names.
-* `/akili-validate` decides the verdict.
+* `/akili-validate` decides the verdict; for a LITE spec the `/akili-execute` close does, unless `/akili-validate` is owed.
 * `/akili-archive` treats a gate that is FAIL, BLOCKED or absent as not ready and carries `PENDING` checks as follow-ups.
 
 The controls, summarised by area:

@@ -34,7 +34,8 @@ For a spec with `Profile: LITE`, the [size routing reference](../../.claude/skil
 
 - One Implementer and one Reviewer on a different model per attempt, the non-author evidence re-run, the 3-attempt ceiling and every hard stop stay. No `REVIEW_SKIPPED`, no parallel lens reviewers, no pause between tasks.
 - The project's existing tests and checks run before the first task and again at the last re-run.
-- Unless a criterion is waived, the same run writes `test-report.md` and `validation-report.md`, so `/akili-test` and `/akili-validate` are not owed. Next is `/akili-archive` on `PASS` or `WARN`; on `FAIL` the run stops for you.
+- When the pre-deploy gate applies, gate checks run before the last task's review, that Reviewer judges the controls, and nothing opens to production until `CLEARED` ([Live Software](../flow.md#live-software)).
+- Unless a criterion is waived, the same run writes `test-report.md` and `validation-report.md`, so `/akili-test` and `/akili-validate` are not owed, except after a waived last review of a live change. Next is `/akili-archive` on `PASS` or `WARN`; on `FAIL` the run stops for you.
 - There is no separate Tester and no `judgment-day`: these checks are lighter than the full loop.
 - A criterion that stops holding and is not waived, or a task past the task cap, stops the run through the Pivot Protocol. Growth in size alone goes to the Budget Tripwire instead, and a waived criterion never escalates.
 - With a waived criterion neither report is written, and `/akili-test` and `/akili-validate` are owed.

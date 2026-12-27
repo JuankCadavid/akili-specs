@@ -60,7 +60,7 @@ When `requirements.md` records `AI Agent: yes` (an absent row means `no`), valid
 
 ## Deployed Surface
 
-When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides:
+When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides (a [LITE spec](../flow.md#live-software) gets this verdict from the `/akili-execute` close, unless `/akili-validate` is owed):
 
 | Order | Condition | Gate | Spec consequence |
 |---|---|---|---|
