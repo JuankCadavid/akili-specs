@@ -224,14 +224,14 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 |---|---|
 | 1 | The task's `Falsifier` was **executed against the post-change code and the gate observed red**, and the report records the command and its red output |
 | 2 | Every check in the task's Verification is **fully deterministic** — a command with a pass/fail result; the task's `Disqualifier` names no read or judgment |
-| 3 | The task's `Consumers` field reads `none`, or names only test files that the evidence re-run ran green |
+| 3 | The task's `Consumers` field reads `none`, or names only test files that the evidence re-run ran green and that this task did not modify |
 | 4 | Whoever performs the evidence re-run also confirmed every Done criterion by command, and the result is recorded per criterion. A task with no Done criteria, or with one that needs a reading, fails this condition |
 | 5 | No override below applies |
 
 - **Applicability.** The task's `Review` field decides whether the predicate applies; the report, never the field, proves it (table below).
 - A `Profile: LITE` spec never uses this predicate: every attempt gets a Reviewer, and no task closes with `REVIEW_SKIPPED`.
 - The predicate is defined **here, and only here** — every other surface cites it by name.
-- **Standing option.** The trial this predicate shipped with in AKILI-SPECS 2.27.0 is closed (*not exercised, no escaped defect*: no task in the AKILI-SPECS repository was ever skipped, so the verdict says nothing about how safe a skip is), and the predicate remains a standing option.
+- **Standing option.** The trial of 2.27.0 is closed (*not exercised, no escaped defect*: no task in the AKILI-SPECS repository was ever skipped, so it says nothing about how safe a skip is), and the predicate remains a standing option.
 - A task whose `Review` field says `skip-eligible` but whose report fails any condition receives a normal conformance review; the field is a **claim to be proved**, never a guarantee.
 - The Leader does not substitute its own judgment that a task "looks simple" for any condition — a diff's size decides nothing here.
 - When a `skip-eligible` claim is **not earned** (an unproved `checklist` is not one), the mismatch between plan and report is reported at the task's continue gate (Step 5) **even under `pre-approved` mode**.
@@ -248,7 +248,7 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 | # | Override |
 |---|---|
 | a | The task defines or edits an obligation other readers execute |
-| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it adds, changes or removes an API response, an emitted event, or a stored format or field, whoever reads it, even if nothing does yet; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
+| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it adds, changes or removes an API request or response, an emitted event, or a stored format or field, whoever reads it, even if nothing does yet; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
 | c | Fires when the task produces derived evidence that a later gate relies on **without re-running it** |
 | d | The task reverts behavior already delivered |
 | e | The task is a **rework attempt** following any FAIL |
