@@ -47,7 +47,7 @@
 
 ## T3: Design template and documentation pages
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1, T2
+- [~] **Status:** halted after 3 attempts, user decision needed · **Size:** S · **Depends on:** T1, T2
 - **Requirements:** FR-1 (the template that Step 7 drafts), FR-5 (docs pages), NFR-2, NFR-3
 - **Design:** §4 (constitution and docs rows), DD-2
 - **Scope:** `.claude/commands/akili-constitution.md` Step 7 item 2 carries the rule's sentence ("how overlapping results combine, what clears them, and what is never dropped") in the frontend section and names `/akili-specify` Step 2.2 as its definition; `docs/commands/akili-constitution.md` and `docs/commands/akili-specify.md` follow; `docs/commands/akili-execute.md` *Per-task loop* and *Guardrails*, and `docs/flow.md` §6 *Loop* and the example session, show the gate, its `NOT GREEN` exit and no Reviewer before it. Tests for each file.

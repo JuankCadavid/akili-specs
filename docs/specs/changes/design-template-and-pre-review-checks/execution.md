@@ -54,3 +54,24 @@
 - spawns: implementer 14 calls, 119294 tokens, ended complete; reviewer 16 calls, 139081 tokens, ended complete
 - **Budget:** tasks 2 of 5; authored 42 of 50; test 145 of 230; prose 0 of 35; review rounds 2 of 10
 - **Continue gate:** `auto-approved (pre-approved mode)`
+
+### T3: design template and documentation pages
+
+| Field | Value |
+|---|---|
+| Final status | HALT (`[~]`), waiting for the user's decision |
+| Date | 2026-12-27 |
+| Attempts | 3 of 3 |
+| Requirements | FR-1, FR-2, FR-3, FR-5, NFR-2, NFR-3 |
+
+- **Files (uncommitted in the working tree):** `.claude/commands/akili-constitution.md`, `docs/commands/akili-constitution.md`, `docs/commands/akili-specify.md`, `docs/commands/akili-execute.md`, `docs/flow.md`, `test/pre-review-gate.test.js`
+- **Attempt 1:** pre-review gate: VERIFIED (3900 pass, 0 fail). Reviewer FAIL, 2 issues: the rework line in `docs/flow.md` ignored a FAIL with no Reviewer; both `MISMATCH` sentences omitted the valid-run condition.
+- **Attempt 2:** pre-review gate: VERIFIED (3907 pass, 0 fail). Reviewer FAIL, 1 issue: with "the first case that matches decides", a red check whose `Disqualifier` holds still reached `MISMATCH` on both pages.
+  - Spoiled run, recorded and run again: the Leader's first re-run had 1 failure of 3907 in `test/install-grokbot-edge.test.js`, where `doctor` reported `playwright-cli` as found in one call and not found in the other. Probable cause, not proven: the probe's 5-second limit (`bin/akili.js:2324`) under a load average of 25 to 35; the tool answers in 0.2 s when run alone. T3 touches neither file. The second run used `--test-concurrency=4`.
+- **Attempt 3:** pre-review gate: VERIFIED (3908 pass, 0 fail; four falsifiers red). Reviewer FAIL, 2 issues:
+  1. `docs/flow.md:587` sends an incomplete report to a continuation unless there is a valid red. It does not exclude a valid result that differs from the report, nor a failure the Implementer reported; the command sends both to FAIL. Line 588 omits the second exclusion too.
+  2. The execute-page test at `test/pre-review-gate.test.js:155` searches the whole page, against the scoping rule in `tasks.md`.
+- **Closed, per the third Reviewer:** the issues of attempts 1 and 2. The execute page gives the command's outcome for every case walked; Step 7, the constitution page and the specify page conform.
+- **Pattern:** the three rounds share one cause. The docs pages restate an ordered table in prose, and each rewrite lost one condition of the order. The Leader's brief for attempt 3 asked for self-contained lines in `docs/flow.md`, which produced the last gap.
+- **ADVISORY:** (Reliability) six execute-page texts can be deleted with the new tests still green. (Readability) the execute page's gate guardrail does not name Step 2.3 *Pre-review gate* as its definition.
+- **Budget:** review rounds 5 of 10
