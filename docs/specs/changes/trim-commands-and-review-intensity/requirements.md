@@ -1,6 +1,6 @@
 # Requirements: Trim two command prompts and make the review skip usable
 
-**Conditional text moves out of two commands without losing a rule, and a low-risk task that proves itself closes without a Reviewer.**
+**Detailed text moves out of two commands without losing a rule, and a low-risk task that proves itself closes without a Reviewer.**
 
 ## 1. Document Control
 
@@ -27,13 +27,13 @@
 
 ## 3. Functional Requirements
 
-### FR-1: Conditional text is read on demand
+### FR-1: Detailed text is read at a stated moment
 
-Both commands SHALL keep every rule a normal run applies, and SHALL move text that only some runs need into References.
+Both commands SHALL move two kinds of text into References: **conditional** text, which only some runs need, and **deferred** text, which a full run needs only from a later phase. Deferred text is described as loaded later, never as saved. Rules that apply at every task stay in the command.
 
 - **1a** GIVEN a run with no worker failure, checkpoint, HALT or pivot, WHEN `/akili-execute` runs, THEN it needs no exception Reference.
 - **1b** GIVEN a trigger, THEN the command names it, the Reference path and the section to read, AND the hard rule that applies at that moment stays in the command.
-- **1c** GIVEN a Reference that cannot be read, THEN the command stops that path, reports the file and names `akili update`, BUT it must NOT continue from memory.
+- **1c** GIVEN a Reference that cannot be read, THEN the command stops that path, reports the file and names `akili update`, BUT it must NOT continue from memory. One exception: a host whose dispatch section cannot be read uses the persona prompt.
 - **1d** Host files, personas and docs that cite a moved block by name MUST still find that name in the command.
 
 ### FR-2: No rule is lost
@@ -50,22 +50,22 @@ The predicate SHALL be:
 | 1 | The falsifier was executed on the finished code and seen red (unchanged) |
 | 2 | Every check is fully deterministic (unchanged) |
 | 3 | `Consumers` reads `none`, or names only test files that the evidence re-run ran green |
-| 4 | Every Done criterion was confirmed by the non-author re-run, with a command and its result recorded per criterion |
+| 4 | Whoever performs the evidence re-run also confirmed every Done criterion by command, and the result is recorded per criterion. A task with no Done criteria, or with one that needs a reading, fails this condition |
 | 5 | No override applies |
 
 Overrides (a), (d), (e), (f) and (g) stay word for word. Two change:
 
 | # | New text |
 |---|---|
-| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it serves or writes an external contract (an API response, an emitted event, a stored format), new or changed. A new internal symbol whose only readers are later tasks of this spec does not fire it |
+| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it serves or writes an external contract (an API response, an emitted event, a stored format, a package export, a CLI flag or exit code, a configuration key), new or changed. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
 | c | Fires when the task produces derived evidence that a later gate relies on **without re-running it** |
 
-The `Review` field decides who may skip:
+The `Review` field decides whether the predicate applies; the report, never the field, proves it:
 
 | Value | Effect |
 |---|---|
-| `skip-eligible` | The plan expects the predicate to be proved |
-| `checklist` | A Reviewer runs unless the predicate is proved |
+| `skip-eligible` | The plan expects the predicate to be proved. A claim that fails is reported at the continue gate, as today |
+| `checklist` | A Reviewer runs unless the predicate is proved. An unproved one is routine and needs no report |
 | `full`, `lenses` | Always reviewed |
 | absent on one task, or in the whole file | Always reviewed |
 
@@ -79,29 +79,29 @@ The `Review` field decides who may skip:
 ### FR-4: A skip stays visible
 
 - **4a** GIVEN a skipped task, WHEN a later task that depends on it is reviewed, THEN that Reviewer's brief names the skipped task and its files.
-- **4b** GIVEN a skip, THEN its record holds the result of each Done criterion.
+- **4b** GIVEN a skip, THEN its record holds the result of each Done criterion, AND the evidence re-run row reads `VERIFIED — verification PASS`, because the Step 8F hook blocks a `[x]` when `execution.md` holds no `PASS`.
 - **4c** GIVEN the tasks gate of `/akili-specify`, THEN it lists `skip-eligible` and `checklist` tasks as those that may close without a Reviewer.
 
 ## 4. Non-Functional Requirements
 
-- **NFR-1 Size.** `akili-execute.md` SHALL be at most 55,100 bytes and `akili-specify.md` at most 58,400: at least 25% below 73,520 and 77,862. A test pins both.
+- **NFR-1 Size.** `akili-execute.md` SHALL be at most 58,816 bytes and `akili-specify.md` at most 62,289: at least 20% below 73,520 and 77,862 (limit confirmed by JC, 2026-12-27). A test pins both.
 - **NFR-2 Contained.** No edit to `bin/`, `.claude/templates/`, or a command other than these two. No new skill, so skill counts do not change.
 - **NFR-3 No unmeasured claim.** Shipped text gives measured change only as `[TBD % after post-fix benchmark rerun]` until the rerun. Targets are called targets. Prompt size is already measured and may be stated.
 - **NFR-4 Measured performance (JC, 2026-12-27).** A rerun of the same full loop and prompt is compared with `arm-full-r1`:
 
 | Metric | Baseline | Target | Change |
 |---|---|---|---|
-| Execute, tokens | 35.03M | 33.6M or less | at least 4% lower |
+| Execute, tokens | 35.03M | 34.3M or less | at least 2% lower |
 | Execute, time | 68.1 min | below baseline | lower |
-| Review rounds on `checklist` and `skip-eligible` tasks that pass first time | 2 of 2 | 0 | 100% lower |
+| Low-risk tasks (T1, T6) that got a Reviewer | 2 of 2 | 1 of 2 | one fewer |
 | Full loop, tokens | 53.34M | below baseline | lower |
 | Full loop, time | 107.3 min | below baseline | lower |
 | Human stops | 5 | 5 or fewer | not worse |
 | Acceptance | 14/14 | 14/14 | no loss |
 | Defects found later in a skipped task | 0 | 0 | no loss |
 
-  - The 4% is derived: about 0.4M from the shorter prompt over 76 Leader turns, and about 1M from two fewer reviews and their Leader turns. It is the agent's proposal; JC may change it.
-  - One run per arm. Attempt counts vary between runs, so execute totals are also given per attempt.
+  - The 2% was confirmed by JC on 2026-12-27. It comes from about 0.3M for the shorter prompt over 76 Leader turns and about 0.5M for one fewer review with its Leader turns. T6 keeps its Reviewer: "the README covers…" needs a reading.
+  - One run per arm, and one run can vary by more than 2%. Execute totals are also given per attempt; the baseline has 10 attempts (`progress.jsonl` lists T2 as 1, the arm's own log shows 2).
   - Two sibling specs ship toward the same baseline. A combined rerun measures the three together, and the announcement must not credit this one alone.
   - A missed target is reported with its real number. The target is not edited to fit.
 - **NFR-5 Announcement draft.** `CHANGELOG.md` *Unreleased* carries a performance entry with the baseline, the targets and the placeholder. No released section may hold the placeholder.

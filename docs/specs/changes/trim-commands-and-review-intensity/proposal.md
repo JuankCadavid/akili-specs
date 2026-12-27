@@ -1,6 +1,6 @@
 # Proposal: Trim two command prompts and make the review skip usable
 
-**Recommendation (Option A):** move the parts of `/akili-specify` and `/akili-execute` that most runs never need into reference files read on demand, and correct the two override rules that make *Review intensity* fire on every new task. The prompts shrink by at least a quarter. The benchmark says this alone saves a few percent of execute tokens, not a large share, and the targets below say so.
+**Recommendation (Option A):** move detailed text of `/akili-specify` and `/akili-execute` into reference files read at a stated moment, and correct the two override rules that make *Review intensity* fire on every new task. Both prompts shrink by at least a fifth. In execute the moved text is mostly for exceptions a normal run never meets. In specify, 17.0 of the 20.9 KB moved is still read by every full run, only later. The benchmark supports a saving of about 2% of execute tokens, and the targets say so.
 
 ## 1. Document Control
 
@@ -33,7 +33,7 @@
 
 ## 3. Proposed Outcome
 
-- A normal run reads a shorter prompt. Exceptional paths (a worker dies, a checkpoint, a HALT, a pivot, a video or agent spec) read one named file when they happen.
+- Every run starts from a shorter prompt. Exceptional paths (a worker dies, a checkpoint, a HALT, a pivot, a video or agent spec) read one named file when they happen.
 - A low-risk task that proves itself closes without a Reviewer. A risky one is reviewed as today.
 - The release can state measured figures against the 2026-12-27 baseline, and until the rerun it states a placeholder.
 
@@ -57,7 +57,7 @@
 
 | Option | Trade-off |
 |---|---|
-| **A. Move conditional text, narrow two overrides (recommended)** | Small, checkable, keeps every rule. Modest token gain |
+| **A. Move conditional and late-phase text, narrow two overrides (recommended)** | Small, checkable, keeps every rule. Modest token gain |
 | B. A Leader-only checklist replaces the Reviewer on every `checklist` task | Bigger gain, but the Leader would judge work it supervised, which the methodology forbids |
 | C. Rewrite both commands shorter | Largest cut, but rules get lost in rewording, the costliest failure in `kaizen-log.md` |
 
