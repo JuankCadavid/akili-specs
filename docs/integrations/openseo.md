@@ -75,7 +75,7 @@ OpenSEO's plugin includes twelve skills. AKILI bundles four of them.
 | 11 | `seo-project-setup` | **yes** | `akili install`, as `seo-project-setup` |
 | 12 | `seo-report` | **yes** | `akili install`, as `seo-report` |
 
-The rename: upstream `seo-audit` is renamed `openseo-audit` in AKILI, so it never collides with AKILI's own core `seo-audit` skill. The bundled copies are pinned to upstream commit `90ec204eea64ac7ee6347f01ddd50f3c8edbd246` (plugin v1.0.38).
+The rename: upstream `seo-audit` is renamed `openseo-audit` in AKILI, so it never collides with AKILI's own core `seo-audit` skill. The bundled copies are pinned to upstream commit `326d05619022b6d31d6cf99f086730af4c6767bc` (plugin v1.0.41).
 
 ## Install the other 8
 

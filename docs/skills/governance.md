@@ -73,7 +73,7 @@ The four vendored-verbatim rules apply, except:
 
 `LICENSE`, `NOTICE`, `UPSTREAM.md` and the hash-locked test (rules 3 and 4) are required as for the verbatim category.
 
-**Current members:** the four OpenSEO skills `seo-project-setup`, `openseo-audit` (upstream `seo-audit`, renamed), `seo-report` and `ai-visibility-audit` (Ben Senescu, MIT, `every-app/open-seo`, plugin v1.0.38). Each has its own `docs/skills/<name>.md` page, and the hash lock is `test/openseo-bundle.test.js`. Binding `conditional`, wired at `/akili-seo` Phase 2C.
+**Current members:** the four OpenSEO skills `seo-project-setup`, `openseo-audit` (upstream `seo-audit`, renamed), `seo-report` and `ai-visibility-audit` (Ben Senescu, MIT, `every-app/open-seo`, plugin v1.0.41). Each has its own `docs/skills/<name>.md` page, and the hash lock is `test/openseo-bundle.test.js`. Binding `conditional`, wired at `/akili-seo` Phase 2C.
 
 ### Current assignment
 

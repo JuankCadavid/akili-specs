@@ -103,7 +103,7 @@ test("6. the guide keeps its required sections and facts", () => {
   assert.ok(t.includes("is not affiliated with, endorsed by or sponsored by OpenSEO, every-app or Ben Senescu"));
   assert.ok(t.includes("Use OpenSEO to check my connection and list my projects."));
   assert.ok(t.includes("https://github.com/every-app/open-seo#self-hosting"));
-  assert.ok(t.includes("90ec204eea64ac7ee6347f01ddd50f3c8edbd246"));
+  assert.ok(t.includes("326d05619022b6d31d6cf99f086730af4c6767bc"));
 });
 
 test("7. this test reads nothing under the spec tree or the system temp dir", () => {
