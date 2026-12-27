@@ -146,9 +146,15 @@ loop:
     feedback = feedback (if any) + checkpoint report (verbatim) + which checkpoint; attempt unchanged
     continue loop
   extract git diff
-  evidence re-run (non-author) -> VERIFIED | MISMATCH   # Review intensity, Step 2.3 — always, never waived
-  if MISMATCH:
+  evidence re-run (non-author) -> VERIFIED | MISMATCH | NOT GREEN   # Step 2.3, Pre-review gate — re-run always, never waived
+  if MISMATCH:                              # gate row 2
     verdict = FAIL
+  elif report lacks a result and does not say the check could not run, or lacks what the re-run needs:   # row 3, owed item
+    continuation under item 0's cap and modes; attempt unchanged
+    continue loop
+  elif NOT GREEN:                           # row 4, assumption already tested
+    mark task [~], escalate to user         # attempt unchanged
+    exit loop
   elif Review intensity met (Step 2.3) and no override applies:
     verdict = SKIPPED   # gate never owed — write REVIEW_SKIPPED, not a Reviewer PASS
   else:
@@ -195,7 +201,7 @@ Delegate to the Implementer with a **pointer brief, not an anthology**. A host w
 - any prior Reviewer feedback when this is a rework attempt — **copied verbatim, never a pointer** (the Structured Feedback rule wins over brief economy), plus a one-line **Attempt History** so the retry does not repeat the dead end: *"attempt 1 tried X and failed with Y — do not repeat X"*
 - any Active Lessons from `docs/specs/kaizen-log.md` relevant to the task's domain — **copied rows, never a pointer**: a pointer would make the worker read the full log, which costs more than the rows. Pointer-vs-copy is decided by economy, not dogma — point at what the worker would read anyway, copy what spares it a bigger read
 - **any forward pointers recorded in `execution.md` against this task — copied, and re-read at the moment you compose this brief.** Earlier tasks' Reviewers routinely defer a branch to a later task, and the Leader records it; the record creates the appearance of ownership without the mechanism of transfer. A pointer filed three tasks ago is not carried by having been filed — the brief carries it or nobody does
-- the verification command to run before reporting completion (copied)
+- the verification command to run before reporting completion (copied); ask the report, for each check, for its command, script path, setup and result
 - the task's `Falsifier`, `Red run`, and `Consumers` fields, copied beside the verification command (hand-off from `changes/gate-falsifiability`): instruct the Implementer to run every suite `Consumers` names and to report the assertion the red failed on. When the task carries none of these fields, the brief says so instead of copying nothing silently: `no Falsifier / Red run / Consumers fields in this task`
 - **when its own verification may be the gate:** the brief tells the Implementer that, absent an override, its executed falsifier and fully deterministic verification may be the only check this task gets before it closes — see *Review intensity* at Step 2.3.
 
@@ -241,6 +247,31 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 
 **The evidence re-run — always, by a non-author.** For **every** task, whether or not a conformance Reviewer runs, the task's verification is re-executed by a context other than the one that authored the change, and the outputs compared against what the author reported. The re-run is **mechanical**: re-execute the commands and compare — it is not an audit of the diff against the spec, and it carries no authority to judge conformance. Two execution modes, both acceptable: **Leader-inline** (already classed as inline work under *Delegation Thresholds*), or a spawned **Verifier** when the command set crosses the inline threshold. The result is recorded per task as `VERIFIED` or `MISMATCH`, naming the command and both outputs on a mismatch. A `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does today. **The re-run is never waived — by any category, predicate, mode, or approval setting.**
 
+**Pre-review gate.** No Reviewer is spawned before the checks are green. The gate applies *The evidence re-run* (above) and sets its scope and outcomes.
+
+- **Runs on.** Run it on every completion report, rework included. Never on a checkpoint.
+- **Covers.** The re-run covers the task's whole Verification, with the test suites its `Consumers` field names, on every attempt. Manual steps stay part of the re-run, and a failed one fails the gate like any check. Add no check that the task does not name.
+- **Each automated check.** It is deterministic: a command with a pass/fail result (a scripted browser session with assertions counts). It is reproducible: a non-author can run it from the report. Manual steps alone never count as an automated check.
+
+**Outcomes.** The first row that matches decides.
+
+| # | State | What follows |
+|---|---|---|
+| 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
+| 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
+| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (below): no attempt used, no Reviewer yet |
+| 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (`.agents/leader.md` → *Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
+| 5 | The task has no automated check | Its manual steps passed. Record the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
+| 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
+
+**Limits.**
+
+- **Spoiled run.** A run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run. Record its cause and run it again with the leftover data gone and no other agent editing, the change itself untouched.
+- **Disqualifier.** A check whose `Disqualifier` holds has no valid result, red or green: row 4 applies to that check, and a valid red of another check still matches row 2 first.
+- **Valid red.** Never repeat it until it passes.
+- **Timing.** A difference only in duration or timestamps is not a different result.
+- **Verifier death.** When a Verifier dies, the Leader runs the re-run inline.
+
 **Checkpoint report.** The report's first line is `STATUS: CHECKPOINT`. The Leader reads three of its fields — *Tree state*, *Remaining*, and *Notes* — and defines none of them again here; the persona owns every field's definition. The status line is what decides which counter a report belongs to: a report with owed items and no status line is a continuation (item 0, below), never a checkpoint.
 
 - **Precedence.** A report that names a blocker is handled as a blocker (item 0's *Names a blocker*) whatever its status line says. A checkpoint whose *Tree state* reports the verification failing is still a checkpoint, never an implicit FAIL.
@@ -267,11 +298,12 @@ When the Implementer reports completion, the Leader:
 
    A task with an outstanding gap never reaches `[x]`, **even on a Reviewer `PASS`** — the Reviewer audits what was written, not what was omitted.
 1. Extracts the **git diff** of changes since the start of the attempt. To save tokens, the Reviewer MUST ONLY be given the diff, not the entire source files, unless absolutely necessary for context.
-2. Spawns a conformance Reviewer with the following — unless **Review intensity** (above) is met and no override applies, in which case this step is skipped and the task proceeds directly to Step 3:
+2. Runs the **Pre-review gate** (above) on the report. No Reviewer until the gate is green: a `MISMATCH`, an owed item or a `NOT GREEN` follows its row instead.
+3. Spawns a conformance Reviewer with the following — unless **Review intensity** (above) is met and no override applies, in which case this step is skipped and the task proceeds directly to Step 3:
    - the persona: **nothing** when spawning the Step 8E wrapper (its body loads `.agents/reviewer.md`); persona content only in the fallback sub-prompt path
    - the **git diff, delivered by size**: a diff of ≤ 300 lines stays inline — it is ephemeral working state, not a project file. Above 300 lines, the Leader writes the diff it extracted to a file in the session scratchpad, outside the working tree, and the brief names the path with the instruction to `Read` it; the wrapper-restricted Reviewer keeps `Read` (only `Bash` is withheld), so the file resolves. A **non-host** Reviewer keeps the inline diff at any size — the same standing exception Step 2.2 already names for non-host workers
    - **pointers** to the relevant sections of `requirements.md`, `design.md`, `trd.md`, and `docs/ux-ui/design.md` — the Reviewer keeps `Read`/`Grep`/`Glob` precisely so it can follow them
-   - the Implementer's verification evidence (copied — transient worker output, it lives in no file)
+   - the Implementer's verification evidence (copied — transient worker output, it lives in no file), with the re-run's result beside it
    - **execute-time spec edits since the previous PASS**: each `requirements.md` / `design.md` section the Leader edited during execution — without changing an approved requirement's meaning — is listed as a named conformance check (e.g. "conformance to `design.md#<section>` as amended <date>"); the same sections are carried once more in the next task's Reviewer brief, then drop. Record the edit in the current entry's *decisions made* at the moment you make it. **Boundary:** an edit that changes what an approved requirement means is a Pivot (*Error Handling & Pivot Protocol*, cited by name) — never an edit-carry
 
 **Review lens modes (4R):** the Reviewer audits spec conformance (the gate) plus four advisory lenses — **readability, reliability, resilience, risk** — per `.agents/reviewer.md`. The mode is selected by the task's effort dial; there is no separate configuration:
@@ -296,7 +328,7 @@ The Reviewer is read-only. Its returned message is a **report contract**: the fi
 
 - **Maximum Retries:** A hard ceiling of **3 rework attempts** per task. This prevents infinite loops and token waste. **Accounting rule** (Step 2 preamble, *Runtime-failure fallback*): an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a runtime event recovered per that table's ladder never touches this ceiling.
 - **Effort Ceiling:** the effort bump has a ceiling — `xhigh` on T2, because `max` is barred on a cheaper tier. This ceiling rung applies only when a task's effort already sits at that ceiling before a rework retry; on the default `medium` start attempt 3 runs at `xhigh` and the rung never fires, while a task started at `high` or `xhigh` can reach it. At the ceiling, **escalate with a distinct auditor** when a Reviewer model exists that differs from the T3 pick (the next-tier Implementer model) and is at least as strong — the registry's frontier escalation pin when the host has one, or cross-host dispatch: move the Implementer to T3 at `xhigh` and the Reviewer to that distinct model, and record both. The Reviewer's model for this rung is chosen per spawn by the same switches as the Reviewer ladder's rung 3 (*Runtime-failure fallback*: a different model via `/model`, or the registry's cross-host dispatch), but the trigger is new and non-runtime — a rework retry at the ceiling, not a runtime event, so it adds no runtime-event record and consumes no extra attempt. The floor: never route the Reviewer to a weaker model than the escalated Implementer; on Claude Code the T3 fallback `sonnet` does not qualify, and a single-entry T3 host has no in-host candidate. **Otherwise hold:** keep T2 at `xhigh` as a fresh Implementer spawn carrying the full Attempt History, never letting Implementer and Reviewer share a model, and record `effort ceiling: held xhigh` in the entry. The rung never changes the **3-attempt** ceiling.
-- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does.
+- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does. No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it.
 - **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` but never count as FAIL issues, never trigger rework, and never consume attempts. If an advisory finding is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue (or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol).
 - **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it. The rule above stops advisories from *gating*; this one stops them from *growing the spec* — the other direction, and the one that does the real damage. **A task not in the approved `tasks.md` is scope the user never approved**, and it arrives with none of the review the approved tasks got: no requirement backing it, no design decision, no budget line. Advisories are also the *least*-vetted findings in the run, so this path grows scope fastest from the weakest evidence. The only route from advisory to new work is out of this spec: record it, finish what was approved, and let the user decide whether it earns a proposal. When an advisory genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate rather than bypassing both.
 - **Wind Down Before You Run Out:** a rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task — six delegated round trips plus up to 2 more, plus adjudication. **Do not open one you cannot see through.** When context runs low, follow *Winding down* in `.agents/leader.md` (already in your context — that section is canonical): finish or park the task in flight (`[~]` + full attempt history, never silently), spend what remains on `execution.md`, and transfer ownership rather than leaving a supervised delegation outstanding — with the user's explicit ask able to lift that default.
@@ -404,6 +436,7 @@ Each task entry must record:
 - task ID and title
 - number of Implementer attempts run
 - for each attempt: files changed, Implementer verification command + result, Reviewer verdict + summary or full FAIL findings, and a `runtime events: <kind> ×n → <rung>` line naming any runtime events recovered on that attempt and the rung that recovered them. A checkpointed spawn's files enter this `files changed` line exactly as any other spawn's do
+- `pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`, plus `; spoiled run: <cause>` when one happened — one line per attempt for *Pre-review gate* rows 2, 4, 5 and 6; row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The final statuses do not change: a task the gate stops is `[~]`, recorded as a blocker is today
 - `checkpoints: <n> (<bound>, …)`, beside `continuations:` — written only when a checkpoint fires this task, naming the bound each one reached
 - `spawns: <role> <calls> calls, <tokens> tokens, ended <complete | checkpoint | partial | fail | fatal | died>; …` — one item per spawn, written always. The values are the ones the host reports to the Leader when the worker finishes; when the host reports none, the item reads `not reported by host`, carrying the worker's own counts where its report gives them — the Leader never estimates. The line is information only: it gates nothing, fails nothing, and adds no round to the Budget Tripwire. An entry written before this line existed reads as "not recorded". `ended: partial` is a report carrying `Not Done / Assumptions`; `ended: died` is a runtime event
 - any `ADVISORY` (4R lens) findings from the final Reviewer verdict, labeled as advisory
