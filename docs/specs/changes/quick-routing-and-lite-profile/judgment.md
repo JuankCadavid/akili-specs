@@ -61,3 +61,5 @@ Judge B: APPROVE. Judge A: REJECT, one severe item. **Stopped for the owner.**
 | ID | Severity | Finding | Proposed fix |
 |---|---|---|---|
 | JD-25 | severe (A), not seen by B | A live app behind a proxy binds `127.0.0.1`. When its repository holds no deploy files, the reworded "local" test records `no` and skips the 15 controls | A localhost bind found in the repository is not enough. An existing app is local only when the request says so, or an earlier spec recorded `no — local only`; otherwise it is unclear |
+
+JC, 2026-12-27: "Need a clear statement (Recommended)". JD-25 fixed as proposed; scenarios 2g and 2h.
