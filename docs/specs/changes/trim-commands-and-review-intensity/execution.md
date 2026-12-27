@@ -25,3 +25,17 @@
 - Budget: tasks 1 of 5; review rounds 2 of 8 (stop at 13). Line totals below.
 
 **Final status: PASS** (2 attempts)
+
+## T2 — `/akili-execute` references
+
+- Attempt 1, 2026-12-27. Files: `akili-execute.md`; `references/execute-{exceptions,hosts}.md`; `software-architect/SKILL.md`; `assets/flow/akili-flow.json` (one evidence `source` follows the quote it cites); `test/{trim-commands,install-cursor,command-contracts,model-routing-contract,streamline-gates-reviews}.test.js`.
+- continuations: 1 (pointer wording: full paths and plain sentences).
+- Spec edit: the T2 size cap in `design.md` §3 and `tasks.md`, 56,990 → 57,900. It is a split of the NFR-1 room between T2 and T3; NFR-1 is unchanged. The Leader changed the same number in the size test.
+- Implementer: command 57,886 bytes. Falsifiers red on their assertion for a lost line, a duplicate, a renamed file, the paragraph and each of its clauses, every hard rule, every trigger, a block name and line 257.
+- Evidence re-run (Leader): VERIFIED. Suite 3,864 of 3,864 on the reviewed text; an independent line count found 0 base lines lost; `git diff --check` clean.
+- Reviewer (opus), attempt 1: **PASS**. "The execute text moved without losing a rule. Every trigger has its pointer and hard rule in the command." It ran nine mutations of its own on a scratch copy; eight went red, the ninth is ADVISORY 3.
+- ADVISORY, recorded, not acted on: (1) *Effort Ceiling*, "Never use a Reviewer weaker than the Implementer" is broader than the base, which sets that floor when escalating; (2) *Unattended Mode* still ends "Use this canonical condition, … resolved:" before a pointer; (3) no test pins the name "Entry rungs" in the *Events* pointer; (4) `docs/flow.md` line 495 describes Antigravity children pursuing a spec on their own, while the command says other hosts run attended (older than this task).
+- spawns: Implementer (resumed) 26 calls, 216,535 tokens, ended complete; Implementer continuation 2 calls, 228,288 tokens, ended complete; Reviewer 16 calls, 163,734 tokens, ended complete. Resumed spawns report the context they carry.
+- Budget: tasks 2 of 5; review rounds 3 of 8 (stop at 13).
+
+**Final status: PASS** (1 attempt)

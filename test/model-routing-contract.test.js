@@ -152,7 +152,11 @@ test("Step 8B names the local and global Antigravity template paths", () => {
 });
 
 // Presence and absence only: these prove the wording, not the dispatch.
-const command = (name) => read(".claude", "commands", `${name}.md`);
+// The non-Claude host bullets of /akili-execute moved to a Reference it reads at dispatch.
+const command = (name) =>
+  name === "akili-execute"
+    ? [read(".claude", "commands", `${name}.md`), read(".claude", "skills", "software-architect", "references", "execute-hosts.md")].join("\n")
+    : read(".claude", "commands", `${name}.md`);
 const bullet = (name, head) => command(name).split("\n").find((l) => l.startsWith(head)) || "";
 
 for (const name of ["akili-execute", "akili-test"]) {

@@ -19,6 +19,8 @@ const path = require("path");
 const ROOT = process.env.STREAMLINE_GATES_TEST_ROOT || path.join(__dirname, "..");
 const CMD = (name) => path.join(ROOT, ".claude", "commands", `akili-${name}.md`);
 
+// Sections of /akili-execute that moved to a Reference the command reads at a trigger.
+const REF = (name) => path.join(ROOT, ".claude", "skills", "software-architect", "references", `${name}.md`);
 const read = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 // Lines under the first heading that starts with `prefix`, up to the next
@@ -363,7 +365,7 @@ test("FR-3 Events that are not rounds: each of the seven events adds no round", 
 });
 
 test("FR-3 consumers: the three adds-no-round sentences and the /goal condition stay true", () => {
-  const text = read(CMD("execute"));
+  const text = [read(CMD("execute")), read(REF("execute-exceptions")), read(REF("execute-hosts"))].join("\n");
   assert.match(text, /A checkpoint consumes no rework attempt, is not a runtime event, and adds no round to the Budget Tripwire/);
   assert.match(text, /a continuation consumes no rework attempt, is not a runtime event, and adds no round to the Budget Tripwire/);
   assert.match(text, /The line is information only: it gates nothing, fails nothing, and adds no round to the Budget Tripwire/);
@@ -398,7 +400,7 @@ test("FR-2 Step 5: an overrun below the tripwire is routine in every mode", () =
 // --- Pivot Protocol and Pivot Detection (FR-6) -------------------------------
 
 const pivotStep3 = () => {
-  const protocol = section(read(CMD("execute")), "## Error Handling & Pivot Protocol");
+  const protocol = section(read(REF("execute-exceptions")), "## Pivot");
   return [line(protocol, "  3. Modify"), ...nestedLines(protocol, "  3. Modify")].join("\n");
 };
 

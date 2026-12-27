@@ -308,7 +308,7 @@
     {"id":"audit-propose","from":"audit","to":"propose","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"anything larger, or a group of related P1/P2 findings → `/akili-propose`, which accepts the report as its requirement source."}]},
     {"id":"audit-quick","from":"audit","to":"quick","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"a small, low-risk fix → `/akili-quick`"}]},
     {"id":"audit-constitution","from":"audit","to":"constitution","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"Run `/akili-constitution` to enhance baseline"}]},
-    {"id":"execute-specify","from":"execute","to":"specify","type":"remediation","label":"Pivot","evidence":[{"source":".claude/commands/akili-execute.md","quote":"Modify the spec's `requirements.md`, `design.md`, and/or `tasks.md` to map out the updated plan"}]},
+    {"id":"execute-specify","from":"execute","to":"specify","type":"remediation","label":"Pivot","evidence":[{"source":".claude/skills/software-architect/references/execute-exceptions.md","quote":"Modify the spec's `requirements.md`, `design.md`, and/or `tasks.md` to map out the updated plan"}]},
     {"id":"resume-track-loop","from":"resume","to":"track:loop","type":"resume","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- EXECUTE → `/akili-execute <spec-path>` (continue next task)"}]},
     {
       "id": "constitution-marketing",

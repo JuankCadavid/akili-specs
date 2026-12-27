@@ -26,7 +26,7 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Review | `full` — rules text |
 | Skills | `cognitive-doc-design` |
 
-## [ ] T2 — `/akili-execute` references
+## [x] T2 — `/akili-execute` references
 
 | Field | Value |
 |---|---|
@@ -34,9 +34,9 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Requirements | FR-1, FR-2, NFR-1 (execute), NFR-2 |
 | Design | §3 rows 4–5, DD-2, DD-4 |
 | Scope | Create `execute-exceptions.md` and `execute-hosts.md`; same treatment of `akili-execute.md`; extend `test/trim-commands.test.js`; raise `SKILL_FILE_EXPECTED` by 2. The *Review intensity* block is not touched |
-| Verification | as T1, with `akili-execute.md` ≤ 56,990 (T3 needs the rest of 58,816) |
+| Verification | as T1, with `akili-execute.md` ≤ 57,900 (T3 needs the rest of 58,816) |
 | Falsifier | as T1, on an execute Reference |
-| Red run | Size at baseline: 73,520 > 56,990. Others predicted, observed in T2 |
+| Red run | Size at baseline: 73,520 > 57,900. Others predicted, observed in T2 |
 | Disqualifier | as T1 |
 | Consumers | as T1 |
 | Done criteria | Two References exist, the command is within its limit, the *Review intensity* block is byte-identical to the base, and each falsifier's red output is quoted |

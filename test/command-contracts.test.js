@@ -137,7 +137,7 @@ test("FR-13 BUT: execute loop pseudo-code names the tier ceiling, no bump and no
 });
 
 test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at xhigh, both recorded", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /`xhigh` on T2, because `max` is barred on a cheaper tier/);
   assert.match(bullet, /\*\*escalate with a distinct auditor\*\* when a Reviewer model exists that differs from the T3 pick/);
   assert.match(bullet, /and is at least as strong — the registry's frontier escalation pin when the host has one, or cross-host dispatch:/);
@@ -146,12 +146,12 @@ test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at
 });
 
 test("FR-13 BUT: Effort Ceiling rung fires only at the ceiling, not on the default medium start", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /on the default `medium` start attempt 3 runs at `xhigh` and the rung never fires/);
 });
 
 test("FR-13 THEN/BUT/AND: with no distinct Reviewer the rung holds xhigh, never shares a model, ceiling stays 3", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /\*\*Otherwise hold:\*\* keep T2 at `xhigh` as a fresh Implementer spawn carrying the full Attempt History/);
   assert.match(bullet, /never letting Implementer and Reviewer share a model/);
   assert.match(bullet, /record `effort ceiling: held xhigh` in the entry/);
