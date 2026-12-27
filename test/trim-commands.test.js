@@ -111,6 +111,36 @@ const INTENDED_REWRITES = [
     line: "**Unattended Mode (Claude Code + `pre-approved` only):** when the user asks for a run that finishes without them watching, recommend launching it with `/goal` in Claude Code — after each turn a small fast model checks the condition and starts another turn until it holds ([docs](https://code.claude.com/docs/en/goal.md)). Use this canonical condition, with `<spec-path>` and `<N>` resolved:",
     reason: "FR-1 1d: the citation names the Reference section its target moved to",
   },
+  {
+    command: "akili-execute",
+    line: "  evidence re-run (non-author) -> VERIFIED | MISMATCH   # Review intensity, Step 2.3 — always, never waived",
+    reason: "merge of changes/design-template-and-pre-review-checks: the re-run has a third result, NOT GREEN",
+  },
+  {
+    command: "akili-execute",
+    line: "  if MISMATCH:",
+    reason: "merge of changes/design-template-and-pre-review-checks: the branch names its gate row",
+  },
+  {
+    command: "akili-execute",
+    line: "- the verification command to run before reporting completion (copied)",
+    reason: "merge of changes/design-template-and-pre-review-checks: the brief asks for what a non-author re-run needs",
+  },
+  {
+    command: "akili-execute",
+    line: "2. Spawns a conformance Reviewer with the following — unless **Review intensity** (above) is met and no override applies, in which case this step is skipped and the task proceeds directly to Step 3:",
+    reason: "merge of changes/design-template-and-pre-review-checks: the gate is step 2, so the spawn is step 3",
+  },
+  {
+    command: "akili-execute",
+    line: "   - the Implementer's verification evidence (copied — transient worker output, it lives in no file)",
+    reason: "merge of changes/design-template-and-pre-review-checks: the Reviewer also gets the re-run's result",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does.",
+    reason: "merge of changes/design-template-and-pre-review-checks: no Reviewer before the gate allows it",
+  },
 ];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;
@@ -200,6 +230,34 @@ const COMMANDS = [
           "A task gets at most 2 checkpoints, and a third is a HALT.",
         ],
         pointer: ["When a report starts with `STATUS: CHECKPOINT`, read ", "execute-exceptions.md", "Checkpoint"],
+      },
+      {
+        name: "**Pre-review gate.**",
+        end: /^\*\*Checkpoint report/,
+        rule: ["No Reviewer is spawned before the checks are green.", "Until its row allows it, spawn no Reviewer.", "Never repeat a valid red until it passes."],
+        pointer: ["a run was spoiled or a Verifier died, read ", "execute-exceptions.md", "Gate"],
+      },
+      {
+        name: "0. **Checks the report",
+        end: /^1\. /,
+        rule: ["- **Names a blocker** → `[~]` and escalate", "At most 2 continuations per task; one consumes no attempt."],
+        pointer: ["When it names no blocker, read ", "execute-exceptions.md", "Continuation", "before acting on it"],
+      },
+      {
+        name: "- **Budget Tripwire:**",
+        end: /^- /,
+        rule: ["**stop and escalate to the user**", "A task outside the approved `tasks.md` always stops the run."],
+        pointer: [
+          "When a total passes its estimate, a tripwire number is recorded, the budget has one undivided line number, the run stops on the budget, or the user approves an amendment, a pivot or a new estimate, read ",
+          "execute-exceptions.md",
+          "Budget",
+        ],
+      },
+      {
+        name: "5. **Constitution Impact Check:**",
+        end: /^#{1,4} /,
+        rule: "append its `## Constitution Impact: <Task ID>` block to `execution.md`",
+        pointer: ["When the task created a new module/package, moved a module boundary, or changed a module's public surface, read ", "execute-exceptions.md", "Impact"],
       },
       {
         name: "- **Effort Ceiling:**",
@@ -360,7 +418,7 @@ function region(command, from, to) {
 const REGIONS = {
   predicate: ["akili-execute", "**Review intensity.**", "**The evidence re-run"],
   rerun: ["akili-execute", "**The evidence re-run", "**Checkpoint report.**"],
-  brief: ["akili-execute", "2. Spawns a conformance Reviewer", "**Review lens modes"],
+  brief: ["akili-execute", "3. Spawns a conformance Reviewer", "**Review lens modes"],
   // The paragraph is one line.
   step5: ["akili-execute", "**Approval Mode (inherited", ""],
   record: ["akili-execute", "**`## REVIEW_SKIPPED", "A `REVIEW_SKIPPED` record"],
@@ -444,8 +502,8 @@ test("NFR-5 CHANGELOG: the baseline figures are stated", () => {
 });
 
 test("NFR-3 CHANGELOG: the measured prompt sizes are stated", () => {
-  sectionStating("from 73,520 to 58,792 bytes");
-  sectionStating("from 77,862 to 58,671");
+  sectionStating("from 73,520 to 58,649 bytes");
+  sectionStating("from 77,862 to 60,317");
 });
 
 test("FR-1 CHANGELOG: moved /akili-specify text is called loaded later, not saved", () => {

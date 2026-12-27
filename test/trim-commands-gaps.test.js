@@ -35,9 +35,13 @@ const SECTIONS = {
   "akili-execute": {
     "execute-exceptions": {
       Events: ["**Accounting rule:**", "**Delegation Thresholds"],
+      Gate: null, // newer than the base: test/pre-review-gate.test.js pins its text
       Checkpoint: ["**Checkpoint report.**", "When the Implementer"],
-      Ceiling: ["- **Effort Ceiling:**", "### Step 3"],
+      Continuation: ["0. **Checks the report", "1. Extracts"],
+      Ceiling: ["- **Effort Ceiling:**", "- **Evidence Re-Run"],
+      Budget: ["- **Budget Tripwire:**", "- **Fail-Fast"],
       Order: ["**Write the evidence before the checkbox", "### Step 4"],
+      Impact: ["5. **Constitution Impact Check:**", "### Step 4: HALT"],
       HALT: ["### Step 4: HALT", "### Step 5"],
       Waiver: ["**`## REVIEW_WAIVED", "**`## REVIEW_SKIPPED"],
       Pivot: ["- **Pivot Protocol:**", "---"],
@@ -81,6 +85,11 @@ for (const [name, refs] of Object.entries(SECTIONS)) {
       assert.deepEqual(titles, Object.keys(sections), `${ref} has other sections than its triggers name`);
       for (const part of parts) {
         const [title, ...lines] = part.split("\n");
+        if (!sections[title]) {
+          const old = lines.filter((line) => line.trim() && baseLines.includes(line));
+          assert.deepEqual(old, [], `${ref} section "${title}" holds base lines`);
+          continue;
+        }
         const [start, stop] = bounds(baseLines, ...sections[title]);
         const wrong = firstMisplaced(lines, baseLines, start, stop);
         assert.equal(wrong, null, `${ref} section "${title}" holds a line of another block, or out of order: ${wrong}`);
@@ -90,7 +99,14 @@ for (const [name, refs] of Object.entries(SECTIONS)) {
 
   test(`${name}: the lines that stayed keep the base order (FR-2 2a)`, () => {
     const baseLines = base(name).split("\n");
-    const wrong = firstMisplaced(command(name).split("\n"), baseLines, 0, baseLines.length);
+    const lines = command(name).split("\n");
+    // The loop branches of the pre-review gate are newer than the base and repeat
+    // some of its lines ("exit loop"); test/pre-review-gate.test.js pins them.
+    if (name === "akili-execute") {
+      const [from, to] = bounds(lines, "  elif report lacks a result", "  elif Review intensity met");
+      lines.splice(from, to - from);
+    }
+    const wrong = firstMisplaced(lines, baseLines, 0, baseLines.length);
     assert.equal(wrong, null, `line moved to another place in ${name}: ${wrong}`);
   });
 
@@ -101,7 +117,7 @@ for (const [name, refs] of Object.entries(SECTIONS)) {
     for (const line of lines) {
       for (const before of line.split(conditional).slice(0, -1)) {
         // The sentence or label that leads to the path.
-        const sentence = before.split(/\. |:\*\* /).pop().trim();
+        const sentence = before.split(/\. |:\*\* /).pop().trim().replace(/^- /, "");
         assert.match(sentence, /^(On|When|when) .+, read `/, `unconditional read of ${conditional}: ${line}`);
       }
     }
@@ -262,5 +278,5 @@ test("NFR-3 CHANGELOG: until the rerun, targets are called targets and no change
   assert.deepEqual(cells.filter((cell) => cell !== PLACEHOLDER), [], "a result is given, but the loop was not rerun");
   // Prompt size is measured; the 2% is the target.
   const claims = text.match(/\d+(\.\d+)?% (lower|less|fewer|faster|smaller|shorter|cheaper)/g) || [];
-  assert.deepEqual(claims.filter((c) => !["20% smaller", "25% smaller", "2% lower"].includes(c)), [], "unmeasured claim");
+  assert.deepEqual(claims.filter((c) => !["20% smaller", "23% smaller", "2% lower"].includes(c)), [], "unmeasured claim");
 });

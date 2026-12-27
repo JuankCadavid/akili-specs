@@ -184,6 +184,7 @@ AI:  Creates or updates:
 You: /akili-execute changes/add-remember-me
 AI:  Runs the Leader → Implementer → Reviewer harness on the next approved task
      ✓ Implementer writes code and runs verification, within a bounded self-correction loop
+     ✓ Leader re-runs the verification (pre-review gate); no Reviewer until the gate allows it
      ✓ Reviewer audits the diff and emits STATUS: PASS or STATUS: FAIL — skipped when Review intensity (Step 2.3) is met and no override applies, closing the task REVIEW_SKIPPED instead
      ✓ Up to 3 rework attempts on FAIL, then HALT for human guidance
      ✓ updates tasks.md
@@ -581,11 +582,14 @@ Rather than manually compiling assertion results during `/akili-test`:
 Leader picks the next task → spawns Implementer with task + persona
 Implementer writes code, runs verification → reports back
 if the Implementer reports STATUS: CHECKPOINT: no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
-Leader extracts git diff → spawns Reviewer with diff + persona, unless Review intensity (Step 2.3) is met and no override applies
+Leader re-runs the whole verification (pre-review gate): no Reviewer before the gate allows it
+  outcomes FAIL, continuation, NOT GREEN and VERIFIED, their conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate (table: execute-exceptions.md, section Gate)
+  cost: FAIL uses an attempt; a continuation and NOT GREEN use none; NOT GREEN sets the task [~] and goes to the user
+If the gate allows it: Leader extracts git diff → spawns Reviewer with diff + persona, unless Review intensity (Step 2.3) is met and no override applies
 Reviewer returns STATUS: PASS, STATUS: FAIL, or STATUS: FATAL_FAIL
 
-if PASS, or Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran)
-if FAIL and attempts < 3 → respawn Implementer with the Reviewer's structured findings
+if PASS, or the gate allows it and Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran)
+if FAIL and attempts < 3 → respawn Implementer with the Reviewer's structured findings (or the re-run's MISMATCH evidence when no Reviewer ran)
 if FATAL_FAIL → abort loop immediately, mark task [~], trigger Pivot Protocol
 if 3 consecutive FAILs → HALT, mark task [~], present audit trail
 ```

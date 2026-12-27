@@ -305,6 +305,7 @@ Guidelines:
 - use current repo paths and package names
 - include UI/UX decisions when the feature affects screens, flows, or components
 - **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), break down the visual design into a clear Frontend Component Architecture (e.g., atomic components) and define the necessary Design Tokens (colors, typography). When the source is a generated mockup, derive the tokens from its artifacts (HTML/screens, `.stitch/DESIGN.md`, or the `DESIGN.md` saved with an OpenDesign mockup).
+- **Overlapping results in one message area.** A message area is one place on a screen where results are shown or announced. When more than one source can write to one message area, the UI section states how overlapping results combine, what clears them, and what is never dropped (`changes/todo-app` in the 2026-12-27 benchmark: one task, three Reviewer FAILs and a HALT, each attempt fixing one order of events). A background refresh or a late response counts as a source. A list of the messages one by one does not count as that statement. UI with no such area says so in one line: `Shared message areas: none — <reason>`. A design with no UI writes nothing. The rule applies even when the project's design template predates this rule.
 - tie design sections back to requirements explicitly
 - record meaningful trade-offs and rejected alternatives for non-trivial decisions
 - call out data, API, security, error-handling, observability, and rollback concerns when relevant
@@ -437,6 +438,7 @@ Task quality rules:
 - tasks should explicitly address the negative constraints (`BUT it must NOT`) and strict validations (`AND IT MUST`) defined in their respective requirement scenarios
 - **Bug Mode:** IF this is a bug, one task MUST add a regression test that reproduces the defect (red before the fix, green after) and reference the corrected-behavior requirement. Its verification is that the test fails on current code and passes after the fix.
 - **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), ensure frontend tasks are atomic, focusing on specific UI components, layouts, styling, and states extracted from the design or mockup artifacts.
+- **Checks for a shared message area.** When the design has a message area covered by Step 2.2 *Overlapping results in one message area*, the Verification of the task that builds or changes the area lists automated checks for: each pair of sources that can overlap, in both arrival orders; the same result twice; a message whose text contains another message's text; and what clears the area. One result is held back so that the overlap is real. Sources on one code path may share a check, and the task says which. A check the project cannot automate is listed as a manual step with the reason. None of these checks is left for a later task or for the Reviewer to find.
 - tasks should avoid broad instructions like "implement feature" without scoped subtasks
 - tasks may be grouped by phase, but dependencies must remain explicit
 - **Phase-scoped gates:** when a requirement makes more than one phase gate refuse on missing items, name for each gate only the items that phase produces (Phase 1: requirements content; Phase 2: `design.md`; Phase 3: `tasks.md`) — a gate that checks a later phase's artifact can never pass.
@@ -507,6 +509,7 @@ After all three documents are approved, verify:
 - [ ] Every requirement appears in at least one task — **and every scenario and `BUT` / `AND IT MUST` clause within it is owned by a named task** (ID-level presence is not closure; see the coverage rule in Step 3.2)
 - [ ] Every task references requirements and design sections
 - [ ] Every task has clear done criteria and verification guidance that accounts for the negative scenarios
+- [ ] Each shared message area of a design states how overlapping results behave (or UI with none carries `Shared message areas: none — <reason>`), and the task that builds or changes it lists the Step 3.2 checks in its Verification
 - [ ] The task dependency graph has no circular dependencies
 - [ ] For a bug (Bug Mode): the root cause is reflected in the requirements and at least one task adds a regression test (red before, green after)
 - [ ] The spec path matches the repo's chosen taxonomy under `docs/specs/`

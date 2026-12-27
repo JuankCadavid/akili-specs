@@ -1,6 +1,6 @@
 # Execute Exceptions
 
-Read by `/akili-execute` when an exception fires (runtime event, checkpoint, effort ceiling, blocked `[x]` write, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
+Read by `/akili-execute` when an exception fires (runtime event, a pre-review gate that is not plainly green, checkpoint, a report with owed items, effort ceiling, budget overrun or change, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
 The command keeps each block's name and hard rule; "above", "below" and Step numbers in these sections refer to `/akili-execute`.
 
 ## Events
@@ -12,6 +12,28 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 | Tester | The `/akili-test` Deployment Rule already defines the inline path — use it and record it |
 
 **Entry rungs:** each event kind starts the climb at a fixed rung, and from there the ladder is climbed in order as the table above states — a spawn failure leaves no partial work and starts at rung 1; a pane / terminal timeout starts at rung 1 and is usually cleared by rung 2; a provider-limit death starts at rung 1's tree probe, then continues to rung 3 when the worker's context survives the death, or to rung 4 when it does not; idle-without-report never starts here — it enters this ladder only at `leader.md`'s replace step, as a fresh spawn. A later event in the same attempt, of any kind, **continues the climb** from whichever is higher — the rung already reached, or the new event's own entry rung: the climb never moves backwards, so a provider-limit death whose worker context survives still goes to rung 3 even when the attempt is only at rung 1 or 2, never detouring through a lower rung's fresh spawn. A spent rung is never re-run, and a rung whose condition does not hold (rung 3, when no worker context exists to message) is skipped. This keeps the ladder bounded per attempt — a flapping host cannot loop rungs 1–2 forever — and the attempt's `runtime events:` line names every event that occurred and the single rung that recovered the attempt.
+
+## Gate
+
+**Outcomes.** The first row that matches decides.
+
+| # | State | What follows |
+| --- | --- | --- |
+| 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
+| 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
+| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (section *Continuation*): no attempt used, no Reviewer yet |
+| 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (`.agents/leader.md` → *Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
+| 5 | The task has no automated check | Its manual steps passed. Record the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
+| 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
+
+**Limits.**
+
+- **Spoiled run.** A run spoiled by something other than the change (the Leader's own command error, leftover data, another agent's edits in progress) is not a valid run. Record its cause and run it again with the leftover data gone and no other agent editing, the change itself untouched.
+- **Disqualifier.** A check whose `Disqualifier` holds has no valid result, red or green: row 4 applies to that check, and a valid red of another check still matches row 2 first.
+- **Valid red.** Never repeat it until it passes.
+- **Timing.** A difference only in duration or timestamps is not a different result.
+- **Verifier death.** When a Verifier dies, the Leader runs the re-run inline.
+- **Record.** Rows 2, 4, 5 and 6 go on the `pre-review gate:` line of the task entry. Row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The final statuses do not change: a task the gate stops is `[~]`, recorded as a blocker is today.
 
 ## Checkpoint
 
@@ -25,9 +47,25 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 - **Cap.** At most **2** checkpoints per task, counted across all attempts, separate from the continuation cap. A third checkpoint ends the task as a HALT by Step 4, with the cause recorded as the checkpoint cap; its record holds every checkpoint report and whatever FAIL reports exist.
 - **Mode.** A respawn happens without a pause in both `gated` and `pre-approved` modes. Every checkpoint is reported at the task's continue gate (Step 5).
 
+## Continuation
+
+   - **Names no blocker, under `pre-approved`** → re-spawn naming the owed items; at most 2 continuations per task; a third such report → `[~]` and escalate.
+   - **Names no blocker, under `gated`** → unchanged — re-spawn for the remainder, or mark `[~]` and escalate.
+   - **Precedence for mixed content:** any named blocker → `[~]` and escalate, whatever else the field holds; otherwise, any owed item without a blocker is continuation-eligible, and the continuation names only the owed items — assumptions or judgment calls in the same field are carried into `execution.md` verbatim, not re-sent as work; otherwise — no owed item at all, whether assumptions-only or an inconclusive verification — never a continuation.
+   - **Accounting:** a continuation consumes no rework attempt, is not a runtime event, and adds no round to the Budget Tripwire; record it on its own line in the entry: `continuations: <n> (<items named>)`, written only when a continuation fires.
+
 ## Ceiling
 
 - **Effort Ceiling:** the effort bump has a ceiling — `xhigh` on T2, because `max` is barred on a cheaper tier. This ceiling rung applies only when a task's effort already sits at that ceiling before a rework retry; on the default `medium` start attempt 3 runs at `xhigh` and the rung never fires, while a task started at `high` or `xhigh` can reach it. At the ceiling, **escalate with a distinct auditor** when a Reviewer model exists that differs from the T3 pick (the next-tier Implementer model) and is at least as strong — the registry's frontier escalation pin when the host has one, or cross-host dispatch: move the Implementer to T3 at `xhigh` and the Reviewer to that distinct model, and record both. The Reviewer's model for this rung is chosen per spawn by the same switches as the Reviewer ladder's rung 3 (*Runtime-failure fallback*: a different model via `/model`, or the registry's cross-host dispatch), but the trigger is new and non-runtime — a rework retry at the ceiling, not a runtime event, so it adds no runtime-event record and consumes no extra attempt. The floor: never route the Reviewer to a weaker model than the escalated Implementer; on Claude Code the T3 fallback `sonnet` does not qualify, and a single-entry T3 host has no in-host candidate. **Otherwise hold:** keep T2 at `xhigh` as a fresh Implementer spawn carrying the full Attempt History, never letting Implementer and Reviewer share a model, and record `effort ceiling: held xhigh` in the entry. The rung never changes the **3-attempt** ceiling.
+
+## Budget
+
+  - **Formula.** Each signal stops the run only when the total is more than 1.5× the estimate and at least 150 lines (3 rounds) above it. For an estimate E, the run stops when authored lines reach `max(⌊1.5 × E⌋ + 1, E + 150)`, when review rounds reach `max(⌊1.5 × E⌋ + 1, E + 3)`, or a task outside the approved `tasks.md` would run; the approved list is the task signal, not the design's task estimate. Worked examples: an estimate of 600 lines stops at 901 and continues at 900; 200 lines stops at 350 and continues at 349; 10 rounds stops at 16 and continues at 15; 4 rounds stops at 7 and continues at 6.
+  - **Below the tripwire.** An overrun short of the thresholds is routine and the run continues. Log `budget note: <totals> vs <estimate> — <cause>` in the task's `execution.md` entry; the Step 5 summary shows the totals beside the estimate. The note is not worded as a budget-tripwire block: the `/goal` condition in Step 5 ends an unattended run on a block.
+  - **At a stop.** Report the delta, the cause and one new estimate for the whole spec: actuals so far plus all remaining tasks. The stop holds under `pre-approved` as well as `gated` and is never logged `auto-approved`.
+  - **Changes.** When the user approves an amendment, a pivot or a new estimate, the estimate is updated and the thresholds are recomputed from it.
+  - **Precedence.** A tripwire number the user set explicitly, recorded with who and when, wins over the computed one. A number written only by the agent and auto-approved is not the user's.
+  - **Older budgets.** A budget with a single undivided line number is compared with authored and test lines together, under the same thresholds; a spec with no recorded budget skips the check.
 
 ## Order
 
@@ -41,6 +79,15 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 The second state is the one AKILI cannot tolerate: a `[x]` with no attempt history is a **traceability hole that looks like a finished task**. `/akili-resume` reads `execution.md` to rebuild state and would skip it with nothing to flag. Redundant work is cheap; an unfalsifiable completion is not.
 
 This also makes the ordering machine-checkable — a gate on `tasks.md` writes can require the matching PASS to already be in `execution.md`, which is impossible under the reverse order because the evidence does not exist yet at the moment of the write. **Projects that accepted `/akili-constitution` Step 8F have exactly that gate installed** (`.claude/hooks/akili-tasks-gate.sh`, Claude Code only): a `[x]` write without PASS evidence is blocked by the harness, and the block message names this rule. If you hit it, the fix is never to work around the hook — it is to write the evidence first, which is what this step already orders.
+
+## Impact
+
+5. **Constitution Impact Check:** If the task created a new module/package, moved a module boundary, or changed a module's public surface, append a `## Constitution Impact: <Task ID>` block to `execution.md` recording:
+   - which module was created or reshaped
+   - whether a child `CLAUDE.md`/`AGENTS.md` is needed for it (or an existing child guide became stale)
+   - which parent guide's `## Module Guides` index needs a new or updated reference
+   - that a CodeGraph re-index is pending
+   These notes are consumed by `/akili-archive` (Constitution & Graph Sync). If skipping the sync until archive would leave the root guides actively misleading (e.g. a new top-level package agents keep guessing about), update the affected guides immediately in the same task commit instead of deferring.
 
 ## HALT
 

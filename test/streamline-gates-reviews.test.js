@@ -176,9 +176,15 @@ function nestedLines(text, prefix) {
   return out;
 }
 
-const topics = () => nestedLines(guardrails(), "- **Budget Tripwire:**");
+// The threshold topics live in the Reference section the bullet points at.
+const topics = () => [
+  ...nestedLines(guardrails(), "- **Budget Tripwire:**"),
+  ...section(read(REF("execute-exceptions")), "## Budget").split("\n").filter((l) => /^ {2,}\S/.test(l)),
+];
 function topic(name) {
-  const found = topics().find((l) => l.startsWith(`  - **${name}.**`));
+  const all = topics().filter((l) => l.startsWith(`  - **${name}.**`));
+  assert.ok(all.length < 2, `"${name}" is stated twice`);
+  const found = all[0];
   assert.ok(found, `expected a nested line "  - **${name}.**" under the Budget Tripwire bullet`);
   return found;
 }

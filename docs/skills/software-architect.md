@@ -35,7 +35,7 @@ Five files in `references/` hold `/akili-execute` and `/akili-specify` text that
 
 | File | Command | Read when |
 |---|---|---|
-| `execute-exceptions.md` | `/akili-execute` | A runtime event, checkpoint, retry at the effort ceiling, HALT, pivot or spec amendment, waiver or blocked `[x]` write |
+| `execute-exceptions.md` | `/akili-execute` | A runtime event, a pre-review gate that is not plainly green, checkpoint, a report with owed items, retry at the effort ceiling, a budget overrun or change, a reshaped module, HALT, pivot or spec amendment, waiver or blocked `[x]` write |
 | `execute-hosts.md` | `/akili-execute` | The host is not Claude Code or OpenCode, or the user asks for an unattended run |
 | `specify-modes.md` | `/akili-specify` | The spec records `Deliverable: video`, `AI Agent: yes` or `Deployed Surface: yes` |
 | `specify-premise-ledger.md` | `/akili-specify` | Phase 2 starts (every full run) |
