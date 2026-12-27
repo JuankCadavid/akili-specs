@@ -105,3 +105,56 @@
 - **Outside this spec, not changed:** `docs/cli.md:536` says `update` does not overwrite without `--force`; the code always forces
 - **Budget:** tasks 4 of 5; authored 43 of 50; test 205 of 230; prose 29 of 35; review rounds 7 of 10
 - **Continue gate:** `auto-approved (pre-approved mode)`
+
+### T5: walk the shipped text over T5 of the bench
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-27 |
+| Attempts | 2 |
+| Requirements | Defect class "a rule an agent reads differently than meant"; `proposal.md` §13 |
+
+- **Files:** none outside this spec folder
+- **Method:** two fresh readers (`sonnet`), neither of which wrote the text, got the same prompt and one file each: `/akili-specify` Steps 2.2 and 3.2 and `/akili-execute` Step 2.3, with every parenthetical removed. Reader 1 had the text at `ad29e05`, reader 2 the text at `d092508`. Neither was told that another version existed or which result was expected, and both were told that "the text requires nothing here" is a normal answer.
+
+The table shows the planned checks (cases 1 to 4) and the outcome (case 5).
+
+| Case | Shipped text (reader 1) | Text at `d092508` (reader 2) |
+|---|---|---|
+| 1. Refresh over a result | Save and refresh, each held back in turn, both arrival orders; same result twice; containment, with synthetic messages (guessed); clearing | "The text requires nothing here" |
+| 2. A slow result ends before a later refresh | The order of the case is check 1, the reverse is check 2; duplicate, containment (guessed messages) and clearing | "The text requires nothing here" |
+| 3. One message's text inside another's | A pair that really contains the other, in both orders | "The text requires nothing here" |
+| 4. Held out: upload and autosave in one toast | Each held back in turn, both orders; each result twice; containment (guessed messages); clearing | "The text requires nothing here" |
+| 5. Held out: suite red from another Implementer's edit | Not a valid run: record the cause and run again with no other agent editing. No attempt used (inferred), no Reviewer yet | `MISMATCH`, one attempt used; no sentence says to wait and run again. Chosen over a competing sentence, below |
+
+- **Design half, shipped text:** in all four cases the design states how the results combine, what clears them, and what is never dropped.
+- **Design half, `d092508`:** nothing on order, overwriting or combining. For cases 1, 2 and 4 reader 2 said a conditional Premise Ledger row (`shared-state`) may apply when the design changes an existing shared status line or toast; for case 3, nothing.
+- **Case 5 at `d092508`:** reader 2 found a competing sentence, "An inconclusive verification is a legitimate outcome and must be reportable as one", and followed the re-run rule, because that sentence belongs to the task-writing rules.
+- **Inferred or guessed by reader 1:** that the checks are planned before attempt 1 ("not stated in so many words", taken from the rule being part of task writing); that no attempt is used in case 5; waiting for the other Implementer rather than stopping it, since the text says only "no other agent editing"; synthetic messages for the containment check in cases 1, 2 and 4.
+- **Sentences the shipped results rest on:**
+  - Cases 1 to 4: "each pair of sources that can overlap, in both arrival orders; the same result twice; a message whose text contains another message's text; and what clears the area" and "One result is held back so that the overlap is real." For the design: "how overlapping results combine, what clears them, and what is never dropped".
+  - Planned before attempt 1: "the Verification of the task that builds or changes the area lists automated checks for", in Step 3.2, which runs before execution; and "None of these checks is left for a later task or for the Reviewer to find."
+  - Case 5: "A run spoiled by something other than the change is not a valid run. Record its cause and run it again with the leftover data gone and no other agent editing". No attempt is used because row 2 applies only "In a valid run"; the reader marked this step as inferred.
+- **Falsifier:** met. Over the text at `d092508` no planned check is named for cases 1 to 4. It concerns the checks only, not the conditional ledger row.
+- **Wording of case 3:** the prompt used "Task 1 deleted" and "Task 11 deleted", which do not contain one another. Reader 1 noticed and asked for a pair that does. The check itself was named either way.
+- **Limit of this evidence:** one reader per version, on text extracts. It shows that the rule is read as meant, not that a run gets faster; FR-6's rerun measures that.
+- **ADVISORY (from reader 1):** no check in the list names "what is never dropped", so the reader folded it into the arrival-order assertions; the text does not say how to show that a red came from another agent's edit, nor what to do if the tree never becomes quiet; and it does not say whether stacked toasts are one message area.
+- **ADVISORY (from T1's review):** the text does not name the owner of the checks when a later task adds a second source to an existing area.
+- **Attempt 1, Reviewer (checklist): FAIL,** 2 issues in this entry, none in the walk or the shipped text: reader 2's answers on the design and the case 5 tension were left out, and three inferences of reader 1 were not marked. The Reviewer walked the five cases itself with the same results. Attempt 2 corrects the entry; the walk was not repeated.
+- **Attempt 2, same Reviewer:** PASS. "Both attempt 1 issues are fixed in the entry on disk, and I found no new misstatement."
+- pre-review gate: no automated check in this task; the manual walk passed, so a Reviewer was owed (row 5)
+- **Budget:** tasks 5 of 5; authored 43 of 50; test 205 of 230; prose 29 of 35; copied 0; review rounds 9 of 10
+
+## Execution summary
+
+| Task | Result | Attempts | Commit |
+|---|---|---|---|
+| T1 `/akili-specify` rules | PASS | 1 | `c068e41` |
+| T2 pre-review gate in `/akili-execute` | PASS | 1 | `d3e59cb` |
+| T3 design template and docs pages | PASS | 4, the last one authorized by the user after a HALT | `539df7d` |
+| T4 CHANGELOG draft | PASS | 1 | `ad29e05` |
+| T5 walkthrough | PASS | 2 | this commit |
+
+- **Pending, owned by Juan Carlos before the release:** the benchmark rerun of FR-6 and the final edit of the CHANGELOG paragraph.
+- **For the retrospective:** T3 needed four attempts because docs pages restated an ordered table in prose; a pointer to the one definition ended it.

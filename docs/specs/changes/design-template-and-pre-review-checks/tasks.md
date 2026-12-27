@@ -77,7 +77,7 @@
 
 ## T5: Walk the shipped text over T5 of the bench
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T4
+- [x] **Status:** done · **Size:** S · **Depends on:** T4
 - **Requirements:** defect class "a rule an agent reads differently than meant"; `proposal.md` §13
 - **Design:** §5.1 to §5.3
 - **Scope:** no file outside this spec folder changes. A reader who did not write the text applies the shipped rules, with their parenthetical examples stripped, to five cases and records each result in `execution.md`: (1) refresh over a result; (2) a slow result that ends before a later refresh; (3) a message whose text contains another's; (4) held out: a file upload and an autosave that both report to one toast; (5) held out: a suite that turns red because another Implementer is mid-edit.
