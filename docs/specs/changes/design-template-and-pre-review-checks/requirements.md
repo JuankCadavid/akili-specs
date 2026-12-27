@@ -177,7 +177,7 @@ The rerun happens after this spec's commits. Until then `/akili-validate` report
 | A clause missing from the shipped text | Contract tests; Reviewer clause walk |
 | An input with no stated outcome (KZ-004) | Reviewer enumeration; test on the outcome table |
 | Two definitions of one rule, or a stale restatement | Reviewer read of the whole step |
-| A rule an agent reads differently than meant | No automated check. Substitute: the T5 walk with a held-out case (T4) |
+| A rule an agent reads differently than meant | No automated check. Substitute: the walk over the bench's T5, with held-out cases (task T5) |
 | No real effect on time or tokens | The FR-6 rerun, after this spec; one run per side, so a small difference may be noise |
 | A placeholder released as if it were a result | Contract test over the released `CHANGELOG.md` sections |
 

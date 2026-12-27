@@ -63,7 +63,7 @@
 ## T4: CHANGELOG draft with the performance paragraph
 
 - [x] **Status:** done · **Size:** S · **Depends on:** T3
-- **Requirements:** FR-5 (CHANGELOG clauses), FR-6 (both scenarios), NFR-2
+- **Requirements:** FR-5 (CHANGELOG clauses), FR-6 (*Before the rerun* and the release guard), NFR-2
 - **Design:** §4 (CHANGELOG row), §5.5, DD-7
 - **Scope:** `CHANGELOG.md` *Unreleased* → *Changed*: the behavior change, the update step for an existing install, and the performance paragraph of §5.5 with one `[TBD % after post-fix benchmark rerun]` per metric. Tests: the baseline figures, the rerun conditions, the one-run caveat, and that no released section holds `[TBD`. The tests stay true after the rerun replaces the placeholders and after the release cut: they find the entry in the newest section that states it, and the paragraph's own tests apply only while the paragraph exists (FR-6 lets an early release remove it).
 - **Verification:** `node --test test/pre-review-gate.test.js`; full suite; `npm run verify:cli`; `npm run pack:dry-run`; `git diff --check`

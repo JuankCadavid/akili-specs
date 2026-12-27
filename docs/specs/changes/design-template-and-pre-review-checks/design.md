@@ -47,7 +47,7 @@ Blast-radius triggers: `consumer` (numbered steps and command text that tests an
 | same | Step 2.4, *Evidence Re-Run Never Waived* | One sentence: no Reviewer before the gate is green |
 | same | *Execution Log Format*, task entry | New line: `pre-review gate:` (§5.4) |
 | `docs/flow.md` | §6 *Loop*, and the example session | The gate line |
-| `docs/commands/akili-execute.md` | *Per-task loop* steps 5 to 7; *Guardrails* | `NOT GREEN`, and no Reviewer before the gate |
+| `docs/commands/akili-execute.md` | *Per-task loop* steps 5 to 7; *Guardrails*; the log lines named in *Outputs* | `NOT GREEN`, and no Reviewer before the gate |
 | `docs/commands/akili-specify.md`, `docs/commands/akili-constitution.md` | The design and template lines | The overlap rule |
 | `CHANGELOG.md` | *Unreleased* | Entry with the update step for an existing install (`akili install --force` or `akili update`, both overwrite local edits; an existing design template is not rewritten, and `/akili-specify` applies the rule anyway). No claim that checks ran late, no promised number of attempts. A performance paragraph per §5.5 |
 | `test/pre-review-gate.test.js` | new | Contract tests |

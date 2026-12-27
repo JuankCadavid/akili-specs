@@ -58,8 +58,8 @@ None needed for this spec. One older contradiction is for the owner to decide: `
 | Gap | Why accepted |
 |---|---|
 | FR-6 after the rerun | The benchmark runs after this spec; owner Juan Carlos, before the release |
-| An estimate typed into a placeholder's slot would pass | A text test cannot tell an estimate from a measurement; the owner fills the slots |
-| A false claim added to the docs would pass | A list of forbidden phrases proves little; a reader checks it |
+| An estimate typed into a placeholder's slot would pass (1 surviving mutant) | A text test cannot tell an estimate from a measurement; the owner fills the slots |
+| A false claim added to the docs would pass (2 surviving mutants) | A list of forbidden phrases proves little; a reader checks it |
 | Five surviving mutants delete a sentence whose clause is stated and tested elsewhere | The rule itself stays protected |
 | Three surviving mutants touch the definition of a message area, one mention in the *Outputs* line, and one trigger phrase on the constitution page | Minor wording |
 
