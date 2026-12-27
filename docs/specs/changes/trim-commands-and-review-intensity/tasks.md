@@ -77,7 +77,7 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Review | `full` — public claims |
 | Skills | `cognitive-doc-design` |
 
-## [ ] T5 — Held-out walkthrough
+## [x] T5 — Held-out walkthrough
 
 | Field | Value |
 |---|---|

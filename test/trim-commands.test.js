@@ -91,6 +91,26 @@ const INTENDED_REWRITES = [
     line: "- [ ] Every `skip-eligible` task was named with its reason in the Step 3.3 presentation list — not only inside the document — so the user saw the skip list and could reject the classification before execution started",
     reason: "FR-4 4c: the checklist item covers checklist tasks",
   },
+  {
+    command: "akili-execute",
+    line: "  on runtime event: recover per the runtime table; attempt unchanged",
+    reason: "FR-1 1d: the citation names the Reference section its target moved to",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task. This prevents infinite loops and token waste. **Accounting rule** (Step 2 preamble, *Runtime-failure fallback*): an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a runtime event recovered per that table's ladder never touches this ceiling.",
+    reason: "FR-1 1d: the citation names the Reference section its target moved to",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Pivot Detection:** If either the Implementer or the Reviewer surfaces evidence that the spec itself is wrong or unviable (not merely the implementation), stop looping immediately and trigger the Pivot Protocol below — do not consume rework attempts on a broken spec. **A spec tension is the lightest Pivot evidence, not an advisory:** when a Reviewer shows two approved clauses the code cannot both satisfy (a requirement sentence against a design decision, or two requirement clauses), present it at the next gate as a one-line amendment proposal and record the user's answer in the spec document; the amendment carries the stale-task rule of the Pivot Protocol (step 3). Never \"carry it to the user at closure\" — in `changes/persona-upgrade` three carried tensions (FR-4 vs design §5.1, FR-4 vs FR-5, FR-10 vs DD-11) passed every Reviewer and surfaced as validation FAILs.",
+    reason: "FR-1 1d: the citation names the Reference section its target moved to",
+  },
+  {
+    command: "akili-execute",
+    line: "**Unattended Mode (Claude Code + `pre-approved` only):** when the user asks for a run that finishes without them watching, recommend launching it with `/goal` in Claude Code — after each turn a small fast model checks the condition and starts another turn until it holds ([docs](https://code.claude.com/docs/en/goal.md)). Use this canonical condition, with `<spec-path>` and `<N>` resolved:",
+    reason: "FR-1 1d: the citation names the Reference section its target moved to",
+  },
 ];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;
@@ -424,8 +444,8 @@ test("NFR-5 CHANGELOG: the baseline figures are stated", () => {
 });
 
 test("NFR-3 CHANGELOG: the measured prompt sizes are stated", () => {
-  sectionStating("from 73,520 to 58,755 bytes");
-  sectionStating("from 77,862 to 58,630");
+  sectionStating("from 73,520 to 58,792 bytes");
+  sectionStating("from 77,862 to 58,671");
 });
 
 test("FR-1 CHANGELOG: moved /akili-specify text is called loaded later, not saved", () => {

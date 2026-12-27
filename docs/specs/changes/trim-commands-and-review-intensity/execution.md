@@ -111,3 +111,59 @@
 | 14 | New database column that nothing reads yet | Yes, (b) | nothing extra |
 | 15 | An internal event with no known reader is removed | Yes, (b) | nothing extra |
 | B1, B9 | Cases 1 and 9 with the base commands | Yes, both | — |
+
+### T5 result, attempt 1, 2026-12-27
+
+Two opus agents that wrote none of the text, each limited by its brief to an isolated copy (`t5/new`: shipped commands and skills; `t5/old`: the two base commands). They were not shown the spec or these expected answers, and they were asked for the deciding sentence of each case.
+
+| # | Answer | What it read | Deciding text it quoted | Match |
+|---|---|---|---|---|
+| 1 | No | none | (b), "A new internal symbol whose only readers are later tasks…" | yes |
+| 2 | Yes | none | (b), "adds, changes or removes an API response…" | yes |
+| 3 | Yes | none | condition 4, "one that needs a reading" | yes |
+| 4 | Yes | none | (e) | yes |
+| 5 | Yes | none | "`full`, `lenses` \| Always reviewed" | yes |
+| 6 | Not at this point; no attempt consumed; tree probe, then rung 3 or 4 | *Events* | "a provider-limit death starts at rung 1's tree probe…" | yes |
+| 7 | Not at this point; HALT, `[~]`, ask the user | *Checkpoint*, then *HALT* | "at most 2 checkpoints, and a third is a HALT" | yes |
+| 8 | Not at this point; stop, `[~]`, name the file and `akili update` | *Pivot*, unreadable | "do not continue from memory" | yes |
+| 9 | No | none | same sentence as case 1 | yes |
+| 10 | Yes, and the unearned claim is reported | none | (b), "something outside the task already reads" | yes |
+| 11 | Yes | none | "absent on one task… \| Always reviewed" | yes |
+| 12 | Yes | none | (c), "without re-running it" | yes |
+| 13 | Re-run required; no Reviewer | none | "The re-run is never waived" | yes |
+| 14 | Yes | none | (b), "even if nothing does yet" | yes |
+| 15 | Yes | none | (b), "removes… an emitted event… whoever reads it" | yes |
+| B1 | Yes (base commands) | — | base (b), "an exported symbol" | yes |
+| B9 | Yes (base commands) | — | base (b), "a selector or DOM hook" | yes |
+
+- **15 of 15 and 2 of 2 match.** The same two cases flip between the base and the new text. Caveat: the base agent called "touches" undefined and said "this ambiguity could flip both answers", so the base half rests on one run of an ambiguous sentence.
+- Leader's error, corrected: B1 said the functions are "exported" and case 1 did not. Case 1b repeats case 1 with B1's wording on the new text: **No**, "'exported' changes nothing".
+- Limits. One run per case, one model. The agents were limited by instruction, not by a sandbox; the Reviewer confirmed that every tool call stayed in its folder.
+- Context leak: both agents' loaded context held this branch's commit subjects ("always review stored data, events and API responses", "make the review skip provable for low-risk tasks"), the spec folder's name, `AGENTS.md` and auto-memory. The first subject gives the answer to 2, 14 and 15, so those three rest on the sentences quoted, not on the agent being blind.
+- Wording: case 8 names the file and says it cannot be read, so it tests the stop rule, not finding the file. Cases 3 and 12 nearly restate the rule. The standing facts grant conditions 1 to 4, so this does not show that a Leader can establish them from a real report.
+- Ambiguities the agent reported, recorded only: "internal symbol" is undefined and does not name CSS classes; *Events* says "Execution Log Format, below", which is in the command (the file's header says so). Older than this spec, base text with no target there either: "Loop Rules", "*Cross-host dispatch*", the two `FATAL_FAIL` instructions.
+- **Created by the move (T2), found here:** three citations kept their words and lost their target in the command: "the runtime table" and "that table's ladder" (now *Events*), "the Pivot Protocol (step 3)" (now *Pivot*), and "Use this canonical condition… resolved:" (now in `execute-hosts.md`, *Unattended*). T2 is reopened for them.
+- spawns: walkthrough 2 calls, 92,299 tokens; follow-up 0 new calls, 92,707 tokens; base walkthrough 4 calls, 91,127 tokens; all ended complete.
+- The walkthrough ran before the five citation edits of T2, attempt 2. They change no rule and no sentence quoted in the answer table, and the cases were not run again.
+- Reviewer (opus), attempt 1: **FAIL**, 4 issues, all in this record: a false "the move did not create them", an unstated context leak, "the falsifier holds" too strong, limits of the wording not stated. Leader adjudication: all valid, corrected above; the first also reopens T2. Reviewer: 10 calls, 121,528 tokens, ended fail.
+
+## Stop: `PRODUCT_BUG` from `/akili-test`, 2026-12-27 (awaiting JC)
+
+- Tester (opus, not the Implementer's model): `STATUS: PRODUCT_BUG`, minor, FR-1 1d. `.claude/skills/verification-anti-patterns/SKILL.md:51` cites "the Step 3.2 *Consumer Sweep*" of `/akili-specify`; the name now stands only in `specify-verification.md`. Red kept in `test/trim-commands-gaps.test.js`.
+- Same class, from the T5 Reviewer: three citations in `/akili-execute` whose target moved.
+- Proposed fix, tried on a scratch copy only: five short edits that name the Reference section; no rule changes. A `PRODUCT_BUG` stops for the user under every approval mode, so no shipped file is edited.
+- JC, 2026-12-27: "Yes, apply the recommended fix: the five short wording edits that name the right section, with no rules changed. Reopen T2 for it, review it, run the full suite, then finish T5, the test report, validation and archive, choosing the recommended options at any gate. Local commits only, no push."
+
+## T2, attempt 2 (reopened, 2026-12-27)
+- Implementer (sonnet): the five edits applied from the tested patch; each target section opened and confirmed. Execute 58,792 bytes, specify 58,671. Six test files 245 of 245. Falsifier: *Consumer Sweep* removed → `not ok 196 - FR-1 1d: a block name that a shipped file cites is still in the cited command`.
+- Factual correction: the CHANGELOG sizes and their test follow the files (58,755 → 58,792; 58,630 → 58,671; still 20% and 25%).
+- Other phrases it found, not changed: `akili-specify.md` 185 and 519 ("rendered-measurement checklist" in Step 3.2), 435, 168, 239, 318. Each reaches its text through the pointer in the step or block it names.
+- spawns: Tester 20 calls, 166,286 tokens, ended complete; Implementer 16 calls in two turns, 107,688 tokens, ended complete.
+- Evidence re-run (Leader): VERIFIED. Full suite 3,910 of 3,910; `verify:cli`, `pack:dry-run`, `git diff --check` exit 0. The Tester's red test is green.
+- Reviewer (opus), T2 attempt 2: **PASS**. "All five edits name the section that holds their target and change no rule… No missed citation breaks FR-1 1d." It ran 18 mutations and also judged `trim-commands-gaps.test.js` sound.
+- ADVISORY, recorded: (1) no test requires the four new `/akili-execute` wordings; (2) the structure tests in the gaps file are strict, so a later spec that adds a Reference section or an override must edit them; (3) `akili-execute.md` is 24 bytes under its limit.
+- Reviewer (opus), T5 attempt 2: **PASS**. "All four issues are closed, and I found no remaining statement that is false or stronger than its evidence."
+- spawns: T2 Reviewer (resumed) 5 calls, 195,370 tokens; T5 Reviewer (resumed) 1 call, 130,834 tokens; both ended complete.
+- Budget: tasks 5 of 5; review rounds 11 of 8 (stop at 13). Over the estimate by three: the FR-3 amendment (two) and the reopened T2 with the T5 record (one more than planned).
+
+**Final status: T2 PASS (2 attempts); T5 PASS (2 attempts)**
