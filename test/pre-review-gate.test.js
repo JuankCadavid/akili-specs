@@ -74,3 +74,72 @@ clause(
   () => line(section(specify(), "Verification Checklist"), "- [ ] Each shared message area"),
   ["states how overlapping results behave", "`Shared message areas: none — <reason>`", "lists the Step 3.2 checks in its Verification"],
 );
+
+// ---------------------------------------------- FR-3: /akili-execute pre-review gate
+
+const execute = () => read(".claude", "commands", "akili-execute.md");
+const step23 = () => section(execute(), "2.3 — Spawn Reviewer");
+function between(text, from, to) {
+  const a = text.indexOf(from);
+  const b = text.indexOf(to, a + 1);
+  assert.ok(a !== -1 && b !== -1, `missing: ${from} .. ${to}`);
+  return text.slice(a, b);
+}
+const gate = () => between(step23(), "**Pre-review gate.**", "**Checkpoint report.**");
+const bullet = (name) => () => line(gate(), `- **${name}.**`);
+const row = (n) => () => line(gate(), `| ${n} |`);
+const loop = () => between(execute(), "  extract git diff", "  on runtime event:");
+const steps = () => between(step23(), "When the Implementer reports completion", "**Review lens modes");
+
+clause("FR-3 runs on: every completion report, never a checkpoint", bullet("Runs on"), ["every completion report, rework included", "Never on a checkpoint"]);
+clause("FR-3 covers: whole Verification with Consumers suites, every attempt", bullet("Covers"), ["whole Verification", "the test suites its `Consumers` field names", "on every attempt"]);
+clause("FR-3 covers: manual steps fail the gate, nothing unnamed is added", bullet("Covers"), ["Manual steps stay part of the re-run", "a failed one fails the gate like any check", "Add no check that the task does not name"]);
+clause("FR-3 checks: deterministic and reproducible", bullet("Each automated check"), ["a command with a pass/fail result", "a scripted browser session with assertions counts", "a non-author can run it from the report", "Manual steps alone never count as an automated check"]);
+clause("FR-3 row 1: could not fix", row(1), ["a verification it could not fix", "Implicit FAIL, as today; no re-run is needed"]);
+clause("FR-3 row 2: red", row(2), ["In a valid run", "automated check or manual step fails", "differs from the report", "`MISMATCH`: implicit FAIL, one attempt used, no Reviewer"]);
+clause("FR-3 row 3: owed item", row(3), ["lacks a check's result, or what a non-author needs to run it", "owed item", "accounting, cap and modes", "no attempt used, no Reviewer yet"]);
+clause("FR-3 row 4: cannot run", row(4), ["check or manual step cannot run, or its `Disqualifier` holds", "`NOT GREEN`: no Reviewer and no attempt used", "first tests the assumption", "*Deferring a check*", "its result decides", "`[~]` and goes to the user"]);
+clause("FR-3 row 5: no automated check", row(5), ["no automated check", "manual steps passed", "Record the reason", "condition 2 of *Review intensity* is not met, so a Reviewer is owed"]);
+clause("FR-3 row 6: green", row(6), ["Every automated check and manual step passes with the reported results", "`VERIFIED`", "*Review intensity* then decides whether a Reviewer is owed"]);
+clause("FR-3 spoiled run", bullet("Spoiled run"), ["the Leader's own command error, leftover data, another agent's edits in progress", "not a valid run", "Record its cause", "leftover data gone and no other agent editing", "the change itself untouched"]);
+clause("FR-3 disqualifier per check", bullet("Disqualifier"), ["no valid result, red or green", "row 4 applies to that check", "a valid red of another check still matches row 2 first"]);
+clause("FR-3 valid red is not repeated", bullet("Valid red"), ["Never repeat it until it passes"]);
+clause("FR-3 timing differences", bullet("Timing"), ["only in duration or timestamps is not a different result"]);
+clause("FR-3 Verifier death", bullet("Verifier death"), ["the Leader runs the re-run inline"]);
+
+test(`${SPEC} FR-3 rows are in order and the first match decides`, () => {
+  assert.deepEqual(gate().match(/^\| [1-6] \|/gm), [1, 2, 3, 4, 5, 6].map((n) => `| ${n} |`));
+  hasAll(gate(), ["The first row that matches decides", "*The evidence re-run* (above)"]);
+});
+test(`${SPEC} FR-3 the gate sits between the re-run paragraph and the checkpoint block`, () => {
+  const s = step23();
+  const at = ["**The evidence re-run", "**Pre-review gate.**", "**Checkpoint report.**"].map((h) => s.indexOf(h));
+  assert.ok(at[0] !== -1 && at[0] < at[1] && at[1] < at[2], `order: ${at}`);
+});
+test(`${SPEC} FR-3 numbered steps: the gate is step 2, the spawn step 3`, () => {
+  assert.deepEqual(steps().match(/^\d\. /gm), ["0. ", "1. ", "2. ", "3. "]);
+  hasAll(line(steps(), "2. "), ["**Pre-review gate**", "No Reviewer until"]);
+  hasAll(line(steps(), "3. "), ["Spawns a conformance Reviewer"]);
+});
+clause("FR-3 Reviewer brief carries the re-run result", () => line(steps(), "   - the Implementer's verification evidence"), ["the re-run's result beside it"]);
+clause("FR-3 Implementer brief asks for what a re-run needs", () => line(section(execute(), "2.2 — Spawn Implementer"), "- the verification command to run"), ["for each check, for its command, script path, setup and result"]);
+clause("FR-3 loop: the gate's results", () => line(loop(), "  evidence re-run (non-author)"), ["VERIFIED | MISMATCH | NOT GREEN", "Pre-review gate"]);
+test(`${SPEC} FR-3 loop: exits for an owed item and NOT GREEN keep the attempt`, () => {
+  hasAll(between(loop(), "  elif report lacks", "  elif NOT GREEN"), ["continuation", "attempt unchanged", "continue loop"]);
+  hasAll(between(loop(), "  elif NOT GREEN", "  elif Review intensity"), ["mark task [~], escalate to user", "attempt unchanged", "exit loop"]);
+});
+test(`${SPEC} FR-3 loop: branches follow the table order`, () => {
+  const s = loop();
+  const at = ["if MISMATCH:", "report lacks a result", "NOT GREEN:", "Review intensity met", "spawn Reviewer"].map((h) => s.indexOf(h));
+  assert.ok(at.every((v, i) => v !== -1 && (i === 0 || at[i - 1] < v)), `order: ${at}`);
+});
+clause("FR-3 guardrail: no Reviewer before the gate", () => line(section(execute(), "2.4 — Loop Guardrails"), "- **Evidence Re-Run Never Waived:**"), ["No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it"]);
+clause("FR-3 record: the log line", () => line(section(execute(), "Execution Log Format (`execution.md`)"), "- `pre-review gate:"), ["`pre-review gate: <VERIFIED | MISMATCH | NOT GREEN (<check>: <cause>; probe: <result>) | no automated check (<reason>)>`", "`; spoiled run: <cause>`", "rows 2, 4, 5 and 6", "row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today", "final statuses do not change"]);
+
+// ---------------------------------------------- FR-4: what stays the same
+
+test(`${SPEC} FR-4 the four conditions, overrides a to g and the never-waived rule stay`, () => {
+  assert.deepEqual(between(step23(), "| # | Condition |", "- **Applicability.**").match(/^\| \d \|/gm), ["| 1 |", "| 2 |", "| 3 |", "| 4 |"]);
+  assert.deepEqual(between(step23(), "| # | Override |", "**The evidence re-run").match(/^\| [a-z] \|/gm), [..."abcdefg"].map((c) => `| ${c} |`));
+  hasAll(step23(), ["**The re-run is never waived — by any category, predicate, mode, or approval setting.**"]);
+});

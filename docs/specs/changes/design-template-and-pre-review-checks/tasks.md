@@ -32,7 +32,7 @@
 
 ## T2: `/akili-execute` — the pre-review gate
 
-- [ ] **Status:** pending · **Size:** M · **Depends on:** T1
+- [x] **Status:** done · **Size:** M · **Depends on:** T1
 - **Requirements:** FR-3 (all scenarios), FR-4, NFR-1 to NFR-3
 - **Design:** §4 (execute rows), §5.3, §5.4, DD-3 to DD-6
 - **Scope:** seven sites in `.claude/commands/akili-execute.md`: the Step 2 loop line with its `NOT GREEN` exit; the Step 2.2 *verification command* bullet; the **Pre-review gate** block after *The evidence re-run* in Step 2.3, with the six ordered rows; the new numbered step 2, the spawn becoming step 3; the Reviewer brief line for the re-run's result; the Step 2.4 *Evidence Re-Run Never Waived* sentence; the `pre-review gate:` line of the log format. The *evidence re-run* paragraph, the *Review intensity* table and its overrides stay byte for byte. Tests for each clause, the row order, and those unchanged blocks.
