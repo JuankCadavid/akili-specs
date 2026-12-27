@@ -157,7 +157,8 @@ Source: `~/Development/akili-bench/progress.jsonl`. The full-loop time runs from
 - GIVEN the same brief, models and approval mode were run again on the version that holds this change
 - THEN each placeholder is replaced by the measured value, `(new - baseline) / baseline`, whether it is better or worse
 - AND the entry says it compares one run with one run, and names the other changes in the measured version
-- AND IT MUST NOT ship in a released `CHANGELOG.md` section while a placeholder remains
+- AND when a criterion is missed or an acceptance check fails, the measured values are still published and the change is not called a performance improvement
+- AND IT MUST NOT ship in a released `CHANGELOG.md` section while a placeholder remains; a release cut before the rerun removes the performance paragraph instead
 
 The rerun happens after this spec's commits. Until then `/akili-validate` reports the criterion as pending, never as met.
 

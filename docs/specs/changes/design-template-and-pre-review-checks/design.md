@@ -91,7 +91,14 @@ One line per attempt for rows 2, 4, 5 and 6: `pre-review gate: <VERIFIED | MISMA
 
 ### 5.5 Performance paragraph (FR-6)
 
-The entry gives, for execute and for the full loop, the baseline value and the placeholder `[TBD % after post-fix benchmark rerun]` per metric: execute 68.1 min and 35.03M tokens; full loop 107.3 min, 53.34M tokens and 5 stops. It says that the comparison is one run against one run and that the measured version also holds the other changes of its release. A test fails when any released section still holds `[TBD`, so the placeholder can live in *Unreleased* only.
+| Part | Content |
+|---|---|
+| Now, in the draft | Each baseline value (execute 68.1 min, 35.03M tokens; full loop 107.3 min, 53.34M tokens, 5 stops) with `[TBD % after post-fix benchmark rerun]` in place of the measured change; acceptance 14 of 14; no estimate |
+| Rerun conditions, written in the draft | Same brief, models and approval mode, on the version that holds this change |
+| After the rerun | Each placeholder becomes `(new - baseline) / baseline`, better or worse. The entry says one run against one run and names the other changes in that version. The PR and the release use the same figures |
+| Missed criterion or failed acceptance check | Values are published; the change is not called a performance improvement |
+| Owner of the rerun and the final edit | Juan Carlos, before the release. `/akili-validate` reports FR-6's criterion as pending |
+| Guard | A test fails when a released section holds `[TBD`. A release cut before the rerun removes the paragraph, so the guard never holds back an unrelated release for long |
 
 ## 6. Design Decisions
 
@@ -103,13 +110,13 @@ The entry gives, for execute and for the full loop, the baseline value and the p
 | DD-4 | A check that cannot run stops the task without using an attempt | Counting it as FAIL; sending the Reviewer anyway | Nothing was shown to be wrong, and the brief asks for checks that ran and passed |
 | DD-5 | No persona edit; the brief asks for script path and setup | Restating the gate in `leader.md`; a new report field in `implementer.md` | The Leader reads the command on every run, and a copy can drift; the brief reaches projects whose personas are older |
 | DD-6 | An incomplete report is an owed item | Sending it to the user | The existing continuation rule already covers it, with its cap |
-| DD-7 | A 10% execute target, and only "lower" for the full loop | A higher number; no number | Two of the nine execute attempts were T5 reworks that planned checks could have avoided; other phases are not touched by this change. The figure is a target, never a claim |
+| DD-7 | A 10% execute target, and only "lower" for the full loop | A higher number; no number | Two of the ten execute attempts (T5 log: T2 two, T5 four, the rest one; `progress.jsonl` records one for T2) were T5 reworks that planned checks could have avoided; other phases are not touched by this change. The figure is a target, never a claim |
 
 No decision reverts delivered behavior, so there is no reversion to challenge. DD-4 settles a case the text left open.
 
 ## 7. Clause Walk
 
-Rows walked: 26. Rows fixed: 6, after round one (marked *).
+Rows walked: 30. Rows fixed: 10, after judgment (marked *).
 
 | Row | Clause it implements |
 |---|---|
@@ -137,6 +144,10 @@ Rows walked: 26. Rows fixed: 6, after round one (marked *).
 | §5.3 valid run * | "is not a valid run"; "must NOT be repeated until it passes"; duration; Verifier |
 | §5.4 record * | "records the gate's result, the cause … and the reason" |
 | §4 spawn brief | "the Reviewer's brief carries the re-run's result" |
+| §5.5 after the rerun * | "`(new - baseline) / baseline`, whether it is better or worse"; "names the other changes in the measured version" |
+| §5.5 rerun conditions * | "the same brief, models and approval mode" |
+| §5.5 missed criterion * | "the change is not called a performance improvement" |
+| §5.5 owner * | "`/akili-validate` reports the criterion as pending, never as met" |
 | §5.5 placeholder | "must NOT state an estimated or expected percentage as a result" |
 | §5.5 release test | "MUST NOT ship in a released `CHANGELOG.md` section while a placeholder remains" |
 
