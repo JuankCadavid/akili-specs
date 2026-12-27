@@ -1,6 +1,6 @@
 # Design — Size routing and a real LITE profile
 
-**One reference file holds every rule. Four commands gain short pointers to it, placed where each command already decides. Nothing else in the harness changes, because LITE keeps today's file names.**
+**One reference file holds every rule. Five commands gain short pointers to it, placed where each already decides, and the pre-deploy gate names local-only apps. The panel, `/akili-resume` and `/akili-archive` need no edit, because LITE keeps today's file names.**
 
 ## 1. Document Control
 
@@ -40,29 +40,28 @@
 | DD-6 | A fixed edge sweep written as scenarios | The Reviewer gates on scenarios, so no persona changes. It covers the class quick missed | A new Reviewer lens |
 | DD-7 | Leaving LITE during execution is a Pivot | The Pivot Protocol is already a hard stop, so the closed list stays as it is | A new hard stop |
 | DD-8 | Author ≠ tester is not kept as a separate role in LITE: the Implementer writes the tests, and the Reviewer checks the test behind each scenario | A Tester spawn would bring back a phase. This is a real reduction in independence and the docs say so | Always spawn a Tester |
-
 | DD-9 | The release guard is a test on released CHANGELOG sections | The placeholder must live in *Unreleased* until the rerun, and a release moves that text into a version section | A manual reminder |
 
 **Reversion challenge (DD-3, DD-8): what does removing these break?** Judgment-day guards design premises: L8 admits no open architecture decision, so little is left to judge. A separate Tester guards against tests that agree with their author; the Reviewer's per-scenario test check covers part of that, not all. Accepted for the size and risk L1–L7 allow.
 
 ## 4. Premise Ledger
 
-10 rows. 0 `UNVERIFIED`. All verified at `8d74473`, so *Settled by* is `cited` for each.
+10 rows. 0 `UNVERIFIED`.
 
 Blast radius: triggered, because the design changes rules that other commands read. Consumers are P-2, P-3, P-7 and P-10.
 
-| # | Class | Premise | Citation as run | Impact | If false |
-|---|---|---|---|---|---|
-| P-1 | behavior | The quick gate refuses logic and work over about 20 lines | `.claude/commands/akili-quick.md:39-44` | High | DD-2 |
-| P-2 | behavior | The panel derives test and validate from the two report files | `.claude/skills/akili-panel/hooks/flow.mjs:379-380` | High | DD-5 |
-| P-3 | behavior | `/akili-archive` accepts a spec whose two reports exist and hold no FAIL | `.claude/commands/akili-archive.md`, Step 1 | High | DD-5 |
-| P-4 | behavior | The tasks hook needs `PASS` in `execution.md` before a new `[x]` | `.claude/commands/akili-constitution.md`, Step 8F script, `grep -q "PASS"` | Med | FR-4: the Reviewer `PASS` supplies it |
-| P-5 | behavior | Two lines in `/akili-execute` stop when `.agents/` is missing | `.claude/commands/akili-execute.md:53` and `:447` | High | FR-4 edit sites |
-| P-6 | data-env | Every target, Grok Bot included, gets the personas in `templates/` under its AKILI resource root | `bin/akili.js:162-219` (resource roots), `:2229-2232` (templates) | High | FR-4 fallback |
-| P-8 | behavior | The tripwire skips `Lite` specs today | `grep -n "simply skips this check" .claude/commands/akili-execute.md` → 1 hit, line 303 | High | FR-4, FR-6 size stop |
-| P-9 | behavior | The pre-deploy `no` rule names only a local-only CLI | `.claude/skills/software-architect/references/pre-deploy-gate.md:10` | High | FR-2 L7 |
-| P-10 | consumer | Tests pin the *Approval Mode* paragraphs of specify and execute | `test/command-contracts.test.js:117-123`, `:335-343`; `test/streamline-gates-reviews.test.js:375-396` | Med | T3 `Consumers` |
-| P-7 | consumer | One test pins the shipped skill file count | `grep -n "SKILL_FILE_EXPECTED =" test/install-cursor.test.js` → 1 hit, line 269 | Low | T1 scope |
+| # | Class | Premise | Citation as run | Impact | If false | Verified at | Settled by |
+|---|---|---|---|---|---|---|---|
+| P-1 | behavior | The quick gate refuses logic and work over about 20 lines | `.claude/commands/akili-quick.md:39-44` | High | DD-2 | `8d74473` | cited |
+| P-2 | behavior | The panel derives test and validate from the two report files | `.claude/skills/akili-panel/hooks/flow.mjs:379-380` | High | DD-5 | `8d74473` | cited |
+| P-3 | behavior | `/akili-archive` accepts a spec whose two reports exist and hold no FAIL | `.claude/commands/akili-archive.md`, Step 1 | High | DD-5 | `8d74473` | cited |
+| P-4 | behavior | The tasks hook needs `PASS` in `execution.md` before a new `[x]` | `.claude/commands/akili-constitution.md`, Step 8F script, `grep -q "PASS"` | Med | FR-4: the Reviewer `PASS` supplies it | `8d74473` | cited |
+| P-5 | behavior | Two lines in `/akili-execute` stop when `.agents/` is missing | `.claude/commands/akili-execute.md:53` and `:447` | High | FR-4 edit sites | `8d74473` | cited |
+| P-6 | data-env | Every target, Grok Bot included, gets the personas in `templates/` under its AKILI resource root | `bin/akili.js:162-233` (resource roots), `:2229-2232` (templates) | High | FR-4 fallback | `8d74473` | cited |
+| P-8 | behavior | The tripwire skips `Lite` specs today | `grep -n "simply skips this check" .claude/commands/akili-execute.md` → 1 hit, line 303 | High | FR-4, FR-6 size stop | `8d74473` | cited |
+| P-9 | behavior | The pre-deploy `no` rule names only a local-only CLI | `.claude/skills/software-architect/references/pre-deploy-gate.md:10` | High | FR-2 L7 | `8d74473` | cited |
+| P-10 | consumer | Tests pin the *Approval Mode* paragraphs of specify and execute | `test/command-contracts.test.js:117-123`, `:335-343`; `test/streamline-gates-reviews.test.js:375-396` | Med | T3 `Consumers` | `8d74473` | cited |
+| P-7 | consumer | One test pins the shipped skill file count | `grep -n "SKILL_FILE_EXPECTED =" test/install-cursor.test.js` → 1 hit, line 269 | Low | T1 scope | `8d74473` | cited |
 
 ## 5. Budget
 

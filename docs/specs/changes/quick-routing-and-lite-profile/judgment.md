@@ -24,3 +24,11 @@ Target: `requirements.md` and `design.md` as first committed. Judge A ran on `so
 ## Round one: decision and fixes
 
 JC, 2026-12-27: "Fix all, re-review", and a limit of about 800 lines for a new app. JD-1 to JD-14 are fixed in `requirements.md` and `design.md`. JC also added NFR-4 and NFR-5 (measured targets and the CHANGELOG draft), which the re-review reads as part of the delta.
+
+## Round one re-judgment
+
+Both judges: no severe finding open. Left over were JD-8 and JD-14, and new warnings on the performance comparison, a `FAIL` close, escalated budgets and stale text. All are single-answer corrections and were applied. They were not judged again, because none was severe.
+
+`JUDGMENT: APPROVED`
+
+Design gate: `auto-approved (pre-approved mode)`.

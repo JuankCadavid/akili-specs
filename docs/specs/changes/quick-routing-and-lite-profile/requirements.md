@@ -38,7 +38,7 @@
 
 ### FR-1: One ordered route table
 
-The Reference SHALL hold the only route table. Rows are taken in order and the first match wins.
+The Reference SHALL hold the only route table, and SHALL say that the LITE profile is not the LITE architecture tier of `software-architect`. Rows are taken in order and the first match wins.
 
 | Order | Condition | Route |
 |---|---|---|
@@ -122,7 +122,7 @@ For a LITE spec, `/akili-execute` SHALL keep one Implementer and one Reviewer on
 - The Reviewer's brief SHALL ask for the test, or the recorded manual check, that proves each scenario. A scenario with neither is a `FAIL` issue.
 - With two tasks, there is no pause between them in any mode: the single approval covers both.
 - When `.agents/` is missing, the personas are read from the `akili/templates/` folder installed for the active tool, and `.agents/` is not created. When neither exists, the command stops and names `/akili-constitution`. `/akili-test` does the same. This holds for every spec with a `Profile` row, so also after an escalation.
-- The *Budget Tripwire* checks a LITE spec's recorded budget at every finalize.
+- The *Budget Tripwire* checks the recorded budget of every spec with a `Profile` row, at every finalize.
 
 #### Scenarios
 
@@ -134,7 +134,7 @@ For a LITE spec, `/akili-execute` SHALL keep one Implementer and one Reviewer on
 
 The last task's evidence re-run SHALL also run the project's whole test suite and its build, type-check and lint commands where they exist. A failure is a `MISMATCH`, handled as today.
 
-For a change to existing code, the Leader runs those commands once before the first Implementer spawn and records the result. A failure already in that baseline is not a `MISMATCH`: it is listed in `validation-report.md`. A new failure is.
+Whenever the repository already has such commands, the Leader runs those commands once before the first Implementer spawn and records the result. A failure already in that baseline is not a `MISMATCH`: it is listed in `validation-report.md`. A new failure is.
 
 After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
@@ -153,7 +153,7 @@ After that task is `[x]`, `/akili-execute` SHALL write, in the same run:
 
 - A manual check is performed by the Leader or the user, never by the Implementer alone, and `execution.md` records who did it and what was seen.
 - For a UI task, the task closes with its `Design route:` evidence. The report lists the `/akili-validate` design review as not run.
-- The next command is `/akili-archive`, whenever the user wants it. `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
+- On `PASS` or `WARN` the next command is `/akili-archive`, whenever the user wants it. On `FAIL` the task goes back to `[~]` and the run stops for the user, with the failing scenarios named. `/akili-test` and `/akili-validate` are not owed; a user may still run either, and it then runs in full.
 - If the run ends before the reports exist, `/akili-test` and `/akili-validate` are the fallback.
 
 #### Scenarios
@@ -181,7 +181,7 @@ A spec has started in the Standard flow once `requirements.md` exists without `P
 
 An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow; only the persona fallback of FR-4 reads a non-LITE value. If the Reference cannot be read, the command says so and uses the Standard flow.
 
-- **7a** GIVEN a spec written before this change, THEN no command behaves differently on it.
+- **7a** GIVEN a spec written before this change, THEN no command behaves differently on it. One exception: an older local-only app with a missing or contradicted `Deployed Surface` row now classifies as not deployed.
 
 ## 5. Non-Functional Requirements
 
@@ -197,10 +197,13 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 | Tokens, same span | 53.34M | 13.3M or less | 75% or more |
 | Human stops, same span | 5 | 1 or fewer | 80% or more |
 | `/akili-execute` time, LITE close included | 68.1 min | 17.0 min or less | 75% or more |
-| `/akili-execute` tokens, LITE close included | 35.03M | 8.8M or less | 75% or more |
+| `/akili-execute` tokens, LITE close included | 35.03M | 8.7M or less | 75% or more |
 | Acceptance | 14/14 | 14/14 | no loss |
 | Escaped edge defects | 0 | 0 | no loss |
 
+  - **Span.** 107.3 min is start to end of the full arm. It includes `/akili-constitution` (4.1 min on the clock, 3.70M tokens, 1 stop), which LITE does not need. The result is therefore also given without it: 103.2 min, 49.64M tokens, 4 stops.
+  - **Rerun conditions.** The same starting repository with AKILI installed and no constitution, the same prompt, a `pre-approved` mandate for routine gates, and `/akili-archive` included. The stop target covers whatever still stops. The announcement names the mode of both runs, because part of the drop in stops comes from it.
+  - "0 escaped edge defects" comes from JC's brief; the log does not record it.
   - The targets are proposed values, not predictions. Reduction is `(baseline - rerun) / baseline`, from the same collector (`collect_usage.mjs`).
   - The rerun happens after this spec ships its code and is not run here. A missed target is reported with its real number; the target is not edited to fit.
   - The comparison is LITE against the full loop on one small app. No text may say that the full loop itself became faster.

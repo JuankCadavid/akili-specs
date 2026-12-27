@@ -94,7 +94,7 @@ Option B, with the same spec file names as today. The panel, `/akili-resume`, `/
 |---|---|
 | Risky work slips into LITE | The gate excludes security, shared contracts, stored-data changes, deployed surfaces, AI agents and video |
 | Fewer checks let an edge defect escape | A fixed edge sweep turns each edge case into a scenario the Reviewer gates on |
-| The size limits rest on one benchmark run | Stated as such; Round 2 is the check |
+| The size limits are judgment values | Stated as such; the user confirmed 800 lines |
 | LITE's real cost is unmeasured | The CHANGELOG draft holds placeholders until the rerun, and a test stops a release that still has one |
 
 ## 13. Success Criteria
