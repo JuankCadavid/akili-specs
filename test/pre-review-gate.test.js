@@ -175,3 +175,31 @@ test(`${SPEC} FR-3 flow: the Loop section restates no outcome conditions`, () =>
 });
 clause("FR-5 flow: rework feedback when no Reviewer ran", () => line(flow(), "if FAIL and attempts < 3"), ["(or the re-run's MISMATCH evidence when no Reviewer ran)"]);
 clause("FR-5 flow: no close by Review intensity before the gate allows it", () => line(flow(), "if PASS,"), ["the gate allows it"]);
+
+// ---------------------------------------------- FR-5, FR-6: CHANGELOG entry
+
+const releases = () => read("CHANGELOG.md").split(/^(?=## )/m).slice(1);
+// The entry in the newest section that states it (document order, Unreleased first).
+function entry() {
+  const found = releases().join("").match(/^- \*\*No Reviewer before the checks are green.*\n(?: .*\n)*/m);
+  assert.ok(found, "missing the CHANGELOG entry");
+  return found[0];
+}
+clause("FR-5 changelog: the behavior change", entry, ["how overlapping results in one message area combine, what clears them, and what is never dropped", "carries automated checks", "spawns no Reviewer before the pre-review gate allows it", "`NOT GREEN`: no Reviewer, no attempt used", "`Disqualifier` holds", "`[~]` and goes to you"]);
+clause("FR-5 changelog: the update step", entry, ["`akili install --force` or `akili update` (both overwrite local edits)", "design template is not rewritten", "`/akili-specify` applies the rule anyway"]);
+
+// Applies only while the paragraph exists: an early release removes it (FR-6).
+const PENDING = "[TBD % after post-fix benchmark rerun]";
+test(`${SPEC} FR-6 changelog: baseline, conditions and caveat`, () => {
+  const found = releases().join("").split("\n").find((l) => l.includes("`arm-full-r1`"));
+  if (!found) return;
+  const slot = `(?:${PENDING.replace(/[[\]]/g, "\\$&")}|[+\\-−]?\\d+(?:\\.\\d+)?%)`;
+  const slots = ["68\\.1 min", "35\\.03M tokens", "107\\.3 min", "53\\.34M tokens", "5 human stops"].map((figure) => new RegExp(`${figure} \\(${slot}\\)`));
+  slots.forEach((re) => assert.match(found, re));
+  const rest = slots.reduce((text, re) => text.replace(re, ""), found);
+  assert.ok(!rest.includes("%"), "a percentage outside the measured slots");
+  hasAll(found, ["akili-specs 2.53.0", "Execute:", "Full loop:", "5 human stops", "14 of 14 acceptance checks", "same brief, models and approval mode", "version that holds this change", "one run with one run", "other changes"]);
+});
+test(`${SPEC} FR-6 changelog: no released section holds a placeholder`, () => {
+  releases().filter((s) => /^## \[\d+\.\d+\.\d+/.test(s)).forEach((s) => assert.ok(!s.includes("[TBD"), `placeholder released in ${s.split("\n")[0]}`));
+});

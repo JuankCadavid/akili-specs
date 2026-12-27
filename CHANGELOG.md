@@ -13,6 +13,13 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **No Reviewer before the checks are green, and designs settle overlapping messages.**
+  - A design now states how overlapping results in one message area combine, what clears them, and what is never dropped. The task that builds or changes the area carries automated checks for it. A check the project cannot automate is a manual step.
+  - `/akili-execute` spawns no Reviewer before the pre-review gate allows it. In a valid run, a check that fails or differs from the report is a `MISMATCH` and uses an attempt. A report that lacks what the re-run needs gets a continuation.
+  - A check that cannot run, or whose `Disqualifier` holds, is `NOT GREEN`: no Reviewer, no attempt used. The Leader first tests that assumption. If the check then runs, its result decides; if not, the task is `[~]` and goes to you.
+  - A task with no automated check still gets a Reviewer once its manual steps pass. `/akili-execute` Step 2.3 lists every outcome.
+  - To get this, run `akili install --force` or `akili update` (both overwrite local edits). An existing project's design template is not rewritten, and `/akili-specify` applies the rule anyway.
+  - **Benchmark.** Baseline is `arm-full-r1` (2026-12-27, akili-specs 2.53.0). Execute: 68.1 min ([TBD % after post-fix benchmark rerun]) and 35.03M tokens ([TBD % after post-fix benchmark rerun]). Full loop: 107.3 min ([TBD % after post-fix benchmark rerun]), 53.34M tokens ([TBD % after post-fix benchmark rerun]) and 5 human stops ([TBD % after post-fix benchmark rerun]). The baseline passed 14 of 14 acceptance checks. The rerun uses the same brief, models and approval mode, on the version that holds this change. It compares one run with one run, and that version holds other changes too.
 - **Impeccable is 4.13.21 (engine 0.1.56), was 4.11.0 (engine 0.1.30).** Re-vendored verbatim with `scripts/sync-impeccable.js` at upstream tag `skill-v4.13.21` (commit `2160106`); the folder holds 65 files (upstream's 62 plus `LICENSE`, `NOTICE` and `UPSTREAM.md`). License unchanged (Apache-2.0). Upstream labels this release "beta" in its notes but publishes it as its latest non-prerelease. What changes for you:
   - The `foundations` command and its reference are gone.
   - `SKILL.md`, `critique`, `document`, `init`, `live` and `polish` are rewritten and shorter (`live` and `document` by about half). `critique` gains an alignment check on rendered pages.

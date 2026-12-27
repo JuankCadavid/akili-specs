@@ -84,3 +84,24 @@
 - **ADVISORY (attempt 4):** (Readability) the flow cost line omits that the Leader first tests the assumption, and its outcome list omits the case with no automated check. (Reliability) five execute-page texts have no test of their own.
 - **Budget:** tasks 3 of 5; authored 43 of 50; test 177 of 230; prose 22 of 35; review rounds 6 of 10
 - **Continue gate:** `auto-approved (pre-approved mode)`
+
+### T4: CHANGELOG draft with the performance paragraph
+
+| Field | Value |
+|---|---|
+| Final status | PASS |
+| Date | 2026-12-27 |
+| Attempts | 1 |
+| Requirements | FR-5 (CHANGELOG clauses), FR-6, NFR-2 |
+
+- **Files:** `CHANGELOG.md` (+7), `test/pre-review-gate.test.js` (now 205 lines)
+- **Red run:** before the entry, 2 of 66 fail with `'missing the CHANGELOG entry'`; before the stops placeholder, `FR-6 changelog: baseline, conditions and caveat` fails on the missing slot
+- pre-review gate: VERIFIED
+- **Evidence re-run (Leader, inline):** full suite 3914 pass (2216 + 1698), 0 fail, 0 skipped; `verify:cli` and `pack:dry-run` exit 0; `git diff --check` clean
+- **Falsifiers (scratch copy):** *Unreleased* renamed to a version, only the release guard is red; placeholders replaced by values, green, also in a released section; paragraph removed, green; one wrong figure, red; update step removed, red
+- **Figures:** recomputed from `progress.jsonl` by the Implementer and the Reviewer; all match FR-6. The rerun must measure the full loop the same way, from first start to last end: the phases' `wall_sec` values add up to 110.5 min
+- **continuations:** 1. The Leader's brief called the stops a plain count, while design §5.5 gives them a placeholder; corrected before the review
+- **Reviewer (checklist):** PASS. "The entry matches FR-5, FR-6, §5.5, DD-7 and the shipped commands, and its figures recompute from source."
+- **Outside this spec, not changed:** `docs/cli.md:536` says `update` does not overwrite without `--force`; the code always forces
+- **Budget:** tasks 4 of 5; authored 43 of 50; test 205 of 230; prose 29 of 35; review rounds 7 of 10
+- **Continue gate:** `auto-approved (pre-approved mode)`
