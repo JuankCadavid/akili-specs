@@ -50,11 +50,13 @@ Use the lightest useful depth:
 
 Lite mode still requires testable requirements, scenarios, and done criteria.
 
+Depth is not the profile: the documents, tasks and gate of a LITE spec are set by *LITE Profile*.
+
 ### Bug Mode
 
 When the spec is a **bug** — the proposal's Document Control says `Type: Bug`, the spec path is `bugfix/*`, or the user frames it as a defect — specify runs in **Bug Mode** on top of the chosen depth (usually Lite):
 
-- Treat the proposal's **Bug Diagnosis** (confirmed root cause + reproduction) as the source of truth. If no proposal exists, first confirm the root cause with the `systematic-debugging` skill before writing the fix plan — do not specify a fix for a guessed cause.
+- Treat the proposal's **Bug Diagnosis** (confirmed root cause + reproduction) as the source of truth. If no proposal exists, first confirm the root cause with the `systematic-debugging` skill before writing the fix plan — do not specify a fix for a guessed cause. A bug that takes the LITE route is the exception: with no proposal, first run the `/akili-propose` *Bug Track*, with its diagnosis approval.
 - Frame requirements around the **corrected behavior**, with a scenario that encodes the exact failing case from the reproduction steps.
 - **A regression test is mandatory.** At least one task must add a test that reproduces the bug — **red before the fix, green after** — and the requirement's scenario must map to it. This is non-negotiable evidence that the bug is actually fixed and stays fixed.
 - Keep the fix scoped to the root cause; do not fold unrelated cleanup into a bugfix.
@@ -65,11 +67,19 @@ When the proposal's Document Control says `Deliverable: video`, specify runs in 
 
 When `Deliverable: video`, read `software-architect/references/specify-modes.md`, section *Video Mode*, before writing `requirements.md`.
 
+### LITE Profile
+
+Before drafting anything, with or without a `proposal.md`, read `software-architect/references/size-routing.md` by path, without activating the skill. Apply its *Routes*, its *LITE gate* and the first matching row of *Specify cases*. If the file cannot be read, say so and use the Standard flow.
+
+LITE is the default when the gate passes; otherwise write no `Profile: LITE` row. Never lower a spec that started in the Standard flow to LITE, unless the user asks and the gate passes. When the user names LITE or quick and that gate fails, stop, name the failed criterion and let the user decide.
+
+For a LITE spec, *Documents and approval* wins wherever the rest of this command says otherwise: files, document contents, format source when `docs/specs/general-setup/` is missing, gates, judgment-day, scouts, design agents and the mockup offer. Before approval, apply the file's *Escalation*; its *Compatibility* says what an existing `Profile` row means. When the pre-deploy gate applies, apply *Live software* too, with its mechanism check before approval.
+
 ### AI Agent Mode
 
 An **AI agent** is software the spec delivers in which a model decides, at runtime, what to say to a person or which action or tool call to take; a fixed script, a rules engine, and AKILI's own command prompts are not one. Item 1 runs on every spec and only records the row. When the spec delivers an agent, specify runs in **AI Agent Mode** on top of the chosen depth: items 2-6 apply only when `AI Agent: yes`. AI Agent Mode is orthogonal to Bug Mode and Video Mode.
 
-1. **Detect and record.** Write `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. When the proposal leaves it unclear, ask one question and do not guess. An absent row means `no`; an unrecognized value is read as `no` and reported as unrecognized at the next gate.
+1. **Detect and record.** Write `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. When the proposal leaves it unclear, or with no proposal the request does, ask one question and do not guess. This stop holds in every mode, `pre-approved` included: wait for the answer. An absent row means `no`; an unrecognized value is read as `no` and reported as unrecognized at the next gate.
 
 When `AI Agent: yes`, read `software-architect/references/specify-modes.md`, section *AI Agent Mode*, before writing `requirements.md`. Detect and record the row on every spec; while the mode is `yes`, no phase gate passes while missing the items that phase produces.
 
@@ -77,13 +87,15 @@ When `AI Agent: yes`, read `software-architect/references/specify-modes.md`, sec
 
 A **deployed surface** is software, or the configuration that exposes it, that runs in an environment other than a developer's machine. Item 1 runs on every spec and only records the row. Items 2-6 apply only when `Deployed Surface: yes`. The mode is orthogonal to the other modes and to the depth. A `no` spec gains only its row: no other section and no task.
 
-1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, ask one question and do not guess.
+1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, or with no proposal the request and the repository do, ask one question and do not guess. Under `pre-approved`, with or without a proposal, do not ask: when neither the request nor the repository shows where the software runs, record `yes` and log the assumption in the `LITE gate` row or, in the Standard flow, in the requirements gate row (*LITE gate* in `software-architect/references/size-routing.md`).
 
 When `Deployed Surface: yes`, read `software-architect/references/specify-modes.md`, section *Deployed Surface Mode*, before writing `requirements.md`. Detect and record the row on every spec; while the mode is `yes`, no phase gate passes while missing the items that phase produces.
 
 ### Approval Mode (inherited)
 
-Read `Approval Mode` from the proposal's Document Control (see `/akili-propose`). Under `pre-approved`, each phase's routine approval gate auto-passes and is **logged as `auto-approved (pre-approved mode)`** in the document produced by that phase — the gate is recorded, never silently skipped. The hard stops are the closed list in `/akili-propose` Step 1 *Approval Mode*, and they still stop for the user, as do severe judgment-day findings, a budget that will not fit the depth, and a discovery that invalidates the proposal. A single-answer factual correction follows the same section: it is applied with the *Correction Closure* sweep and logged, not paused. Judgment-day itself always runs — pre-approval skips *pauses*, not *review*. A design corrected with **Fix only** (Step 2.5) is never recorded as `JUDGMENT: APPROVED`: `judgment.md` closes with the annotation `fixed, not re-judged` and the fixed finding IDs, and severe findings still stop under `pre-approved`.
+Read `Approval Mode` from the proposal's Document Control (see `/akili-propose`). Under `pre-approved`, each phase's routine approval gate auto-passes and is **logged as `auto-approved (pre-approved mode)`** in the document produced by that phase — the gate is recorded, never silently skipped. The hard stops are the closed list in `/akili-propose` Step 1 *Approval Mode*, and they still stop for the user, as do severe judgment-day findings, a budget that will not fit the depth, and a discovery that invalidates the proposal. A single-answer factual correction follows the same section: it is applied with the *Correction Closure* sweep and logged, not paused. Judgment-day itself always runs — pre-approval skips *pauses*, not *review*. The one exception is a LITE spec (*LITE Profile*): judgment-day does not run, and `design.md` records the skip. A design corrected with **Fix only** (Step 2.5) is never recorded as `JUDGMENT: APPROVED`: `judgment.md` closes with the annotation `fixed, not re-judged` and the fixed finding IDs, and severe findings still stop under `pre-approved`.
+
+With no proposal, read the `Approval Mode` row from the `requirements.md` Document Control. It still applies after an escalation.
 
 ### Delegation During an Interactive Phase
 
@@ -120,7 +132,7 @@ When this command delegates work to a subagent (the design agent in Step 2.1, sc
 5. **Spec family membership:** if `docs/specs/$SPEC_PATH` is listed as a child row in a parent `family.md` (the spec-family manifest — schema defined once in `akili-constitution.md` Step 7 item 4; do not restate it here), read that manifest and let the child's order, `Depends on`, and `Status` inform this spec. **Warn (never block)** when a `Depends on` child's `Status` is not `done`. Do not create sibling spec folders outside the manifest's closed set.
 6. Respect the repository's current package layout and naming conventions instead of assuming a fixed stack.
 7. **CodeGraph over full reads:** If `.codegraph/` exists, use `codegraph_search` and `codegraph_context` to inspect relevant code paths instead of reading full source files or using generic `grep`/`glob`. This drastically reduces input tokens.
-8. **Delegation Thresholds (scout research):** Beyond the constitutional docs above, apply the *Delegation Thresholds* from `.agents/leader.md` to source-code exploration in every Explore step of this command — if answering a design question requires reading **4+ full source files**, spawn a scout/Explore subagent with fresh context and consume its conclusions instead of reading the files inline. CodeGraph lookups (rule 7) do not count toward the threshold.
+8. **Delegation Thresholds (scout research):** Beyond the constitutional docs above, apply the *Delegation Thresholds* from `.agents/leader.md` to source-code exploration in every Explore step of this command — if answering a design question requires reading **4+ full source files**, spawn a scout/Explore subagent with fresh context and consume its conclusions instead of reading the files inline. CodeGraph lookups (rule 7) do not count toward the threshold. A LITE spec spawns no scout (*LITE Profile*).
 
 ---
 
@@ -216,6 +228,8 @@ If the proposal instead carries a **Deliverable Outline** (`Deliverable: video`,
 #### Step 1.3 — Present & Approve
 
 Present a clear summary of the generated requirements on the screen (including the main scenarios, rules, and any explicit negative constraints) so the user can review what was done before deciding.
+
+**LITE spec:** skip this menu and its wait; go on to `design.md`. The single gate is at Step 3.3.
 
 Then explicitly ask the user how to proceed, providing these options:
 
@@ -366,7 +380,9 @@ Write the three numbers and the three reported rows into `design.md` as a **budg
 
 #### Step 2.5 — Present & Approve
 
-Present a clear summary of the generated design on the screen (including the architecture, data models, API endpoints, and main design decisions) so the user can review what was done before deciding. Include the **budget** from Step 2.4 and the outcome of any **reversion challenge** from Step 2.3 — both are decisions the user is entitled to overrule. State the **Clause walk** count line: rows walked and rows fixed. Print the **Premise Ledger**'s count line as written, and every `UNVERIFIED` row in full — claim, Impact, and the *Settled by* owner — since a row that stays inside the document is a row the user cannot correct. When any open row carries `High` Impact, recommend **Review Design** and name the rows that drove the recommendation; the recommendation does not gate the menu, and **Continue** stays available because the user may hold knowledge the repository does not. Under `pre-approved` this adds no stop — judgment-day always runs in that mode, so the Premise Ledger is attacked either way.
+Present a clear summary of the generated design on the screen (including the architecture, data models, API endpoints, and main design decisions) so the user can review what was done before deciding. Include the **budget** from Step 2.4 and the outcome of any **reversion challenge** from Step 2.3 — both are decisions the user is entitled to overrule. State the **Clause walk** count line: rows walked and rows fixed. Print the **Premise Ledger**'s count line as written, and every `UNVERIFIED` row in full — claim, Impact, and the *Settled by* owner — since a row that stays inside the document is a row the user cannot correct. When any open row carries `High` Impact, recommend **Review Design** and name the rows that drove the recommendation; the recommendation does not gate the menu, and **Continue** stays available because the user may hold knowledge the repository does not. Under `pre-approved` this adds no stop — judgment-day always runs in that mode, so the Premise Ledger is attacked either way. On a LITE spec it does not run.
+
+**LITE spec:** skip this menu, the Review Design handling below and the wait; go on to `tasks.md`. The single gate is at Step 3.3.
 
 Then explicitly ask the user how to proceed, providing these options:
 
@@ -433,7 +449,7 @@ Task quality rules:
   **Falsifiability** — this rule is necessary and not sufficient: the field shows five ways a named falsifier still certifies a defect, plus the case of gates that measure rendered output:
 
   Read `software-architect/references/specify-verification.md`, section *Falsifiability*, at the start of Step 3.2 (its rules include the *Consumer Sweep*); every check names an input that makes it fail, run before it is claimed.
-- **a presence-assertion is not a behavioral proof.** A check that an artifact exists — a CSS class in the markup, a config key, an attribute, a `MUST` clause in a document — proves presence, not effect. A green test has certified a truncation clamp whose classes were all present and whose effect was a no-op, and five `MUST` clauses have sat in a document describing a procedure that could not be executed. When a task's verification is a presence-assertion, the task must record **what that assertion cannot prove** and name the check that proves the behavior itself (a rendered measurement, an executed procedure). And **a property the harness structurally cannot evaluate is not covered**: jsdom cannot measure layout or contrast, and a checker that returns "incomplete" without failing has evaluated nothing — record such properties as explicit gaps or route them to a harness that can (a visual check at a HITL pause, a T6 review, a real browser run). The real-artifact-lock rule in the Falsifiability block names the check that proves the behavior.
+- **a presence-assertion is not a behavioral proof** (*Falsifiability*): the task records what that assertion cannot prove and names the check that proves the behavior itself; a property the harness cannot evaluate is an explicit gap.
 - **a walkthrough over the cases its rules cite is an inert fixture.** When a task's gate is a walkthrough or retro-fit of example cases against shipped prose, the task names at least one **held-out** case the text does not cite, and every case is judged against the general sentence with its parenthetical example stripped — a case the reader can find by its citation proves the citation, not the rule.
 - tasks should explicitly address the negative constraints (`BUT it must NOT`) and strict validations (`AND IT MUST`) defined in their respective requirement scenarios
 - **Bug Mode:** IF this is a bug, one task MUST add a regression test that reproduces the defect (red before the fix, green after) and reference the corrected-behavior requirement. Its verification is that the test fails on current code and passes after the fix.
@@ -467,6 +483,8 @@ Present a clear summary of the generated tasks on the screen, including:
 - A **PR Strategy Recommendation**: If the estimate exceeds ~400 LOC or the task graph is highly complex, recommend splitting the implementation into multiple Pull Requests and suggest logical boundaries (e.g., "PR 1: Backend/API, PR 2: Frontend UI"). When PRs are chained, note that their descriptions should follow `cognitive-doc-design` review-empathy rules (what to review first, what is out of scope, link previous/next PR).
 - The **`skip-eligible` and `checklist` task list**: these may close without a Reviewer. Name every task carrying either `Review` value together with its one-line reason, so the user sees the intended skip list here — not only inside the document — and can reject the classification at this gate before execution starts. State plainly when no task carries either value.
 
+**LITE spec:** this is the single gate over `requirements.md`, `design.md` and `tasks.md`; present all three, with what Steps 1.3 and 2.5 would show, and make their checks.
+
 Then explicitly ask the user how to proceed, providing these options:
 
 1. **Continue** (Proceed to the final Verification Checklist)
@@ -494,6 +512,7 @@ A gate adjustment applied without re-judgment is still a correction: when it add
 After all three documents are approved, verify:
 
 - [ ] All 3 files exist with non-empty content
+- [ ] If `Profile: LITE`: the files match *Documents and approval* in `software-architect/references/size-routing.md`
 - [ ] All documents follow `docs/specs/general-setup/` conventions
 - [ ] The chosen depth is appropriate for the risk and size of the work — and was **re-checked against the finished design** (Step 2.4), not left as the Phase 0 guess
 - [ ] `design.md` records a **budget** (expected tasks, authored lines and review rounds, with test, prose and copied lines on rows of their own) that `/akili-execute` can trip against
@@ -503,7 +522,7 @@ After all three documents are approved, verify:
 - [ ] Every Premise Ledger row carries a citation as run, or the `UNVERIFIED` marker with a named owner in *Settled by*
 - [ ] Every blast-radius trigger the design fires has its row, and a design that fires none carries the `Blast-radius triggers: none apply — <reason>` line
 - [ ] Every `UNVERIFIED` row is owned by a named task or check — and every `consumer` row also appears in its owning task's `Consumers` field
-- [ ] `requirements.md` names the **defect classes this spec can produce** and maps each to the command that catches it — with any class lacking an automated check either substituted (human check at a HITL pause, or a T6 visual review) or recorded as an accepted risk
+- [ ] `requirements.md` names the **defect classes this spec can produce** and maps each to the command that catches it — with any class lacking an automated check either substituted (human check at a HITL pause, or a T6 visual review) or recorded as an accepted risk — one line each is enough for a LITE spec
 - [ ] Requirements describe observable behavior, not implementation details
 - [ ] Key requirements include Given/When/Then scenarios with strict `BUT` and `AND IT MUST` rules where applicable
 - [ ] Every requirement appears in at least one task — **and every scenario and `BUT` / `AND IT MUST` clause within it is owned by a named task** (ID-level presence is not closure; see the coverage rule in Step 3.2)

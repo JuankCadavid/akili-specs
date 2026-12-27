@@ -21,6 +21,8 @@ Use this documentation when you want the human-facing reference. The installable
 
 ## Quick Flow
 
+This is the full loop. Small changes can take the [LITE profile](flow.md#lite-profile-for-small-changes).
+
 ```text
 /akili-constitution
 /akili-propose <change-name-or-spec-path>

@@ -7,7 +7,7 @@ Used by every AKILI step that plans, checks or ships a deployed change: `/akili-
 Each spec records `Deployed Surface: yes` or `Deployed Surface: no — <reason>` in the `requirements.md` Document Control. A **deployed surface** is software, or the configuration that exposes it, that runs in an environment other than a developer's machine.
 
 - **`yes` rule:** the change ships or changes a service, API, webhook, web platform or worker, or the configuration that exposes one.
-- **`no — <reason>` rule:** a library, a package, a local-only CLI, or documentation or tests that never reach a deployed artifact.
+- **`no — <reason>` rule:** a library, a package, a local-only CLI, an app that only runs on the developer's machine when the request asks for no deployment, or documentation or tests that never reach a deployed artifact.
 - **Classify rule:** any reader that meets a missing or unrecognized value, a `no` without a reason, or a `no` the change contradicts, classifies the change with the two rules above, records the result in its own output and continues with it. Not deployed: WARN only. Deployed: the gate applies.
 - **Missing file:** a command that cannot read this file reports it. A missing reference is `BLOCKED`, never a reason to skip the gate.
 
@@ -87,7 +87,7 @@ A missing mechanism is `FAIL`.
 
 ## Verdict
 
-`/akili-validate` takes the rows in order; the first matching row decides.
+`/akili-validate`, or the LITE close of `/akili-execute` (*Live software* in `size-routing.md`), takes the rows in order; the first matching row decides.
 
 | Order | Condition | Gate | Spec consequence |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Production traffic opens at the first moment real users or callers can reach the
 
 - A deploy to a non-production environment, or to a target closed to production callers, is allowed.
 - A deploy that reaches production callers at once (an in-place update, a deploy on merge) opens traffic. It waits for `CLEARED`, and its target parts are checked on a non-production copy.
-- **Release step:** a deploy that opens production traffic is a release step recorded in the spec's `design.md`, run after `/akili-validate`, never a task in `tasks.md`: validation needs the tasks closed, and the verdict comes after the last one.
+- **Release step:** a deploy that opens production traffic is a release step recorded in the spec's `design.md`, run after `/akili-validate` (for a LITE spec, after the LITE close of `/akili-execute` unless waived: *Live software* in `size-routing.md`), never a task in `tasks.md`: validation needs the tasks closed, and the verdict comes after the last one.
 - **No safe target:** a surface with no closed target and no non-production copy cannot reach `CLEARED` until it has one.
 - **No waiver:** an agent never opens traffic on `NOT CLEARED`; a user's decision to do so is recorded and the verdict stays.
 - After a `NOT CLEARED` deploy to a closed target, the owner runs the pending checks, records the redacted result, date and new state in each control's `test-report.md` row, and `/akili-validate` runs again, on the archived path (`archive/<folder>`) if the spec has moved; a `CLEARED` re-run also updates the `NOT CLEARED` line of `archive-summary.md`.

@@ -62,7 +62,7 @@ After each change, it learns what to do better next time.
 </p>
 
 - Set up the project once with `/akili-constitution`.
-- Each change then runs propose, specify, execute, test, validate, archive.
+- In the full loop, each change then runs propose, specify, execute, test, validate, archive.
 - Some commands work any time, outside that path.
 - The full flow is in [docs/flow.md](docs/flow.md).
 
@@ -103,7 +103,7 @@ Other tools, flags, manual install, updating and troubleshooting: see [docs/cli.
 
 ## Your first spec
 
-Run these in your AI assistant, in order:
+Run these in your AI assistant, in order (the full loop):
 
 1. `/akili-constitution`: AKILI studies your project and writes the baseline docs and guides, such as `docs/prd.md`.
 2. `/akili-propose <name>`: you describe the change and AKILI writes a short proposal, `proposal.md`.
@@ -112,6 +112,7 @@ Run these in your AI assistant, in order:
 5. `/akili-test`, `/akili-validate`, then `/akili-archive` (each with the spec path): you get `test-report.md`, `validation-report.md`, then `archive-summary.md`.
 
 Tiny copy or color change? Use `/akili-quick <change-name>` and skip the steps.
+Small change or small app that passes the LITE gate? The [LITE path](docs/flow.md#lite-profile-for-small-changes) goes to `/akili-specify`, then `/akili-execute`, with checks lighter than the full loop. A logic bug starts in `/akili-propose`.
 Coming back after a break? Run `/akili-resume` to see where each spec stands.
 A worked example with real names is in [docs/flow.md](docs/flow.md#practical-example).
 

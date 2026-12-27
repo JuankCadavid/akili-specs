@@ -11,7 +11,7 @@ Implement the next eligible task from an approved spec path using the AKILI **Le
 ## Use When
 
 - `requirements.md`, `design.md`, and `tasks.md` are approved.
-- `.agents/` is in place (scaffolded by `/akili-constitution`).
+- `.agents/` is in place (scaffolded by `/akili-constitution`). For a spec with a `Profile` row, the installed persona templates are used when `.agents/` is missing.
 - You want incremental, audited execution instead of broad untracked implementation.
 - A previous task is marked `[~]` and should be resumed.
 
@@ -27,6 +27,19 @@ Reads:
 - Constitution docs (`docs/prd.md`, `docs/ux-ui/design.md`, `docs/trd/trd.md`)
 - `CLAUDE.md` and `AGENTS.md`
 - `.agents/leader.md`, `.agents/implementer.md`, `.agents/reviewer.md`
+
+## LITE Profile
+
+For a spec with `Profile: LITE`, the [size routing reference](../../.claude/skills/software-architect/references/size-routing.md) applies over the steps below:
+
+- One Implementer and one Reviewer on a different model per attempt, the non-author evidence re-run, the 3-attempt ceiling and every hard stop stay. No `REVIEW_SKIPPED`, no parallel lens reviewers, no pause between tasks.
+- The project's existing tests and checks run before the first task and again at the last re-run.
+- When the pre-deploy gate applies, gate checks run before the last task's review, that Reviewer judges the controls, and nothing opens to production until `CLEARED` ([Live Software](../flow.md#live-software)).
+- Unless a criterion is waived, the same run writes `test-report.md` and `validation-report.md`, so `/akili-test` and `/akili-validate` are not owed, except after a waived last review of a live change. Next is `/akili-archive` on `PASS` or `WARN`; on `FAIL` the run stops for you.
+- When the last review was waived, a wrong or unproved `Deployed Surface: no` is a `FAIL`, never a `WARN` ([Live Software](../flow.md#live-software)).
+- There is no separate Tester and no `judgment-day`: these checks are lighter than the full loop.
+- A criterion that stops holding and is not waived, or a task past the task cap, stops the run through the Pivot Protocol. Growth in size alone goes to the Budget Tripwire instead, and a waived criterion never escalates.
+- With a waived criterion neither report is written, and `/akili-test` and `/akili-validate` are owed.
 
 ## Behavior
 
@@ -91,7 +104,7 @@ On `FAIL`, every finding lists three fields so the Implementer has actionable in
   - A task with no automated check needs its manual steps to pass, and a Reviewer is then owed.
   - When everything passes as reported, the result is `VERIFIED`, and Review intensity decides whether a Reviewer is owed.
 - **Structured feedback.** The Reviewer's FAIL report is passed back unchanged to the next Implementer — no paraphrasing.
-- **Budget tripwire.** At every task's finalize the Leader compares running totals with the `design.md` budget; a spec with no recorded budget skips the check. The run stops when authored lines or review rounds are more than 1.5× the estimate and at least 150 lines / 3 rounds above it, or when a task outside the approved `tasks.md` would run. The stop holds under `pre-approved` and `gated`. A smaller overrun is logged as a `budget note:` and the run continues. A review round is one attempt of one task that received a Reviewer verdict. Test, prose and copied lines are reported and never stop a run. The `/akili-execute` *Budget Tripwire* defines the thresholds and the review round; this page only summarizes them.
+- **Budget tripwire.** At every task's finalize the Leader compares running totals with the `design.md` budget; a spec with no recorded budget skips the check (a spec with a `Profile` row is always checked). The run stops when authored lines or review rounds are more than 1.5× the estimate and at least 150 lines / 3 rounds above it, or when a task outside the approved `tasks.md` would run. The stop holds under `pre-approved` and `gated`. A smaller overrun is logged as a `budget note:` and the run continues. A review round is one attempt of one task that received a Reviewer verdict. Test, prose and copied lines are reported and never stop a run. The `/akili-execute` *Budget Tripwire* defines the thresholds and the review round; this page only summarizes them.
 - **No scope creep.** The Implementer keeps changes minimal and within task scope; broad refactors require user approval.
 - **Brief contract.** The Leader's Implementer brief is bound by five clauses: narrow-never-widen (no fallback or option the task text lacks), convention files named by a bounded lookup, every third-party fact sourced or marked `UNVERIFIED`, any Leader-added item tagged `[advisory-grade]` (audited only, never gating), and the task's verification fields copied alongside the command.
 - **No completion without PASS, `REVIEW_SKIPPED`, or `REVIEW_WAIVED`.** A task is never marked `[x]` until the Reviewer PASSes, Review intensity (Step 2.3) is met with no override and a `## REVIEW_SKIPPED` record is written, or — when the Reviewer ladder is exhausted — a `## REVIEW_WAIVED` record is written with the user's approval.
@@ -115,7 +128,7 @@ The `.agents/` directory is pure Markdown + YAML frontmatter and is resolved rel
 
 ## Next Step
 
-Continue executing tasks until implementation is complete, then run:
+Continue executing tasks until implementation is complete, then run (a LITE spec with no waived criterion goes to `/akili-archive` on `PASS` or `WARN` instead):
 
 ```text
 /akili-test <spec-path>

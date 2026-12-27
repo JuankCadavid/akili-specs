@@ -19,7 +19,7 @@ Examples:
 ## Use When
 
 - A proposal has been approved and needs full specification.
-- A small change is clear enough to specify directly.
+- A small change is clear enough to specify directly, including every LITE spec (see *LITE Profile*).
 - A feature needs behavior, design, task, and verification traceability before coding.
 
 ## Inputs
@@ -53,6 +53,18 @@ docs/specs/<spec-path>/tasks.md
 | Standard | Normal features and enhancements |
 | Full | Risky, cross-cutting, API, data, auth, migration, or high-impact work |
 
+Depth sets how long the documents are. The LITE profile below sets the process.
+
+## LITE Profile
+
+Before drafting, the command applies the [size routing reference](../../.claude/skills/software-architect/references/size-routing.md). A spec that passes the LITE gate gets `Profile: LITE` in `requirements.md`, and:
+
+- `requirements.md` (with a fixed edge-case sweep), `design.md` and `tasks.md` are written in one pass, with few tasks.
+- One approval covers the three files. A bug also has its diagnosis approval first.
+- `judgment-day`, scouts, design agents and the mockup offer do not run, and `/akili-constitution` is not required. There is no separate Tester later either, so LITE checks are lighter than the full loop.
+- [Changes to live software](../flow.md#live-software) can be LITE. When the pre-deploy gate applies, the controls are planned in the same pass, and a mechanism must exist for each applicable one before approval.
+- Before approval, if a criterion that is not waived fails, or the task cap is exceeded (waiver or not), the spec continues in the Standard flow.
+
 ## Key Rules
 
 - Requirements describe observable behavior, not implementation details.
@@ -81,10 +93,10 @@ docs/specs/<spec-path>/tasks.md
 - For UI work, specify loads `impeccable-bridge`, records the environment class and the chosen direction, and gives every UI task a `Design route:` line (form and routing: `impeccable-bridge` → `references/design-routing.md`); at `ENV-0` the lead is `frontend-design`.
 - For backend work, specify reads the backend routing matrix by path (`software-architect` → `references/backend-routing.md`), settles each backend decision's lead and records it next to the decision, and gives every backend task a `Backend route:` line (form: *Backend route line* in that file); when the file is absent it proceeds without it and says so once.
 - **Video Mode:** when the proposal's Document Control says `Deliverable: video`, specify loads `video-production` before writing `requirements.md`, copies the `Deliverable: video` row into `requirements.md` Document Control (`/akili-test` and `/akili-validate` read `requirements.md`, not the proposal), writes video acceptance criteria where each carries a measurable value or an explicit `n/a - <reason>`, writes the storyboard beat table into `design.md`, and lists `video-production` on every task. An absent `Deliverable` row means `software`: Video Mode does not apply. It is orthogonal to Bug Mode; when both apply, the regression test is a frame or metadata check at the failing timestamp.
-- **AI Agent Mode:** every spec records `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row (an absent row means `no`). When `yes`, specify loads `ai-agent-development` before writing `requirements.md`, which gains a **Guardrails** section and an **Evals** section; `design.md` records the eval seam and an online monitoring plan, and `tasks.md` carries an eval-gate task. Each gate checks what its phase produces: Phase 1 the `AI Agent` row and the Guardrails and Evals sections, Phase 2 the eval seam and the monitoring plan in `design.md`, Phase 3 the eval-gate task and `ai-agent-development` on every task. It is orthogonal to Bug Mode and Video Mode.
-- **Deployed Surface Mode:** every spec records `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row, decided with the rules of `software-architect` → `references/pre-deploy-gate.md`; a `no` spec gains only its row. When `yes`, `requirements.md` carries the applicable controls (one that does not apply records `N/A` with its reason), `design.md` records the mechanism per control and the release step (a deploy that opens production traffic, run after `/akili-validate`), and `tasks.md` gives an owning task per control. One requirement, row or task may own several controls, and the release step is never a task. Each phase gate checks what its phase produces. A missing reference file is reported at every gate and never turns the gate off.
+- **AI Agent Mode:** every spec records `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row (an absent row means `no`). When it is unclear, the command stops and asks, also under `pre-approved`. When `yes`, specify loads `ai-agent-development` before writing `requirements.md`, which gains a **Guardrails** section and an **Evals** section; `design.md` records the eval seam and an online monitoring plan, and `tasks.md` carries an eval-gate task. Each gate checks what its phase produces: Phase 1 the `AI Agent` row and the Guardrails and Evals sections, Phase 2 the eval seam and the monitoring plan in `design.md`, Phase 3 the eval-gate task and `ai-agent-development` on every task. It is orthogonal to Bug Mode and Video Mode.
+- **Deployed Surface Mode:** every spec records `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row, decided with the rules of `software-architect` → `references/pre-deploy-gate.md`; a `no` spec gains only its row. When `yes`, `requirements.md` carries the applicable controls (one that does not apply records `N/A` with its reason), `design.md` records the mechanism per control and the release step (a deploy that opens production traffic, run after `/akili-validate`, or for a LITE spec after the `/akili-execute` close unless waived), and `tasks.md` gives an owning task per control. One requirement, row or task may own several controls, and the release step is never a task. Each phase gate checks what its phase produces. A missing reference file is reported at every gate and never turns the gate off. When it is unclear [where the software runs](../flow.md#live-software), a `pre-approved` run records `yes` without asking; otherwise the command asks.
 - **Bug Mode:** when the spec is a bug (`Type: Bug`, a `bugfix/*` path, or framed as a defect), specify frames requirements around the corrected behavior from the confirmed root cause and **requires a regression test** — at least one task adds a test that is red before the fix and green after. The root cause is confirmed with `systematic-debugging` if no proposal diagnosis exists.
-- The user approves requirements, design, and tasks before implementation begins. The design summary prints the Premise Ledger's count line as written and every open `UNVERIFIED` row in full, so a row the user could correct never stays buried in the document; an open row of `High` impact makes **Review Design** the recommendation, and **Continue** stays available.
+- The user approves requirements, design, and tasks before implementation begins (once, over all three, for a LITE spec). The design summary prints the Premise Ledger's count line as written and every open `UNVERIFIED` row in full, so a row the user could correct never stays buried in the document; an open row of `High` impact makes **Review Design** the recommendation, and **Continue** stays available.
 - **Scope Chunking** mirrors `/akili-propose`'s manifest contract: splitting a proposal into children writes/updates the parent's `family.md` before any child folder exists. Running `/akili-specify` on a manifest-listed child reads that parent manifest first and warns (never blocks) if a dependency child isn't `done` yet.
 
 ## Next Step

@@ -1,6 +1,6 @@
 # Execute Exceptions
 
-Read by `/akili-execute` when an exception fires (runtime event, a pre-review gate that is not plainly green, checkpoint, a report with owed items, effort ceiling, budget overrun or change, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
+Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
 The command keeps each block's name and hard rule; "above", "below" and Step numbers in these sections refer to `/akili-execute`.
 
 ## Events
@@ -12,6 +12,14 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 | Tester | The `/akili-test` Deployment Rule already defines the inline path — use it and record it |
 
 **Entry rungs:** each event kind starts the climb at a fixed rung, and from there the ladder is climbed in order as the table above states — a spawn failure leaves no partial work and starts at rung 1; a pane / terminal timeout starts at rung 1 and is usually cleared by rung 2; a provider-limit death starts at rung 1's tree probe, then continues to rung 3 when the worker's context survives the death, or to rung 4 when it does not; idle-without-report never starts here — it enters this ladder only at `leader.md`'s replace step, as a fresh spawn. A later event in the same attempt, of any kind, **continues the climb** from whichever is higher — the rung already reached, or the new event's own entry rung: the climb never moves backwards, so a provider-limit death whose worker context survives still goes to rung 3 even when the attempt is only at rung 1 or 2, never detouring through a lower rung's fresh spawn. A spent rung is never re-run, and a rung whose condition does not hold (rung 3, when no worker context exists to message) is skipped. This keeps the ladder bounded per attempt — a flapping host cannot loop rungs 1–2 forever — and the attempt's `runtime events:` line names every event that occurred and the single rung that recovered the attempt.
+
+## Environment
+
+- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.
+
+## Parallel
+
+4. **Parallel Execution:** If multiple tasks are eligible AND they are completely independent (e.g., they touch completely different domains or files), you MAY spawn multiple Implementers in parallel to execute them concurrently. Otherwise, prefer executing the first task by document order to avoid merge conflicts. **Width cap:** default 2 concurrent, at most 3–4 — ten independent tasks means waves of 2–4 landed between waves, never ten workers; the binding constraint is your own landing budget, per `.agents/leader.md` → *The landing is the bottleneck*.
 
 ## Gate
 
@@ -34,6 +42,10 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 - **Timing.** A difference only in duration or timestamps is not a different result.
 - **Verifier death.** When a Verifier dies, the Leader runs the re-run inline.
 - **Record.** Rows 2, 4, 5 and 6 go on the `pre-review gate:` line of the task entry. Row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The final statuses do not change: a task the gate stops is `[~]`, recorded as a blocker is today.
+
+## Edits
+
+   - **execute-time spec edits since the previous PASS**: each `requirements.md` / `design.md` section the Leader edited during execution — without changing an approved requirement's meaning — is listed as a named conformance check (e.g. "conformance to `design.md#<section>` as amended <date>"); the same sections are carried once more in the next task's Reviewer brief, then drop. Record the edit in the current entry's *decisions made* at the moment you make it. **Boundary:** an edit that changes what an approved requirement means is a Pivot (*Error Handling & Pivot Protocol*, cited by name) — never an edit-carry
 
 ## Checkpoint
 
@@ -61,11 +73,13 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 ## Budget
 
   - **Formula.** Each signal stops the run only when the total is more than 1.5× the estimate and at least 150 lines (3 rounds) above it. For an estimate E, the run stops when authored lines reach `max(⌊1.5 × E⌋ + 1, E + 150)`, when review rounds reach `max(⌊1.5 × E⌋ + 1, E + 3)`, or a task outside the approved `tasks.md` would run; the approved list is the task signal, not the design's task estimate. Worked examples: an estimate of 600 lines stops at 901 and continues at 900; 200 lines stops at 350 and continues at 349; 10 rounds stops at 16 and continues at 15; 4 rounds stops at 7 and continues at 6.
+  - **Copied or generated during the run.** A planned file follows `/akili-specify` Step 2.4, with its source recorded beside the budget row. A file that appears during the run counts as copied or generated only when its source path or generator command is recorded in the task's entry; otherwise it counts as authored.
   - **Below the tripwire.** An overrun short of the thresholds is routine and the run continues. Log `budget note: <totals> vs <estimate> — <cause>` in the task's `execution.md` entry; the Step 5 summary shows the totals beside the estimate. The note is not worded as a budget-tripwire block: the `/goal` condition in Step 5 ends an unattended run on a block.
   - **At a stop.** Report the delta, the cause and one new estimate for the whole spec: actuals so far plus all remaining tasks. The stop holds under `pre-approved` as well as `gated` and is never logged `auto-approved`.
   - **Changes.** When the user approves an amendment, a pivot or a new estimate, the estimate is updated and the thresholds are recomputed from it.
   - **Precedence.** A tripwire number the user set explicitly, recorded with who and when, wins over the computed one. A number written only by the agent and auto-approved is not the user's.
   - **Older budgets.** A budget with a single undivided line number is compared with authored and test lines together, under the same thresholds; a spec with no recorded budget skips the check.
+  - **Profile row.** A spec with a `Profile` row is always checked, at every finalize and at any depth.
 
 ## Order
 
@@ -124,6 +138,8 @@ This also makes the ordering machine-checkable — a gate on `tasks.md` writes c
 The flags name which property of the gate was lost: **`inline`** — no independent context (the Leader audited work it supervised); **`same-model`** — an independent context, but on the Implementer's model; **`degraded-pair`** — an independent context on a different model, below the registry's tier or outside it (a `PASS` was issued and stands — the record accompanies it so the metric stays honest). The task entry's Reviewer field reads `WAIVED (inline)` or `WAIVED (same-model)` for the first two, and `PASS (degraded-pair: <impl>/<rev>)` for the third.
 
 ## Pivot
+
+**Why a spec tension is never carried to closure:** in `changes/persona-upgrade` three carried tensions (FR-4 vs design §5.1, FR-4 vs FR-5, FR-10 vs DD-11) passed every Reviewer and surfaced as validation FAILs.
 
   1. Stop the rework loop. Mark the current task as `[~]` (blocked) — even if rework attempts remain.
   2. Document the blocker, alternatives, and revised technical direction in `execution.md` inside a new `## Pivot Record: <Task ID>` section. If the pivot overturns an architecture decision recorded in the TRD, name the affected `ADR-NNN` in the Pivot Record — decisions are never edited in place; `/akili-archive`'s constitution sync writes the superseding ADR.

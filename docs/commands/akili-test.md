@@ -14,6 +14,8 @@ Run or create tests for a spec path and produce requirement-level evidence, usin
 - You need a requirement-to-test matrix.
 - Manual gaps must be documented explicitly.
 
+A [LITE](../../.claude/skills/software-architect/references/size-routing.md) spec does not owe this command: `/akili-execute` writes its `test-report.md`. When a criterion is waived or the spec escalated to Standard, no such report replaces it and `/akili-test` and `/akili-validate` are owed. Both are also owed after a waived last review of a [live change](../flow.md#live-software). You may run it any time; it then runs in full.
+
 ## Multi-Agent Harness
 
 The main session acts as the **Leader** (orchestrator). It partitions testing into suites (backend unit, frontend unit, integration, E2E) and delegates each to a focused **Tester** subagent defined in `.agents/tester.md`, then aggregates the structured reports.
@@ -23,7 +25,7 @@ The main session acts as the **Leader** (orchestrator). It partitions testing in
 - **Author ≠ tester:** Testers prefer a different model than the Implementer that wrote the code, reducing confirmation bias.
 - Each Tester reports one status — `PASS`, `FAIL`, or `PRODUCT_BUG` — plus a per-scenario coverage slice. A `PRODUCT_BUG` keeps a correct test red instead of rewriting it to pass.
 
-If `.agents/tester.md` is missing, run `/akili-constitution` first to scaffold it.
+If `.agents/tester.md` is missing, run `/akili-constitution` first to scaffold it. A spec with a `Profile` row is the exception: it uses the installed persona template.
 
 **Video specs:** when `requirements.md` Document Control has `Deliverable: video` (an absent row means software), the Leader plans a **render evidence** suite for the video tasks in place of unit/E2E, per `video-production`. The render evidence suite runs alone, after every other Tester has reported — it renders, so never beside an active agent, even when it is independent of the other suites. If the suite has no HyperFrames install when suites are planned, that is missing test infrastructure: the command stops, tells the user the install route from `video-production`, and writes no substitute test.
 

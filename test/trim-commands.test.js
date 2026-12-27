@@ -108,11 +108,6 @@ const INTENDED_REWRITES = [
   },
   {
     command: "akili-execute",
-    line: "**Unattended Mode (Claude Code + `pre-approved` only):** when the user asks for a run that finishes without them watching, recommend launching it with `/goal` in Claude Code — after each turn a small fast model checks the condition and starts another turn until it holds ([docs](https://code.claude.com/docs/en/goal.md)). Use this canonical condition, with `<spec-path>` and `<N>` resolved:",
-    reason: "FR-1 1d: the citation names the Reference section its target moved to",
-  },
-  {
-    command: "akili-execute",
     line: "  evidence re-run (non-author) -> VERIFIED | MISMATCH   # Review intensity, Step 2.3 — always, never waived",
     reason: "merge of changes/design-template-and-pre-review-checks: the re-run has a third result, NOT GREEN",
   },
@@ -140,6 +135,66 @@ const INTENDED_REWRITES = [
     command: "akili-execute",
     line: "- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does.",
     reason: "merge of changes/design-template-and-pre-review-checks: no Reviewer before the gate allows it",
+  },
+  {
+    command: "akili-execute",
+    line: "If `.agents/` is missing, run `/akili-constitution` first to scaffold it. Do not invent personas inline — the constitution is the source of truth.",
+    reason: "merge of changes/quick-routing-and-lite-profile: a spec with a Profile row uses the installed templates",
+  },
+  {
+    command: "akili-execute",
+    line: "3. If no tasks are eligible, report completion or blocking state and stop.",
+    reason: "merge of changes/quick-routing-and-lite-profile: a LITE spec may still owe its Close",
+  },
+  {
+    command: "akili-execute",
+    line: "**The evidence re-run — always, by a non-author.** For **every** task, whether or not a conformance Reviewer runs, the task's verification is re-executed by a context other than the one that authored the change, and the outputs compared against what the author reported. The re-run is **mechanical**: re-execute the commands and compare — it is not an audit of the diff against the spec, and it carries no authority to judge conformance. Two execution modes, both acceptable: **Leader-inline** (already classed as inline work under *Delegation Thresholds*), or a spawned **Verifier** when the command set crosses the inline threshold. The result is recorded per task as `VERIFIED` or `MISMATCH`, naming the command and both outputs on a mismatch. A `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does today. **The re-run is never waived — by any category, predicate, mode, or approval setting.**",
+    reason: "merge of changes/quick-routing-and-lite-profile: the last task of a LITE spec also runs the whole suite",
+  },
+  {
+    command: "akili-execute",
+    line: "- If `.agents/` is missing, stop and direct the user to run `/akili-constitution`.",
+    reason: "merge of changes/quick-routing-and-lite-profile: a spec with a Profile row uses the installed templates",
+  },
+  {
+    command: "akili-specify",
+    line: "- Treat the proposal's **Bug Diagnosis** (confirmed root cause + reproduction) as the source of truth. If no proposal exists, first confirm the root cause with the `systematic-debugging` skill before writing the fix plan — do not specify a fix for a guessed cause.",
+    reason: "merge of changes/quick-routing-and-lite-profile: a LITE bug takes the Bug Track",
+  },
+  {
+    command: "akili-specify",
+    line: "1. **Detect and record.** Write `AI Agent: yes` or `AI Agent: no` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. When the proposal leaves it unclear, ask one question and do not guess. An absent row means `no`; an unrecognized value is read as `no` and reported as unrecognized at the next gate.",
+    reason: "merge of changes/quick-routing-and-lite-profile: the question holds in every mode",
+  },
+  {
+    command: "akili-specify",
+    line: "1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, ask one question and do not guess.",
+    reason: "merge of changes/quick-routing-and-lite-profile: the unclear case with no proposal and under pre-approved",
+  },
+  {
+    command: "akili-specify",
+    line: "4. **`design.md`** records the mechanism per control, citing the *Pre-Deploy Baseline* of `docs/infrastructure.md` where it has one. It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference).",
+    reason: "merge of changes/quick-routing-and-lite-profile: the release step after a LITE close",
+  },
+  {
+    command: "akili-specify",
+    line: "Read `Approval Mode` from the proposal's Document Control (see `/akili-propose`). Under `pre-approved`, each phase's routine approval gate auto-passes and is **logged as `auto-approved (pre-approved mode)`** in the document produced by that phase — the gate is recorded, never silently skipped. The hard stops are the closed list in `/akili-propose` Step 1 *Approval Mode*, and they still stop for the user, as do severe judgment-day findings, a budget that will not fit the depth, and a discovery that invalidates the proposal. A single-answer factual correction follows the same section: it is applied with the *Correction Closure* sweep and logged, not paused. Judgment-day itself always runs — pre-approval skips *pauses*, not *review*. A design corrected with **Fix only** (Step 2.5) is never recorded as `JUDGMENT: APPROVED`: `judgment.md` closes with the annotation `fixed, not re-judged` and the fixed finding IDs, and severe findings still stop under `pre-approved`.",
+    reason: "merge of changes/quick-routing-and-lite-profile: judgment-day does not run on a LITE spec",
+  },
+  {
+    command: "akili-specify",
+    line: "8. **Delegation Thresholds (scout research):** Beyond the constitutional docs above, apply the *Delegation Thresholds* from `.agents/leader.md` to source-code exploration in every Explore step of this command — if answering a design question requires reading **4+ full source files**, spawn a scout/Explore subagent with fresh context and consume its conclusions instead of reading the files inline. CodeGraph lookups (rule 7) do not count toward the threshold.",
+    reason: "merge of changes/quick-routing-and-lite-profile: a LITE spec spawns no scout",
+  },
+  {
+    command: "akili-specify",
+    line: "Present a clear summary of the generated design on the screen (including the architecture, data models, API endpoints, and main design decisions) so the user can review what was done before deciding. Include the **budget** from Step 2.4 and the outcome of any **reversion challenge** from Step 2.3 — both are decisions the user is entitled to overrule. State the **Clause walk** count line: rows walked and rows fixed. Print the **Premise Ledger**'s count line as written, and every `UNVERIFIED` row in full — claim, Impact, and the *Settled by* owner — since a row that stays inside the document is a row the user cannot correct. When any open row carries `High` Impact, recommend **Review Design** and name the rows that drove the recommendation; the recommendation does not gate the menu, and **Continue** stays available because the user may hold knowledge the repository does not. Under `pre-approved` this adds no stop — judgment-day always runs in that mode, so the Premise Ledger is attacked either way.",
+    reason: "merge of changes/quick-routing-and-lite-profile: judgment-day does not run on a LITE spec",
+  },
+  {
+    command: "akili-specify",
+    line: "- [ ] `requirements.md` names the **defect classes this spec can produce** and maps each to the command that catches it — with any class lacking an automated check either substituted (human check at a HITL pause, or a T6 visual review) or recorded as an accepted risk",
+    reason: "merge of changes/quick-routing-and-lite-profile: one line per class is enough for a LITE spec",
   },
 ];
 
@@ -194,6 +249,14 @@ const COMMANDS = [
         rule: "every check names an input that makes it fail, run before it is claimed",
         pointer: ["Read ", "specify-verification.md", "Falsifiability", "at the start of Step 3.2"],
       },
+      {
+        name: "- **a presence-assertion is not a behavioral proof** (*Falsifiability*)",
+        end: /^- /,
+        rule: [
+          "the task records what that assertion cannot prove and names the check that proves the behavior itself",
+          "a property the harness cannot evaluate is an explicit gap",
+        ],
+      },
     ],
   },
   {
@@ -216,6 +279,33 @@ const COMMANDS = [
         pointer: ["(Antigravity, Codex, Cursor, Grok CLI): before dispatching, read ", "execute-hosts.md", "Dispatch"],
       },
       { name: "**Runtime-failure fallback (per role):**", end: /^$/ },
+      {
+        name: "4. **Parallel Execution:**",
+        end: /^#{1,4} /,
+        rule: ["Run the first eligible task by document order.", "Default 2, never more than 4."],
+        pointer: ["When several are completely independent, read ", "execute-exceptions.md", "Parallel", "before spawning more than one Implementer"],
+      },
+      {
+        name: "- **Environment-dependent verification:**",
+        end: /^- /,
+        rule: "run its pre-check now, before spawning the Implementer",
+        pointer: ["when the verification needs a running stack, read ", "execute-exceptions.md", "Environment"],
+      },
+      {
+        name: "   - **execute-time spec edits:**",
+        end: /^\*\*Review lens modes/,
+        rule: [
+          "Each edited section is a named conformance check in this brief and the next one",
+          "an edit that changes an approved requirement's meaning is a Pivot",
+        ],
+        pointer: ["when the Leader made any since the previous PASS, read ", "execute-exceptions.md", "Edits"],
+      },
+      {
+        name: "  - **Copied or generated files:**",
+        end: /^ {0,2}- /,
+        rule: "With no recorded source or generator command it counts as authored.",
+        pointer: ["When a file was copied or generated, read ", "execute-exceptions.md", "Budget"],
+      },
       {
         name: "**Accounting rule:**",
         end: /^\*\*Delegation Thresholds/,
@@ -404,6 +494,29 @@ for (const entry of COMMANDS) {
     assert.ok(bytes <= entry.maxBytes, `${command}.md is ${bytes} bytes, over ${entry.maxBytes}`);
   });
 }
+
+// A line the LITE merge extended keeps every base sentence, apart from the ones
+// listed here, whose replacement stands beside them.
+const LITE_MERGE = "merge of changes/quick-routing-and-lite-profile";
+const REPLACED_SENTENCES = {
+  "When the proposal leaves it unclear, ask one question and do not guess.": "When the proposal leaves it unclear, or with no proposal the request",
+  "It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference).":
+    "It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference), or for a LITE spec after the LITE close",
+};
+
+test("LITE merge: each extended base line keeps its other sentences", () => {
+  const extended = INTENDED_REWRITES.filter((r) => r.reason.startsWith(LITE_MERGE));
+  assert.equal(extended.length, 12);
+  for (const { command, line } of extended) {
+    const entry = COMMANDS.find((c) => c.command === command);
+    const lines = [commandText(entry), ...entry.refs.map((ref) => read(...refPath(ref)))].join("\n").split("\n");
+    const sentences = line.split(/(?<=\.\**) /).map((s) => REPLACED_SENTENCES[s] || s);
+    assert.ok(
+      lines.some((now) => sentences.every((s) => now.includes(s))),
+      `no line of ${command} keeps every sentence of: ${line.slice(0, 120)}`
+    );
+  }
+});
 
 // FR-3 / FR-4: one test per clause of the new predicate. Each clause is looked
 // for only in the region of the command that owns it.

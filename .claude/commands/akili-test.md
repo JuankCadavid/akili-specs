@@ -48,7 +48,7 @@ The Leader delegates concrete test authoring to the **Tester** persona defined i
 
 - `.agents/tester.md` — the persona used when delegating a single test suite (backend unit, frontend unit, integration, or E2E).
 
-If `.agents/tester.md` is missing, run `/akili-constitution` first to scaffold it. Do not invent the persona inline — the constitution is the source of truth.
+If `.agents/tester.md` is missing, run `/akili-constitution` first to scaffold it. Do not invent the persona inline — the constitution is the source of truth. A spec whose `requirements.md` Document Control has a `Profile` row is the exception: do not stop. Wherever this command reads an `.agents/` persona, read the file of the same name in the installed `akili/templates/` folder, seed the Tester with it even where a wrapper exists, and do not create `.agents/`. Stop only when neither exists (`software-architect/references/size-routing.md`, read by path).
 
 **Delegation mechanism by tool:**
 
@@ -107,7 +107,7 @@ The Leader decides the count from the spec's depth and the independence of the s
    - `docs/specs/$SPEC_PATH/requirements.md`
    - `docs/specs/$SPEC_PATH/design.md`
    - `docs/specs/$SPEC_PATH/tasks.md`
-3. Read the Tester persona `.agents/tester.md` **only when the project has no Step 8E `akili-tester` wrapper** — the wrapper's body loads the persona in the Tester's own context, so the Leader reading it too pays the same tokens twice. Verify the file exists either way (stop and direct the user to `/akili-constitution` if `.agents/tester.md` is missing — a wrapper pointing at a missing persona spawns a Tester with no contract).
+3. Read the Tester persona `.agents/tester.md` **only when the project has no Step 8E `akili-tester` wrapper** — the wrapper's body loads the persona in the Tester's own context, so the Leader reading it too pays the same tokens twice. Verify the file exists either way (stop and direct the user to `/akili-constitution` if `.agents/tester.md` is missing — a wrapper pointing at a missing persona spawns a Tester with no contract). A spec with a `Profile` row uses the installed `akili/templates/tester.md` instead, as *Multi-Agent Harness* states, and stops only when neither exists.
 4. Identify backend, frontend, and end-to-end scope from the design and tasks.
 5. Extract key requirements, Given/When/Then scenarios, negative constraints (`BUT it must NOT`), and strict validations (`AND IT MUST`) from `requirements.md`.
 

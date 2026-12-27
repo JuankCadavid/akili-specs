@@ -60,7 +60,7 @@ When `requirements.md` records `AI Agent: yes` (an absent row means `no`), valid
 
 ## Deployed Surface
 
-When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides:
+When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides (a [LITE spec](../flow.md#live-software) gets this verdict from the `/akili-execute` close, unless `/akili-validate` is owed):
 
 | Order | Condition | Gate | Spec consequence |
 |---|---|---|---|
@@ -69,7 +69,7 @@ When the change is a deployed surface (`Deployed Surface: yes`, or a classified 
 | 3 | Any allowed `PENDING` | WARN | `NOT CLEARED for production traffic` |
 | 4 | All 15 are `PASS` or a valid `N/A` | PASS | `CLEARED` |
 
-Validate does not report the spec PASS while the gate is FAIL or BLOCKED, and the report records the verdict, the row that decided it and `CLEARED` or `NOT CLEARED for production traffic`. When the row is absent or unrecognized, or is a `no` without a reason or one the change contradicts, validate classifies the change itself and reports a WARN (spec defect); a deployed change then meets the same table. If the reference is missing and the row is not a valid `no`, the gate is BLOCKED. A correct `no` gets no gate and no gate entry. A `CLEARED` run on an archived path also updates the `NOT CLEARED` line of `archive-summary.md`.
+Validate does not report the spec PASS while the gate is FAIL or BLOCKED, and the report records the verdict, the row that decided it and `CLEARED` or `NOT CLEARED for production traffic`. When the row is absent or unrecognized, or is a `no` without a reason or one the change contradicts, validate classifies the change itself and reports a WARN (spec defect); a deployed change then meets the same table. In a LITE spec whose last review was waived, a wrong or unproved `no` is a FAIL instead of a WARN, and accepting it does not lift it. If the reference is missing and the row is not a valid `no`, the gate is BLOCKED. A correct `no` gets no gate and no gate entry. A `CLEARED` run on an archived path also updates the `NOT CLEARED` line of `archive-summary.md`.
 
 ## Video Specs
 

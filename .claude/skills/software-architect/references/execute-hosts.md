@@ -12,7 +12,11 @@ It continues the command's *Delegation mechanism by tool* list and its *Unattend
 
 ## Unattended
 
+**Unattended Mode (Claude Code + `pre-approved` only):** when the user asks for a run that finishes without them watching, recommend launching it with `/goal` in Claude Code — after each turn a small fast model checks the condition and starts another turn until it holds ([docs](https://code.claude.com/docs/en/goal.md)). Use this canonical condition, with `<spec-path>` and `<N>` resolved:
+
 > Every task in `docs/specs/<spec-path>/tasks.md` is `[x]` with matching PASS, `REVIEW_WAIVED`, or `REVIEW_SKIPPED` evidence in `execution.md`, OR `execution.md` contains a `## HALT:`/`## Pivot Record:`/budget-tripwire block, OR a question is pending for the user. Stop after `<N>` turns.
+
+**LITE spec with no waived criterion:** the first clause also requires both reports. Insert `and test-report.md and validation-report.md exist in that folder` before the first `OR`.
 
 The three-way disjunction is part of the condition, never an add-on: it is what stops the loop from pushing past a human gate. Set `<N>` to tasks remaining × up to 6 triad round-trips + 2 checkpoint respawns per task + 2 continuations per task + margin, so the turn bound, the 3-attempt rework ceiling and the checkpoint cap never fight — either cap HALTs first, the HALT satisfies the disjunction, the loop ends. The evaluator judges only what the session has surfaced in the conversation; it runs no commands and reads no files, so the task state this step already reports at each gate is what it reads.
 

@@ -40,8 +40,10 @@ Bare names default to `changes/<name>`. Paths containing `/` are used as provide
 | Type | Route |
 |---|---|
 | **Trivial** (cosmetic/copy tweak) | Recommends `/akili-quick <name>` instead of a full proposal |
-| **Feature / Change** | Standard proposal → `/akili-specify` |
+| **Feature / Change** | Routed by size (below); in the Standard flow, a proposal → `/akili-specify` |
 | **Bug** | **Bug Track**: diagnose first (reproduction + confirmed root cause via `systematic-debugging`) in the proposal, then `/akili-specify` in **Bug Mode** with a mandatory regression test |
+
+**Route by size:** the command takes the first matching row of the [size routing table](../../.claude/skills/software-architect/references/size-routing.md). When a change (not a bug) passes the LITE gate, it writes no proposal and names `/akili-specify <spec-path>`, which runs the LITE profile. LITE has no separate Tester or `judgment-day`, so its checks are lighter than the full loop.
 
 The detected type is recorded as `Type: Bug | Change | Trivial` in the proposal's Document Control so `/akili-specify` inherits it.
 
@@ -89,7 +91,7 @@ For a `Deliverable: video` Change, a reference video may first be studied with `
 
 ## Bug Track
 
-For a bug, the proposal replaces the Requirement Delta Preview with a **Bug Diagnosis** produced with the `systematic-debugging` skill: observed symptom, reproduction steps, **confirmed** root cause (not a guess), a **Blast Radius**, and a fix strategy. No fix is proposed until the root cause is confirmed. The fix then routes by size — a purely cosmetic one-liner to `/akili-quick`, anything with logic to `/akili-specify` (Lite) in Bug Mode, which requires a regression test (red before the fix, green after).
+For a bug, the proposal replaces the Requirement Delta Preview with a **Bug Diagnosis** produced with the `systematic-debugging` skill: observed symptom, reproduction steps, **confirmed** root cause (not a guess), a **Blast Radius**, and a fix strategy. No fix is proposed until the root cause is confirmed. The fix then routes by size — a purely cosmetic one-liner to `/akili-quick`, anything with logic to `/akili-specify` in Bug Mode, which requires a regression test (red before the fix, green after): LITE only when the LITE gate passes, else the Standard flow.
 
 The **Blast Radius** is four checks, each recorded with its result and either its citation as run or the `UNVERIFIED` marker naming the owner who will settle it. They are recorded together, but they do not all run at the same point in the flow:
 

@@ -95,6 +95,7 @@ Verify the spec is ready to archive:
 - no unresolved FAIL findings remain in `validation-report.md`
 - WARN findings are either accepted or assigned to follow-up tasks
 - when the pre-deploy gate applies (the row is `yes`, or is absent or invalid (per the *Classify rule*) and the change classifies as deployed, per `software-architect/references/pre-deploy-gate.md`), the gate in `validation-report.md` is PASS or WARN; a gate that is FAIL, BLOCKED or absent is not ready, even where a missing report was accepted
+- when a `Profile: LITE` spec records `Deployed Surface: no` and its last task closed with `REVIEW_WAIVED`, read *Close* (*Waived last review of a `no`*) and the L7 bullets of *LITE gate* in `software-architect/references/size-routing.md` by path, and classify the change yourself before anything is moved. A wrong or unproved `no` is a FAIL that blocks the archive, even where `validation-report.md` says WARN: change its verdict to FAIL and stop. No accepted finding or accepted risk opens it
 - implementation drift is reflected in the AKILI-SPECS docs or execution notes
 - if this spec is the **parent** of a spec family (its folder contains a `family.md` manifest), every child row's `Status` must be `done`; if any are not, block the parent archive and name the non-terminal children in the readiness message
 

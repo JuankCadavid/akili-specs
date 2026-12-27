@@ -129,9 +129,11 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | `akili doctor --agents` | Compares the project's `.agents/` personas to the packaged templates section by section; `--fix` upgrades them | [CLI: Persona Drift](cli.md#persona-drift-doctor---agents) |
 | CodeGraph | A semantic code graph the commands prefer when `.codegraph/` exists; without it they fall back to `Glob` and `Grep` | [CLI: Prerequisites](cli.md#prerequisites) |
 | Bug Track | `/akili-propose` classifies a request as a bug and diagnoses it first; `/akili-specify` then runs in Bug Mode and requires a regression test | [Flow: Handling Bugs](flow.md#handling-bugs) |
-| Triviality gate (`/akili-quick`) | A change that is not cosmetic or copy-only, or is bigger than a tweak, stops and escalates to `/akili-specify` (Lite) or `/akili-propose` | [Flow: Fast-Track](flow.md#fast-track-for-trivial-changes) |
+| Triviality gate (`/akili-quick`) | A change that is not cosmetic or copy-only, or is bigger than a tweak, stops and escalates to the LITE profile or `/akili-propose` | [Flow: Fast-Track](flow.md#fast-track-for-trivial-changes) |
+| Size routing | Each request is routed by size: `/akili-quick`, the LITE profile or the Standard flow | [Size routing reference](../.claude/skills/software-architect/references/size-routing.md) |
+| LITE profile | The default for small changes (to live software too) and small apps that pass its gate: one approval, few tasks, an independent Reviewer and no separate test or validate run, so checks lighter than the full loop. With a waived criterion or a waived last review of a live change, `/akili-test` and `/akili-validate` are owed | [Flow: LITE Profile](flow.md#lite-profile-for-small-changes) |
 | Pivot Protocol | When execution invalidates approved specs, the task is marked blocked `[~]`, the pivot is recorded in `execution.md`, and the user signs off before work resumes | [Flow: The Pivot Protocol](flow.md#3-the-pivot-protocol) |
-| Pre-deploy gate | A spec with `Deployed Surface: yes` passes 15 controls before production traffic; `/akili-validate` answers `CLEARED` or `NOT CLEARED` | [Flow: Pre-Deploy Gate](flow.md#12-pre-deploy-gate) |
+| Pre-deploy gate | A spec with `Deployed Surface: yes` passes 15 controls before production traffic; `/akili-validate`, or the LITE close of `/akili-execute`, answers `CLEARED` or `NOT CLEARED` | [Flow: Pre-Deploy Gate](flow.md#12-pre-deploy-gate) |
 | Fleet execution | Independent specs can run in parallel, each in its own git worktree and branch with a complete AKILI session | [Flow: Multi-Spec Parallel Execution](flow.md#multi-spec-parallel-execution-fleet-of-sessions) |
 | Context Discipline | Commands recommend `/compact` or `/clear` at the right boundary, because everything durable lives in repository files | [Flow: Context Discipline](flow.md#context-discipline-when-to-compact-when-to-clear) |
 | Constitution's 3 project modes | `/akili-constitution` classifies the repo as Brand-new, Legacy or Active AKILI-SPECS and adjusts how it drafts, scans and preserves | [Flow: Project Modes](flow.md#project-modes) |
@@ -195,14 +197,16 @@ Every command runs without these; each row says what you lose.
 | Model routing | Choosing a model per phase by capability tier instead of by name; see [Model Routing](model-routing.md) |
 | Tier | A capability class of model (T1 Architect, T2 Coder, T3 Auditor, T4 Context-Ingest, T5 Fast-Cheap, T6 Multimodal) |
 | Bug Track | The path where `/akili-propose` diagnoses a bug and confirms its root cause before `/akili-specify` runs in Bug Mode with a required regression test |
-| HITL | Human-in-the-loop: an approval pause where you decide before work continues, for example after Requirements, Design and Tasks in `/akili-specify` |
+| HITL | Human-in-the-loop: an approval pause where you decide before work continues, for example after Requirements, Design and Tasks in `/akili-specify` (a LITE spec has one approval over the three) |
 | Worktree | A separate git checkout on its own branch, used to run a second AKILI session in parallel |
 | CodeGraph | A semantic knowledge graph of the codebase used for symbol lookup, call flow and impact checks |
 | Drift | A difference between what the specifications say and what the codebase does, reported by `/akili-audit` |
 | Pivot Protocol | The rule that execution which invalidates approved specs stops, records the pivot and waits for user sign-off |
 | Apply Mode | The Kaizen mode in which you ask to apply the pending kaizen standardizations; it runs on the apply-capable branch (the pinned integration branch when one exists, otherwise the default branch) |
 | Skill Map | The `## Skill Map` that `/akili-constitution` writes into the project's `AGENTS.md` and `CLAUDE.md`; it is how `stack` skills reach a project |
-| Lite | The short spec depth for small bugfixes, copy updates and narrow UI tweaks: problem, affected requirement, scenario, focused task, verification command |
+| Lite | The short spec depth for small bugfixes, copy updates and narrow UI tweaks: problem, affected requirement, scenario, focused task, verification command. A depth, not the LITE profile |
+| LITE profile | The shorter process for a spec that passes the LITE gate: one approval, no separate Tester or `judgment-day`, so checks lighter than the full loop. Not the LITE architecture tier of `software-architect` |
+| Size routing | The ordered choice between `/akili-quick`, LITE and the Standard flow, defined in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md) |
 | Bug Mode | How `/akili-specify` runs for a bug: it frames requirements around the corrected behavior from the confirmed root cause and requires a regression test |
 | Video Mode | How `/akili-specify` runs when the proposal's Document Control says `Deliverable: video`: it loads `video-production` before writing `requirements.md` |
 | Document Control | The part of a proposal or spec where fields such as `Deliverable: video` and `Approval Mode` are recorded |
@@ -223,9 +227,10 @@ Every command runs without these; each row says what you lose.
 | I want to… | Use |
 |---|---|
 | Set up AKILI on a new or existing repository | `/akili-constitution` |
-| Plan and ship a feature | `/akili-propose`, then `/akili-specify`, `/akili-execute`, `/akili-test`, `/akili-validate`, `/akili-archive` |
+| Plan and ship a feature (full loop) | `/akili-propose`, then `/akili-specify`, `/akili-execute`, `/akili-test`, `/akili-validate`, `/akili-archive` |
 | Fix a bug properly | `/akili-propose` (Bug Track), then `/akili-specify` in Bug Mode |
 | Change a button color or a line of copy | `/akili-quick <change-name>` |
+| Make a small change or build a small app that passes the LITE gate | LITE: `/akili-specify <spec-path>`, then `/akili-execute`; a logic bug starts in `/akili-propose` |
 | Pick up after a break | `/akili-resume` |
 | Check whether the code still matches the specs | `/akili-audit` |
 | Audit a repository for security vulnerabilities | `/akili-security` |
