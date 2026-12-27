@@ -20,7 +20,78 @@ const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8").re
 
 // Base lines that were rewritten on purpose instead of moved. Closed list: each
 // entry is { command, line, reason }, with `line` byte-exact from the base.
-const INTENDED_REWRITES = [];
+const INTENDED_REWRITES = [
+  {
+    command: "akili-execute",
+    line: "**Review intensity.** A task MAY close without a conformance Reviewer only when all four conditions hold, evaluated by the Leader against the **Implementer's actual report — never against the task's `Review` field or the plan**:",
+    reason: "FR-3: the predicate gained a condition, so the intro states no count",
+  },
+  {
+    command: "akili-execute",
+    line: "| 3 | The task's `Consumers` field reads `none` |",
+    reason: "FR-3: condition 3 also accepts test-only consumers that the re-run ran green",
+  },
+  {
+    command: "akili-execute",
+    line: "| 4 | No override below applies |",
+    reason: "FR-3: the override condition is now number 5",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Applicability.** This section governs only a task whose `tasks.md` carries a `Review` field; a `tasks.md` with no `Review` field predates this change and is out of scope for it entirely — every one of its tasks gets a conformance Reviewer, exactly as today, regardless of what the conditions above would find. That is a gate on the field's presence, not a use of its value — the introductory sentence's **never against the task's `Review` field or the plan** still governs how the predicate is evaluated once a task is in scope.",
+    reason: "FR-3: the Review field table replaces the field-presence gate",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Standing option.** The trial this predicate shipped with in AKILI-SPECS 2.27.0 is closed (*not exercised, no escaped defect*: no task in the AKILI-SPECS repository was ever skipped, so the verdict says nothing about how safe a skip is), and the predicate remains a standing option with its conditions and overrides unchanged.",
+    reason: "FR-3: the conditions and overrides are no longer unchanged",
+  },
+  {
+    command: "akili-execute",
+    line: "- When a `skip-eligible` claim is **not earned**, the mismatch between plan and report is reported at the task's continue gate (Step 5) **even under `pre-approved` mode**.",
+    reason: "FR-3: an unproved checklist task is not an unearned claim",
+  },
+  {
+    command: "akili-execute",
+    line: "| b | The task touches a closed enumeration, a shared contract, an exported symbol, a selector or DOM hook, an emitted event, a response shape, or a stored field |",
+    reason: "FR-3: override (b) is narrowed",
+  },
+  {
+    command: "akili-execute",
+    line: "| c | The task produces **derived evidence** a later gate consumes — counts, aggregated claims, a walkthrough, a report |",
+    reason: "FR-3: override (c) is narrowed",
+  },
+  {
+    command: "akili-execute",
+    line: "**Approval Mode (inherited from the proposal's Document Control):** under `pre-approved`, this continue/pause gate auto-passes after a **PASS** or a `REVIEW_SKIPPED` closure — log `auto-approved (pre-approved mode)` with the task's `execution.md` entry and proceed to the next eligible task. A skip is **routine**, not an exception: the predicate is objective and the skip list was already approved at the tasks gate, so it auto-passes like any other routine progress (DD-6). The mode never carries past an exception: the hard stops of `/akili-propose` Step 1 *Approval Mode* (its closed list) always stop for the user — pre-approval covers routine progress, not the cases whose content nobody could know in advance. An overrun below the tripwire is routine in every mode: the run continues, and this gate's summary shows the totals beside the estimate. A single-answer factual correction follows `/akili-propose` Step 1 *Approval Mode*. A `REVIEW_WAIVED` decision and the Leader-inline ask (Implementer ladder rung 5) are stops for the user too, never auto-passed — both remove or replace the correctness gate, the same class of exception the list above already covers. A `skip-eligible` claim that turns out **not earned** is a different case again: per Step 2.3, that mismatch is reported at this continue gate even under `pre-approved` — it is not the routine skip this paragraph auto-passes. No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. A tripwire stop is never logged `auto-approved`.",
+    reason: "FR-3: Step 5 tells an unproved checklist task from an unearned claim",
+  },
+  {
+    command: "akili-execute",
+    line: "| predicate evidence | the executed falsifier's command and red output; the deterministic-verification basis; the `Consumers` value |",
+    reason: "FR-4 4b: the skip record holds each Done criterion",
+  },
+  {
+    command: "akili-execute",
+    line: "| evidence re-run | mode (inline or Verifier), result, and who performed it |",
+    reason: "FR-4 4b: the re-run row carries the PASS the Step 8F hook reads",
+  },
+  {
+    command: "akili-specify",
+    line: "- `Review` — one of `skip-eligible`, `checklist`, `full`, `lenses`, plus a one-line reason; `skip-eligible` names a claim the task must prove at execute time (the *Review intensity* block, `/akili-execute` Step 2.3), never an instruction to skip. A task with no `Review` field defaults to the `checklist` depth band — a depth default, not a guarantee that a review runs. A `tasks.md` that carries no `Review` field at all predates this change: every one of its tasks gets a conformance Reviewer, exactly as today (FR-10)",
+    reason: "FR-3: a task with no Review value is always reviewed",
+  },
+  {
+    command: "akili-specify",
+    line: "- The **`skip-eligible` task list**: name every task carrying that `Review` value together with its one-line reason, so the user sees the intended skip list here — not only inside the document — and can reject the classification at this gate before execution starts. State plainly when no task is `skip-eligible`.",
+    reason: "FR-4 4c: the tasks gate lists checklist tasks too",
+  },
+  {
+    command: "akili-specify",
+    line: "- [ ] Every `skip-eligible` task was named with its reason in the Step 3.3 presentation list — not only inside the document — so the user saw the skip list and could reject the classification before execution started",
+    reason: "FR-4 4c: the checklist item covers checklist tasks",
+  },
+];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;
 // each entry adds its own re-entry and scope wording.
@@ -77,8 +148,7 @@ const COMMANDS = [
   },
   {
     command: "akili-execute",
-    // T2 limit. T3 raises this to 58,816 (NFR-1) once it edits the Review intensity block.
-    maxBytes: 57900,
+    maxBytes: 58816,
     refs: ["execute-exceptions.md", "execute-hosts.md"],
     // Named in the paragraph, but not a Reference.
     otherFiles: ["execution.md"],
@@ -257,13 +327,69 @@ for (const entry of COMMANDS) {
   });
 }
 
-// T3 edits the Review intensity block: it replaces this equality test with the
-// new predicate's test and sets the execute limit to 58,816.
-test("akili-execute: the Review intensity block is the base block, byte for byte", () => {
+// FR-3 / FR-4: one test per clause of the new predicate. Each clause is looked
+// for only in the region of the command that owns it.
+function region(command, from, to) {
+  const lines = read(".claude", "commands", `${command}.md`).split("\n");
+  const start = lines.findIndex((line) => line.startsWith(from));
+  const stop = lines.findIndex((line, i) => i > start && line.startsWith(to));
+  assert.ok(start >= 0 && stop > start, `no region from "${from}" to "${to}" in ${command}`);
+  return lines.slice(start, stop).join("\n");
+}
+
+const REGIONS = {
+  predicate: ["akili-execute", "**Review intensity.**", "**The evidence re-run"],
+  rerun: ["akili-execute", "**The evidence re-run", "**Checkpoint report.**"],
+  brief: ["akili-execute", "2. Spawns a conformance Reviewer", "**Review lens modes"],
+  // The paragraph is one line.
+  step5: ["akili-execute", "**Approval Mode (inherited", ""],
+  record: ["akili-execute", "**`## REVIEW_SKIPPED", "A `REVIEW_SKIPPED` record"],
+  field: ["akili-specify", "- `Review` — one of", "- done criteria"],
+  gate: ["akili-specify", "#### Step 3.3", "Then explicitly ask"],
+};
+
+const CLAUSES = [
+  ["FR-3 every condition must hold", "predicate", "only when every condition below holds, evaluated by the Leader against the **Implementer's actual report"],
+  ["FR-3 condition 1", "predicate", "| 1 | The task's `Falsifier` was **executed against the post-change code and the gate observed red**"],
+  ["FR-3 condition 2", "predicate", "| 2 | Every check in the task's Verification is **fully deterministic**"],
+  ["FR-3 condition 3", "predicate", "\n| 3 | The task's `Consumers` field reads `none`, or names only test files that the evidence re-run ran green |\n"],
+  ["FR-3 condition 4 (3d)", "predicate", "\n| 4 | Whoever performs the evidence re-run also confirmed every Done criterion by command, and the result is recorded per criterion. A task with no Done criteria, or with one that needs a reading, fails this condition |\n"],
+  ["FR-3 condition 5", "predicate", "\n| 5 | No override below applies |\n"],
+  ["FR-3 the field decides, the report proves", "predicate", "The task's `Review` field decides whether the predicate applies; the report, never the field, proves it"],
+  ["FR-3 field skip-eligible", "predicate", "\n| `skip-eligible` | The plan expects the predicate to be proved. A claim that fails is reported at the continue gate |\n"],
+  ["FR-3 field checklist (3a)", "predicate", "\n| `checklist` | A Reviewer runs unless the predicate is proved. An unproved one is routine and needs no report |\n"],
+  ["FR-3 field full and lenses", "predicate", "\n| `full`, `lenses` | Always reviewed |\n"],
+  ["FR-3 field absent", "predicate", "\n| absent on one task, or in the whole file | Always reviewed |\n"],
+  ["FR-3 override b (3a, 3b)", "predicate", "\n| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it serves or writes an external contract (an API response, an emitted event, a stored format, or a package export, CLI flag, exit code or configuration key that users or systems outside the project read), new or changed. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |\n"],
+  ["FR-3 override c", "predicate", "\n| c | Fires when the task produces derived evidence that a later gate relies on **without re-running it** |\n"],
+  ["FR-3 overrides beat the field (3b)", "predicate", "A conformance Reviewer is spawned, whatever the predicate says, when **any** of these holds"],
+  ["FR-3 no waiving on judgment (3e)", "predicate", "The Leader does not substitute its own judgment that a task \"looks simple\" for any condition"],
+  ["FR-3 an unproved checklist is not an unearned claim", "predicate", "When a `skip-eligible` claim is **not earned** (an unproved `checklist` is not one)"],
+  ["FR-3 Step 5 unproved checklist is routine", "step5", "that turns out **not earned** (unlike an unproved `checklist`, which is routine)"],
+  ["FR-3 re-run on every task (3f)", "rerun", "For **every** task, whether or not a conformance Reviewer runs"],
+  ["FR-3 re-run never waived (3f)", "rerun", "**The re-run is never waived — by any category, predicate, mode, or approval setting.**"],
+  ["FR-4 4a skipped dependency in the brief", "brief", "\n   - **skipped dependencies**: each task this one depends on that closed as `REVIEW_SKIPPED`, named with its files\n"],
+  ["FR-4 4b Done criteria in the record", "record", "the `Consumers` value; the result of each Done criterion |"],
+  ["FR-4 4b verification PASS", "record", "| evidence re-run | `VERIFIED — verification PASS`, the mode (inline or Verifier), and who performed it |"],
+  ["FR-3 specify field: who may skip", "field", "A `skip-eligible` or `checklist` task may close without a Reviewer only when it proves the predicate at execute time"],
+  ["FR-3 specify field: the rest is reviewed", "field", "`full` and `lenses` are always reviewed, and so is a task with no `Review` field, including every task of a `tasks.md` that has none"],
+  ["FR-4 4c tasks gate list", "gate", "The **`skip-eligible` and `checklist` task list**: these may close without a Reviewer."],
+  ["FR-4 4c checklist item", "checklistItem", "- [ ] Every `skip-eligible` and `checklist` task was named with its reason in the Step 3.3 presentation list"],
+];
+
+for (const [name, where, text] of CLAUSES) {
+  test(`${name} is in the shipped text`, () => {
+    const hay = REGIONS[where] ? region(...REGIONS[where]) : read(".claude", "commands", "akili-specify.md");
+    assert.ok(hay.includes(text), `missing clause (${name}): ${text.trim()}`);
+  });
+}
+
+test("FR-3: overrides a, d, e, f and g are byte-identical to the base", () => {
   const entry = COMMANDS.find((c) => c.command === "akili-execute");
-  const block = baseText(entry).split("\n").slice(213, 240).join("\n");
-  assert.ok(block.startsWith("**Review intensity"), "base lines 214-240 are no longer the block");
-  assert.ok(commandText(entry).includes(`\n${block}\n`), "the Review intensity block changed");
+  const rows = (text) => text.split("\n").filter((line) => /^\| [adefg] \| /.test(line));
+  const expected = rows(baseText(entry));
+  assert.equal(expected.length, 5, "the base no longer yields the five override rows");
+  assert.deepEqual(rows(commandText(entry)), expected);
 });
 
 test("akili-execute: the no-checkpoint-status report lines stay (base 250, 251, 257)", () => {

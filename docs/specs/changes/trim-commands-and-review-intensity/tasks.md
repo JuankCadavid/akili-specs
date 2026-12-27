@@ -43,7 +43,7 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Review | `full` — rules text |
 | Skills | `cognitive-doc-design` |
 
-## [ ] T3 — The predicate
+## [x] T3 — The predicate
 
 | Field | Value |
 |---|---|

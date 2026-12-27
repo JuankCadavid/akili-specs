@@ -39,3 +39,26 @@
 - Budget: tasks 2 of 5; review rounds 3 of 8 (stop at 13).
 
 **Final status: PASS** (1 attempt)
+
+## T3 — The predicate
+
+- Attempt 1, 2026-12-27. Files: `akili-execute.md`, `akili-specify.md`, `test/trim-commands.test.js` (14 intended rewrites, each with its reason; 27 clause tests; overrides a, d, e, f, g pinned to the base). Sizes 58,727 and 58,630 bytes. Eleven falsifiers red on their own assertion.
+- Evidence re-run (Leader): the diff read clause by clause against FR-3 and FR-4; overrides a, d, e, f, g equal the base. Full suite: see the attempt 1 and attempt 2 lines below.
+- Reviewer (opus), attempt 1: **PASS**. "I found no reading that lets a Leader skip a review FR-3 requires." It decided nine sample tasks from the text alone and ran 22 mutations; 20 red, the two green ones are ADVISORY 6.
+- ADVISORY, recorded: (1) **spec gap, see below**; (2) nothing says how to establish that no one "already reads" a changed symbol; (3) a later task that uses a skipped symbol without declaring the dependency gets no 4a line; (4) the pseudo-code and Step 2.3 item 2 do not name the `Review` field; (5) the Step 2.2 line "when its own verification may be the gate" does not name the two values or the Done criteria; (6) two sentences of `akili-specify.md` have no test; (7) a `tasks.md` approved before this release listed only `skip-eligible` tasks at its gate.
+- spawns: Implementer 11 calls, 121,288 tokens, ended complete; Reviewer 13 calls, 128,377 tokens, ended complete.
+
+### Spec gap: override (b) and stored data (awaiting JC)
+
+- FR-3's new override (b) lists "a stored format" among external contracts, and the closing words "that users or systems outside the project read" can be read as limiting the whole list. A new database column or an internal event that nothing reads yet would then not fire (b). The base override covered "a stored field" with no such limit.
+- Proposed amendment to FR-3 and the command: "(an API response, an emitted event, or a stored format or field, whoever reads it; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read)".
+- It changes a requirement, so it is not applied without the user. No attempt is consumed.
+- Full suite, attempt 1: **MISMATCH**, 3,889 of 3,890. `test/antigravity-grok-coverage.test.js` ("no current text counts five desktop tools or hosts") bans the words "all five" in every command, and the new text said "all five conditions hold". The Implementer had reported that the full suite was not run. Attempt 2: reword the sentence without a count; the other spec's test stays as it is. `verify:cli`, `pack:dry-run` and `git diff --check` exit 0.
+- Attempt 2: "only when all five conditions hold" → "only when every condition below holds". Falsifier: the old words put back turn the `antigravity-grok-coverage` test red. Execute 58,730 bytes.
+- Evidence re-run (Leader), attempt 2: VERIFIED. Full suite: tests 3890 pass 3890 fail 0; `verify:cli`, `pack:dry-run` and `git diff --check` exit 0.
+- Reviewer (opus), attempt 2: **PASS**. "'Only when every condition below holds' still requires all of conditions 1 to 5."
+- spawns: Implementer (resumed) 6 calls, 129,539 tokens, ended complete; Reviewer (resumed) 1 call, 130,430 tokens, ended complete.
+- Until JC answers the spec gap, T4 and T5 wait: both restate override (b).
+- Budget: tasks 3 of 5; review rounds 5 of 8 (stop at 13).
+
+**Final status: PASS** (2 attempts), against FR-3 as approved
