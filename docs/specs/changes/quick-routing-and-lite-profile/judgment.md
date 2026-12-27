@@ -53,3 +53,11 @@ Design gate: `auto-approved (pre-approved mode)`.
 ## Reopened design — re-judgment
 
 Both judges: every finding closed, no severe item, no unsafe path. Both still said REJECT over the same warnings, each with one right answer, now applied: an existing local app read two ways; `docs/infrastructure.md` existing is not a sign of deployment; FR-5 and FR-8 disagreed on a waived review; the *Reuse* edit broke NFR-3.
+
+## Reopened design — final confirmation
+
+Judge B: APPROVE. Judge A: REJECT, one severe item. **Stopped for the owner.**
+
+| ID | Severity | Finding | Proposed fix |
+|---|---|---|---|
+| JD-25 | severe (A), not seen by B | A live app behind a proxy binds `127.0.0.1`. When its repository holds no deploy files, the reworded "local" test records `no` and skips the 15 controls | A localhost bind found in the repository is not enough. An existing app is local only when the request says so, or an earlier spec recorded `no — local only`; otherwise it is unclear |
