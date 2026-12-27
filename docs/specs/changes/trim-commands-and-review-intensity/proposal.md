@@ -29,7 +29,7 @@
 | T5 alone took 4 of the 10 rounds, on real defects | same file, `:513-519` |
 | In the AKILI repository, 410 `Review` values produced 3 `skip-eligible` claims and 0 skips | `CHANGELOG.md`, *The Review intensity trial is closed* |
 
-**Correction to the brief.** It says the prompts were re-read across 322 turns. In the transcripts only the Leader holds the command text; workers never load it. Execute had 76 Leader turns, 19.35M tokens, at about 250k tokens of context per turn. The execute prompt accounts for about 18.4k × 76 = 1.4M tokens, 4% of the phase. All 15 Reviewer spawns together used about 1.9M, 5%. The rest is Implementer work and the Leader's own accumulated context, which this spec does not change.
+**Correction to the brief.** It says the prompts were re-read across 322 turns. In the transcripts only the Leader holds the command text; workers never load it. Execute had 76 Leader turns, 19.35M tokens, at about 250k tokens of context per turn. The execute prompt accounts for about 18.4k × 76 = 1.4M tokens, 4% of the phase. All 14 Reviewer spawns together used about 1.7M, 5%. The rest is Implementer work and the Leader's own accumulated context, which this spec does not change.
 
 ## 3. Proposed Outcome
 
