@@ -82,15 +82,15 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Field | Value |
 |---|---|
 | Size / depends on | S / T4 |
-| Requirements | FR-1 (1a–1c), FR-3 (3a–3f) as behavior |
+| Requirements | FR-1 (1a–1c), FR-3 (3a–3g) as behavior |
 | Design | P-9 |
-| Scope | No shipped file changes. An agent that wrote none of the text reads only the shipped files and answers, per case, *what do you read, and is a Reviewer owed?* Cases: (1) pure functions, later tasks as readers; (2) new HTTP response field; (3) README task with a read-only criterion; (4) second attempt after a FAIL; (5) `full` task whose evidence is perfect; (6) an Implementer killed by a quota; (7) third checkpoint; (8) a Reference file missing during a pivot; (9) a new CSS class read only by a later task; (10) a renamed exported function that another module calls; (11) a task with no `Review` value; (12) a report whose counts a later gate quotes without re-running; (13) a proved skip: does the evidence re-run still run? |
+| Scope | No shipped file changes. An agent that wrote none of the text reads only the shipped files and answers, per case, *what do you read, and is a Reviewer owed?* Cases: (1) pure functions, later tasks as readers; (2) new HTTP response field; (3) README task with a read-only criterion; (4) second attempt after a FAIL; (5) `full` task whose evidence is perfect; (6) an Implementer killed by a quota; (7) third checkpoint; (8) a Reference file missing during a pivot; (9) a new CSS class read only by a later task; (10) a renamed exported function that another module calls; (11) a task with no `Review` value; (12) a report whose counts a later gate quotes without re-running; (13) a proved skip: does the evidence re-run still run? (14) a new database column that nothing reads yet (added 2026-12-27 with FR-3 3g); (15) an internal event with no known reader is removed |
 | Verification | Every answer matches the expected one, written before the run in `execution.md` |
 | Falsifier | Give the same cases with the base commands: cases 1 and 9 must come out as "Reviewer owed" |
 | Red run | observed in T5 |
 | Disqualifier | The agent saw this spec folder |
 | Consumers | none |
-| Done criteria | All 13 answers and the two baseline answers are recorded beside the expected ones |
+| Done criteria | All 15 answers and the two baseline answers are recorded beside the expected ones |
 | Review | `full` — derived evidence |
 | Skills | none |
 

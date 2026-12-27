@@ -233,7 +233,7 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 | # | Override |
 |---|---|
 | a | The task defines or edits an obligation other readers execute |
-| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it serves or writes an external contract (an API response, an emitted event, a stored format, or a package export, CLI flag, exit code or configuration key that users or systems outside the project read), new or changed. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
+| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it adds, changes or removes an API response, an emitted event, or a stored format or field, whoever reads it, even if nothing does yet; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
 | c | Fires when the task produces derived evidence that a later gate relies on **without re-running it** |
 | d | The task reverts behavior already delivered |
 | e | The task is a **rework attempt** following any FAIL |

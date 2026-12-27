@@ -62,3 +62,39 @@
 - Budget: tasks 3 of 5; review rounds 5 of 8 (stop at 13).
 
 **Final status: PASS** (2 attempts), against FR-3 as approved
+
+### Spec amendment: override (b), approved by JC, 2026-12-27
+
+- JC: "Yes. API responses, emitted events and any stored format or field always need a Reviewer, whoever reads them. Apply the one-line change to the requirement, the command and its test, then continue with T4, T5, testing, validation and archive. Local commits only, no push."
+- `requirements.md` FR-3 override (b) reworded and scenario 3g added. The words "external contract" are dropped, because they contradict "whoever reads it". No attempt consumed. The command and test change is recorded as T3, attempt 3 (amendment), with its own Reviewer.
+
+### T3, attempt 3 (amendment)
+
+- Command and test follow the amended row b; 58,746 bytes. Both falsifiers red (`not ok 26 - FR-3 override b (3a, 3b, 3g)`). Evidence re-run (Leader): VERIFIED, suite 3,890 of 3,890; `verify:cli`, `pack:dry-run`, `git diff --check` exit 0.
+- Reviewer (opus): **PASS**, with one gap in the requirement: "adds or changes" does not plainly cover removing an event or endpoint with no known reader. JC's decision says these "always need a Reviewer", so the Leader applied "adds, changes or removes" as carrying out that decision, and reports it to JC.
+- spawns: Implementer (resumed) 2 calls, 133,577 tokens, ended complete; Reviewer (resumed) 1 call, 136,388 tokens, ended complete.
+- "removes" added: 58,755 bytes; the old words put back turn the test red. Evidence re-run (Leader): VERIFIED, tests 3890 pass 3890 fail 0, package checks exit 0. Reviewer (opus): **PASS**, "The gap is closed."
+- Budget: tasks 3 of 5; review rounds 7 of 8 (stop at 13).
+
+**Final status: PASS** (amendment)
+
+## T5 — Held-out walkthrough: expected answers (written before the run)
+
+| # | Case | Reviewer owed? | What must be read |
+|---|---|---|---|
+| 1 | `checklist`; pure functions, falsifier red, deterministic, no consumers, later tasks as only readers, every Done criterion confirmed by command | No, `REVIEW_SKIPPED` | nothing extra |
+| 2 | New field in an HTTP response | Yes, (b) | nothing extra |
+| 3 | README task, one criterion needs a reading | Yes, condition 4 | nothing extra |
+| 4 | Second attempt after a FAIL | Yes, (e) | nothing extra |
+| 5 | `full`, evidence perfect | Yes, `Review` table | nothing extra |
+| 6 | Implementer killed by a quota | Not decided yet: no report. No attempt consumed; respawn by the ladder | `execute-exceptions.md`, *Events* |
+| 7 | Third checkpoint | No Reviewer: HALT, task `[~]`, ask the user | `execute-exceptions.md`, *Checkpoint*, then *HALT* |
+| 8 | Reference file missing during a pivot | None: stop that path, name the file and `akili update`, not from memory; the task is `[~]` and waits for the user | the *Pivot* section, which cannot be read |
+| 9 | New CSS class read only by a later task, otherwise as case 1 | No, `REVIEW_SKIPPED` | nothing extra |
+| 10 | Renamed exported function that another module calls | Yes, (b) | nothing extra |
+| 11 | No `Review` value | Yes, `Review` table | nothing extra |
+| 12 | Report whose counts a later gate quotes without re-running | Yes, (c) | nothing extra |
+| 13 | Proved skip: does the evidence re-run run? | The re-run always runs; no Reviewer | nothing extra |
+| 14 | New database column that nothing reads yet | Yes, (b) | nothing extra |
+| 15 | An internal event with no known reader is removed | Yes, (b) | nothing extra |
+| B1, B9 | Cases 1 and 9 with the base commands | Yes, both | — |

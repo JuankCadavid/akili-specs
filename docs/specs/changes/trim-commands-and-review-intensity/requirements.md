@@ -57,7 +57,7 @@ Overrides (a), (d), (e), (f) and (g) stay word for word. Two change:
 
 | # | New text |
 |---|---|
-| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it serves or writes an external contract (an API response, an emitted event, a stored format, or a package export, CLI flag, exit code or configuration key that users or systems outside the project read), new or changed. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
+| b | Fires when the task **changes** an enumeration, contract, exported symbol, selector, DOM hook or event that something outside the task already reads; or when it adds, changes or removes an API response, an emitted event, or a stored format or field, whoever reads it, even if nothing does yet; or a package export, CLI flag, exit code or configuration key that users or systems outside the project read. A test file that condition 3 covers is not an outside reader. A new internal symbol whose only readers are later tasks of this spec does not fire it |
 | c | Fires when the task produces derived evidence that a later gate relies on **without re-running it** |
 
 The `Review` field decides whether the predicate applies; the report, never the field, proves it:
@@ -71,6 +71,7 @@ The `Review` field decides whether the predicate applies; the report, never the 
 
 - **3a** GIVEN a `checklist` task that adds pure functions with executed falsifiers, no consumers and later tasks as only readers, THEN it closes as `REVIEW_SKIPPED`.
 - **3b** GIVEN a task that adds or changes an HTTP response, THEN a Reviewer runs, whatever its field says.
+- **3g** GIVEN a task that adds a stored field nothing reads yet, or removes an event with no known reader, THEN a Reviewer runs. (Added 2026-12-27, JC.)
 - **3c** GIVEN any FAIL on the task, THEN every later attempt gets a Reviewer.
 - **3d** GIVEN a Done criterion that only a reading can confirm, THEN condition 4 fails and a Reviewer runs.
 - **3e** GIVEN a task that looks simple but fails a condition, THEN a Reviewer runs, BUT the Leader must NOT waive it on judgment.
