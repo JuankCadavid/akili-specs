@@ -60,7 +60,7 @@ Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in par
 | Review | `full` — it defines when a review is owed |
 | Skills | `cognitive-doc-design` |
 
-## [ ] T4 — Docs and CHANGELOG
+## [x] T4 — Docs and CHANGELOG
 
 | Field | Value |
 |---|---|

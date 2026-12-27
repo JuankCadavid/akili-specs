@@ -13,6 +13,26 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **`/akili-execute` and `/akili-specify` are shorter, and a low-risk task that proves itself can close without a Reviewer (`changes/trim-commands-and-review-intensity`).** What changes for you:
+  - **Which tasks may close without a Reviewer.** A `skip-eligible` or `checklist` task closes as `REVIEW_SKIPPED` when the Implementer's report proves it: the falsifier ran and was seen red, every check is deterministic, `Consumers` is `none` or only test files the evidence re-run ran green, every Done criterion was confirmed by command, and no override applies. A new internal symbol that only later tasks of the same spec read no longer forces a review, and derived evidence forces one only when a later gate relies on it without re-running it.
+  - **What is always reviewed.** A task that adds, changes or removes an API response, an emitted event, or a stored format or field, even one nothing reads yet; a `full` or `lenses` task; a task with no `Review` value; and any task another override catches (rules text, rework after a FAIL, a revert, security or data loss, and the rest of the list in Step 2.3).
+  - **What does not change.** The independent evidence re-run still runs on every task. A skip stays visible: the tasks gate lists `skip-eligible` and `checklist` tasks, the skip record holds each Done criterion's result, and the Reviewer of a later dependent task is told what was skipped.
+  - **What moved, and why.** Text that only some runs need, or that a run needs only from a later phase, moved from the two commands into five Reference files under `software-architect/references/`, each read at a stated moment, so a run starts with a smaller prompt. `/akili-execute` went from 73,520 to 58,755 bytes (20% smaller) and `/akili-specify` from 77,862 to 58,630 (25% smaller). Most of the `/akili-specify` text that moved is still read later in a full run: it is loaded later, not saved.
+  - **Update step.** An existing install keeps its old copies until you run `akili install --force` or `akili update` (both overwrite local edits). The new commands need the new Reference files, so update the skills too. A `tasks.md` approved before this version listed only its `skip-eligible` tasks at the gate, while its `checklist` tasks can also close without a Reviewer.
+  - **Performance: targets, not results.** The baseline is one full loop measured on 2026-12-27. The same loop and prompt have not been rerun yet.
+
+    | Metric | Baseline | Target | Measured change |
+    |---|---|---|---|
+    | Execute, tokens | 35.03M | 34.3M or less (at least 2% lower) | [TBD % after post-fix benchmark rerun] |
+    | Execute, time | 68.1 min | below baseline | [TBD % after post-fix benchmark rerun] |
+    | Low-risk tasks that got a Reviewer | 2 of 2 | 1 of 2 | [TBD % after post-fix benchmark rerun] |
+    | Full loop, tokens | 53.34M | below baseline | [TBD % after post-fix benchmark rerun] |
+    | Full loop, time | 107.3 min | below baseline | [TBD % after post-fix benchmark rerun] |
+    | Human stops | 5 | 5 or fewer | [TBD % after post-fix benchmark rerun] |
+    | Acceptance | 14/14 | 14/14 | [TBD % after post-fix benchmark rerun] |
+    | Defects found later in a skipped task | 0 | 0 | [TBD % after post-fix benchmark rerun] |
+
+    Caveats: one run per arm, and one run can vary by more than 2%. Two sibling changes ship toward the same baseline, so a combined rerun measures the three together and cannot credit this one alone.
 - **Impeccable is 4.13.21 (engine 0.1.56), was 4.11.0 (engine 0.1.30).** Re-vendored verbatim with `scripts/sync-impeccable.js` at upstream tag `skill-v4.13.21` (commit `2160106`); the folder holds 65 files (upstream's 62 plus `LICENSE`, `NOTICE` and `UPSTREAM.md`). License unchanged (Apache-2.0). Upstream labels this release "beta" in its notes but publishes it as its latest non-prerelease. What changes for you:
   - The `foundations` command and its reference are gone.
   - `SKILL.md`, `critique`, `document`, `init`, `live` and `polish` are rewritten and shorter (`live` and `document` by about half). `critique` gains an alignment check on rendered pages.
@@ -30,7 +50,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - **`/akili-constitution`, `/akili-execute`, `/akili-test` and `/akili-audit`** know the six hosts, dispatch each role to its Antigravity or Grok CLI wrapper when it exists, and no longer report an `inherit` Antigravity Leader as drift.
 - **Upgrade as a team if you select `grok`.** An answers file that names it is refused by v2.53.0 and earlier ("unknown host"). Projects that do not select it upgrade without `--force`: an untouched routing fence gains the Grok CLI column.
 - **CI: the macOS leg no longer runs on pull requests (`quick/ci-macos-schedule`).** `CLI on macos-latest / Node 22` runs on push to `master`, weekly and on manual dispatch, with a 20-minute limit; the four required Linux and Windows checks are unchanged. `docs/cli.md` states the new coverage. No CLI or installer change.
-- **The Review intensity trial is closed: not exercised, no escaped defect.** Closed on 2026-12-26. The trial announced in 2.27.0 ends, and its revert-on-escaped-defect condition ends with it; the predicate, `skip-eligible` and `REVIEW_SKIPPED` stay as a standing option, unchanged. Measured at `501dae9` in the AKILI-SPECS repository, over archive folders dated 2026-09-29 or later: 55 specs with a `tasks.md`, 52 of them with per-task `Review` values, 410 values in total, 3 `skip-eligible` claims, all 3 refused by the predicate and reviewed, and 0 skips. There are 0 escaped defects only because no task was skipped, so this says nothing about how safe a skip is. No data was collected from product projects.
+- **The Review intensity trial is closed: not exercised, no escaped defect.** Closed on 2026-12-26. The trial announced in 2.27.0 ends, and its revert-on-escaped-defect condition ends with it; the predicate, `skip-eligible` and `REVIEW_SKIPPED` stay as a standing option, unchanged until this release's change above. Measured at `501dae9` in the AKILI-SPECS repository, over archive folders dated 2026-09-29 or later: 55 specs with a `tasks.md`, 52 of them with per-task `Review` values, 410 values in total, 3 `skip-eligible` claims, all 3 refused by the predicate and reviewed, and 0 skips. There are 0 escaped defects only because no task was skipped, so this says nothing about how safe a skip is. No data was collected from product projects.
 
 ## [2.53.0] - 2026-12-26
 

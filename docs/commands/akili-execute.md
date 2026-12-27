@@ -32,7 +32,7 @@ Reads:
 
 `/akili-execute` runs each task through a bounded rework loop. The caller acts as the **Leader** and delegates to two subordinate roles.
 
-Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `lenses`), written at `/akili-specify`. It is a **claim**, not an instruction: at Step 2.3 the Leader proves a `skip-eligible` claim against the Implementer's actual report — never against the field or the plan — before a Reviewer is skipped. A `tasks.md` with no `Review` field predates this and gets a Reviewer on every task, exactly as before.
+Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `lenses`), written at `/akili-specify`. It is a **claim**, not an instruction: a `skip-eligible` or `checklist` task closes without a Reviewer only when the Leader, at Step 2.3, proves the predicate against the Implementer's actual report — never against the field or the plan. `full` and `lenses` tasks are always reviewed, and so is a task with no `Review` value, including every task of a `tasks.md` that has none.
 
 | Role | File | Responsibilities |
 |---|---|---|

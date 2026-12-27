@@ -78,6 +78,19 @@
 
 **Final status: PASS** (amendment)
 
+## T4 — Docs and CHANGELOG
+
+- Attempt 1, 2026-12-27. Files: `CHANGELOG.md`; `docs/commands/akili-{execute,specify,constitution}.md`; `docs/skills/software-architect.md`; `test/trim-commands.test.js` (4 tests). `docs/flow.md` and `docs/model-routing.md` read and left: no contradiction.
+- Implementer: 2,194 of 2,194 in the 65 files that read the CHANGELOG or docs. Falsifiers red: placeholder under a released heading, "loaded later" deleted, a baseline figure changed, *Unreleased* cut to a version with placeholders unfilled.
+- Evidence re-run (Leader): VERIFIED. tests 3894 pass 3894 fail 0; `verify:cli`, `pack:dry-run`, `git diff --check` exit 0; sizes re-measured, 20.1% and 24.7%.
+- Leader corrections to `design.md` §5: `akili-constitution.md` added to the list; "below" → "above" for the trial note.
+- Reviewer (opus), attempt 1: **PASS**. "Every figure traces to a source, and I found no unmeasured gain claimed."
+- ADVISORY, recorded, for JC before the announcement: (1) the update step does not cover `npx` users; (2) it does not say what happens when only the commands are updated; (3) *What is always reviewed* omits the rest of override (b) (changed exports, contracts, CLI flags); (4) "the Implementer's report proves it" hides that the re-run's performer confirms the Done criteria; (5) some terms are unexplained; (6) no test pins the targets or stops an invented result in place of a placeholder; (7) the sizes must be measured again at the release cut, a sibling merge included.
+- spawns: Implementer 13 calls, 121,855 tokens, ended complete; Reviewer 18 calls, 143,757 tokens, ended complete.
+- Budget: tasks 4 of 5; review rounds 8 of 8 (stop at 13).
+
+**Final status: PASS** (1 attempt)
+
 ## T5 — Held-out walkthrough: expected answers (written before the run)
 
 | # | Case | Reviewer owed? | What must be read |

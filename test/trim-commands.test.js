@@ -399,4 +399,45 @@ test("akili-execute: the no-checkpoint-status report lines stay (base 250, 251, 
   for (const n of [250, 251, 257]) assert.ok(lines.includes(base[n - 1]), `base line ${n} is not in the command`);
 });
 
+// NFR-3 / NFR-5: the CHANGELOG entry. Each value is read from the newest section
+// that states it, in document order, so the test survives a later spec and the
+// release cut (AGENTS.md).
+const changelogSections = () => read("CHANGELOG.md").split(/^(?=## \[)/m).filter((s) => s.startsWith("## ["));
+
+function sectionStating(value) {
+  const section = changelogSections().find((s) => s.includes(value));
+  assert.ok(section, `no CHANGELOG section states "${value}"`);
+  return section;
+}
+
+test("NFR-5 CHANGELOG: the baseline figures are stated", () => {
+  for (const row of [
+    "| Execute, tokens | 35.03M |",
+    "| Execute, time | 68.1 min |",
+    "| Low-risk tasks that got a Reviewer | 2 of 2 |",
+    "| Full loop, tokens | 53.34M |",
+    "| Full loop, time | 107.3 min |",
+    "| Human stops | 5 |",
+    "| Acceptance | 14/14 |",
+    "| Defects found later in a skipped task | 0 |",
+  ]) sectionStating(row);
+});
+
+test("NFR-3 CHANGELOG: the measured prompt sizes are stated", () => {
+  sectionStating("from 73,520 to 58,755 bytes");
+  sectionStating("from 77,862 to 58,630");
+});
+
+test("FR-1 CHANGELOG: moved /akili-specify text is called loaded later, not saved", () => {
+  sectionStating("Most of the `/akili-specify` text that moved is still read later in a full run: it is loaded later, not saved.");
+});
+
+test("NFR-5 CHANGELOG: no released section holds a TBD placeholder", () => {
+  const released = changelogSections().filter((s) => /^## \[\d+\.\d+\.\d+/.test(s));
+  assert.ok(released.length > 0, "expected released sections");
+  for (const section of released) {
+    assert.ok(!section.includes("[TBD"), `${section.split("\n")[0]} holds a [TBD placeholder`);
+  }
+});
+
 module.exports = { COMMANDS, INTENDED_REWRITES, lineCounts, siteRegion };

@@ -83,7 +83,7 @@ One paragraph, *Reference files*, sits before Step 0 of each command: read the n
 
 ## 5. Surfaces that state the predicate
 
-`docs/commands/akili-execute.md` (the `Review` paragraph), `docs/commands/akili-specify.md`, `docs/flow.md`, `docs/model-routing.md` → *Review intensity*, `akili-specify.md` Step 3.2 (`Review` field) and Step 3.3 (list). They cite the predicate by name; only sentences that contradict FR-3 or FR-4 change. The `CHANGELOG.md` *Unreleased* note on the closed trial says the predicate stays "unchanged"; that clause gains "until this release's change below".
+`docs/commands/akili-execute.md` (the `Review` paragraph), `docs/commands/akili-specify.md`, `docs/commands/akili-constitution.md` (line 42, found by the T3 Reviewer), `docs/flow.md`, `docs/model-routing.md` → *Review intensity*, `akili-specify.md` Step 3.2 (`Review` field) and Step 3.3 (list). They cite the predicate by name; only sentences that contradict FR-3 or FR-4 change. The `CHANGELOG.md` *Unreleased* note on the closed trial says the predicate stays "unchanged"; that clause gains "until this release's change above".
 
 ## 6. Budget
 
