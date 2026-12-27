@@ -203,3 +203,28 @@ test(`${SPEC} FR-6 changelog: baseline, conditions and caveat`, () => {
 test(`${SPEC} FR-6 changelog: no released section holds a placeholder`, () => {
   releases().filter((s) => /^## \[\d+\.\d+\.\d+/.test(s)).forEach((s) => assert.ok(!s.includes("[TBD"), `placeholder released in ${s.split("\n")[0]}`));
 });
+
+// ---------------------------------------------- Clauses that survived the Tester's mutation pass
+
+const G = ["An Implementer-reported verification failure", "In a valid run,", "A report that lacks", "A check or manual step that cannot run", "A task with no automated check", "When everything passes"];
+test(`${SPEC} FR-3 execute page: the six cases keep the table order`, () => {
+  const found = section(page("akili-execute"), "Guardrails").split("\n").map((l) => G.findIndex((g) => l.startsWith(`  - ${g}`)));
+  assert.deepEqual(found.filter((i) => i !== -1), [0, 1, 2, 3, 4, 5]);
+});
+clause("FR-3 execute page: a reported failure is a FAIL", guardrail(`  - ${G[0]}`), ["is a FAIL, as before; no re-run is needed"]);
+clause("FR-3 execute page: what a MISMATCH and a continuation cost", () => guardrail(`  - ${G[1]}`)() + guardrail(`  - ${G[2]}`)(), ["a FAIL, one attempt used, no Reviewer", "under the existing continuation cap and modes"]);
+clause("FR-3 execute page: NOT GREEN is tested first", guardrail(`  - ${G[3]}`), ["first tests the assumption", "its result decides"]);
+clause("FR-3 execute page: no automated check still owes a Reviewer", guardrail(`  - ${G[4]}`), ["needs its manual steps to pass, and a Reviewer is then owed"]);
+clause("FR-3 execute page: VERIFIED", guardrail(`  - ${G[5]}`), ["everything passes as reported, the result is `VERIFIED`, and Review intensity decides whether a Reviewer is owed"]);
+clause("FR-3 execute page: when the gate runs", guardrail("- **No Reviewer before the pre-review gate.**"), ["every completion report, rework included, never on a checkpoint", "adds no check that the task does not name"]);
+clause("FR-4 execute page: what uses an attempt", guardrail("- **Maximum retries.**"), ["Hard ceiling of 3", "a Reviewer `FAIL`, an Implementer-reported verification failure, or a re-run `MISMATCH`", "never touches the ceiling"]);
+clause("FR-4 command: ceiling of 3", () => line(section(execute(), "2.4 — Loop Guardrails"), "- **Maximum Retries:**"), ["**3 rework attempts** per task"]);
+clause("FR-4 command: a MISMATCH uses an attempt, on every task", () => line(section(execute(), "2.4 — Loop Guardrails"), "- **Evidence Re-Run Never Waived:**"), ["runs on every task", "an **implicit FAIL**, consuming a rework attempt"]);
+clause("FR-4 condition 2 and override e keep their words", () => step23().replace(/\n/g, " "), ["| 2 | Every check in the task's Verification is **fully deterministic**", "**rework attempt** following any FAIL"]);
+clause("FR-3 checks: both properties are named", bullet("Each automated check"), ["It is deterministic:", "It is reproducible:"]);
+clause("FR-3 row 2: one red is enough; a spoiled run is repeated", () => row(2)() + bullet("Spoiled run")(), ["any automated check or manual step fails", "run it again with"]);
+clause("FR-1 template: the frontend section carries the trigger", () => line(read(".claude", "commands", "akili-constitution.md"), "2. `design.md`"), ["its frontend section carries the rule that, when more than one source can write to one message area", "defines it, never redefined here"]);
+clause("FR-5 specify page: trigger and every check", () => line(page("akili-specify"), "- **Shared message areas.**"), ["When more than one source can write to one message area", "lists automated checks for:", "the same result twice", "text contains another message's text", "and what clears the area", "is a manual step with the reason"]);
+clause("FR-5 changelog: outcomes", entry, ["In a valid run, a check that fails or differs from the report is a `MISMATCH` and uses an attempt", "gets a continuation", "first tests that assumption", "still gets a Reviewer once its manual steps pass"]);
+clause("FR-3 record and loop: one line per attempt; the continuation keeps its cap", () => section(execute(), "Execution Log Format (`execution.md`)").split("\n").find((l) => l.startsWith("- `pre-review gate:")) + loop(), ["one line per attempt", "continuation under item 0's cap and modes"]);
+clause("FR-5 execute page: loop steps 5 and 7, and the rework evidence", () => section(page("akili-execute"), "Per-task loop"), ["always, on every task, never waived", "7. If the gate allows it: spawn a Reviewer", "(or the re-run's MISMATCH evidence when no Reviewer ran)"]);
