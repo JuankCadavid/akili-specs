@@ -217,8 +217,8 @@ test("FR-5: the verdict rows, first match, in order", () => {
   has(close, "The verdict takes the first row that matches:");
   const rows = close.split("\n").filter((l) => /^\| \d \|/.test(l));
   assert.deepEqual(rows, [
-    "| 1 | A scenario has no evidence, or its test or check failed or was inconclusive | `FAIL`, not archive-ready |",
-    "| 2 | Any task closed with a `REVIEW_WAIVED` record, or a baseline failure remains | `WARN` |",
+    "| 1 | A scenario has no evidence, or its test or check failed or was inconclusive; or the pre-deploy gate is FAIL or BLOCKED (*Live software*) | `FAIL`, not archive-ready |",
+    "| 2 | Any task closed with a `REVIEW_WAIVED` record, a baseline failure remains, or the pre-deploy gate is WARN (*Live software*) | `WARN` |",
     "| 3 | Otherwise | `PASS` |",
   ]);
 });

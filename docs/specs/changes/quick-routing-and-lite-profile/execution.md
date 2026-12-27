@@ -141,3 +141,31 @@ Spawns, as the host reported them (tokens per report, not summed across continue
 | Reviewer | T3 | 144,779; 161,817; 164,633 |
 | Implementer | T4 | 174,376; 222,075; 232,145 |
 | Reviewer | T4 | 160,513; 181,114; 188,322 |
+
+## T5 — LITE for live software
+
+Budget base `a68b0c7`.
+
+**Attempt 1: FAIL.** Implementer `sonnet`, effort medium.
+
+- Files: `size-routing.md`, `pre-deploy-gate.md` (two sentences), `akili-specify.md`, `akili-execute.md`, `test/size-routing-live.test.js`; verdict rows 1 and 2 updated in `test/size-routing-contract-gaps.test.js`, because FR-5 was amended.
+- Evidence: Implementer reports 483/483 over the related suites; four safeguards removed one at a time, each red.
+- Reviewer (`opus`): `STATUS: FAIL`. (1) The check of a wrong `no` sits in a section `/akili-execute` does not read. (2) 27 of 38 mutations of the new text stayed green.
+- Clarified in FR-2 and FR-8, no obligation changed: a shown deployment is `yes`, not unclear; the control rows are kept in `execution.md`; with a waiver the release follows `/akili-validate`.
+- spawns: Implementer 126,893 tokens; 127,625 after the approved test update; Reviewer 133,657.
+
+**Attempt 2: FAIL.** Implementer `sonnet`, effort high.
+
+- Evidence: 508/508 over the related suites. The Leader compared *Controls* and *Evidence rules* of `pre-deploy-gate.md` with `a68b0c7`: identical.
+- Reviewer (`opus`): `STATUS: FAIL`, one issue. With two tasks, the last Reviewer checks a `no` without seeing task 1's diff. All 38 of its mutations are red now.
+- Its two advisories sit on the same lines and go into attempt 3; FR-2 and FR-8 say the same.
+- spawns: Implementer 136,272 tokens; Reviewer 147,402.
+
+**Attempt 3: PASS.** Implementer `sonnet`, effort xhigh, closed list.
+
+- Evidence re-run (Leader): `VERIFIED`. Full `npm test` on the final text: 3962 pass, 0 fail.
+- Reviewer (`opus`): `STATUS: PASS`. A right and a wrong `no`, with the last review done and waived, one outcome each for one and two tasks. All 38 of its mutations red; the Implementer's 112 as well.
+- ADVISORY, recorded only: with the last review waived, a wrong `no` that the Leader also misses closes as `WARN`.
+- Totals of the reopened work: 1 of 2 tasks, 3 of 4 review rounds, 52 authored lines of 60, 119 new test lines of 140.
+- spawns: Implementer 138,519 tokens; Reviewer 151,704.
+- Continue gate: `auto-approved (pre-approved mode)`.

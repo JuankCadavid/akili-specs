@@ -87,7 +87,7 @@ A missing mechanism is `FAIL`.
 
 ## Verdict
 
-`/akili-validate` takes the rows in order; the first matching row decides.
+`/akili-validate`, or the LITE close of `/akili-execute` (*Live software* in `size-routing.md`), takes the rows in order; the first matching row decides.
 
 | Order | Condition | Gate | Spec consequence |
 |---|---|---|---|
@@ -102,7 +102,7 @@ Production traffic opens at the first moment real users or callers can reach the
 
 - A deploy to a non-production environment, or to a target closed to production callers, is allowed.
 - A deploy that reaches production callers at once (an in-place update, a deploy on merge) opens traffic. It waits for `CLEARED`, and its target parts are checked on a non-production copy.
-- **Release step:** a deploy that opens production traffic is a release step recorded in the spec's `design.md`, run after `/akili-validate`, never a task in `tasks.md`: validation needs the tasks closed, and the verdict comes after the last one.
+- **Release step:** a deploy that opens production traffic is a release step recorded in the spec's `design.md`, run after `/akili-validate` (for a LITE spec, after the LITE close of `/akili-execute` unless waived: *Live software* in `size-routing.md`), never a task in `tasks.md`: validation needs the tasks closed, and the verdict comes after the last one.
 - **No safe target:** a surface with no closed target and no non-production copy cannot reach `CLEARED` until it has one.
 - **No waiver:** an agent never opens traffic on `NOT CLEARED`; a user's decision to do so is recorded and the verdict stays.
 - After a `NOT CLEARED` deploy to a closed target, the owner runs the pending checks, records the redacted result, date and new state in each control's `test-report.md` row, and `/akili-validate` runs again, on the archived path (`archive/<folder>`) if the spec has moved; a `CLEARED` re-run also updates the `NOT CLEARED` line of `archive-summary.md`.

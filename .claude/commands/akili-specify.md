@@ -89,7 +89,7 @@ Take the first row below that matches. Routes are those of the reference's *Rout
 | Route 3: the gate passes | LITE is the default: write the `Profile: LITE` row and follow *Documents and approval* |
 | Route 4: the gate fails | Standard flow, with no `Profile: LITE` row |
 
-For a LITE spec, *Documents and approval* wins wherever the rest of this command says otherwise: files, document contents, format source when `docs/specs/general-setup/` is missing, gates, judgment-day, scouts, design agents and the mockup offer. Before approval, apply the file's *Escalation*; its *Compatibility* says what an existing `Profile` row means.
+For a LITE spec, *Documents and approval* wins wherever the rest of this command says otherwise: files, document contents, format source when `docs/specs/general-setup/` is missing, gates, judgment-day, scouts, design agents and the mockup offer. Before approval, apply the file's *Escalation*; its *Compatibility* says what an existing `Profile` row means. When the pre-deploy gate applies, apply *Live software* too, with its mechanism check before approval.
 
 ### AI Agent Mode
 
@@ -106,10 +106,10 @@ An **AI agent** is software the spec delivers in which a model decides, at runti
 
 A **deployed surface** is software, or the configuration that exposes it, that runs in an environment other than a developer's machine. Item 1 runs on every spec and only records the row. Items 2-6 apply only when `Deployed Surface: yes`. The mode is orthogonal to the other modes and to the depth. A `no` spec gains only its row: no other section and no task.
 
-1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, ask one question and do not guess.
+1. **Detect and record.** Write `Deployed Surface: yes` or `Deployed Surface: no — <reason>` as a `requirements.md` Document Control row beside `Type`, on every spec, never leaving it absent. Decide with the *When it applies* rules of `software-architect/references/pre-deploy-gate.md`, read by path. When the proposal leaves it unclear, or with no proposal the request and the repository do, ask one question and do not guess. Under `pre-approved`, with or without a proposal, do not ask: when neither the request nor the repository shows where the software runs, record `yes` and log the assumption in the `LITE gate` row or, in the Standard flow, in the requirements gate row (*LITE gate* in `software-architect/references/size-routing.md`).
 2. **Read** that reference before writing `requirements.md`, without activating the skill. If the file is missing, report it at every gate: a missing reference never turns the gate off.
 3. **`requirements.md`** carries the applicable controls as requirements; a control that does not apply records `N/A` with its reason.
-4. **`design.md`** records the mechanism per control, citing the *Pre-Deploy Baseline* of `docs/infrastructure.md` where it has one. It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference).
+4. **`design.md`** records the mechanism per control, citing the *Pre-Deploy Baseline* of `docs/infrastructure.md` where it has one. It also records the release step: a deploy that opens production traffic, run after `/akili-validate` (*Traffic* in the reference), or for a LITE spec after the LITE close of `/akili-execute` unless waived (*Live software* in `software-architect/references/size-routing.md`).
 5. **`tasks.md`** gives an owning task per control. One requirement, row or task may own several controls, so a Lite or Bug spec stays short. The release step is never a task in `tasks.md`.
 6. **Gates, per phase.** Each gate checks what its phase produces and does not pass a `Deployed Surface: yes` spec while any of it is missing. The Phase 1 gate checks the row and the control requirements (items 1 and 3). The Phase 2 gate checks the mechanism per control (item 4). The Phase 3 gate checks the owning tasks (item 5).
 

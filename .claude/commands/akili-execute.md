@@ -86,11 +86,11 @@ The Leader does not write production code itself unless the rework loop is exhau
 
 ### LITE Profile
 
-For a spec whose `requirements.md` Document Control has a `Profile` row, read the *Execution*, *Close*, *Escalation* and *Compatibility* sections of `software-architect/references/size-routing.md` by path, without activating the skill. A spec with no `Profile` row skips this section. If the file cannot be read, say so and use the Standard flow.
+For a spec whose `requirements.md` Document Control has a `Profile` row, read the *Execution*, *Close*, *Live software*, *Escalation* and *Compatibility* sections of `software-architect/references/size-routing.md` by path, without activating the skill. A spec with no `Profile` row skips this section. If the file cannot be read, say so and use the Standard flow.
 
 | `Profile` row | What applies |
 |---|---|
-| `LITE` | All of *Execution*, *Close* and *Escalation*, over any step below that says otherwise. Run the *Baseline* before the first Implementer spawn. Run *Last re-run* inside the last task's evidence re-run, before that task can reach `[x]`. After it is `[x]`, write the reports and the verdict (*Close*). The last task is the last in `tasks.md` order, and LITE tasks do not run in parallel |
+| `LITE` | All of *Execution*, *Close* and *Escalation*, over any step below that says otherwise. Run the *Baseline* before the first Implementer spawn. Run *Last re-run* inside the last task's evidence re-run, before that task can reach `[x]`. After it is `[x]`, write the reports and the verdict (*Close*). The last task is the last in `tasks.md` order, and LITE tasks do not run in parallel. *Live software* applies too: when the pre-deploy gate applies, run its gate checks before every Reviewer spawn of the last task, and that Reviewer judges them. In every LITE spec, gate or not, brief the last Reviewer to check a `Deployed Surface: no` against the diff of the whole spec, which you put in that brief; when that review is waived, check it yourself and record the result in `execution.md`; a contradicted `no` is handled the same way (*Execution*) |
 | Any other value | Standard flow, plus the two *Execution* rules for every spec with a `Profile` row: persona fallback and *Budget Tripwire* |
 
 **Missing `.agents/`, any `Profile` value:** do not stop. Wherever this command reads an `.agents/` persona, read the file of the same name in the installed `akili/templates/` folder, and seed it in the brief even where a wrapper exists. Do not create `.agents/`. If neither exists, stop and name `/akili-constitution`.
