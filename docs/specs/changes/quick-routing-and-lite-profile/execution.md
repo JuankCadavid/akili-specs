@@ -33,3 +33,21 @@
 - Totals: 1 of 4 tasks, 3 of 8 review rounds, about 145 authored of 190, about 225 test lines of 250.
 - budget note: 3 review rounds against 2 planned for this task, because the waiver rule was added after the first review.
 - Continue gate: `auto-approved (pre-approved mode)`.
+
+## T2 — Routing in quick and propose
+
+**Attempt 1: FAIL.** Implementer `sonnet`, effort medium. Ran at the same time as T3, in separate files.
+
+- Files: `akili-quick.md`, `akili-propose.md`, `test/size-routing.test.js`.
+- Evidence re-run (Leader): `VERIFIED`. 385/385 pass over the six suites; with the old quick file the FR-6 test fails on ``expected text "`software-architect/references/size-routing.md`"``.
+- Reviewer (`opus`): `STATUS: FAIL`. (1) A user's choice of the full loop is not recorded, so `/akili-specify` would select LITE. (2) Quick has no outcome when the Reference is unreadable. (3) The Feature / Change row contradicts *Route by size*.
+- Advisories, recorded only: no assertion on quick's "Risky" bullet; the propose checklist could name the route.
+
+**Attempt 2: PASS.** Implementer `sonnet`, effort high.
+
+- Evidence re-run (Leader): `VERIFIED`. 385/385 pass; each of the three fixes undone in a scratch copy gives one red.
+- Reviewer (`opus`): `STATUS: PASS`. Todo app, full loop then `/akili-specify`, and unreadable Reference walked again.
+- Forward pointer to T3: the *LITE Profile* section of `/akili-specify` should respect the proposal's `Route` row.
+- Totals: 2 of 4 tasks, 5 of 8 review rounds.
+- budget note: 5 review rounds with two tasks left against 8 estimated.
+- Continue gate: `auto-approved (pre-approved mode)`.

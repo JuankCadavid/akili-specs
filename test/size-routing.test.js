@@ -239,3 +239,43 @@ test("FR-2 L7: the pre-deploy `no` rule names local-only apps", () => {
   assert.equal(hits.length, 1);
   has(hits[0], "runs on the developer's machine when the request asks for no deployment");
 });
+
+const command = (name) => read(path.join(ROOT, ".claude", "commands", `${name}.md`));
+const POINTER = "`software-architect/references/size-routing.md`";
+
+test("FR-6: /akili-quick escalation names the route from the table", () => {
+  const sec = section(command("akili-quick"), "### Automatic Escalation");
+  has(sec, POINTER, "without activating the skill", "when the LITE gate passes, else `/akili-propose <change-name>`");
+  has(sec, "If it cannot be read, say so and name `/akili-propose <change-name>`");
+  const bug = sec.split("\n").filter((l) => l.startsWith("- A **bug**"));
+  assert.equal(bug.length, 1);
+  has(bug[0], "Bug Mode", "regression test", "LITE only when the route table's LITE gate passes, else the Standard flow");
+  assert.ok(!/\(Lite\)|\*\*Lite\*\* depth/.test(sec), "escalation sends work to Lite without the table");
+});
+
+test("FR-1: /akili-propose Step 1 routes by size", () => {
+  const sec = section(command("akili-propose"), "### Step 1: Classify Request Type & Route");
+  has(sec, "**Route by size:**", "`references/size-routing.md` by path, without activating the skill", "first matching row");
+  has(row(sec, "LITE route, not a bug"), "Write no proposal", "`/akili-specify <spec-path>` (LITE)", "`pre-approved`", "continue into it");
+  has(row(sec, "Bug"), "diagnose it first", "*Bug Track*");
+  has(row(sec, "The user names a heavier route"), "Use it", "`Route` row of Document Control", "the user's words");
+  has(row(sec, "**Feature / Change**"), "Route by size (below); the proposal flow applies unless the route is LITE");
+  const control = section(command("akili-propose"), "### Step 2: Write `proposal.md`")
+    .split("\n")
+    .filter((l) => l.startsWith("1. Document Control"));
+  assert.equal(control.length, 1);
+  has(control[0], "`Route`, only when the user chose a route heavier than the table gives");
+  has(row(sec, "`size-routing.md` cannot be read"), "Say so", "Standard flow");
+});
+
+test("FR-1: /akili-propose sends bug size to the route table", () => {
+  const text = command("akili-propose");
+  const bullet = text.split("\n").filter((l) => l.startsWith("- Recommend a **fix strategy**"));
+  assert.equal(bullet.length, 1);
+  for (const sec of [bullet[0], section(text, "### Fix Strategy")]) {
+    has(sec, "Bug Mode", "regression test", "LITE only when the LITE gate of the route table", "else the Standard flow");
+  }
+  const next = section(text, "### Next Step");
+  has(next, "LITE or Standard as the route table", "LITE only when the route table's LITE gate passes, else the Standard flow");
+  assert.ok(!text.includes("`/akili-specify` (Lite)"), "work sent to Lite without the route table");
+});

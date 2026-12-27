@@ -24,7 +24,7 @@
 
 ## T2 — Routing in quick and propose
 
-- **Status:** [ ]
+- **Status:** [x]
 - **Size:** S · **Depends on:** T1 · **Covers:** FR-1 (1a to 1e), FR-6 (6b), NFR-1 · **Design:** section 2
 - **Scope:** `/akili-quick` *Automatic Escalation* (logic and bug bullets); `/akili-propose` Step 1 *Route by size*, both Bug Track lines that send logic to Lite, and *Next Step*. The quick gate criteria do not change.
 - **Falsifier:** restore the old bug bullet in quick; its test goes red.
