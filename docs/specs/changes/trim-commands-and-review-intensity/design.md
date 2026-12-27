@@ -57,11 +57,11 @@ What stays in the command at each site: the heading or bold name; one sentence w
 | HALT | Mark `[~]`, record, ask the user, do not advance. Never restore a path that no task entry accounts for |
 | Pivot | Stop, mark `[~]`, no attempt consumed, user approval before resuming |
 | Waiver | The record is written before `[x]`, approved by the user |
-| Modes | Detect and record the row on every spec. While a mode is `yes`, no phase gate passes with its items missing |
+| Modes | AI Agent and Deployed Surface: detect and record the row on every spec; while the mode is `yes`, no phase gate passes with the items that phase produces missing. Video Mode has no such gate rule in the base, so its pointer adds none |
 | Premise Ledger | The section is mandatory; an absent one is never an empty state |
 | Falsifiability | Every check names an input that makes it fail, run before it is claimed |
 
-One paragraph, *Reference files*, sits before Step 0 of each command: read the named section when the trigger fires and not before; if the file cannot be read, stop that path, name it and `akili update`, and do not continue from memory. Host dispatch is the exception: a host whose section cannot be read uses the persona prompt.
+One paragraph, *Reference files*, sits before Step 0 of each command: read the named section when the trigger fires, or earlier when another step cites its rules; **a session that enters at a later phase, or resumes a task, first reads every section whose trigger has already passed and that applies**; if one of the files this spec adds cannot be read, stop that path, name it and `akili update`, and do not continue from memory. The paragraph names those files: any other file in the same folder keeps the missing-file rule stated where it is cited. Host dispatch is the exception: a host whose section cannot be read uses the persona prompt.
 
 **Size.** After the move, 55,090 bytes of execute and 56,909 of specify remain (P-10). NFR-1 leaves 3,726 and 5,380 bytes for pointers, hard rules and the T3 edits. T2 may use at most 1,900 of the first, so that T3 has the rest.
 

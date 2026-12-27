@@ -9,7 +9,7 @@
 
 Order: T1 → T2 → T3 → T4 → T5. They share test files, so none run in parallel.
 
-## [ ] T1 — `/akili-specify` references
+## [x] T1 — `/akili-specify` references
 
 | Field | Value |
 |---|---|

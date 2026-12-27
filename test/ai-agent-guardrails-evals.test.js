@@ -83,7 +83,9 @@ function has(line, needle, why) {
 const YES = "`AI Agent: yes`";
 
 const AGENT_MODE = "### AI Agent Mode";
-const specifyMode = () => section(specifyText(), AGENT_MODE);
+// Items 2-6 of the mode moved to a Reference the command reads at its trigger.
+const SPECIFY_MODES = path.join(ROOT, ".claude", "skills", "software-architect", "references", "specify-modes.md");
+const specifyMode = () => [section(specifyText(), AGENT_MODE), section(read(SPECIFY_MODES), "## AI Agent Mode")].join("\n");
 
 // ---------------------------------------------------------------------------
 // FR-4 — /akili-specify detects, records and enforces
