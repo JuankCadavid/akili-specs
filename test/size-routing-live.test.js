@@ -58,7 +58,7 @@ const EXECUTE = "commands/akili-execute.md";
 const local = gate("- **L7, what shows that an app is local:**");
 const unclear = gate("- **Unclear deployment under `pre-approved`:**");
 const item = (n) => command("specify", "### Deployed Surface Mode", `${n}. **`);
-const liteRow = command("execute", "### LITE Profile", "| `LITE` |");
+const liteRow = command("execute", "### LITE Profile", "- **`LITE`:**");
 
 const TABLE = [
   ["2d", REF, unclear, ["neither the request nor the repository shows", "record `Deployed Surface: yes`", "`LITE gate` row", "requirements gate row", "do not ask", "An assumed `yes` does not show that the software is already live", "L7 fails and the Standard flow runs", "with or without a proposal", "A `gated` run still asks one question"]],
@@ -66,7 +66,7 @@ const TABLE = [
   ["2e-2h local", REF, local, ["the request says the app runs only on the user's machine", "the request creates a new app and binds it to the local host", "an earlier spec of that app recorded `no — local only`", "nothing in the request or the repository shows a deployment", "deploy configuration", "a deploy pipeline", "a public hostname", "a deployed environment named in `docs/infrastructure.md`", "that file existing shows nothing by itself", "A localhost bind found in the code of an existing app proves nothing", "When something shows a deployment, record `yes`.", "With neither, the deployment is unclear.", "\"work only in this repository\" or \"do not push\", says nothing about where the software runs"]],
   ["no-check pointer", REF, gate("- **L7, checking a `no`:**"), ["the last Reviewer of every LITE spec checks it (*Execution*)"]],
   ["no-check rule", REF, execution("- In every LITE spec"), ["whether or not the pre-deploy gate applies", "the last Reviewer's brief asks it to check a `Deployed Surface: no`", "*Classify rule*", "against the diff of the whole spec, which the Leader puts in that brief", "When that last review is waived, the Leader makes the check under *Waived last review of a `no`* (*Close*)", "A `no` the change contradicts is a `FAIL` issue either way, and L7 no longer holds"]],
-  ["no-check execute", EXECUTE, liteRow, ["In every LITE spec, gate or not, brief the last Reviewer to check a `Deployed Surface: no`", "against the diff of the whole spec, which you put in that brief", "when that review is waived, check it yourself before the verdict and record it in `execution.md`", "a wrong or unproved `no` is a hard `FAIL`, never a `WARN`, and the spec does not close"]],
+  ["no-check execute", EXECUTE, liteRow, ["The last Reviewer checks a `Deployed Surface: no` against the diff of the whole spec", "When that review is waived, check the `no` yourself before the verdict", "A wrong or unproved `no` is a hard `FAIL`, never a `WARN`, and the spec does not close"]],
   ["8a gate", REF, gate("| L7 |"), ["already live and the change opens no new exposure"]],
   ["8a scope", REF, live(), ["is LITE when L1 to L8 hold", "`pre-deploy-gate.md` is the only home of the 15 controls", "whenever that gate applies", "not only when the row says `yes`"]],
   ["8a fix", REF, live("| A fix or new logic inside"), ["| Holds |"]],
@@ -74,8 +74,8 @@ const TABLE = [
   ["8a view", REF, live("| A page or view"), ["| Holds |"]],
   ["8a checks", REF, step("Checks"), ["Before every Reviewer spawn of the last task", "on that attempt's final code", "someone who did not write the code", "a Verifier when the Leader wrote any of it", "locally or in a non-production environment", "records in `execution.md`", "one row or group per control", "all 15 IDs", "never deploy, probe production or a third party, or send load"]],
   ["8a review", REF, step("Review"), ["gets those rows", "the mechanisms in `design.md`", "diff of the whole spec", "judges every control", "a missing row", "a `PENDING` or `N/A` that breaks a rule is a `FAIL` issue"]],
-  ["8a execute", EXECUTE, liteRow, ["before every Reviewer spawn of the last task, and that Reviewer judges them"]],
-  ["sections", EXECUTE, command("execute", "### LITE Profile"), ["read the L7 bullets of *LITE gate*", "*Live software*, *Escalation*"]],
+  ["8a execute", EXECUTE, liteRow, ["judges the gate checks when the pre-deploy gate applies"]],
+  ["sections", EXECUTE, command("execute", "### LITE Profile"), ["the L7 bullets of *LITE gate*", "*Live software*, *Escalation* and *Compatibility*"]],
   ["execution bullet", REF, execution(), ["*Live software* adds checks before the last task's review, and that Reviewer also judges the controls"]],
   ["specify step", REF, step("Specify"), ["items 2 to 6", "the single approval makes their checks", "Controls may be grouped", "reused only as `pre-deploy-gate.md` allows"]],
   ["8b", REF, live(), ["a new entry point (route, method, webhook, hostname)", "a new source of untrusted input", "authentication, CORS, security headers, throttling, alerts, or the deploy pipeline or its target", "A route is one the server answers"]],
@@ -88,7 +88,7 @@ const TABLE = [
   ["8d reports", REF, close(), ["both files also carry what the *Close* row of *Live software* lists"]],
   ["8e", REF, close("| 1 |"), ["pre-deploy gate is FAIL or BLOCKED", "`FAIL`, not archive-ready"]],
   ["8f release", REF, step("Release"), ["release step after the close, never a task", "waits for `CLEARED`", "With a waived criterion or a waived last review, it follows `/akili-validate`, not the LITE close", "Neither pre-approval nor a LITE waiver changes this", "`/akili-validate` runs again"]],
-  ["8f specify", SPECIFY, item(4), ["after the LITE close of `/akili-execute` unless waived"]],
+  ["8f specify", "skills/software-architect/references/specify-modes.md", () => line(section(read("skills", "software-architect", "references", "specify-modes.md"), "## Deployed Surface Mode"), "4. **"), ["after the LITE close of `/akili-execute` unless waived"]],
   ["8f traffic", GATE, () => line(section(gateFile(), "## Traffic"), "- **Release step:**"), ["after the LITE close of `/akili-execute` unless waived", "`size-routing.md`"]],
   ["8f verdict", GATE, () => section(gateFile(), "## Verdict"), ["or the LITE close of `/akili-execute` (*Live software* in `size-routing.md`), takes the rows"]],
   ["8g", REF, live(), ["checks before approval that a mechanism exists for each applicable control", "A missing one fails L7", "so the Standard flow adds it", "is a Pivot, and uses no rework attempt"]],

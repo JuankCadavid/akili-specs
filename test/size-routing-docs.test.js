@@ -98,7 +98,7 @@ test("NFR-2/NFR-4: the entry states how to read the figures", () => {
   for (const needle of [
     "Targets are goals, not results",
     "One run of one small Todo app",
-    "The full loop did not become faster",
+    "LITE does not make the full loop faster",
     "`pre-approved`",
     "103.2 min",
     "49.64M",

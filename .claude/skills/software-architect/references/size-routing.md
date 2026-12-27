@@ -7,8 +7,8 @@ The **LITE profile** is not the **LITE architecture tier** of `software-architec
 | Command | Reads this file |
 |---|---|
 | `/akili-propose` | Step 1, to route the request by size; again when it names the next step |
-| `/akili-specify` | Before drafting: the gate, documents and approval, live software, escalation |
-| `/akili-execute` | Before the first task of a spec with a `Profile` row: the gate's L7 bullets, execution, close, live software, escalation |
+| `/akili-specify` | Before drafting: the routes and its cases, the gate, documents and approval, live software, escalation |
+| `/akili-execute` | Before the first task of a spec with a `Profile` row: the gate's L7 bullets, execution, its steps, close, live software, escalation, compatibility |
 | `/akili-test` | When the spec has a `Profile` row and `.agents/tester.md` is missing |
 | `/akili-quick` | When a quick criterion fails, to name the next route |
 | `/akili-validate`, `/akili-archive` | When the last review of a LITE spec was waived and it records `Deployed Surface: no`: the gate's L7 bullets and close |
@@ -33,6 +33,19 @@ The **LITE profile** is not the **LITE architecture tier** of `software-architec
 - An existing `proposal.md` does not rule LITE out. When the gate passes, it is the approved intent and LITE is used, unless it records that the user chose a heavier route.
 - When the user keeps LITE although a criterion fails, the `LITE gate` row records that criterion as `waived by the user`, with the date. A waived criterion no longer triggers escalation. The baseline and the last whole-suite re-run still apply; only the two reports and the verdict of the LITE close are skipped, and baseline failures go in `execution.md`. `/akili-test` and `/akili-validate` are owed. A waiver never lifts the cap of two tasks, and never drops the pre-deploy gate (*Live software*).
 - This table decides the size of bugs too, over any other size rule: a bug with logic is LITE only when the LITE gate passes, else it takes the Standard flow in Bug Mode.
+
+### Specify cases
+
+`/akili-specify` takes the first row that matches. Routes are those of the table above.
+
+| Case | Action |
+|---|---|
+| `requirements.md` already exists without `Profile: LITE` | The spec has started in the Standard flow. Never add the row or lower it to LITE, unless the user asks and the gate passes. If they ask and the gate fails, take the LITE-or-quick stop row below |
+| Route 1: the user names LITE or quick, now or in the proposal's `Route` row, and that route's gate fails | Stop, name the failed criterion and let the user decide. If they keep LITE, it is a waiver as *Routes* defines |
+| Route 1: the user names Standard, the full loop or LITE, now or in the proposal's `Route` row | Use the named route, without argument. Standard or full loop: Standard flow. LITE: take the Route 3 row, even for a quick-size request |
+| Route 2: a quick-size request | Name `/akili-quick <name>` and stop, unless the user wants a spec. Then take the rows below |
+| Route 3: the gate passes | LITE is the default: write the `Profile: LITE` row and follow *Documents and approval* |
+| Route 4: the gate fails | Standard flow, with no `Profile: LITE` row |
 
 ## LITE gate
 
@@ -69,12 +82,12 @@ For a LITE spec, `/akili-specify` does this:
 | Approval Mode | With no proposal to inherit from, write the `Approval Mode` row in `requirements.md`: `pre-approved` only on the user's explicit mandate, quoted, else `gated`. Later commands read it there |
 | Format | The rows below are the format when `docs/specs/general-setup/` is missing |
 | Files | Write `requirements.md`, `design.md` and `tasks.md` in one pass, under those names. Write no `proposal.md`; a bug has one from its diagnosis, and an existing one stays |
-| `requirements.md` | Document Control, a short intent, the requirements with a scenario each, and the edge sweep |
+| `requirements.md` | Document Control, a short intent, the requirements with a scenario each, the edge sweep, and one line per defect class naming the command that catches it |
 | `design.md` | The decisions that matter, the budget, and the Premise Ledger |
 | `tasks.md` | One task, two at most, with every task field that `/akili-specify` Step 3.2 lists |
 | Approval | One gate over the three files replaces the three phase gates, and makes their checks. Under `pre-approved` it is logged as `auto-approved (pre-approved mode)`. A bug also keeps the diagnosis approval of `/akili-propose` before it |
 | Not run | Judgment-day, scouts and design agents, and the mockup offer. Record the judgment-day skip in `design.md`. The Step 2.3 reversion challenge still applies as written |
-| Review field | Never `skip-eligible` |
+| Review field | Never `skip-eligible`. A `checklist` task gets a Reviewer too (*Execute steps*), so the single gate lists no task as one that may close without a Reviewer |
 
 **Edge sweep.** `requirements.md` turns each row into a scenario or records `n/a — <reason>`:
 
@@ -104,8 +117,23 @@ For a LITE spec, `/akili-execute` keeps one Implementer and one Reviewer on a di
 
 These two rules hold for every spec with a `Profile` row, whatever its value, so also after an escalation:
 
-- **Missing `.agents/`:** read the personas from the `akili/templates/` folder installed for the active tool, and do not create `.agents/`. When neither exists, stop and name `/akili-constitution`. `/akili-test` does the same.
-- **Budget Tripwire:** check the recorded budget at every finalize.
+- **Missing `.agents/`:** do not stop. Wherever the command reads an `.agents/` persona, read the file of the same name in the `akili/templates/` folder installed for the active tool, and seed it in the brief even where a wrapper exists; do not create `.agents/`. When neither exists, stop and name `/akili-constitution`. `/akili-test` does the same.
+- **Budget Tripwire:** check the recorded budget at every finalize, also at `Lite` depth.
+
+### Execute steps
+
+What a LITE spec changes in the steps of `/akili-execute`:
+
+| Step | Rule |
+|---|---|
+| Step 1, no eligible task | With no waived criterion, every task `[x]` and a report of the *Close* still missing, run the *Close* first. With a waived criterion and every task `[x]`, name `/akili-test` instead |
+| Step 1, parallel execution | LITE tasks do not run in parallel. The last task is the last in `tasks.md` order |
+| Step 2.3, *Review intensity* | The predicate is never used, whatever the `Review` value: every attempt gets a Reviewer, and no task closes with `REVIEW_SKIPPED` |
+| Step 2.3, evidence re-run and *Pre-review gate* | On the last task they also cover the *Last re-run*, and the gate checks of *Live software* when the pre-deploy gate applies. These are the only checks added to those the task names. A failure the *Baseline* did not record is a `MISMATCH`, so the task does not reach `[x]`; one it did record is not. The results come from the non-author run: that the Implementer's report lacks them is not an owed item. A `PENDING` that `pre-deploy-gate.md` allows is not `NOT GREEN`; it goes to the Reviewer. A control mechanism found missing is a Pivot, not a `MISMATCH` (*Live software*). No Reviewer is spawned before the gate allows it |
+| Step 2.3, lens modes | The lens checklist at every effort and on every surface |
+| Step 3 | After the last task is `[x]`, write the reports and the verdict (*Close*) |
+| Step 5 | The continue gate does not apply between the tasks or before the *Close*, in any mode: the single approval covers both tasks, and the *Close* asks nothing. A HALT, a Pivot, the other hard stops and a `FAIL` verdict still stop for the user. After a `PASS` or `WARN` verdict, name `/akili-archive` as the next command. With a waived criterion there is no verdict: name `/akili-test`, then `/akili-validate`, as next |
+| Step 5, Approval Mode | With no proposal, read the row from `requirements.md`. It still applies after an escalation |
 
 ### Close
 

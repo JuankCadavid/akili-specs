@@ -45,7 +45,7 @@ For a spec with `Profile: LITE`, the [size routing reference](../../.claude/skil
 
 `/akili-execute` runs each task through a bounded rework loop. The caller acts as the **Leader** and delegates to two subordinate roles.
 
-Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `lenses`), written at `/akili-specify`. It is a **claim**, not an instruction: at Step 2.3 the Leader proves a `skip-eligible` claim against the Implementer's actual report — never against the field or the plan — before a Reviewer is skipped. A `tasks.md` with no `Review` field predates this and gets a Reviewer on every task, exactly as before.
+Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `lenses`), written at `/akili-specify`. It is a **claim**, not an instruction: a `skip-eligible` or `checklist` task closes without a Reviewer only when the Leader, at Step 2.3, proves the predicate against the Implementer's actual report — never against the field or the plan. `full` and `lenses` tasks are always reviewed, and so is a task with no `Review` value, including every task of a `tasks.md` that has none.
 
 | Role | File | Responsibilities |
 |---|---|---|
@@ -60,14 +60,14 @@ Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `
 2. Spawn Implementer with task scope, design context, and prior FAIL feedback (if rework)
 3. Implementer writes code and runs the verification command, within a bounded self-correction loop, then reports back
 4. If the Implementer reports STATUS: CHECKPOINT instead of completing: no re-run, no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
-5. Leader extracts git diff and re-runs the verification itself (or via a Verifier) — always, on every task, never waived
-6. If the re-run mismatches the Implementer's report, the task FAILs outright
-7. Otherwise: spawn a Reviewer, unless Review intensity (`/akili-execute` Step 2.3) is met and no override applies — in which case the Reviewer is skipped and the task closes REVIEW_SKIPPED
+5. Leader extracts git diff and re-runs the task's whole verification itself (or via a Verifier) — always, on every task, never waived
+6. Pre-review gate: no Reviewer is spawned before it allows it (MISMATCH, an incomplete report and NOT GREEN are under Guardrails)
+7. If the gate allows it: spawn a Reviewer, unless Review intensity (`/akili-execute` Step 2.3) is met and no override applies — in which case the Reviewer is skipped and the task closes REVIEW_SKIPPED
 8. Reviewer returns STATUS: PASS or STATUS: FAIL
    (a runtime event — spawn failure, provider-limit death, pane/terminal timeout — recovers per the Leader's per-role ladder; the attempt count is unchanged)
 
 if PASS, REVIEW_SKIPPED, or the Reviewer ladder is exhausted and a REVIEW_WAIVED record is written → append execution.md, then update tasks.md to [x], commit, advance to next task
-if FAIL  → log issues; if attempts < 3, respawn Implementer with the unchanged Reviewer report
+if FAIL  → log issues; if attempts < 3, respawn Implementer with the unchanged Reviewer report (or the re-run's MISMATCH evidence when no Reviewer ran)
 if 3 consecutive FAILs → HALT, mark task [~], present full audit trail
 ```
 
@@ -87,15 +87,22 @@ On `FAIL`, every finding lists three fields so the Implementer has actionable in
 
 - Focused code or documentation changes (only after Reviewer PASS, a `REVIEW_SKIPPED` closure, or a `REVIEW_WAIVED` record when the Reviewer ladder is exhausted).
 - Updated `tasks.md` with `[x]`, `[~]`, or `[ ]` status.
-- Updated `execution.md` with files changed, requirements covered, decisions, every Implementer attempt, every Reviewer verdict (or the reason none ran), verification evidence, the `checkpoints:` and `spawns:` lines, and final status (`PASS` / `WAIVED (flag)` / `SKIPPED` / `HALT` / `pivot`).
+- Updated `execution.md` with files changed, requirements covered, decisions, every Implementer attempt, every Reviewer verdict (or the reason none ran), verification evidence, the `checkpoints:`, `spawns:` and `pre-review gate:` lines, and final status (`PASS` / `WAIVED (flag)` / `SKIPPED` / `HALT` / `pivot`).
 - When a task closes because Review intensity (Step 2.3) was met and no override applied, a `## REVIEW_SKIPPED` record naming the predicate evidence — a sibling of `REVIEW_WAIVED`, never merged with it: a skip is a gate proved never owed, a waiver is a gate that was owed and lost.
 - When a task closes without an independent Reviewer PASS or an earned skip, a `## REVIEW_WAIVED` record (flag, cause, who approved, the verification that stood in, models involved).
 - Commit prefixed with `[SPEC:<spec-path>]`.
 
 ## Guardrails
 
-- **Maximum retries.** Hard ceiling of 3 rework attempts per task. An attempt is consumed only by a Reviewer `FAIL` or an Implementer-reported verification failure — a runtime event (spawn failure, provider-limit death, pane/terminal timeout) recovers per the Leader's per-role ladder and never touches the ceiling. After 3 consecutive FAILs the loop HALTS and presents the audit trail.
+- **Maximum retries.** Hard ceiling of 3 rework attempts per task. An attempt is consumed only by a Reviewer `FAIL`, an Implementer-reported verification failure, or a re-run `MISMATCH` — a runtime event (spawn failure, provider-limit death, pane/terminal timeout) recovers per the Leader's per-role ladder and never touches the ceiling. After 3 consecutive FAILs the loop HALTS and presents the audit trail.
 - **Evidence re-run, always.** Every task's verification is re-executed by a context other than its author — Leader-inline or a spawned Verifier — whatever Review intensity decides for the Reviewer; a mismatch is an implicit FAIL and consumes a rework attempt like any other. This duty is never waived.
+- **No Reviewer before the pre-review gate.** The gate runs on every completion report, rework included, never on a checkpoint. It adds no check that the task does not name. `/akili-execute` Step 2.3, *Pre-review gate*, is the definition, with its outcome table in `software-architect/references/execute-exceptions.md`, section *Gate*; this bullet only summarizes it. Two limits come before any case below. A run spoiled by something other than the change is recorded and run again. A check or manual step whose `Disqualifier` holds has no valid result, red or green, so it can never make a `MISMATCH`: it falls to the `NOT GREEN` case below. A valid red of another check still matches the `MISMATCH` case first. After these limits, the first case below that matches decides.
+  - An Implementer-reported verification failure is a FAIL, as before; no re-run is needed.
+  - In a valid run, a check or manual step that fails, or differs from the report, is a `MISMATCH`: a FAIL, one attempt used, no Reviewer.
+  - A report that lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it, is a continuation, under the existing continuation cap and modes: no attempt used, no Reviewer yet.
+  - A check or manual step that cannot run, or whose `Disqualifier` holds, is `NOT GREEN`: no Reviewer, no attempt used. The Leader first tests the assumption. If the check then runs, its result decides; if not, the task is `[~]` and goes to the user.
+  - A task with no automated check needs its manual steps to pass, and a Reviewer is then owed.
+  - When everything passes as reported, the result is `VERIFIED`, and Review intensity decides whether a Reviewer is owed.
 - **Structured feedback.** The Reviewer's FAIL report is passed back unchanged to the next Implementer — no paraphrasing.
 - **Budget tripwire.** At every task's finalize the Leader compares running totals with the `design.md` budget; a spec with no recorded budget skips the check (a spec with a `Profile` row is always checked). The run stops when authored lines or review rounds are more than 1.5× the estimate and at least 150 lines / 3 rounds above it, or when a task outside the approved `tasks.md` would run. The stop holds under `pre-approved` and `gated`. A smaller overrun is logged as a `budget note:` and the run continues. A review round is one attempt of one task that received a Reviewer verdict. Test, prose and copied lines are reported and never stop a run. The `/akili-execute` *Budget Tripwire* defines the thresholds and the review round; this page only summarizes them.
 - **No scope creep.** The Implementer keeps changes minimal and within task scope; broad refactors require user approval.
