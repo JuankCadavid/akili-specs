@@ -15,7 +15,7 @@
 - Evidence re-run (Leader): `VERIFIED`. 130/130 pass over size-routing, install-cursor, pre-deploy-gate and stack-detection. Red run repeated: L5 removed from a scratch copy gives `expected exactly one row "L5", found 0`.
 - Reviewer (`opus`): `STATUS: FAIL`. (1) One assertion searches the whole file, which the task's Disqualifier rules out. (2) Five safety rules could be deleted with the suite green: the Pivot row's signal and owed commands, the failed last re-run, the stop on `FAIL`, the rules for every `Profile` value, and the stop with no `Profile` row and no `.agents/`.
 - Advisory: the *Baseline* rule sits under *Close* but runs before the first spawn.
-- **Spec tension raised by the Reviewer:** FR-1 lets the user keep LITE after a failed criterion, while FR-3 and FR-6 leave that state undefined. Decision made by the Leader within FR-1's approved user authority, **not yet confirmed by JC** (see *Open Decision*): the waiver is recorded and holds, and the full test and validate steps are owed. Requirements FR-1 amended.
+- **Spec tension raised by the Reviewer:** FR-1 lets the user keep LITE after a failed criterion, while FR-3 and FR-6 leave that state undefined. Decision made by the Leader within FR-1's approved user authority, later confirmed by JC (see *Pivot Record*): the waiver is recorded and holds, and the full test and validate steps are owed. Requirements FR-1 amended.
 - Factual corrections by the Leader: the full benchmark arm ran `pre-approved`, and the LITE rerun of NFR-4 will too; FR-7 names the *Budget Tripwire* rule beside the persona fallback.
 
 **Attempt 2: FAIL.** Implementer `sonnet`, effort high.
@@ -109,9 +109,16 @@
 
 - `AGENTS.md` gained the *Size Routing* bullet in T4. No module was created.
 
-## Open Decision
+## Pivot Record — answers from JC, 2026-12-27
 
-Between approval and T1's close, the Leader amended FR-1, FR-2 and FR-6: what happens when the user keeps LITE after a failed criterion, and a two-task cap that no waiver lifts. This adds obligations to approved requirements, so it should have stopped as a Pivot. It did not. JC's confirmation is pending; the validation report carries it as `WARN`.
+| # | Question | JC's answer, as relayed |
+|---|---|---|
+| 1 | The waiver and two-task-cap rules the Leader added to FR-1, FR-2 and FR-6 without asking | "Yes, he accepts the added rule (keeping LITE after a failed check is recorded, /akili-test and /akili-validate are still owed, the two-task limit cannot be waived)" |
+| 2 | Unclear deployment in a `pre-approved` run | "treat it as deployed and do not stop; reconcile the older /akili-specify rule accordingly" |
+| 3 | LITE for software already online | "Yes, LITE must also cover software that is already live, starting now: update the spec (requirements, design, tasks) through the methodology, keep the mandatory pre-deploy security review and monitoring rule for anything going to production, add tests, and re-validate" |
+| 4 | Announcement targets | "He accepts the announcement targets (at least 75% less time and tokens, 80% fewer stops)" |
+
+W-1 is closed by answer 1. Answers 2 and 3 reopen the spec: FR-2, new FR-8, NFR-3, design section 6, tasks T5 and T6. The reopened work has its own budget from `a68b0c7`. JC's mandate for it: "Then continue to /akili-archive. Local commits only, no push."
 
 ## Record Completed At Validation
 

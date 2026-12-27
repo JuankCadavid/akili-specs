@@ -1,11 +1,11 @@
 # Tasks — Size routing and a real LITE profile
 
-**Four tasks, in order. Each edits rules text, so each gets a Reviewer on another model.**
+**Six tasks, in order. T5 and T6 were added when JC reopened the spec on 2026-12-27. Each edits rules text, so each gets a Reviewer on another model.**
 
 | Field | Value |
 |---|---|
 | Spec Path | `changes/quick-routing-and-lite-profile` |
-| Budget | 4 tasks, 190 authored lines, 8 review rounds, 250 test lines, 90 prose lines |
+| Budget | 4 tasks, 190 authored lines, 8 review rounds, 250 test lines, 90 prose lines. Reopened work, from `a68b0c7`: 2 tasks, 60 authored lines, 4 review rounds, 140 test lines, 30 prose lines |
 | Tasks gate | `auto-approved (pre-approved mode)` |
 | Verification for every task | `node --test test/size-routing.test.js`, then the suites in `Consumers`; full `npm test` in the evidence re-run |
 
@@ -61,3 +61,29 @@
 - **Review:** checklist — prose with one guard
 - **Skills:** `cognitive-doc-design`
 - **Done when:** every NFR-4 figure matches the requirements, and no text says the full loop became faster.
+
+## T5 — LITE for live software
+
+- **Status:** [ ]
+- **Size:** M · **Depends on:** T3 · **Covers:** FR-2 (L7, unclear deployment, 2c to 2e), FR-8 (8a to 8f), NFR-1, NFR-3 · **Design:** section 6, DD-10 to DD-13
+- **Scope:** the four rules files in design section 6 and their tests. New tests go in `test/size-routing-live.test.js`. The existing L7 assertion in `test/size-routing.test.js` follows the amended requirement; no other existing assertion is loosened.
+- **Falsifier:** in a scratch copy, remove the rule that the gate waits for the last Reviewer, and the rule that BLOCKED is `FAIL`; each goes red.
+- **Red run:** predicted — greenfield artifact
+- **Disqualifier:** a control, an evidence rule or a verdict row copied out of `pre-deploy-gate.md` counts as a failure.
+- **Consumers:** `test/size-routing*.test.js`, `test/pre-deploy-gate.test.js`, `test/command-contracts.test.js`, `test/streamline-gates-reviews.test.js`, `test/tasks-gate.test.js`, `test/flow-data.test.js`
+- **Review:** full — it moves a security gate
+- **Skills:** `cognitive-doc-design`
+- **Done when:** no path lets a LITE spec with `Deployed Surface: yes` close, archive or open traffic without the 15 controls judged by someone other than the Implementer.
+
+## T6 — Docs and CHANGELOG for live software
+
+- **Status:** [ ]
+- **Size:** S · **Depends on:** T5 · **Covers:** FR-8, NFR-1, NFR-2 · **Design:** section 6
+- **Scope:** `AGENTS.md`, `docs/flow.md`, `docs/overview.md`, the `docs/commands/` and `docs/skills/` pages that describe LITE or the pre-deploy gate, and `CHANGELOG.md` *Unreleased*.
+- **Falsifier:** in a scratch copy, make the docs say LITE skips the pre-deploy gate; a test goes red.
+- **Red run:** predicted — greenfield artifact
+- **Disqualifier:** a sentence that is true only for `Deployed Surface: no` and does not say so.
+- **Consumers:** `test/docs-overview.test.js`, `test/docs-overview-contract.test.js`, `test/branching-flow.test.js`, `test/size-routing-docs.test.js`
+- **Review:** checklist — prose with one guard
+- **Skills:** `cognitive-doc-design`
+- **Done when:** a reader learns that LITE covers live software, what still sends it to the full loop, and that the security and monitoring controls stay.

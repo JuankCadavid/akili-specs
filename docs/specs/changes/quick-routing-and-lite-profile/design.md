@@ -10,6 +10,7 @@
 | Requirements | `requirements.md`, FR-1..FR-7, NFR-1..NFR-5 |
 | Verified at | `8d74473` |
 | Design gate | See `judgment.md` |
+| Reopened | 2026-12-27 at `a68b0c7`, for FR-8 and the unclear-deployment rule: section 6 |
 
 ## 2. Shape
 
@@ -46,7 +47,7 @@
 
 ## 4. Premise Ledger
 
-10 rows. 0 `UNVERIFIED`.
+10 rows here and 4 in section 6. 0 `UNVERIFIED`.
 
 Blast radius: triggered, because the design changes rules that other commands read. Consumers are P-2, P-3, P-7 and P-10.
 
@@ -72,4 +73,44 @@ Blast radius: triggered, because the design changes rules that other commands re
 | Review rounds | 8 |
 | Test lines | 250 |
 | Prose lines | 90 |
+| Copied lines | 0 |
+
+## 6. Reopened Design: Live Software
+
+| File | Change | Serves |
+|---|---|---|
+| `references/size-routing.md` | L7 row; unclear-deployment rule; one *Live software* section with the FR-8 rules; two conditions in the LITE verdict table | FR-2, FR-8 |
+| `references/pre-deploy-gate.md` | *Verdict* and *Release step* also name the LITE close of `/akili-execute` | FR-8, NFR-3 |
+| `.claude/commands/akili-specify.md` | *Deployed Surface Mode* item 1 (unclear under `pre-approved`) and item 4 (release after the LITE close) | FR-2, FR-8 |
+| `.claude/commands/akili-execute.md` | *LITE Profile*: read *Live software*; the gate checks run before the last Reviewer | FR-8 |
+| Docs, `AGENTS.md`, `CHANGELOG.md` | Where they describe LITE, its gate or the pre-deploy gate | FR-8 |
+| `test/size-routing*.test.js`, `test/pre-deploy-gate.test.js` | New contract tests; one existing L7 assertion follows the amended requirement | FR-2, FR-8 |
+
+| ID | Decision | Why | Rejected |
+|---|---|---|---|
+| DD-10 | LITE covers changes to live software, not new exposure | JC asked for software that is already live. New exposure is what the perimeter controls exist for, and it leaves architecture decisions open (L8) | Any deployed change, first deployments included |
+| DD-11 | The Reviewer judges the 15 controls inside the last attempt; the Leader runs the checks | It keeps author ≠ auditor without another phase. A failed control gets the normal rework loop, before `[x]` | `/akili-test` and `/akili-validate` owed for every live change: that is most of the full loop again. The Implementer proving its own controls |
+| DD-12 | Gate BLOCKED is a LITE `FAIL`, not `WARN` | `/akili-archive` accepts a gate only at PASS or WARN | A `WARN` that archive would then refuse |
+| DD-13 | Unclear deployment is recorded as plain `yes`, with the assumption in another row | Readers treat an unrecognized row value as a defect | `yes — assumed` in the row |
+
+**Reversion challenge (DD-11): what does removing the separate Tester and Auditor from the gate break?** `/akili-test` gives a Tester who is not the Leader, and `/akili-validate` a second reading. LITE keeps one independent judge. Accepted because L4 excludes sign-in, permissions, secrets, payments and personal data, L7 excludes new exposure, and traffic still waits for `CLEARED`.
+
+Added premises (14 rows in total, 0 `UNVERIFIED`):
+
+| # | Class | Premise | Citation as run | Impact | If false | Verified at | Settled by |
+|---|---|---|---|---|---|---|---|
+| P-11 | behavior | `/akili-archive` accepts the gate when `validation-report.md` says PASS or WARN, whoever wrote it | `.claude/commands/akili-archive.md:97` | High | DD-11, DD-12 | `a68b0c7` | cited |
+| P-12 | behavior | `pre-deploy-gate.md` names `/akili-validate` alone for the verdict and the release step | same file, *Verdict* first line and *Release step* | High | edit site | `a68b0c7` | cited |
+| P-13 | behavior | *Deployed Surface Mode* item 1 asks one question in every approval mode | `.claude/commands/akili-specify.md:109` | High | FR-2 edit site | `a68b0c7` | cited |
+| P-14 | data-env | The benchmark prompt binds to `127.0.0.1` and keeps work in the local repository | `~/Development/akili-bench/PROMPT.md`, items 1 and 5 | High | 2e, NFR-4 rerun | `a68b0c7` | cited |
+
+Budget of the reopened work, counted from `a68b0c7`:
+
+| Row | Estimate |
+|---|---|
+| Tasks | 2 |
+| Authored lines | 60 |
+| Review rounds | 4 |
+| Test lines | 140 |
+| Prose lines | 30 |
 | Copied lines | 0 |

@@ -14,6 +14,7 @@
 | Depth | Standard |
 | Approval Mode | `pre-approved (Juan Carlos, 2026-12-27)`, inherited from `proposal.md` |
 | Requirements gate | `auto-approved (pre-approved mode)` |
+| Reopened | 2026-12-27, by JC's answers after validation: FR-2 L7 and the unclear rule, new FR-8, NFR-3. The waiver rules of FR-1, FR-2 and FR-6 are confirmed |
 
 ## 2. Glossary
 
@@ -72,11 +73,12 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 | L4 | No security surface | No sign-in, permissions, secrets, payments or personal data |
 | L5 | No shared contract | No API, event, schema or exported symbol that code outside the change uses is altered. The API of a new app serving only itself is not shared |
 | L6 | No existing data at risk | No stored data that already exists is migrated, rewritten or deleted |
-| L7 | Plain software | `Deployed Surface: no`, `AI Agent: no`, `Deliverable: software` |
+| L7 | Plain software, no new exposure | `AI Agent: no`, `Deliverable: software`, and either `Deployed Surface: no`, or `yes` when the software is already live and the change opens no new exposure (FR-8) |
 | L8 | Clear | The request states what the user will observe, and no architecture decision is open |
 
-- **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`.
+- **L7 and local apps:** `software-architect/references/pre-deploy-gate.md` SHALL list, in its `no` rule, an app that only runs on the developer's machine when the request asks for no deployment. Such an app records `Deployed Surface: no — local only, no deployment requested`. Deploying it later is a separate spec that records `yes`. An app that the request binds to the local host, or keeps inside the local repository, is local: it is not unclear.
 - **Unclear criterion:** ask one question. If it stays unclear, or under `pre-approved` when the brief does not settle it, the criterion fails.
+- **Unclear deployment under `pre-approved`:** when neither the request nor the repository shows where the software runs, record `Deployed Surface: yes`, log the assumption in the `LITE gate` row (or, in the Standard flow, in the requirements gate row), and do not ask. `/akili-specify` *Deployed Surface Mode* item 1 SHALL say the same for every spec. L7 is then judged on that `yes`. A `gated` run still asks one question.
 - Both limits in L1 are judgment values, and the Reference says so. The Todo app took about 560, 690 and 1,760 lines without tests in the quick, plain and full arms. Nothing in the benchmark supports the 300 figure. The user confirmed 800 on 2026-12-27.
 
 #### Scenarios
@@ -84,6 +86,8 @@ The gate passes when **every** criterion holds or is waived by the user (FR-1). 
 - **2a** GIVEN a request that meets L1–L8, THEN LITE is used without the user asking for it.
 - **2b** GIVEN a 40-line change that renames a field other packages read, THEN it fails L5 and is not LITE.
 - **2c** GIVEN an unclear criterion under `pre-approved`, THEN it counts as failed, BUT the run must NOT stop to ask.
+- **2d** GIVEN a `pre-approved` run where the deployment is unclear, THEN `Deployed Surface: yes` is recorded with the assumption, AND the run does not stop.
+- **2e** GIVEN the benchmark Todo prompt (host `127.0.0.1`, work inside the local repository), THEN it records `no — local only, no deployment requested` and stays LITE.
 
 ### FR-3: LITE documents and approval
 
@@ -182,13 +186,40 @@ A spec has started in the Standard flow once `requirements.md` exists without `P
 
 An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard flow; only the persona fallback and the *Budget Tripwire* rule of FR-4 read a non-LITE value. If the Reference cannot be read, the command says so and uses the Standard flow.
 
-- **7a** GIVEN a spec written before this change, THEN no command behaves differently on it. One exception: an older local-only app with a missing or contradicted `Deployed Surface` row now classifies as not deployed.
+- **7a** GIVEN a spec written before this change, THEN no command behaves differently on it. A `pre-approved` spec that starts later no longer gets the deployment question. One exception: an older local-only app with a missing or contradicted `Deployed Surface` row now classifies as not deployed.
+
+### FR-8: LITE for software that is already live (added by JC, 2026-12-27)
+
+A change to live software SHALL be LITE when L1 to L8 hold. **New exposure** fails L7: a first deployment; a new route, method, webhook, hostname or other public entry point; or a change to authentication, CORS, security headers, throttling, alerts, or the deploy pipeline or its target.
+
+`pre-deploy-gate.md` stays the only home of the 15 controls, the evidence rules, the verdict and the traffic rule. All of them apply to a LITE spec with `Deployed Surface: yes`:
+
+| Step | Rule |
+|---|---|
+| Specify | *Deployed Surface Mode* items 2 to 6 apply in the one pass, and the single approval makes their checks. Controls may be grouped and prior `PASS` evidence reused only as the reference allows |
+| Checks | In the last task's evidence re-run, before the last Reviewer spawn, the Leader runs the negative checks that can run locally or in a non-production environment, and records one row or group per control, all 15 IDs. Never the Implementer alone. It never deploys, probes production or a third party, or sends load |
+| Review | The last Reviewer gets those rows and the reference, and judges every control. A `FAIL`, a missing row, or a `PENDING` or `N/A` that breaks a rule is a `FAIL` issue |
+| Close | `test-report.md` carries the *Pre-Deploy Gate* section, and `validation-report.md` the gate verdict, the row that decided it, and `CLEARED` or `NOT CLEARED for production traffic` |
+| Verdict | Gate FAIL or BLOCKED makes the LITE verdict `FAIL`. Gate WARN makes it `WARN` |
+| Waived review | When the last task closed with `REVIEW_WAIVED`, nobody independent judged the controls, so the gate is BLOCKED |
+| Release | A deploy that opens production traffic stays a release step after the close, never a task, and waits for `CLEARED`. Neither pre-approval nor a LITE waiver changes this. After a `NOT CLEARED` deploy to a closed target, `/akili-validate` runs again as the reference says |
+
+When a criterion is waived, the close writes no reports, so `/akili-test` and `/akili-validate` own the gate, in full.
+
+#### Scenarios
+
+- **8a** GIVEN a one-function fix in a live web app, with no new exposure, THEN it is LITE, AND all 15 controls have a row judged by the Reviewer.
+- **8b** GIVEN a small change that adds a public route to a live service, THEN it fails L7 and takes the Standard flow.
+- **8c** GIVEN the Todo app with a request to put it online, THEN it fails L7, because it is a first deployment.
+- **8d** GIVEN a LITE spec whose alert check still needs the target environment, THEN the verdict is `WARN` and `NOT CLEARED for production traffic`, AND no production traffic opens.
+- **8e** GIVEN a control with no row, THEN the task does not reach `[x]`, BUT it must NOT close as LITE without the gate.
+- **8f** GIVEN a `pre-approved` LITE run, THEN it still never deploys to production by itself.
 
 ## 5. Non-Functional Requirements
 
 - **NFR-1 Single source.** Route order, criteria and limits appear only in the Reference. Commands and docs name them and do not restate the numbers.
 - **NFR-2 No unmeasured claim.** Until the rerun of NFR-4, shipped text gives the measured change only as the placeholder `[TBD % after post-fix benchmark rerun]`. Targets are called targets. Benchmark figures are given as one run, with the fact that the quick arm's gate was overridden.
-- **NFR-3 Contained change.** Personas, `bin/`, the panel, `/akili-validate`, `/akili-archive` and `/akili-resume` are not edited. `/akili-test` changes only where it looks for its persona. `pre-deploy-gate.md` changes only its `no` rule; its 15 controls do not change.
+- **NFR-3 Contained change.** Personas, `bin/`, the panel, `/akili-validate`, `/akili-archive` and `/akili-resume` are not edited. `/akili-test` changes only where it looks for its persona. `pre-deploy-gate.md` changes only its `no` rule and the sentences that name `/akili-validate` as the only step that gives the verdict; its 15 controls, evidence rules, verdict table and traffic rule do not change.
 
 - **NFR-4 Measured performance (added by JC, 2026-12-27).** A post-fix rerun of the same Todo prompt, taken by LITE, SHALL be compared with the full-loop arm of 2026-12-27:
 
@@ -224,4 +255,4 @@ An absent `Profile` row, or any value other than `LITE`, SHALL mean the Standard
 
 ## 7. Requirement Index
 
-FR-1 routes · FR-2 gate · FR-3 documents · FR-4 execution · FR-5 close · FR-6 escalation · FR-7 compatibility · NFR-1..5
+FR-1 routes · FR-2 gate · FR-3 documents · FR-4 execution · FR-5 close · FR-6 escalation · FR-7 compatibility · FR-8 live software · NFR-1..5
