@@ -40,7 +40,7 @@
 - Reviewer: **PASS**: "The attempt 1 issue is fixed and the fix adds nothing false. T1 now meets FR-1 to FR-3, NFR-1 and DD-1 to DD-3."
 - runtime events: none
 
-- spawns: implementer 7 calls, 99491 tokens, ended complete; reviewer 5 calls, 109427 tokens, ended fail; implementer (resumed) 1 call, 103224 tokens, ended complete; reviewer (resumed) not reported by host at write time, ended complete
+- spawns: implementer 7 calls, 99491 tokens, ended complete; reviewer 5 calls, 109427 tokens, ended fail; implementer (resumed) 1 call, 103224 tokens, ended complete; reviewer (resumed) 1 call, 114941 tokens, ended complete
 - Advisory: none
 - Decisions made: before T1, judgment-day J-1 to J-6 were applied to the spec (`judgment.md`); no spec edit during T1
 - Issues encountered: the approved proposal counted one `skip-eligible` claim where there are three; corrected in `proposal.md` before the design
