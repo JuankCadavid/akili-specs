@@ -29,8 +29,8 @@
   - Root cause: the draft added *Established system* beside the build route, and the consumer search looked for the files being skipped, not for sentences that order the read. The bridge's own intro said "always read first". Two judges and the draft check missed it.
   - Evidence: execution.md — T3 attempt 1 (Reviewer FAIL); judgment.md, round 1, first row (the same class in *Covers*).
   - Standardization: → P1 (upstream)
-- **KZ-bugfix--full-loop-performance-regression-2 — A check moved to a new owner loses its clean-up step.** (Methodology, High)
-  - Root cause: the falsifier's restore step lived in the Implementer's persona. The design gave one run to the Leader and copied the run and its outcomes, not the restore.
+- **KZ-bugfix--full-loop-performance-regression-2 — A check that edits the tree needs its clean-up step written down.** (Methodology, High)
+  - Root cause: no text says to undo a falsifier's change; Implementers did it unasked, and a Reviewer saw the diff afterwards. The design gave a run to the Leader on the one path with no Reviewer after it, and stated its outcomes but not the restore.
   - Evidence: validation-report.md — W-1.
   - Standardization: → P2 (upstream)
 
@@ -56,7 +56,7 @@
 |---|---|
 | Kind | upstream |
 | Target | methodology |
-| Edit | `/akili-specify` Step 2.2, when a check moves to another role: list its set-up, run, outcomes, record and restore steps from the old owner's text, and state each for the new owner. |
+| Edit | `/akili-specify` Step 2.2, when a design adds a check or gives one to another role: state its set-up, run, outcomes, record and restore steps, and name who sees the diff after it. |
 | Severity | High |
 | Status | pending |
 
