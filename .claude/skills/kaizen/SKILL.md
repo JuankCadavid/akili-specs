@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: Juan Carlos Cadavid — jcadavid.com
   binding: core
-  version: "2.0"
+  version: "2.1"
   inspired-by: "Kaizen Institute glossary (kaizen.com), 'El Método Kaizen' (small-steps approach, Robert Maurer), 'Emprendiendo Kaizen' (INTI, 2019, ISBN 978-950-532-415-6)"
 ---
 
@@ -120,6 +120,8 @@ The menu, on the apply-capable branch:
 4. **Type something** — adjust a proposal before applying
 
 Recommend option 1 when any High-severity lesson exists, otherwise option 3. Writing the entry file is automatic; **every edit outside the entry file requires this approval** — and on a spec branch, or on the default branch while an integration pin exists, no such edit happens at all, approved or not.
+
+**Under `pre-approved`** (the spec's `Approval Mode` row), on the apply-capable branch, no menu fires. The mandate is the approval for this spec's own items, and for no other. Apply all of them, whatever their severity: run Apply Mode over these items only, with no menu, and note `auto-approved (pre-approved mode)` in the entry file. Two different edits of one file are both applied when they do not contradict each other. The closing report names an upstream report as a file still to be sent. Leave an item `pending`, with its reason and without a question, when the probe cannot settle it, when it contradicts another edit of the same target, or when it would remove or weaken a rule, a check, a review or an approval. The Branch Context gate is unchanged.
 
 Standardize decides; Record writes. On a spec branch — or on the default branch while an integration pin exists — the pending items are composed here and land in the entry file in phase 4; on the apply-capable branch the edits are applied here and their resulting statuses are stamped into the same entry file in phase 4 — one write, not two.
 

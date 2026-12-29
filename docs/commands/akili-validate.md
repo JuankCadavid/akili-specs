@@ -70,6 +70,8 @@ With `Approval Mode: pre-approved`, validation does not ask what to fix. The fir
 
 A default acceptance lifts no gate, a FAIL is never recorded as a WARN, and checks that need a person still ask. If the design engine is missing, validation does not ask to download it: it records `declined (pre-approved, not asked)`, the design gate reads `WARN`, and the report says how to run the detector later. With no `Approval Mode` row, or under `gated`, it asks as before.
 
+A pre-approved run ends with statements and the next command, with or without findings: it asks nothing about committing, fixing a WARN, changing a requirement or the design, or downloading a tool (a hard stop and a check that needs a person still ask). It commits the report, its fixes and their spec edits locally and never pushes; it stages only what the run changed, and where a project rule or you forbid commits on the branch it leaves them uncommitted and says so.
+
 ## Deployed Surface
 
 When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides (a [LITE spec](../flow.md#live-software) gets this verdict from the `/akili-execute` close, unless `/akili-validate` is owed):
@@ -98,5 +100,7 @@ If archive-ready:
 ```text
 /akili-archive <spec-path>
 ```
+
+The report also names the host's context reset (`/clear` in Claude Code) before that command. It is one line, never a pause.
 
 If not archive-ready, fix the critical findings or update the spec with accepted drift before archiving.

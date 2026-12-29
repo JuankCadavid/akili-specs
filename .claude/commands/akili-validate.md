@@ -212,11 +212,13 @@ The report title must be `# Validation Report — {Spec Name}`.
 
 ### Phase 8: Report to User
 
-Generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking. If the work is archive-ready, show the exact next command:
+Generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking. Its *No closing questions* and *Commit* rules also apply when there are no findings. If the work is archive-ready, show the exact next command:
 
 ```text
 /akili-archive $SPEC_PATH
 ```
+
+**Context checkpoint:** once this phase is approved (under `pre-approved`, at once) and every decision given in chat is written to its file, the next command needs nothing from this session, and a session that keeps this phase's context pays for it again on every call. Name the host's context reset before the next command: in Claude Code, `/clear`, then the command. On another host, name its equivalent only if confirmed. It is one line, never a pause: when the same session was asked to run the next phase too, go on.
 
 **Findings under `pre-approved`.** The mode comes from the `Approval Mode` row of `proposal.md`, or of `requirements.md` when there is no proposal; with no row, ask as under `gated`. The first row that matches decides:
 
@@ -229,6 +231,8 @@ Generate a short, easy-to-understand summary (summary facil de entender de lo qu
 - **A fix** runs as `/akili-execute` Steps 2.2 to 2.4 state: an Implementer briefed on the FAIL findings only, the evidence re-run by a non-author, a Reviewer on a different model, and a HALT after 3 failed attempts. The count is its own and starts at 1; override (e) applies, so it always gets a Reviewer. Record it in `execution.md`. Then repeat the checks that failed and those the fix can affect, never the whole validation.
 - **A WARN is fixed** only when the mandate asks for it, or when it is a single-answer factual correction of a spec document. Never record a FAIL as a WARN to avoid its fix.
 - **A default acceptance** lifts no gate: `NOT CLEARED for production traffic` stays, and a design gate at `WARN` stays `WARN`. The summary lists every WARN, so the user can still ask for a fix.
+- **No closing questions.** End with statements and the next command. Never ask whether to commit, fix a WARN, change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up. Only row 1 and a check that needs a person ask.
+- **Commit.** Commit the report, the fixes and their spec edits locally, on the current branch, with the `[SPEC:<spec-path>]` prefix. Stage only what this run changed, and never push. When a file mixes that with earlier uncommitted work, stage only this run's part, or leave the file out and name it. When a project rule or the user forbids commits on this branch, leave the changes uncommitted and say so in one line.
 - **A check that needs a person** (the final look, the manual fold check) still asks.
 
 ---

@@ -101,6 +101,21 @@ Verify the spec is ready to archive:
 
 If readiness is unclear, stop and ask the user whether to proceed, validate first, or keep the spec active.
 
+### Step 1.1: Decisions under `pre-approved`
+
+The mode comes from the `Approval Mode` row of `proposal.md`, or of `requirements.md` when there is no proposal. Under `gated`, or with no row, skip this step. Otherwise decide these without asking, and log each in `archive-summary.md` as `auto-approved (pre-approved mode)`:
+
+| Question | Decision |
+|---|---|
+| `test-report.md` is missing | Accepted when `validation-report.md` gives evidence for every requirement and has no open FAIL or BLOCKED result. Otherwise stop and ask |
+| WARN findings | Accepted as the validation report records them |
+| This spec's own lesson edits (Step 4.3) | On the apply-capable branch, applied by the `kaizen` skill's *Under `pre-approved`* rule. The mandate is the approval that this command asks for. Off that branch they stay pending, as always |
+| Pending items of other specs (Step 4.4) | Not applied and not asked about: give their count and highest severity in one line |
+| Commit | After Step 5, commit the archive locally with the `[SPEC:<spec-path>]` prefix: the moved spec folder whole and the other files this run changed, never a push. When one of those other files also holds earlier uncommitted work, stage only this run's part, or leave it out and name it. Name any file of the folder that held uncommitted changes before this run. When a project rule or the user forbids commits on this branch, leave the changes uncommitted and say so in one line |
+| Optional tools, such as a CodeGraph index | Named in the report, not asked |
+
+Everything else in Step 1 still stops: a missing required document or `validation-report.md`, an open FAIL, a required task that is not `[x]`, the pre-deploy gate, a wrong or unproved `no`, and a parent spec with open children.
+
 ### Step 2: Create Archive Summary
 
 Write the summary (and later the Kaizen entry file) following `cognitive-doc-design`: lead with the outcome, keep sections small, and prefer tables and checklists over prose.
