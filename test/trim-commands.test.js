@@ -196,6 +196,61 @@ const INTENDED_REWRITES = [
     line: "- [ ] `requirements.md` names the **defect classes this spec can produce** and maps each to the command that catches it — with any class lacking an automated check either substituted (human check at a HITL pause, or a T6 visual review) or recorded as an accepted risk",
     reason: "merge of changes/quick-routing-and-lite-profile: one line per class is enough for a LITE spec",
   },
+  {
+    command: "akili-execute",
+    line: "If `.agents/` exists, run `akili doctor --agents` before the first spawn (when the CLI is available; otherwise compare against the installed templates per `docs/cli.md` → *Persona Drift*). A persona reported `outdated`, `unmarked` or `missing` does not carry the current rules, and a rule stated only in the brief is not enforced: in `changes/persona-upgrade`, 7 of 26 Implementer spawns ran past the 60-call checkpoint bound — every self-count lower than the host's — because the deployed `implementer.md` predated the bound. Run `akili doctor --agents --fix` (or report the drift to the user) before spawning; do not paper over it in the brief.",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "**Delegation Thresholds:** the Leader's inline-vs-delegate boundary is quantified in `.agents/leader.md` → *Delegation Thresholds* (inline only for 1-file checks and puntual verifications; 4+ full-file reads → scout subagent; 2+ non-trivial file writes → Implementer; CodeGraph lookups don't count toward the read threshold). Apply it to your own research inside this command — e.g. investigating a Reviewer FAIL across many files is scout work, not Leader-inline work.",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "   (`docs/specs/general-setup/` is deliberately **not** in this list: those are the *format templates* `/akili-specify` writes specs from. By the time execute runs, the spec documents are already written and this command's own log format is defined below — the executor consumes specs, it never authors them.)",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "3. Read `docs/specs/$SPEC_PATH/execution.md` if it exists — **bounded, never cover to cover**: the Document Control block, the entry for any `[~]` task you may resume, and the most recent task entry. The log is append-only history that grows with every task; routine task selection does not need it, and reading it whole makes every run of a spec cost more than the one before. The full read belongs to `/akili-resume`, a HALT investigation, or a Pivot — the moments that are *about* the history.",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "   - `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper's entire body is the instruction to load its own persona, so a wrapper spawn reads it in the worker's context; the Leader reading it too pays the same tokens twice, and re-sending it in the brief pays them a third time as output. With wrappers present you orchestrate against the roles' **contracts** — the report shapes and `STATUS:` lines this command already defines — not against their persona text.",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- the active task ID, title, and scope from `tasks.md` (copied — it is the work order)",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- **pointers** to the relevant sections of `requirements.md` and `design.md` — path + section anchor, with the instruction to read the named scenarios **verbatim at the source**. The verbatim rule protects against paraphrase drift, and a pointer satisfies it exactly as a quote does: the worker still reads the untouched text, it just reads it as input instead of receiving it as your output",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads. A lookup answers \"what is this / who uses it\" for a fraction of the tokens of the file that contains it; a file it is about to edit follows the persona's *Bounded reads* rule instead of a full read for discovery. **Staleness rule — include it in the brief:** the graph reflects the last index, not this run's changes, and it cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins** — read the file, don't trust the graph. Graph answers are reliable for the code this spec has not modified, which is exactly the exploration the lookups are for. If `.codegraph/` is absent, say nothing — the worker explores by file as before, and the graph's absence is already controlled where it belongs (`/akili-constitution` offers init; `/akili-audit` records the state; `/akili-archive` recommends the re-index)",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, as a pattern anchor: *\"mimic `src/modules/orders/orders.service.ts` — structure, naming, error handling, test layout\"*. You choose it as Leader (CodeGraph or the module tree makes this a cheap lookup). A worked example steers a model more reliably than any list of conventions, and the pointer costs one line while replacing paragraphs of style prose; on conflict, the constitution and design spec still win over the exemplar. Skip it when nothing comparable exists — a forced, dissimilar exemplar teaches the wrong pattern",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "    verdict = SKIPPED   # gate never owed — write REVIEW_SKIPPED, not a Reviewer PASS",
+    reason: "bugfix/full-loop-performance-regression: FR-2 2d, a skip now follows the skip run",
+  },
+  {
+    command: "akili-execute",
+    line: "   - **pointers** to the relevant sections of `requirements.md`, `design.md`, `trd.md`, and `docs/ux-ui/design.md` — the Reviewer keeps `Read`/`Grep`/`Glob` precisely so it can follow them",
+    reason: "bugfix/full-loop-performance-regression: FR-4, pointers carry a line range that never limits the audit",
+  },
 ];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;

@@ -17,14 +17,14 @@
 
 ## T1: `/akili-execute` — one run per check, a complete brief, settled fields
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done · **Size:** S · **Depends on:** none
 - **Requirements:** FR-2 (2c, 2d, 2e), FR-4, FR-5 (5c), FR-6, NFR-1, NFR-2
 - **Design:** 3.3a to 3.3e, DD-1 to DD-3, DD-6, DD-7
 - **Scope:** `.claude/commands/akili-execute.md`; `software-architect/references/execute-exceptions.md`, *Gate* row 3; `docs/commands/akili-execute.md` and `docs/flow.md` where they summarize the re-run, the brief and the skip; clause tests; the closed list in `test/trim-commands.test.js`
 - **Verification:** `node --test test/full-loop-performance.test.js test/trim-commands.test.js test/trim-commands-gaps.test.js test/pre-review-gate.test.js test/streamline-gates-reviews.test.js test/size-routing.test.js`; `wc -c .claude/commands/akili-execute.md`; full suite; `git diff --check`
-- **Falsifier:** restore the base command: every T1 clause test fails. Change "never limits the audit" to "limits the audit": the 4c test fails
+- **Falsifier:** restore the base command: every T1 clause test for new text fails (6a and 6c pass). Change "never limits the audit" to "limits the audit": the 4c test fails
 - **Red run:** predicted — greenfield artifact (observed in T1): the new file's T1 tests fail on their assertions against the base command
-- **Disqualifier:** a clause test that passes against the base text
+- **Disqualifier:** a clause test that passes against the base text, except 6a and 6c, which keep base wording and must pass on it
 - **Consumers:** `test/trim-commands.test.js`, `test/trim-commands-gaps.test.js`, `test/pre-review-gate.test.js`
 - **Review:** full — rules text (override a)
 - **Done when:** each clause above has a test; both falsifiers are quoted red; the command is at or under 58,816 bytes; the suite passes
