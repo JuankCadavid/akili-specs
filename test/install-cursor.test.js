@@ -268,12 +268,13 @@ test(
     // + 1 impeccable-bridge/references/design-tools.md (changes/open-design-alternative),
     // + 3 software-architect/references/specify-{modes,premise-ledger,verification}.md (changes/trim-commands-and-review-intensity),
     // + 2 software-architect/references/execute-{exceptions,hosts}.md (same change),
-    // + 1 software-architect/references/size-routing.md (changes/quick-routing-and-lite-profile).
-    const SKILL_FILE_EXPECTED = 246 + 62 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1 + 1 + 3 + 1 + 3 + 2 + 1;
+    // + 1 software-architect/references/size-routing.md (changes/quick-routing-and-lite-profile),
+    // + 1 software-architect/references/context-loading.md (changes/context-loading-policy).
+    const SKILL_FILE_EXPECTED = 246 + 62 + 3 + 1 + 8 + 1 + 2 + 1 + 34 + 9 + 23 + 1 + 5 + 1 + 16 + 1 + 1 + 3 + 1 + 3 + 2 + 1 + 1;
     assert.equal(
       SKILL_FILE_COUNT,
       SKILL_FILE_EXPECTED,
-      `expected ${SKILL_FILE_EXPECTED} (247 + 62 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md + 1 pre-deploy-gate.md + 3 open-design + 1 design-tools.md + 3 specify references + 2 execute references + 1 size-routing.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
+      `expected ${SKILL_FILE_EXPECTED} (247 + 62 upstream + 3 LICENSE/NOTICE/UPSTREAM.md + 1 design-routing.md + 8 golang-pro + 1 backend-routing.md + 2 ai-agent-development guardrails.md/evals.md + 1 modern-web.md + 34 official NestJS + 9 java-springboot + 23 finops + 1 verification-anti-patterns + 5 video-production references + 1 migration-safety + 16 openseo bundle + 1 security-audit LLM-RUNTIME-ASSESSMENT.md + 1 pre-deploy-gate.md + 3 open-design + 1 design-tools.md + 3 specify references + 2 execute references + 1 size-routing.md + 1 context-loading.md) packaged skill files under .claude/skills; counted ${SKILL_FILE_COUNT} instead -- ` +
         "if the packaged skill set changed, this count (and the shared-root fixtures below) must be updated"
     );
     assert.equal(COMMAND_COUNT, 15, `expected 15 packaged commands under .claude/commands; counted ${COMMAND_COUNT}`);

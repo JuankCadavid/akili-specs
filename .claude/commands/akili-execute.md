@@ -91,7 +91,7 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
 
 **Model checkpoint:** As Leader you run best on **T1** — orchestration here is judgment, not dispatch: you decompose in flight, **select each Implementer's skills**, adjudicate Reviewer FAILs, and decide pivots. You write no code, but these calls gate the whole run (low volume, high leverage). The Implementer/Reviewer route through the Step 8E agent wrappers (their own tier models — Implementer T2, Reviewer T3) when present. If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps T1 to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *"The Leader loop is T1 — the registry recommends `/model opus`; you are on sonnet"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode, `/model` in Codex — which also sets reasoning effort when available, `Last verified: 2026-09-17` — https://learn.chatgpt.com/docs/cli/slash-commands; `/model` in the Cursor `agent` CLI, <https://cursor.com/docs/cli/reference/configuration>, `Last verified: 2026-10-01`, and the IDE's model picker (`UNVERIFIED — confirm at source before relying on it`)) at the first approval pause. Never block on this; continuing on the current model is always allowed.
 
-**Token Optimization (Prompt Caching):** To maximize prompt caching, always read the constitutional baseline documents FIRST and in the exact same order across all sessions before reading task-specific files.
+**Token Optimization (Prompt Caching):** Always read the constitutional baseline documents FIRST, in the exact same order across all sessions, before task-specific files. Load the rest by `software-architect/references/context-loading.md`, sections *Rules*, *Execute* and, for UI work, *Impeccable*, read once now; if missing, continue.
 
 1. Read the project constitutional docs (IN THIS ORDER):
    - root `CLAUDE.md`
@@ -101,7 +101,7 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
    - `docs/trd/trd.md` (legacy fallback: `docs/detailed-design/detailed-design.md`)
    - Package-level `CLAUDE.md` and `AGENTS.md` files if they exist
 
-   (`docs/specs/general-setup/` is deliberately **not** in this list: it holds the *format templates* `/akili-specify` writes specs from.)
+   (Not `docs/specs/general-setup/`: it holds format templates.)
 2. Read the AKILI-SPECS documents for the spec path:
    - `docs/specs/$SPEC_PATH/requirements.md`
    - `docs/specs/$SPEC_PATH/design.md`
@@ -110,7 +110,7 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
    - Also read `docs/specs/kaizen-log.md` if it exists — ONLY the `## Active Lessons` table (skip `## Entries`).
 4. Read the agent personas — **which ones depends on how you will spawn**:
    - `.agents/leader.md` — always: it is your own playbook.
-   - `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper spawn loads its own persona. With wrappers present you orchestrate against the roles' **contracts** — the report shapes and `STATUS:` lines this command already defines — not against their persona text.
+   - `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper spawn loads its own persona. With wrappers, orchestrate against the roles' **contracts** (the report shapes and `STATUS:` lines defined here).
 5. Identify current task state: `[x]`, `[~]`, `[ ]`.
 
 ### Step 1: Select Next Task(s)

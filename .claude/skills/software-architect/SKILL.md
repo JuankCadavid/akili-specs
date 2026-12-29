@@ -69,6 +69,7 @@ Escalation triggers (any one, evidenced by a scenario): independent scaling of h
 | Which route a request takes by size (quick, LITE or Standard) and what the LITE profile runs — read by path by `/akili-quick`, `/akili-propose`, `/akili-specify`, `/akili-execute` and `/akili-test`, without activating this skill | `references/size-routing.md` |
 | Detailed rules of `/akili-specify` (the modes, the Premise Ledger, Falsifiability) — read by path by that command, one named section at its trigger, without activating this skill | `references/specify-modes.md`, `references/specify-premise-ledger.md`, `references/specify-verification.md` |
 | Exception and host rules of `/akili-execute` — read by path by that command, one named section at its trigger, without activating this skill | `references/execute-exceptions.md`, `references/execute-hosts.md` |
+| What each phase and role loads, when, and how much (whole file or named section) — read by path by `/akili-specify`, `/akili-execute` and `/akili-validate` at Step 0 or Phase 0, without activating this skill | `references/context-loading.md` |
 | Which stack a repository is (manifest file → stack → packaged stack skills, run-command sources) — read by the commands that inspect project manifests, without activating this skill | `references/stack-detection.md` |
 
 A full TRD normally needs `nfr-scenarios.md` + `architecture-styles.md`, and `views-documentation.md` when drawing views; load `design-patterns.md` only when module design starts, and `agentic-ai.md` only when the system embeds LLM/agent behavior.

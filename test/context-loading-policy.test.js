@@ -103,7 +103,7 @@ test(`${SPEC} 3c: the record is compared before use, and a rewrite is compared a
     "Any write, rewrite or merge of the record removes that line; only a new comparison adds it",
   ]);
   hasAll(inRecord("- **Who compares it.**")(), [
-    "The first UI task that finds no `Compared:` line",
+    "The first UI task that finds no `Compared:` line, the task that wrote the record included",
     "Its Implementer compares the record item by item, adds what is missing and writes the line; its Reviewer makes the same comparison",
   ]);
 });
@@ -172,3 +172,251 @@ clause("docs constitution page: the design file records the checks", () => line(
   "The constitution writes the record and does not compare it: the first UI task and its Reviewer compare it with both files",
   "later UI tasks then read the record's section instead of the two files",
 ]);
+
+// ---------------------------------------------- T2: the policy, its links and the release note
+
+const ARCH = [".claude", "skills", "software-architect"];
+const policyPath = [...ARCH, "references", "context-loading.md"];
+const policy = () => read(...policyPath);
+const rule = (n) => () => line(section(policy(), "Rules"), `${n}. **`);
+const command = (name) => read(".claude", "commands", `${name}.md`);
+const PHASES = ["Specify", "Execute", "Validate"];
+
+// The data rows of a phase table, each as { column name: cell }.
+function rows(phase) {
+  const table = section(policy(), phase).split("\n").filter((l) => l.startsWith("|"));
+  const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
+  const head = cells(table[0]);
+  return table.slice(2).map((l) => Object.fromEntries(cells(l).map((c, i) => [head[i], c])));
+}
+
+const LOADED = {
+  Specify: ["Baseline documents, related specs", "`size-routing.md`", "`pre-deploy-gate.md`", "`specify-modes.md`", "`specify-premise-ledger.md`",
+    "`specify-verification.md`", "`software-architect`", "`impeccable-bridge` and Impeccable", "Any other skill or reference"],
+  Execute: ["Baseline and spec documents", "`leader.md`; worker personas", "`execute-exceptions.md`, `execute-hosts.md`", "`size-routing.md`",
+    "`pre-deploy-gate.md`", "`pre-deploy-gate.md`", "Root guides; TRD, UX/UI design and spec", "Skills", "Impeccable", "The brief", "The diff and the cited sections",
+    "`pre-deploy-gate.md`", "Anything else", "Any other skill or reference"],
+  Validate: ["Baseline, spec and test report", "`pre-deploy-gate.md`", "`size-routing.md`", "`impeccable-bridge`; Impeccable's `critique` and `audit`", "Any other skill or reference"],
+};
+
+test(`${SPEC} 1a: each phase table states what is loaded, when, how much and who owns it`, () => {
+  PHASES.forEach((phase) => {
+    assert.deepEqual(rows(phase).map((r) => r.Loaded), LOADED[phase], `${phase} rows`);
+    rows(phase).forEach((r) => ["When", "How much", "Owner"].forEach((c) => assert.ok(r[c], `${phase}, ${r.Loaded}: empty ${c}`)));
+  });
+  assert.deepEqual([...new Set(rows("Execute").map((r) => r.Role))], ["Leader", "Implementer", "Reviewer", "All"]);
+});
+
+test(`${SPEC} 1a: every phase has a catch-all row for what no row names`, () => {
+  PHASES.forEach((phase) => {
+    const last = rows(phase).at(-1);
+    assert.deepEqual(
+      ["Loaded", "When", "How much", "Owner"].map((c) => last[c]),
+      ["Any other skill or reference", "The step that names it", "As that step says", "That step"],
+      phase
+    );
+  });
+});
+clause("1a: with no skill source the bridge's fallback replaces the Impeccable table", () => line(section(policy(), "Impeccable"), '"In full" means'), [
+  "With skill source `missing`, use the bridge's fallback instead of this table",
+]);
+clause("1a: a later UI task on native keeps the platform reference", () => line(section(policy(), "Impeccable"), "| Later UI task, *Established system* holds, and the brief names a current record"), [
+  "the record's section and, on native, the platform reference",
+]);
+
+clause("1b: a methodology reference is read once per run, not once per task", rule(2), [
+  "A run is one command in one session",
+  "when its trigger first fires",
+  "For later tasks use what is in context",
+]);
+clause("1c: when a reference is read again, and never from memory", rule(3), [
+  "the file changed, another section is needed, or you must quote its exact words",
+  "After compaction, or in a cleared or resumed session",
+  "every section whose trigger already fired for the open work",
+  "never work from memory",
+]);
+test(`${SPEC} 1d: the owner wins, and a saved read skips nothing`, () => {
+  hasAll(rule(5)(), ["Where this file and an owner differ, the owner's text applies"]);
+  hasAll(rule(6)(), ["Reading less never means checking less"]);
+});
+test(`${SPEC} 1e: without the file a command continues with its own rules`, () => {
+  hasAll(line(policy(), "The session that runs a command"), ["If this file cannot be read, use the command's own rules"]);
+  ["specify", "execute", "validate"].forEach((c) => hasAll(line(command(`akili-${c}`), "**Token Optimization"), ["if missing, continue"]));
+});
+
+test(`${SPEC} 2a: the skill, the flow page and the skill page link the policy`, () => {
+  hasAll(line(read(...ARCH, "SKILL.md"), "| What each phase and role loads"), ["`references/context-loading.md`"]);
+  hasAll(line(section(read("docs", "flow.md"), "Context Loading Policy"), "**Each file is loaded once"), [
+    "](../.claude/skills/software-architect/references/context-loading.md)",
+  ]);
+  hasAll(section(read("docs", "skills", "software-architect.md"), "Context Loading Policy"), [
+    "](../../.claude/skills/software-architect/references/context-loading.md)",
+  ]);
+});
+
+for (const [name, phase, step] of [["specify", "Specify", "Step 0: Setup"], ["execute", "Execute", "Step 0: Load Context"], ["validate", "Validate", "Phase 0: Load Context"]]) {
+  test(`${SPEC} 2b: /akili-${name} points at its sections once, at its first step`, () => {
+    const pointer = line(section(command(`akili-${name}`), step), "**Token Optimization");
+    hasAll(pointer, [`\`software-architect/references/context-loading.md\`, sections *Rules*, *${phase}* and, for UI work, *Impeccable*, read once now`]);
+    assert.equal(command(`akili-${name}`).split("context-loading.md").length, 2, "named once");
+    const headings = policy().split("\n");
+    ["Rules", phase, "Impeccable"].forEach((s) => assert.ok(headings.includes(`## ${s}`), `no section ## ${s}`));
+  });
+}
+
+const reviewerRow = (loaded) => () => line(section(policy(), "Execute"), `| Reviewer | ${loaded} |`);
+test(`${SPEC} 4a: the Reviewer gets an inline brief and reads the diff and cited sections first`, () => {
+  hasAll(reviewerRow("The brief")(), ["In the spawn message", "Requirement IDs, changed files, verification summary", "path, heading and line range"]);
+  hasAll(reviewerRow("The diff and the cited sections")(), ["| First |", "The diff, then each cited section at the source"]);
+});
+clause("4b: the reading order does not limit the audit", reviewerRow("Anything else"), ["This limits the reading, never the audit"]);
+
+// NFR-1 byte limits. The two commands are already under theirs at the base.
+const bytes = (file) => Buffer.byteLength(read(...file), "utf8");
+test(`${SPEC} NFR-1: the two commands stay under their caps`, () => {
+  assert.ok(bytes([".claude", "commands", "akili-execute.md"]) < 58816);
+  assert.ok(bytes([".claude", "commands", "akili-specify.md"]) < 62289);
+});
+test(`${SPEC} NFR-1: the policy stays at or under 7,500 bytes`, () => assert.ok(bytes(policyPath) <= 7500));
+
+test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no gain`, () => {
+  const title = "- **One context loading policy, and Impeccable's two checklists recorded once";
+  const release = read("CHANGELOG.md").split(/^## /m).find((s) => s.includes(title));
+  assert.ok(release, "no CHANGELOG section holds the entry");
+  const entry = release.slice(release.indexOf(title)).split(/\n(?=- |#)/)[0];
+  hasAll(entry, [
+    "**No gain has been measured for this change.**",
+    "references/context-loading.md",
+    "read once per run",
+    "After compaction",
+    "`impeccable-bridge` 2.4",
+    "`/akili-constitution` Step 4",
+    "existing projects get it with their next UI spec",
+    "It counts once that task is reviewed and committed",
+    "**What does not change.**",
+    "`akili update`",
+  ]);
+});
+
+test(`${SPEC} 5a: rule 6 of the policy names each protected gate`, () => {
+  hasAll(rule(6)(), [
+    "non-author evidence re-run", "pre-review gate", "Reviewer on a different model", "review-skip conditions", "review-always override",
+    "LITE gate and its Reviewer", "pre-deploy gate", "deploy target check", "detector", "`polish` pass", "task's Verification",
+    "3-attempt ceiling", "hard stops", "user's approvals",
+  ]);
+});
+
+// The protections themselves; the exact wording is locked by test/full-loop-performance.test.js (6a, 6c).
+test(`${SPEC} 5a: the skip table, the re-run, the ceiling, LITE and the 15 controls still stand`, () => {
+  const execute = command("akili-execute");
+  const step = section(execute, "2.3 — Spawn Reviewer");
+  const keys = step.split("\n").map((l) => (l.match(/^\| ([1-5a-g]) \|/) || [])[1]).filter(Boolean);
+  assert.equal(keys.join(""), "12345abcdefg");
+  assert.match(step, /re-run is never waived/);
+  assert.match(execute, /ceiling of \*\*3 rework attempts\*\*/);
+  const reference = (f) => read(...ARCH, "references", f);
+  const criteria = section(reference("size-routing.md"), "LITE gate").split("\n").map((l) => (l.match(/^\| (L\d) \|/) || [])[1]).filter(Boolean);
+  assert.deepEqual(criteria, ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]);
+  hasAll(line(section(reference("size-routing.md"), "Execute steps"), "| Step 2.3, *Review intensity* |"), [
+    "every attempt gets a Reviewer, and no task closes with `REVIEW_SKIPPED`",
+  ]);
+  const controls = section(reference("pre-deploy-gate.md"), "Controls").split("\n").filter((l) => /^\| [A-Z]?\d/.test(l));
+  assert.equal(controls.length, 15);
+});
+
+// [phase, Owner cell, file, the lines that must start in that file]. "That step" points at no one place.
+const specifyCmd = ".claude/commands/akili-specify.md";
+const executeCmd = ".claude/commands/akili-execute.md";
+const validateCmd = ".claude/commands/akili-validate.md";
+const OWNERS = [
+  ["Specify", "`/akili-specify` Step 0", specifyCmd, ["### Step 0"]],
+  ["Specify", "*LITE Profile*", specifyCmd, ["### LITE Profile"]],
+  ["Specify", "*Deployed Surface Mode*", specifyCmd, ["### Deployed Surface Mode"]],
+  ["Specify", "The mode's paragraph", specifyCmd, ["### Video Mode", "### AI Agent Mode", "### Deployed Surface Mode"]],
+  ["Specify", "Step 2.2", specifyCmd, ["#### Step 2.2"]],
+  ["Specify", "Step 3.2", specifyCmd, ["#### Step 3.2"]],
+  ["Specify", "Step 2.1", specifyCmd, ["#### Step 2.1"]],
+  ["Specify", "That step", specifyCmd, []],
+  ["Execute", "`/akili-execute` Step 0", executeCmd, ["### Step 0"]],
+  ["Execute", "Step 0", executeCmd, ["### Step 0"]],
+  ["Execute", "*Reference files*", executeCmd, ["**Reference files.**"]],
+  ["Execute", "*LITE Profile*", executeCmd, ["### LITE Profile"]],
+  ["Execute", "Step 2.1, *Deploy target check*", executeCmd, ["#### 2.1 ", "- **Deploy target check:**"]],
+  ["Execute", "`implementer.md` item 1", ".claude/templates/implementer.md", ["1.  **"]],
+  ["Execute", "`design-routing.md`, *Build route*", ".claude/skills/impeccable-bridge/references/design-routing.md", ["## Build route"]],
+  ["Execute", "Step 2.3", executeCmd, ["#### 2.3 "]],
+  ["Execute", "`reviewer.md` item 1", ".claude/templates/reviewer.md", ["1.  **"]],
+  ["Execute", "`size-routing.md`, *Live software* and *Close*", ".claude/skills/software-architect/references/size-routing.md", ["### Live software", "### Close"]],
+  ["Execute", "`size-routing.md`, *Execution* and *Live software*", ".claude/skills/software-architect/references/size-routing.md", ["### Execution", "### Live software"]],
+  ["Execute", "That step", executeCmd, []],
+  ["Validate", "`/akili-validate` Phase 0", validateCmd, ["### Phase 0"]],
+  ["Validate", "Phase 0", validateCmd, ["### Phase 0"]],
+  ["Validate", "Phase 5", validateCmd, ["### Phase 5"]],
+  ["Validate", "That step", validateCmd, []],
+];
+
+test(`${SPEC} 1a: every Owner the policy names exists where it points`, () => {
+  PHASES.forEach((phase) => {
+    const named = [...new Set(rows(phase).map((r) => r.Owner))].sort();
+    assert.deepEqual(named, OWNERS.filter((o) => o[0] === phase).map((o) => o[1]).sort(), `${phase}: Owner column and table differ`);
+  });
+  OWNERS.forEach(([, owner, file, anchors]) => {
+    const lines = read(...file.split("/")).split("\n");
+    anchors.forEach((a) => assert.ok(lines.some((l) => l.startsWith(a)), `${owner}: ${file} has no line starting "${a}"`));
+  });
+  hasAll(section(policy(), "Impeccable"), ["`references/design-routing.md` → *Craft and polish record*"]);
+  record();
+});
+
+// An anchor that exists does not show the rule is there. For each row about a gate, a review or LITE,
+// the owner's own text must name the loaded file or the rule.
+const sizeRouting = () => read(...ARCH, "references", "size-routing.md");
+const inSize = (heading) => () => section(sizeRouting(), heading);
+const inCommand = (name, heading) => () => section(command(name), heading);
+// Item 1 of a persona: from its opener to the end of its marked block.
+const item1 = (persona) => () => read(".claude", "templates", `${persona}.md`).split("\n1.  **")[1].split("<!-- /akili:section")[0];
+const HOLDS = [
+  ["Specify", "`size-routing.md`", "*LITE Profile*", [[inCommand("akili-specify", "LITE Profile"), ["size-routing.md"]]]],
+  ["Specify", "`pre-deploy-gate.md`", "*Deployed Surface Mode*", [[inCommand("akili-specify", "Deployed Surface Mode"), ["pre-deploy-gate.md", "*When it applies*"]]]],
+  ["Execute", "`size-routing.md`", "*LITE Profile*", [[inCommand("akili-execute", "LITE Profile"), ["size-routing.md", "*Execution*", "*Close*", "*Live software*"]]]],
+  ["Execute", "`pre-deploy-gate.md`", "Step 2.1, *Deploy target check*", [
+    [() => line(command("akili-execute"), "- **Deploy target check:**"), ["pre-deploy-gate.md", "*Traffic*", "*Classify rule*"]],
+  ]],
+  ["Execute", "`pre-deploy-gate.md`", "`size-routing.md`, *Live software* and *Close*", [
+    [inSize("Live software"), ["`pre-deploy-gate.md`", "last task"]],
+    [inSize("Close"), ["`pre-deploy-gate.md`", "*Classify rule*"]],
+  ]],
+  ["Execute", "`pre-deploy-gate.md`", "`size-routing.md`, *Execution* and *Live software*", [
+    [inSize("Execution"), ["`pre-deploy-gate.md`", "*Classify rule*", "every LITE spec"]],
+    [inSize("Live software"), ["`pre-deploy-gate.md`", "That Reviewer"]],
+  ]],
+  ["Execute", "The brief", "Step 2.3", [[inCommand("akili-execute", "2.3 — Spawn Reviewer"), ["the whole brief, in the spawn message"]]]],
+  ["Execute", "The diff and the cited sections", "`reviewer.md` item 1", [[item1("reviewer"), ["**git diff**", "**at the source**"]]]],
+  ["Execute", "Anything else", "`reviewer.md` item 1", [[item1("reviewer"), ["Do not request or read full source files unless absolutely necessary"]]]],
+  ["Validate", "`pre-deploy-gate.md`", "Phase 0", [[inCommand("akili-validate", "Phase 0: Load Context"), ["pre-deploy-gate.md", "Deployed Surface row"]]]],
+  ["Validate", "`size-routing.md`", "Phase 0", [[inCommand("akili-validate", "Phase 0: Load Context"), ["size-routing.md", "REVIEW_WAIVED", "*Close*", "*LITE gate*"]]]],
+  ["Validate", "`impeccable-bridge`; Impeccable's `critique` and `audit`", "Phase 5", [[inCommand("akili-validate", "Phase 5: Quality Audit"), ["`critique`", "`audit`"]]]],
+];
+
+test(`${SPEC} 1a: each gate, review and LITE row names an owner whose text holds the rule`, () => {
+  HOLDS.forEach(([phase, loaded, owner, texts]) => {
+    assert.ok(rows(phase).some((r) => (r.Loaded ?? "") === loaded && r.Owner === owner), `${phase}: no row ${loaded} / ${owner}`);
+    texts.forEach(([get, needles]) => hasAll(get(), needles));
+  });
+});
+
+test(`${SPEC} links: every relative link in the two new docs sections resolves`, () => {
+  [["docs", "flow.md"], ["docs", "skills", "software-architect.md"]].forEach((file) => {
+    const targets = [...section(read(...file), "Context Loading Policy").matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+    assert.ok(targets.length > 0, `${file.join("/")}: no link`);
+    targets.forEach((target) => {
+      const [to, anchor] = target.split("#");
+      const resolved = path.join(ROOT, ...file.slice(0, -1), to);
+      assert.ok(fs.existsSync(resolved), `${file.join("/")}: broken link ${target}`);
+      if (!anchor) return;
+      const slugs = fs.readFileSync(resolved, "utf8").split(/\r?\n/).filter((l) => /^#+ /.test(l))
+        .map((l) => l.replace(/^#+ /, "").toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-"));
+      assert.ok(slugs.includes(anchor), `${file.join("/")}: no heading for ${target}`);
+    });
+  });
+});

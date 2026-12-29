@@ -25,7 +25,7 @@ The regression file is `test/context-loading-policy.test.js` (`// @akili-spec ch
 
 ## T2: The policy, its links and the release note
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1
+- [x] **Status:** done · **Size:** S · **Depends on:** T1
 - **Requirements:** FR-1, FR-2, FR-4, FR-5, NFR-1 to NFR-3
 - **Design:** S1, S2, S3, S7, S8; DD-1 to DD-3, DD-7
 - **Scope:** `context-loading.md` (new), `software-architect/SKILL.md`, the three commands; `docs/flow.md`, `docs/skills/software-architect.md`, `CHANGELOG.md`; clause tests; the closed list in `trim-commands.test.js`; the count in `install-cursor.test.js`

@@ -519,6 +519,20 @@ The agent **cannot** run `/compact` or `/clear` — those are user commands in t
 
 Host specifics: Claude Code has `/compact` (trim, keep session) and `/clear` (full reset) plus automatic compaction as a safety net. Other hosts have their own equivalents — per the methodology's own rule, **name them only when confirmed for the user's installed version, never by guessing**.
 
+### Context Loading Policy
+
+**Each file is loaded once, when a rule asks for it, and only the part that rule names.** [`context-loading.md`](../.claude/skills/software-architect/references/context-loading.md) lists what specify, execute (Leader, Implementer, Reviewer) and validate load, when, and how much. `/akili-specify`, `/akili-execute` and `/akili-validate` read their part at their first step.
+
+| Rule | What it means |
+|---|---|
+| Once per run | A run is one command in one session. A methodology reference is not read again for each task. |
+| Read it again | The file changed, another section is needed, or its exact words are quoted. |
+| After compaction | After compaction, or in a cleared or resumed session, every section whose trigger already fired for the open work is read first. A summary is not the rule. |
+| Owners win | The policy is an index. Where it and a command, persona or skill differ, that owner applies. |
+| Checks stay | Reading less never skips a check, gate, review or override. |
+
+If the file is missing, the command continues with its own rules.
+
 ---
 
 ## Multi-Spec Parallel Execution (fleet of sessions)

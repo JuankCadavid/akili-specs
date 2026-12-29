@@ -45,6 +45,10 @@ Five files in `references/` hold `/akili-execute` and `/akili-specify` text that
 | `specify-premise-ledger.md` | `/akili-specify` | Phase 2 starts (every full run) |
 | `specify-verification.md` | `/akili-specify` | Step 3.2 starts (every full run) |
 
+## Context Loading Policy
+
+It also owns [`references/context-loading.md`](../../.claude/skills/software-architect/references/context-loading.md), the index of what specify, execute and validate load, when, how much, and which text owns each rule. `/akili-specify`, `/akili-execute` and `/akili-validate` read it by path at their first step, without activating the skill; workers do not read it. Summary: [AKILI Flow](../flow.md#context-loading-policy).
+
 ## Best Paired Commands
 
 - `/akili-constitution` — runs the full spine in Step 5; hands the tier decision to Step 6.

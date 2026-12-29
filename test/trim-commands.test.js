@@ -22,6 +22,21 @@ const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8").re
 // entry is { command, line, reason }, with `line` byte-exact from the base.
 const INTENDED_REWRITES = [
   {
+    command: "akili-specify",
+    line: "**Model checkpoint:** This phase runs best on **T1 Architect** for requirements/design **and for the Phase 3 `tasks.md` decomposition** — breaking the design into executable tasks with correct boundaries and dependencies is reasoning, not cheap formatting; a bad decomposition poisons every downstream Implementer (re-check at Phase 3 only to switch to **T6 Multimodal** when visual design is in scope). If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps that tier to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *\"Phases 1–3 are T1 — the registry recommends `/model opus`; you are on haiku\"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode) at the first approval pause. Never block on this; continuing on the current model is always allowed.",
+    reason: "changes/context-loading-policy: rationale trimmed to pay for the policy pointer, rule kept",
+  },
+  {
+    command: "akili-specify",
+    line: "**Token Optimization (Prompt Caching):** To maximize prompt caching, always read the constitutional baseline documents FIRST and in the exact same order across all sessions before reading task-specific files.",
+    reason: "changes/context-loading-policy: the line gains the policy pointer; the reading order is kept",
+  },
+  {
+    command: "akili-execute",
+    line: "**Token Optimization (Prompt Caching):** To maximize prompt caching, always read the constitutional baseline documents FIRST and in the exact same order across all sessions before reading task-specific files.",
+    reason: "changes/context-loading-policy: the line gains the policy pointer; the reading order is kept",
+  },
+  {
     command: "akili-execute",
     line: "**Review intensity.** A task MAY close without a conformance Reviewer only when all four conditions hold, evaluated by the Leader against the **Implementer's actual report — never against the task's `Review` field or the plan**:",
     reason: "FR-3: the predicate gained a condition, so the intro states no count",

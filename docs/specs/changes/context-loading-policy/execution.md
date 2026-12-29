@@ -29,3 +29,22 @@
 | ID | Advisory, recorded and not worked in |
 |---|---|
 | A-1 | With parallel tasks in one tree, a broad `git add` could commit another task's unreviewed `Compared:` line |
+
+### T2: The policy, its links and the release note — PASS
+
+- **Attempts:** 2. Implementer Sonnet, Reviewer Opus.
+- **Files:** `context-loading.md` (new) and `SKILL.md` of `software-architect`; the *Token Optimization* line in three commands; one clause in `design-routing.md`; `docs/flow.md`; `docs/skills/software-architect.md`; `CHANGELOG.md`; tests, closed list, packaged file count
+- **Requirements:** 1a to 1e, 2a, 2b, 4a, 4b, 5a, NFR-1 to NFR-3
+- **Attempt 1:** falsifier (base files, policy removed): 12 pass (10 are T1's, 2 hold base facts), 16 fail, "expected one line starting: | What each phase and role loads". Leader re-run: 4,206 pass.
+- **Reviewer, attempt 1:** `STATUS: FAIL`, one issue: the *Execute* pre-deploy rows named the wrong owner section and left out LITE reads.
+- **Attempt 2:** rows corrected, catch-all rows added, owner tests now check that the owner's text holds the rule, LITE rows L1 to L8 asserted.
+- **Red, attempt 2:** against the previous two rules files, 9 of 32 fail, "Execute: no row `pre-deploy-gate.md` / `size-routing.md`, *Live software* and *Close*".
+- **Leader re-run, attempt 2:** 4,210 pass, 0 fail; `verify:cli` OK; the policy is in the package; sizes 58,805 / 62,220 / 7,496 bytes; protected files unchanged against `7ab4d1b`; `git diff --check` clean
+- **pre-review gate:** VERIFIED, both attempts. **checkpoints:** 0
+- **Reviewer, attempt 2:** `STATUS: PASS`
+- **Blind walkthrough** (on attempt 1's text, answers written first): 14 of 14. It found one undecided point, whether the task that writes the record may also compare it; the record now says so.
+
+| ID | Advisory, recorded and not worked in |
+|---|---|
+| A-2 | The shortened `/akili-validate` line is not on the `trim-commands` closed list, which tracks only specify and execute. No rule was lost. |
+| A-3 | The CHANGELOG test requires the "No gain has been measured" sentence but would not catch a gain claimed elsewhere in the entry. |
