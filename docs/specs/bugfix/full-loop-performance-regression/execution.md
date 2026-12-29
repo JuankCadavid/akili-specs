@@ -34,3 +34,25 @@ Advisories, recorded and not worked in:
 | A-3 | *Gate* row 3 | No "or older", and no outcome when the author says a falsifier could not run |
 | A-4 | `docs/flow.md`, `docs/commands/akili-execute.md` | Two shortenings: "or as often as the task asks", "or older" |
 | A-5 | Test file | Two docs lines have no needle |
+
+### T2: `/akili-specify` — PASS
+
+- **Attempts:** 1, plus one continuation. Implementer Sonnet, Reviewer Opus.
+- **Files:** `akili-specify.md`; `specify-verification.md`; `docs/commands/akili-specify.md`; `test/full-loop-performance.test.js`; `test/trim-commands-gaps.test.js`
+- **Requirements:** 1a to 1d, 2a, 2b, 2f, 5a, 5b, NFR-1, NFR-2
+- **Implementer evidence:** the four named test files pass. Falsifier 1 (base files): all 13 new tests fail, "missing heading: Bundling". Falsifier 2 ("lightest"): 1b fails.
+- **Continuation:** the Implementer reported that the judged text did not say FR-5b's "must NOT be reworded". "never reworded" was added and pinned; the old wording fails 5b. No attempt used.
+- **Leader re-run:** full suite 4,159 pass, 0 fail (4,146 plus 13 new); 62,272 bytes; `git diff --check` clean; protected files unchanged against `9bb181c`
+- **pre-review gate:** continuation, then VERIFIED
+- **spawns:** Implementer 1 (continued once), Reviewer 1. **checkpoints:** 0
+- **Reviewer:** `STATUS: PASS`, no blocking finding
+
+Advisories, recorded and not worked in:
+
+| ID | Where | Note |
+|---|---|---|
+| A-6 | Skip-claim line | Read alone it could move a `lenses` task to `full`; the sentence before it limits it to the other two values |
+| A-7 | *Keep apart* | Calls the one-screen rule a Step 3.2 rule; it lives in `design-routing.md`, *Sizing note* |
+| A-8 | *Bundling* evidence | Leaves out T5's later reopening (one more run and review) |
+| A-9 | Item 9 evidence | 22 to 29 are the Leader's counts; the Implementer ran slightly fewer |
+| A-10 | Test 1a | Its needle would survive "never goes in" |

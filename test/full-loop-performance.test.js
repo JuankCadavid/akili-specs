@@ -129,3 +129,68 @@ clause("docs execute page: the brief guardrail", () => line(section(page(), "Gua
 clause("docs flow: the re-run line", () => line(flow(), "Leader re-runs"), ["each command once, falsifiers not repeated"]);
 clause("docs flow: the spawn line", () => line(flow(), "If the gate allows it:"), ["the whole brief in the spawn message"]);
 clause("docs flow: the skip line", () => line(flow(), "if PASS,"), ["after one run of the falsifier"]);
+
+// ---------------------------------------------- T2: /akili-specify
+
+const specify = () => read(".claude", "commands", "akili-specify.md");
+const step32 = () => section(specify(), "Step 3.2 — Write");
+const verification = () => read(".claude", "skills", "software-architect", "references", "specify-verification.md");
+const bundling = (opener) => () => line(section(verification(), "Bundling"), opener);
+const oneRun = () => line(section(verification(), "Falsifiability"), "  9. **One run each**");
+const skipFields = () => line(step32(), "  - A `skip-eligible` task writes");
+
+test(`${SPEC} 1a: coupled work goes in the first slice, and Bundling is read first`, () => {
+  hasAll(line(step32(), "- **bundle coupled work.**"), [
+    "goes in the task of the first slice that needs it",
+    "Before joining it or splitting it out, read `software-architect/references/specify-verification.md`, section *Bundling*",
+  ]);
+  hasAll(bundling("- **Join.**")(), ["Put that work in the task of the first slice that needs it"]);
+});
+
+clause("1b: a joined task keeps every check and takes the strictest Review value", bundling("- **Nothing is lost.**"), [
+  "keeps every requirement, clause, verification field and check of its parts",
+  "takes the strictest `Review` value among them",
+  "(`skip-eligible`, `checklist`, `full`, `lenses`, from least to most strict; an absent value counts as `full`)",
+  "Never join work to avoid a review",
+]);
+clause("1c: when the work stays apart", bundling("- **Keep apart**"), [
+  "when one of these holds",
+  "two slices that can run in parallel both need it",
+  "the joined task no longer fits one focused session",
+  "another split rule of Step 3.2 applies (one rules document per task, one screen or component family per UI task)",
+]);
+clause("1d: work left apart says why in its Scope", bundling("- **Say why.**"), ["left as its own task gives the reason in its Scope"]);
+clause("2a: one falsifier per invariant, no variants", oneRun, ["name one falsifier per non-trivial invariant, and no list of variants"]);
+clause("2b: no repeated passes without a stated reason", oneRun, [
+  "Never ask for a suite to pass several times in a row, except for a concurrency or flakiness defect, or a measured value whose spread decides the result",
+  "the task then states the count and the reason",
+]);
+clause("2f: a closed-set falsifier still runs on every member", oneRun, ["An enumeration-wide falsifier (item 7) still runs on every member"]);
+clause("5a: a skip claim is written as commands and results", skipFields, [
+  "A `skip-eligible` task writes its Disqualifier and every Done criterion as a command and its result",
+  "a `checklist` task does so where a command can settle them",
+]);
+clause("5b: a doubt no command settles stays and keeps the review claim honest", skipFields, [
+  "A doubt no command settles stays, never reworded, and the task is `checklist` or `full`",
+]);
+
+// ---------------------------------------------- T2: docs page
+
+const rules = () => section(read("docs", "commands", "akili-specify.md"), "Key Rules");
+const rule = (opener) => () => line(rules(), opener);
+
+clause("docs specify page: the skip claim", rule("- **Review intensity.**"), [
+  "every Done criterion as a command and its result",
+  "a doubt that no command settles is not reworded, and keeps the task `checklist` or `full`",
+]);
+clause("docs specify page: bundling", rule("- **Bundling.**"), [
+  "goes in the task of the first slice that needs it",
+  "its Scope then says why",
+  "the strictest `Review` value; work is never joined to avoid a review",
+]);
+clause("docs specify page: the rule count", rule("- **Falsifiability:**"), ["Seven rules apply"]);
+clause("docs specify page: one run each", rule("  - *One run each*"), [
+  "no list of variants",
+  "No suite has to pass several times in a row, except for a concurrency or flakiness defect",
+  "still runs on every member",
+]);

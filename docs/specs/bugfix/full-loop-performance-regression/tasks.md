@@ -32,7 +32,7 @@
 
 ## T2: `/akili-specify` — bundling, one falsifier, honest skip claims
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1
+- [x] **Status:** done · **Size:** S · **Depends on:** T1
 - **Requirements:** FR-1, FR-2 (2a, 2b, 2f), FR-5 (5a, 5b), NFR-1, NFR-2
 - **Design:** 3.1, 3.2, DD-4, DD-6
 - **Scope:** `.claude/commands/akili-specify.md` and `software-architect/references/specify-verification.md`; `docs/commands/akili-specify.md`; clause tests; the section map in `test/trim-commands-gaps.test.js`

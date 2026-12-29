@@ -30,7 +30,10 @@ const SECTIONS = {
       "Deployed Surface Mode": ["### Deployed Surface Mode", "### Approval Mode"],
     },
     "specify-premise-ledger": { "Premise Ledger": ["- **Premise Ledger.**", "#### Step 2.3"] },
-    "specify-verification": { Falsifiability: ["  **Falsifiability**", "#### Step 3.3"] },
+    "specify-verification": {
+      Falsifiability: ["  **Falsifiability**", "#### Step 3.3"],
+      Bundling: null, // newer than the base: test/full-loop-performance.test.js pins its text
+    },
   },
   "akili-execute": {
     "execute-exceptions": {

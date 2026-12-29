@@ -427,6 +427,7 @@ Each task should include:
 - tests
 - verification fields — Falsifier, Red run, Disqualifier, Consumers (see the Falsifiability block below; absent values are written as n/a or none, never left blank). For a greenfield artifact only, `Red run` may read `predicted — greenfield artifact (observed in <task>)`, and that task's Done criteria carry the obligation (Falsifiability item 8)
 - `Review` — one of `skip-eligible`, `checklist`, `full`, `lenses`, plus a one-line reason. A `skip-eligible` or `checklist` task may close without a Reviewer only when it proves the predicate at execute time (the *Review intensity* block, `/akili-execute` Step 2.3); neither value is an instruction to skip. `full` and `lenses` are always reviewed, and so is a task with no `Review` field, including every task of a `tasks.md` that has none (FR-10)
+  - A `skip-eligible` task writes its Disqualifier and every Done criterion as a command and its result; a `checklist` task does so where a command can settle them. A doubt no command settles stays, never reworded, and the task is `checklist` or `full`
 - done criteria
 - relevant skills
 
@@ -437,6 +438,7 @@ If `Deliverable: video`, every task of the spec lists `video-production` in its 
 Task quality rules:
 
 - one task should be small enough to complete and verify in one focused session
+- **bundle coupled work.** Setup, entry-point, page-shell or harness work goes in the task of the first slice that needs it. Before joining it or splitting it out, read `software-architect/references/specify-verification.md`, section *Bundling*
 - **a task that edits rules text is bounded by what one review can read.** When a task's scope lists more than about eight edit sites, or sites in more than one rules document (a command, a persona, a template), split it per file: each Reviewer reads the changed text whole and stops at the first contradiction it meets, so sites past that point stay unread, and a five-round task costs more than two three-round tasks (`changes/subagent-context-budget` T3: 17 sites in two files, five rounds, three defects present from attempt 1)
 - every task must reference the requirements it satisfies
 - **coverage closes at scenario and clause granularity, not requirement ID.** A requirement "appearing in a task" is the weakest possible claim: every scenario and every `BUT` / `AND IT MUST` clause of every requirement must be owned by a named task, and the decomposition is not complete until that mapping closes. The failure an ID-keyed table invites is specific: a spec shipped three scenario-level orphans that its requirement-ID traceability table read as covered — and twice, an apparent gap was "cleared" by citing a *different* requirement that was satisfied. **A gap may never be discharged by citing a different requirement**; a clearance must quote the exact clause it claims to cover
@@ -450,7 +452,6 @@ Task quality rules:
 
   Read `software-architect/references/specify-verification.md`, section *Falsifiability*, at the start of Step 3.2 (its rules include the *Consumer Sweep*); every check names an input that makes it fail, run before it is claimed.
 - **a presence-assertion is not a behavioral proof** (*Falsifiability*): the task records what that assertion cannot prove and names the check that proves the behavior itself; a property the harness cannot evaluate is an explicit gap.
-- **a walkthrough over the cases its rules cite is an inert fixture.** When a task's gate is a walkthrough or retro-fit of example cases against shipped prose, the task names at least one **held-out** case the text does not cite, and every case is judged against the general sentence with its parenthetical example stripped — a case the reader can find by its citation proves the citation, not the rule.
 - tasks should explicitly address the negative constraints (`BUT it must NOT`) and strict validations (`AND IT MUST`) defined in their respective requirement scenarios
 - **Bug Mode:** IF this is a bug, one task MUST add a regression test that reproduces the defect (red before the fix, green after) and reference the corrected-behavior requirement. Its verification is that the test fails on current code and passes after the fix.
 - **Design Impact:** IF the proposal includes any visual design context (Figma, an agent-generated mockup, or a `.stitch/DESIGN.md` reference), ensure frontend tasks are atomic, focusing on specific UI components, layouts, styling, and states extracted from the design or mockup artifacts.
