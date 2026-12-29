@@ -52,6 +52,7 @@ const ROUTE = {
     file(S("product-manager-toolkit"), 1, [C("constitution"), "`product-manager-toolkit`"]),
     file(BRIDGE, 1, [C("constitution"), "load `impeccable-bridge` and run its Step 0"]),
     routing(["Decision rule", "Environment classification", "Matrix", "Craft and polish record", "Motion", "Mockup route"], 1, [BRIDGE, "| `/akili-constitution` | *Decision rule*, *Environment classification*, *Matrix*, *Craft and polish record*, *Motion*, *Mockup route* |"]),
+    file(S("cognitive-doc-design"), 1, [C("constitution"), "Write the document following `cognitive-doc-design`"]),
     file(S("software-architect"), 1, [C("constitution"), "load `software-architect` before drafting the TRD"]),
     file(S("diagram-design"), 1, [C("constitution"), "load `diagram-design`"]),
     file(R("stack-detection"), 1, [C("constitution"), "Read `software-architect` → `references/stack-detection.md`"]),
@@ -90,7 +91,7 @@ const ROUTE = {
     file(S("caveman"), 1, [C("execute"), "load the `caveman` skill"]),
     // The Leader reads these sections of the bridge by path, once. *Routing sections per phase* contains
     // *UI Implementer*. *Engine consent* is read only when a task needs the launcher and none answers.
-    { ...added(BRIDGE, ["Step 0", "Routing sections per phase"], 1, [C("execute"), "read its `SKILL.md`, *Step 0* with *Engine state* and *Routing sections per phase*, and run *Step 0* once"]), except: ["Engine consent", "Who does what in each state"], since: ROUTING_TABLE },
+    { ...added(BRIDGE, ["Step 0", "Launcher form", "Privacy and consent", "Routing sections per phase"], 1, [C("execute"), "read its `SKILL.md`, *Step 0* with *Engine state*, *Launcher form*, *Privacy and consent* and *Routing sections per phase*, and run *Step 0* once"]), except: ["Engine consent", "Who does what in each state"], since: ROUTING_TABLE },
     // Unsure: *Motion* and *Platform guidance*, for the Leader and the Implementer.
     routing(["Established system", "Craft and polish record", "Motion", "Platform guidance"], 1, [BRIDGE, "| `/akili-execute` Leader | *Established system*, *Craft and polish record* |"], 0),
     file(T("implementer"), 8, [C("execute"), "A wrapper loads its own persona"]),

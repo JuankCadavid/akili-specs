@@ -50,14 +50,20 @@
 
 | Phase | Bytes before | Bytes after | Change |
 |---|---|---|---|
-| constitution | 270,819 | 185,145 | −31.6 % |
+| constitution | 274,248 | 188,574 | −31.2 % |
 | specify | 186,323 | 154,559 | −17.0 % |
-| execute | 501,712 | 420,991 | −16.1 % |
+| execute | 501,712 | 422,905 | −15.7 % |
 | validate | 120,349 | 113,437 | −5.7 % |
 | archive | 59,139 | 47,803 | −19.2 % |
-| total | 1,138,342 | 921,935 | −19.0 % |
+| total | 1,141,771 | 927,278 | −18.8 % |
 
-Headroom: `akili-specify.md` 50,429 bytes of 62,289; `akili-execute.md` 50,374 of 58,816. The goal of about 20 % is met for the whole and for constitution and archive, nearly for specify and execute, and **not for validate**: it needs the bridge and the evaluation gate, and what is left there are obligations. No rule was dropped to reach a figure.
+Headroom: `akili-specify.md` 50,429 bytes of 62,289; `akili-execute.md` 50,414 of 58,816. The goal of about 20 % is met for the whole and for constitution and archive, not fully for specify and execute, and **not for validate**: it needs the bridge and the evaluation gate, and what is left there are obligations. No rule was dropped to reach a figure.
+Specify and execute miss about 20 %: what remains are obligations that FR-3 keeps. Validate still loads the whole bridge `SKILL.md`; splitting it by phase is a follow-up.
+
+## Validation fixes
+
+- FR-3a `FAIL`: the Leader ran *Step 0* without reading *Launcher form* and *Privacy and consent* (`IMPECCABLE_NO_UPDATE_CHECK=1`, `DO_NOT_TRACK=1`). Both sections are now named, with a test.
+- FR-1b `FAIL`: `cognitive-doc-design` was not counted for constitution. Counted in both revisions; every figure above is the corrected one.
 
 ## Runtime events (no attempt consumed)
 

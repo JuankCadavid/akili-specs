@@ -23,9 +23,9 @@ const read = (name) => fs.readFileSync(path.join(ROOT, name), "utf8").replace(/\
 // 2 % above. When a phase must grow, raise its number here and say why in the
 // change: growth inside a reference is as real as growth inside a command.
 const ACHIEVED = {
-  constitution: 185145,
+  constitution: 188574,
   specify: 154559,
-  execute: 420991,
+  execute: 422905,
   validate: 113437,
   archive: 47803,
 };
@@ -94,13 +94,13 @@ test("FR-1 1a, 1b: the command prints phases, tokens and what it does not count"
   assert.match(bad.stderr, /not a git revision: no-such-revision/);
 });
 
-test("FR-1: the base revision still measures 1,138,342 bytes", (t) => {
+test("FR-1: the base revision still measures 1,141,771 bytes", (t) => {
   if (spawnSync("git", ["cat-file", "-e", "6cad331^{commit}"], { cwd: REPO }).status !== 0) {
     t.skip("6cad331 is not in this clone (shallow checkout)");
     return;
   }
   const total = Object.values(measure("6cad331")).reduce((sum, p) => sum + p.bytes, 0);
-  assert.equal(total, 1138342);
+  assert.equal(total, 1141771);
 });
 
 // FR-2 2d: pointers. Every rules file that this change touched, and every other

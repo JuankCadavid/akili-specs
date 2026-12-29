@@ -78,7 +78,7 @@
 
 **DD-8, added in execution (T6 measured execute at −5 % and specify at −16 %; same goal, FR-2a and 2c).** The bridge is loaded by role. (a) *Detector gate* and *First-visit pass* move to `references/evaluation-gate.md`; the evaluating phases (`/akili-validate`, `/akili-audit design`, the detector suite of `/akili-test`) always read it, the building phases do not. This keeps J-5: the trigger is the phase itself. (b) A UI Implementer does not load the bridge as a skill: it reads the sections that the bridge names for it, by path. In r4 both UI Implementers loaded all 34 KB at the start and kept it for every call. (c) The Reviewer's brief carries the *Build route* facts it judges by; the Leader has read them already.
 
-**Base corrected in execution.** The Reviewer of T6 showed that the script charged `design-routing.md` to the old execute Leader and to validate, although no rule loaded it, and left out `backend-routing.md` for specify. The base is 1,138,342 bytes: 270,819 + 186,323 + 501,712 + 120,349 + 59,139. The tables of section 2 and P-5 keep the figures the judges saw (1,163,454). Achieved figures: `execution.md`.
+**Base corrected in execution.** The Reviewer of T6 showed that the script charged `design-routing.md` to the old execute Leader and to validate, although no rule loaded it, and left out `backend-routing.md` for specify. Validation added `cognitive-doc-design` for constitution. The base is 1,141,771 bytes: 274,248 + 186,323 + 501,712 + 120,349 + 59,139. The tables of section 2 and P-5 keep the figures the judges saw (1,163,454). Achieved figures: `execution.md`.
 
 ## 5. Rules added for FR-5
 

@@ -12,12 +12,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
   | Phase | Bytes before | Bytes after | Change | Estimated tokens before | Estimated tokens after |
   |---|---|---|---|---|---|
-  | constitution | 270,819 | 185,145 | −31.6 % | 67,705 | 46,286 |
+  | constitution | 274,248 | 188,574 | −31.2 % | 68,562 | 47,144 |
   | specify | 186,323 | 154,559 | −17.0 % | 46,581 | 38,640 |
-  | execute | 501,712 | 420,991 | −16.1 % | 125,428 | 105,248 |
+  | execute | 501,712 | 422,905 | −15.7 % | 125,428 | 105,726 |
   | validate | 120,349 | 113,437 | −5.7 % | 30,087 | 28,359 |
   | archive | 59,139 | 47,803 | −19.2 % | 14,785 | 11,951 |
-  | total | 1,138,342 | 921,935 | −19.0 % | 284,586 | 230,484 |
+  | total | 1,141,771 | 927,278 | −18.8 % | 285,443 | 231,820 |
 
   - **Rare parts are read on demand.** Parts of `/akili-constitution`, `/akili-specify`, `/akili-execute`, `leader.md`, `impeccable-bridge` (2.6) and `kaizen` (2.2) moved to reference files. Each pointer names the file, the section, when to read it and what to do when it cannot be read. Repeats were removed and explanations shortened.
   - **The design bridge is loaded by role.** A UI Implementer reads by path only the bridge sections its brief names, and the detector rules moved to `references/evaluation-gate.md`, which `/akili-validate`, `/akili-audit design` and the detector suite of `/akili-test` always read.

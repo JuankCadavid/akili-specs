@@ -212,6 +212,14 @@ for (const [who, owed] of Object.entries(ALWAYS)) {
   });
 }
 
+// The Leader runs the launcher in Step 0, so it reads the update-check and tracking rules first.
+test("@akili-spec changes/trim-loop-context FR-3a: the execute Leader reads the launcher's privacy rules with Step 0", () => {
+  const execute = read(".claude", "commands", "akili-execute.md");
+  assert.ok(execute.includes("*Step 0* with *Engine state*, *Launcher form*, *Privacy and consent* and *Routing sections per phase*"));
+  const s = read(...BRIDGE, "SKILL.md");
+  assert.ok(s.slice(index(s, "### Launcher form")).includes("IMPECCABLE_NO_UPDATE_CHECK=1"));
+});
+
 // Two roles had no rule that loaded the matrix before this table: they read it on a trigger, never by default.
 test("@akili-spec changes/trim-loop-context FR-2d: the execute Leader and validate reach the matrix on a stated trigger", () => {
   const s = read(...BRIDGE, "SKILL.md");
