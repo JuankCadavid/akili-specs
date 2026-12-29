@@ -59,7 +59,7 @@ None: no UI.
 | The recorded checks go stale or lose items | A `Source:` value, item counts, one line per item, and a `Compared:` line that only a reviewed task writes |
 | The policy itself costs a read | About 7 KB, once per session; two of its sections, three for UI work |
 
-The saving is limited: the two files are 9,863 bytes per later UI task, less the size of the record read in their place.
+The saving is limited: the two files are 9,863 bytes per later UI task, less the size of the record read in their place. The record is also loaded with the whole design file in each specify, execute and validate session, and the policy costs about 14 KB across the three. A small UI spec can therefore cost more than before (`validation-report.md`, F-1).
 
 ## 10. Success Criteria
 

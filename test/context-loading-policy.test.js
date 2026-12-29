@@ -62,7 +62,7 @@ test(`${SPEC} 3b: with no current record the design approves it and the first UI
   ]);
   hasAll(line(section(bridge("SKILL.md"), "Phase map"), "| Craft and polish checks |"), [
     "`/akili-specify` design when the record is absent or not current",
-    "in the second case the spec's first UI task writes it, and `/akili-specify` puts it in that task",
+    "the first UI task that finds it absent, not current or not yet compared writes or compares it, and `/akili-specify` puts that in the task",
   ]);
 });
 
@@ -220,8 +220,8 @@ test(`${SPEC} 1a: every phase has a catch-all row for what no row names`, () => 
 clause("1a: with no skill source the bridge's fallback replaces the Impeccable table", () => line(section(policy(), "Impeccable"), '"In full" means'), [
   "With skill source `missing`, use the bridge's fallback instead of this table",
 ]);
-clause("1a: a later UI task on native keeps the platform reference", () => line(section(policy(), "Impeccable"), "| Later UI task, *Established system* holds, and the brief names a current record"), [
-  "the record's section and, on native, the platform reference",
+clause("1a: a later UI task keeps what *Still owed* lists", () => line(section(policy(), "Impeccable"), "| Later UI task, *Established system* holds, and the brief names a current record"), [
+  "the record's section, and what its *Still owed* line lists",
 ]);
 
 clause("1b: a methodology reference is read once per run, not once per task", rule(2), [

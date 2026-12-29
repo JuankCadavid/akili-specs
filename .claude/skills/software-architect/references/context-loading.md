@@ -67,7 +67,7 @@ A validator is a new session. It never relies on what the Leader or a Reviewer h
 | The design system is established (`/akili-constitution` Step 4) | In full, once, plus `init` or `document` when it runs. Record the tokens, then the craft-floor and `polish` checks, in `docs/ux-ui/design.md` |
 | `/akili-specify` with UI impact | `SKILL.md`, the page mode's guide, and what the *direction* row of the design routing matrix names |
 | First UI task of a spec | In full, plus the playbooks its `Design route:` names |
-| Later UI task, *Established system* holds, and the brief names a current record | Only its 1–2 playbooks, the record's section and, on native, the platform reference |
+| Later UI task, *Established system* holds, and the brief names a current record | Only its 1–2 playbooks, the record's section, and what its *Still owed* line lists |
 | Later UI task, *Established system* holds, no current record named | Its 1–2 playbooks, `craft-floor.md` and `polish.md` |
 | Later UI task, a condition of *Established system* fails | In full, plus its playbooks |
 | `/akili-validate` | `critique` and `audit` |

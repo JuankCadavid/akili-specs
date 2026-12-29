@@ -47,4 +47,16 @@
 | ID | Advisory, recorded and not worked in |
 |---|---|
 | A-2 | The shortened `/akili-validate` line is not on the `trim-commands` closed list, which tracks only specify and execute. No rule was lost. |
-| A-3 | The CHANGELOG test requires the "No gain has been measured" sentence but would not catch a gain claimed elsewhere in the entry. |
+| A-3 | The CHANGELOG test requires the "No gain has been measured" sentence but would not catch a gain claimed elsewhere in the entry. Closed in part by the gaps file, for a list of words. |
+
+## 3. Budget
+
+| Row | Estimate | Actual |
+|---|---|---|
+| Tasks | 2 | 2 |
+| Authored lines | 110 | 105 |
+| Review rounds | 4 | 4 |
+| Test lines | 300 | 554, 109 of them from the test phase |
+| Prose lines | 30 | 32 |
+
+`budget note:` test lines passed the estimate. No stop threshold applies to that row. The later additions cover Reviewer and mutation findings.

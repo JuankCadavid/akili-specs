@@ -49,5 +49,5 @@
 | ID | Requirement |
 |---|---|
 | NFR-1 | `akili-execute.md` stays under 58,816 bytes and `akili-specify.md` under 62,289; the policy stays at or under 7,500 |
-| NFR-2 | No rule of the base commands is lost; each shortened line is on the closed list with a reason |
+| NFR-2 | No rule of the base commands is lost; each shortened line of `/akili-specify` and `/akili-execute` is on the closed list with a reason (the list does not track `/akili-validate`; see A-2) |
 | NFR-3 | Docs and CHANGELOG describe the change and claim no measured gain |

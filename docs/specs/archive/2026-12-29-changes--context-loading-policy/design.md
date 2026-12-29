@@ -20,7 +20,7 @@
 | S5 | `impeccable-bridge/SKILL.md` | Authority row, phase-map row, version 2.4 | FR-3 |
 | S6 | `akili-constitution.md` Step 4 | The step that writes the record | 3a |
 | S7 | `docs/flow.md`, `docs/skills/software-architect.md`, `docs/skills/impeccable-bridge.md`, `docs/commands/akili-constitution.md`, `CHANGELOG.md` | Summaries | 2a, NFR-3 |
-| S8 | `test/context-loading-policy.test.js`; updated pins and the packaged file count | Tests | All |
+| S8 | `test/context-loading-policy.test.js`, `test/context-loading-policy-gaps.test.js`; updated pins and the packaged file count | Tests | All |
 
 ## 3. Decisions
 
