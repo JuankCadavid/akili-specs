@@ -513,8 +513,12 @@ The agent **cannot** run `/compact` or `/clear` — those are user commands in t
 | Moment | Checkpoint says | Why it is safe |
 |---|---|---|
 | After `/akili-archive` | `/clear`, then fresh session for new work | The cleanest boundary in the methodology — the spec is closed and fully externalized |
+| After `/akili-constitution` approval | `/clear`, then the next command | The baseline docs, guides and `.agents/` are on disk, once every decision given in chat is written there |
+| After `/akili-propose` approval | `/clear`, then the next command (`/akili-specify <spec-path>`) | The proposal is on disk, once every decision given in chat is written there. A line, never a pause |
 | After `/akili-specify` approval | `/clear`, then `/akili-execute <spec-path>` fresh | Execution reloads everything from the spec files; nothing it needs lives only in chat |
 | `/akili-execute` Step 5 (between tasks) | `/compact` (keep session) or park + `/clear` + `/akili-resume` | Task state is fully in `execution.md`/`tasks.md`; between tasks the conversation holds nothing irreplaceable |
+| After the last `/akili-execute` task | `/clear`, then `/akili-test`, or what the LITE rules name | Results are in `execution.md`/`tasks.md`. A line, never a pause |
+| After `/akili-validate` | `/clear`, then the next command (the archive command) | The verdict is on disk, once every decision given in chat is written there. A line, never a pause |
 | Mid-task, context critically low | Not a checkpoint — the Leader's **wind-down protocol** governs: finish or park `[~]` with full history, write the audit trail, stop | Mid-loop is exactly where resetting destroys working state |
 
 Host specifics: Claude Code has `/compact` (trim, keep session) and `/clear` (full reset) plus automatic compaction as a safety net. Other hosts have their own equivalents — per the methodology's own rule, **name them only when confirmed for the user's installed version, never by guessing**.

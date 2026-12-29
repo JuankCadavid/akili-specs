@@ -1794,6 +1794,8 @@ Report a step that was **skipped** as explicitly as one that ran — a silently 
 | **Legacy** | Normal flow: `/akili-propose <change>` for the first piece of work — or `/akili-audit` first if the goal is understanding drift before touching anything |
 | **Active AKILI-SPECS** | `/akili-resume` to pick up in-flight specs, or `/akili-propose <change>` for new work |
 
+**Context checkpoint:** once this phase is approved (under `pre-approved`, at once) and every decision given in chat is written to its file, the next command needs nothing from this session, and a session that keeps this phase's context pays for it again on every call. Name the host's context reset before the next command: in Claude Code, `/clear`, then the command. On another host, name its equivalent only if confirmed. It is one line, never a pause: when the same session was asked to run the next phase too, go on.
+
 Ask the user whether to approve or request changes. If changes are requested, revise the affected documents and re-present.
 
 ---

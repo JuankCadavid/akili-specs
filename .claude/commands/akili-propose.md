@@ -350,6 +350,8 @@ Generate a short, easy-to-understand summary (summary facil de entender de lo qu
 6. main risks or open questions
 7. next command to run after approval (matched to the type; for `Deliverable: video`, state that Video Mode applies in `/akili-specify`)
 
+**Context checkpoint:** once this phase is approved (under `pre-approved`, at once) and every decision given in chat is written to its file, the next command needs nothing from this session, and a session that keeps this phase's context pays for it again on every call. Name the host's context reset before the next command: in Claude Code, `/clear`, then the command. On another host, name its equivalent only if confirmed. It is one line, never a pause: when the same session was asked to run the next phase too, go on.
+
 Ask whether to approve the proposal, revise it, or stop.
 
 ---

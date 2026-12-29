@@ -132,6 +132,8 @@ Skills the constitution itself draws on:
 
 ## Next Step
 
+The closing report names the host's context reset (`/clear` in Claude Code) to run before the next command. It is one line, never a pause: a session asked to run the next phase too goes on.
+
 After approving the baseline and confirming `.agents/` is in place, start a change:
 
 ```text

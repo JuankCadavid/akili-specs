@@ -19,6 +19,7 @@ AKILI-adapted: the findings ledger persists as `docs/specs/<spec-path>/judgment.
 - Each judge produces structured findings with severity levels.
 - Findings are reconciled after both judges report.
 - A maximum of two fix/re-judgment rounds prevents infinite loops.
+- Judges work with few calls: each document is read once, and the ledger citations are re-run together where the host allows it. A failing or varying citation is repeated once; a re-judgment re-runs only the citations the fix changed or a finding concerns. What a judge may question is not narrowed.
 - If judges detect issues that need correction, the user can choose to fix, skip, or re-scope.
 
 ## Best Paired Commands
