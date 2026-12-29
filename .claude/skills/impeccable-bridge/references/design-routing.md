@@ -97,10 +97,25 @@ The first UI task of a spec loads the full set. A later UI task loads only the o
 
 - **Any condition fails:** load the full set.
 - **Not read again:** Impeccable's `SKILL.md` and mode guide. The Step 0 record stands in for step 1 (Setup). The Leader puts the phase's Step 0 record (skill source, hash check, engine state) and the earlier entry in the brief, and the Implementer reuses them. This is an AKILI limit on what is loaded, not an upstream mode.
-- **`craft-floor.md` and `polish.md`:** each is skipped only when `docs/ux-ui/design.md` or `DESIGN.md` already records its checks, and the brief names the section that does. With no section named, read the file. A new worker has not read it before.
+- **`craft-floor.md` and `polish.md`:** each is skipped only when the *Craft and polish record* (below) is current and the brief names its section; the Implementer reads that section instead. With no section named, read the file. A new worker has not read it before.
 - **Still owed:** the platform reference at ENV-3; the tokens and craft rules; the `polish` pass at its limit (step 7); platform guidance when the route asks for it; and every check in the task's Verification.
 - **A question the design files do not answer:** read the reference file that does.
 - **Report:** `established system: <files loaded>; base <task ID>`.
+
+### Craft and polish record
+
+`docs/ux-ui/design.md` holds a *Craft and Polish Checks* subsection under *Design Tokens*, so a later UI task reads it instead of `craft-floor.md` and `polish.md`.
+
+- **Head lines.** `Source: <skill source>; items: craft-floor <n>, polish <n>`, with the skill source exactly as the bridge's Step 0 names it. Then `Compared: <spec path> <task ID>`, written only by the task that compares the record (below).
+- **One line per item** of both files, in short form. An item is every sentence, from the first line to the last, that tells the reader to do, check, ask or avoid something. Where the design sets a value, the line names the token or section and does not copy the value, so a token change needs no new record. The lines take no clause ID. An item that does not apply reads `n/a — <reason>`; none is left out. The lists below name the parts that are easy to miss; they do not limit the rule:
+  - `craft-floor.md`: what a pinned brief or a committed world overrides, and that a ban is never overridden; what to do when the design hook is active; every item of *Verify*, how to look at the render, and what to use when the app cannot run; what `default` and `ban` mean, and every item of *Refuse* with its mark; the closing rule;
+  - `polish.md`: the limits before section 1 (refinement, never a redesign; a detector result is no proof of quality; inspect the rendered page and the real path); what to read first, the drift classes, the level to fix at, and when to ask; the evidence to gather, with its measurement and prior-critique commands and when each one runs, in the launcher form the bridge owns; the triage order; every item of the whole-path pass; the closing walk, the QA commands, no second detector pass under a hook, which exceptions may stay, the clean diff, and when a critique snapshot is closed.
+- **Who writes it.** `/akili-constitution` Step 4, after the tokens. When a UI spec finds it absent or not current, the spec's `design.md` approves writing it and the first UI task writes it. A record that lacks only its `Compared:` line is compared, not written again. Any write, rewrite or merge of the record removes that line; only a new comparison adds it.
+- **Who compares it.** The first UI task that finds no `Compared:` line, because that task reads both files anyway. Its Implementer compares the record item by item, adds what is missing and writes the line; its Reviewer makes the same comparison.
+- **How it reaches that task.** `/akili-specify` puts the record in the task's Scope and the comparison in its Done criteria, with `Review: full`; the Reviewer brief names both files. No other task changes the record.
+- **Current** means: `Source:` equals the value Step 0 names now, that value has a version and is not marked modified, the item lines match the two counts, and the committed file has a `Compared:` line. A task is committed only after its review, so a line still in the working tree does not count, and a waived review removes the line. The Leader checks this once per spec, after its first UI task closes. Anything else is not current: read the files.
+- **`DESIGN.md`** carries the section when it is next regenerated. Until then its absence there is not a disagreement.
+- **At ENV-0** no record is written.
 
 ## Platform guidance
 
@@ -147,6 +162,8 @@ Every UI task carries one line in its Scope:
 | Platform | `mwg, pin default` or `mwg, pin skill-map` for a browser-rendered surface at ENV-0, ENV-1 or ENV-2; `none — native` at ENV-3; `none — <reason>` otherwise |
 
 **Done criteria** carry: *the completion report names the playbook(s) run, the polish depth and its result, and `finish review: not run (AKILI execute)` when the playbook calls for one, or, at ENV-0, `skill source missing — frontend-design`, and, when the route says `platform mwg`, the MWG report line and the disclosure (`modern-web.md` → *Disclosure*); the Leader logs it in `execution.md` and names that entry in the Reviewer brief*.
+
+**Record.** When the project has no current *Craft and polish record*, the spec's first UI task also carries what that section lists for its Scope, Done criteria and `Review` value.
 
 **Sizing note.** A UI task covers one screen or one component family, so Setup, the playbook, the craft floor and `polish` fit the Implementer's tool-call bound. A larger surface is split at specify.
 

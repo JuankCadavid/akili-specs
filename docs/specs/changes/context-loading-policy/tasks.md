@@ -10,7 +10,7 @@ The regression file is `test/context-loading-policy.test.js` (`// @akili-spec ch
 
 ## T1: The craft and polish record
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done · **Size:** S · **Depends on:** none
 - **Requirements:** FR-3 (3a to 3e), FR-5
 - **Design:** S4, S5, S6; DD-4, DD-5, DD-6, DD-8
 - **Scope:** `design-routing.md`, bridge `SKILL.md`, `akili-constitution.md` Step 4; `docs/skills/impeccable-bridge.md`, `docs/commands/akili-constitution.md`; clause tests; pins that change (`full-loop-performance*`, two version assertions)

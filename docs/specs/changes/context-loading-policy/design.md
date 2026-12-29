@@ -31,7 +31,7 @@
 | DD-3 | Workers do not read the policy | Their persona and brief already bound what they load; reading it would add cost to every spawn |
 | DD-4 | The record lives in `docs/ux-ui/design.md`; `DESIGN.md` copies it when regenerated | The bridge allows one design authority |
 | DD-5 | In a project without a current record, the spec's first UI task writes it | It reads both files anyway. The authority changes only through the constitution or an approved spec |
-| DD-6 | A record is current by its `Source:` value, its item counts and a `Compared:` line | One check per spec, without opening the two files. A modified or unversioned copy is never current. Rejected: hashes in a project document; trusting the constitution's review to compare dozens of items |
+| DD-6 | A record is current by its `Source:` value, its item counts and a `Compared:` line | One check per spec, without opening the two files. A vendored copy marked modified, or a copy with no version, is never current. Known limit: a user-installed copy edited under the same version is not detected. Rejected: hashes in a project document; trusting the constitution's review to compare dozens of items |
 | DD-7 | A missing policy file does not stop a command | An older install has the owners' rules and loses nothing |
 | DD-8 | The first UI task of each spec still loads the full set | It is the base that *Established system* needs, and it is approved text of the previous spec |
 

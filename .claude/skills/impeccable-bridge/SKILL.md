@@ -6,7 +6,7 @@ metadata:
   author: Juan Carlos Cadavid — jcadavid.com
   inspired-by: "Impeccable by Paul Bakaus (Apache-2.0) — https://github.com/pbakaus/impeccable"
   binding: conditional
-  version: "2.3"
+  version: "2.4"
 ---
 
 # Impeccable Bridge — AKILI Layer over Impeccable
@@ -135,7 +135,7 @@ A project `## Skill Map` row for `impeccable` is a per-developer availability no
 
 | File | Role | Rule |
 |---|---|---|
-| `docs/ux-ui/design.md` | Authority: tokens, typography, page mode per screen, design waivers | Changed only by `/akili-constitution` or an approved spec |
+| `docs/ux-ui/design.md` | Authority: tokens, typography, page mode per screen, craft and polish checks, design waivers | Changed only by `/akili-constitution` or an approved spec |
 | `PRODUCT.md`, `DESIGN.md` (root, Impeccable context) | Derived views | Generated from `docs/prd.md` and `docs/ux-ui/design.md`; first line `<!-- Derived from docs/prd.md and docs/ux-ui/design.md — edit there -->`. Never edited by hand; regenerated when the authority changes |
 | `.stitch/DESIGN.md`, `docs/specs/<spec>/mockup/`, `docs/specs/<spec>/mockup/opendesign/DESIGN.md` | Mockup input for one spec, never an authority | Folded into `docs/ux-ui/design.md` when the spec's design is approved |
 
@@ -146,6 +146,7 @@ On conflict `docs/ux-ui/design.md` wins and the difference is reported as **Visu
 | Impeccable activity | AKILI owner | Rule |
 |---|---|---|
 | `init` / `document` (context files) | `/akili-constitution` Step 4 | Produce the derived `PRODUCT.md`/`DESIGN.md` from the authority |
+| Craft and polish checks | `/akili-constitution` Step 4; `/akili-specify` design when the record is absent or not current | Recorded once in `docs/ux-ui/design.md` (`references/design-routing.md` → *Craft and polish record*); in the second case the spec's first UI task writes it, and `/akili-specify` puts it in that task |
 | Page mode (Persuade, Operate, Read, Experience) | `/akili-constitution` Step 4, `/akili-specify` design | Record one mode per screen in `docs/ux-ui/design.md` (screen inventory) or in the spec's `design.md` |
 | `shape` and the direction picker (comp-led or code-led) | `/akili-propose` Visual Reference, `/akili-specify` design | The chosen direction is recorded as the Visual Reference; its approval is the design gate's approval, no second approval |
 | Build (playbook → craft floor → polish) | `/akili-execute` UI tasks | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*); the task's skill list names `impeccable-bridge` |

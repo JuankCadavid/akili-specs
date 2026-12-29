@@ -35,7 +35,7 @@ For Legacy and Active-AKILI-SPECS modes, if `.codegraph/` exists CodeGraph is us
 Creates or enhances:
 
 - `docs/prd.md`
-- `docs/ux-ui/design.md`
+- `docs/ux-ui/design.md` (Step 4 also records the craft-floor and `polish` checks in it. The constitution writes the record and does not compare it: the first UI task and its Reviewer compare it with both files, and later UI tasks then read the record's section instead of the two files)
 - `docs/trd/trd.md`
 - `docs/specs/general-setup/requirements.md`
 - `docs/specs/general-setup/design.md` (Step 7 item 2: architecture, data model, API, frontend, and decision-record structure, including the **Premise Ledger** section named in `/akili-specify` Step 2.2's *Premise Ledger* block, whose row shape and absent-values the template inherits from that block rather than redefining. Its frontend section also says that, when more than one source can write to one message area, it states how overlapping results combine, what clears them, and what is never dropped; `/akili-specify` Step 2.2 *Overlapping results in one message area* defines the rule)

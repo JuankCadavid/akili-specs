@@ -227,7 +227,7 @@ test(`${SPEC} 3b: the first UI task, and any failed condition, loads the full se
 
 test(`${SPEC} 3c: a core file is skipped only for a named section, and the work stays owed`, () => {
   hasAll(inEstablished("- **`craft-floor.md` and `polish.md`:**")(), [
-    "each is skipped only when `docs/ux-ui/design.md` or `DESIGN.md` already records its checks, and the brief names the section that does",
+    "each is skipped only when the *Craft and polish record* (below) is current and the brief names its section; the Implementer reads that section instead",
     "With no section named, read the file",
   ]);
   hasAll(inEstablished("- **Still owed:**")(), ["**Still owed:** the platform reference at ENV-3;", "the tokens and craft rules", "the `polish` pass at its limit", "every check in the task's Verification"]);

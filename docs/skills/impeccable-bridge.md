@@ -38,7 +38,11 @@ Only `missing` selects the fallback (`ui-ux-pro-max` + `frontend-design` + `stit
 
 In `/akili-execute`, a UI task builds code-led with the playbooks its `Design route:` line names, reads the craft floor and runs `polish`. The first UI task of a spec loads the full set.
 
-A later UI task can load less (*Established system*): only the one or two playbooks its new surface needs. It needs the recorded design system, an earlier closed UI task and the same page mode, platform and direction. If any condition fails, it loads the full set. The craft floor and `polish` files are skipped only when the brief names the design section that records their checks. The `polish` pass and every check are still owed. This is an AKILI limit on what is loaded; Impeccable's own files are not changed.
+A later UI task can load less (*Established system*): only the one or two playbooks its new surface needs. It needs the recorded design system, an earlier closed UI task and the same page mode, platform and direction. If any condition fails, it loads the full set. The craft floor and `polish` files are skipped only when the brief names the design section that records their checks. The `polish` pass and every check are still owed.
+
+The design file records the craft-floor and `polish` checks, in a *Craft and Polish Checks* subsection of `docs/ux-ui/design.md`. `/akili-constitution` Step 4 writes it; when it is absent or not current, a UI spec's first UI task writes it. The first UI task that finds it not yet compared checks it item by item against both files, and so does that task's Reviewer. The record counts only once that comparing task is reviewed and committed. After that, a later UI task that can load less reads the record's section instead of the two files.
+
+This is an AKILI limit on what is loaded; Impeccable's own files are not changed.
 
 The conditions live in `references/design-routing.md` under *Build route* → *Established system*.
 
