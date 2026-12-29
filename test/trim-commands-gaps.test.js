@@ -33,6 +33,7 @@ const SECTIONS = {
     "specify-verification": {
       Falsifiability: ["  **Falsifiability**", "#### Step 3.3"],
       Bundling: null, // newer than the base: test/full-loop-performance.test.js pins its text
+      "Bounded interaction": null, // newer than the base: test/full-loop-perf-round2.test.js pins its text
     },
   },
   "akili-execute": {

@@ -1,7 +1,7 @@
 # Specify Verification
 
-Read by `/akili-specify` at the start of Step 3.2, on every full run. It is read by path, without activating `software-architect`.
-It holds the numbered rules of the command's *Falsifiability* block, the full text of its presence-assertion rule, its walkthrough rule, and *Bundling*, read before setup, entry-point, page-shell or harness work is joined or split out.
+Read by `/akili-specify` at the start of Step 3.2, on every full run, and at Step 1.2 for work with UI (*Bounded interaction* only). It is read by path, without activating `software-architect`.
+It holds the numbered rules of the command's *Falsifiability* block, the full text of its presence-assertion rule, its walkthrough rule, *Bundling*, read before setup, entry-point, page-shell or harness work is joined or split out, and *Bounded interaction*.
 
 ## Falsifiability
 
@@ -27,3 +27,17 @@ Setup, an entry point, a page shell or a test harness proves little alone. As it
 - **Say why.** Such work left as its own task gives the reason in its Scope.
 
 Evidence: `changes/todo-app` on 2026-12-27. The first run built the page shell inside its first screen. The rerun gave the server process and an empty page their own tasks, and those two cost three Implementer runs and three reviews.
+
+## Bounded interaction
+
+A rule such as "focus is never lost" or "the nearest row, for any reason" has no last case: each review finds one more order of events that breaks it. The spec draws the line, so that the task, the Reviewer and `/akili-validate` judge the same list.
+
+- **Requirements first.** Write each interaction or focus clause with the cases it covers, so the requirements gate shows the limit. After that gate, never narrow a clause to fit the design: extend the list to cover it, or ask the user, in every approval mode. A clause on security, access, privacy, data integrity or accessibility is never limited this way.
+- **List the cases.** `design.md` holds one table: the case, its result, and where focus goes. A case is one user action, or one pair of overlapping events in a stated order. Cover every user action in scope, and each pair that the spec's own actors can cause. Leave out longer chains of events. A LITE spec writes no table: its scenarios are the list.
+- **Concrete results.** Name the control and its fallback: "the next row's Edit button; with no next row, the title field". Use "any", "never", "always", "nearest" or "every order" only beside the closed list it covers.
+- **Floor.** For everything else the design states: "Outside this list, no data or typed text is lost, nothing false is shown, every control stays reachable and usable by keyboard, and no security or access rule is broken. The exact focus position and row order are not specified."
+- **Shared message areas** keep their own rule (*Overlapping results in one message area*); its pairs belong to the list.
+- **Tasks.** The Verification names the core flows and the listed cases that the task builds, each checked once: in a unit test when the case is state logic, otherwise in one short browser script. About 10 browser checks is normal; more needs a reason in the task. With no browser automation, or on a native screen it cannot drive, the check is a manual step with the reason. Never ask for generated combinations of states, orders or focus positions. A check or falsifier over a closed set the spec names (*Falsifiability* item 7) still runs on every member.
+- **None.** UI with no interaction says `Interaction cases: none — <reason>`. A design with no UI writes nothing.
+
+Evidence: `features/todo-app` benchmark, third run, 2026-12-29. One UI task took three attempts on tied timestamps, a clock set back and rows arriving with a filter change. It committed a test of 7,680 generated cases, and the Leader ran a probe of 163,840 more.

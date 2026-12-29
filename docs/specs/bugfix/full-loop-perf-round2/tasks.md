@@ -17,7 +17,7 @@
 
 ## T1: `/akili-specify` — bounded interaction rules
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done, attempt 2 · **Size:** S · **Depends on:** none
 - **Requirements:** FR-1 (1a to 1e), FR-2 (2a, 2b), NFR-1, NFR-2
 - **Design:** 3.1 to 3.3, DD-1, DD-2, DD-9, DD-10
 - **Scope:** `.claude/commands/akili-specify.md`; `specify-verification.md`; `context-loading.md`; `docs/commands/akili-specify.md`; clause tests; the closed list in `test/trim-commands.test.js` and the section map in `test/trim-commands-gaps.test.js`

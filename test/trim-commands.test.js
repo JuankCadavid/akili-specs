@@ -266,6 +266,31 @@ const INTENDED_REWRITES = [
     line: "   - **pointers** to the relevant sections of `requirements.md`, `design.md`, `trd.md`, and `docs/ux-ui/design.md` — the Reviewer keeps `Read`/`Grep`/`Glob` precisely so it can follow them",
     reason: "bugfix/full-loop-performance-regression: FR-4, pointers carry a line range that never limits the audit",
   },
+  {
+    command: "akili-specify",
+    line: "7. **CodeGraph over full reads:** If `.codegraph/` exists, use `codegraph_search` and `codegraph_context` to inspect relevant code paths instead of reading full source files or using generic `grep`/`glob`. This drastically reduces input tokens.",
+    reason: "bugfix/full-loop-perf-round2: rationale sentence trimmed to pay for the interaction rules, rule kept",
+  },
+  {
+    command: "akili-specify",
+    line: "- **New enumerated values walk their consumers.** When the design adds a value to an existing enumerated type (a status, a kind, a mode, a branch context), the surface table lists every existing step that consumes that type and states what the new value does there — a step written for the old value set is read literally against the new one, and naming only the steps you *add* is the KZ-004 fall-through class applied to a design instead of a scan (three of four Reviewer FAILs in `changes/kaizen-loop-closure`).",
+    reason: "bugfix/full-loop-perf-round2: incident count trimmed to pay for the interaction rules, rule kept",
+  },
+  {
+    command: "akili-specify",
+    line: "- **Code Suppression:** DO NOT generate code snippets or implementation examples in `design.md`. Design decisions must remain conceptual to conserve output tokens. The actual code will be written during execution.",
+    reason: "bugfix/full-loop-perf-round2: rationale sentence trimmed to pay for the interaction rules, rule kept",
+  },
+  {
+    command: "akili-specify",
+    line: "- **a task that edits rules text is bounded by what one review can read.** When a task's scope lists more than about eight edit sites, or sites in more than one rules document (a command, a persona, a template), split it per file: each Reviewer reads the changed text whole and stops at the first contradiction it meets, so sites past that point stay unread, and a five-round task costs more than two three-round tasks (`changes/subagent-context-budget` T3: 17 sites in two files, five rounds, three defects present from attempt 1)",
+    reason: "bugfix/full-loop-perf-round2: rationale shortened to pay for the interaction rules, split rule kept",
+  },
+  {
+    command: "akili-specify",
+    line: "- **coverage closes at scenario and clause granularity, not requirement ID.** A requirement \"appearing in a task\" is the weakest possible claim: every scenario and every `BUT` / `AND IT MUST` clause of every requirement must be owned by a named task, and the decomposition is not complete until that mapping closes. The failure an ID-keyed table invites is specific: a spec shipped three scenario-level orphans that its requirement-ID traceability table read as covered — and twice, an apparent gap was \"cleared\" by citing a *different* requirement that was satisfied. **A gap may never be discharged by citing a different requirement**; a clearance must quote the exact clause it claims to cover",
+    reason: "bugfix/full-loop-perf-round2: incident history shortened to pay for the interaction rules, coverage rule kept",
+  },
 ];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;

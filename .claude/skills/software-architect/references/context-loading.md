@@ -2,7 +2,7 @@
 
 **Load each file once, when a rule asks for it, and only the part that rule names.** The commands, personas and skills own the rules; each row names its owner.
 
-The session that runs a command reads *Rules*, its own phase section and, for UI work, *Impeccable*, once, at its first step. Workers do not: their persona and brief say what to load. If this file cannot be read, use the command's own rules.
+The session that runs a command reads *Rules*, its phase section and, for UI work, *Impeccable*, once, at its first step. Workers follow their persona and brief. If this file cannot be read, use the command's own rules.
 
 ## Rules
 
@@ -22,7 +22,7 @@ The session that runs a command reads *Rules*, its own phase section and, for UI
 | `pre-deploy-gate.md` | Every spec, before the `Deployed Surface` row is recorded | *When it applies*; the rest only when the row is `yes` | *Deployed Surface Mode* |
 | `specify-modes.md` | The spec records `Deliverable: video`, `AI Agent: yes` or `Deployed Surface: yes` | The section of that mode | The mode's paragraph |
 | `specify-premise-ledger.md` | Phase 2 starts | *Premise Ledger* | Step 2.2 |
-| `specify-verification.md` | Step 3.2 starts | *Falsifiability*; *Bundling* only when set-up work is joined or split out | Step 3.2 |
+| `specify-verification.md` | Step 3.2 starts; work with UI | *Falsifiability*; *Bundling* only when set-up work is joined or split out; *Bounded interaction* at Step 1.2 | Step 3.2 |
 | `software-architect` | An architecturally significant design | `SKILL.md`, then only the references its routing table matches | Step 2.1 |
 | `impeccable-bridge` and Impeccable | The work has UI impact | *Impeccable* below | Step 2.1 |
 | Any other skill or reference | The step that names it | As that step says | That step |
@@ -60,7 +60,7 @@ A validator is a new session. It never relies on what the Leader or a Reviewer h
 
 ## Impeccable
 
-"In full" means Impeccable's `SKILL.md`, the guide of the page mode, `craft-floor.md` and `polish.md`. It never means the whole reference folder. With skill source `missing`, use the bridge's fallback instead of this table.
+"In full" means Impeccable's `SKILL.md`, the guide of the page mode, `craft-floor.md` and `polish.md`. With skill source `missing`, use the bridge's fallback instead of this table.
 
 | Moment | Load |
 |---|---|
