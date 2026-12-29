@@ -1,6 +1,6 @@
 # Archive Summary: Trim two command prompts and make the review skip usable
 
-**Delivered, not measured. Both commands are at least 20% smaller, and a low-risk task that proves itself can close without a Reviewer. The time and token result waits for the benchmark rerun.**
+**Delivered, not measured. Both commands are at least 20% smaller, and a low-risk task that proves itself can close without a Reviewer. Measured on 2026-12-27 after the archive: no saving. Execute used 65.1% more tokens and 68.1% more time than the baseline, and no task was skipped (figures and caveats in `CHANGELOG.md`).**
 
 ## 1. Document Control
 
