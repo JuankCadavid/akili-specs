@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The **AKILI layer** over the vendored [`impeccable`](impeccable.md) skill. It decides which design skill leads, where each design activity lives in the AKILI flow, when Impeccable's engine may be reached, and what counts as a pass. It teaches no design rules itself: Impeccable's own skill owns every rule, command and reference and is always read first.
+The **AKILI layer** over the vendored [`impeccable`](impeccable.md) skill. It decides which design skill leads, where each design activity lives in the AKILI flow, when Impeccable's engine may be reached, and what counts as a pass. It teaches no design rules itself: Impeccable's own skill owns every rule, command and reference and is read first, except where `references/design-routing.md` → *Established system* says it is not read again.
 
 Original AKILI-SPECS skill by Juan Carlos Cadavid — jcadavid.com (MIT). Leads with Impeccable by Paul Bakaus (Apache-2.0, `pbakaus/impeccable`); no Impeccable text is included in the bridge, and AKILI-SPECS is not affiliated with the Impeccable project.
 
@@ -33,6 +33,14 @@ Only `missing` selects the fallback (`ui-ux-pro-max` + `frontend-design` + `stit
 ## Design Source of Truth
 
 `docs/ux-ui/design.md` is the only design authority. Impeccable's root `PRODUCT.md`/`DESIGN.md` are derived views generated from it, and `.stitch/DESIGN.md` and the OpenDesign `docs/specs/<spec-path>/mockup/opendesign/DESIGN.md` are mockup inputs. The choice between Stitch, Claude Design and OpenDesign is in `references/design-tools.md`.
+
+## Build route
+
+In `/akili-execute`, a UI task builds code-led with the playbooks its `Design route:` line names, reads the craft floor and runs `polish`. The first UI task of a spec loads the full set.
+
+A later UI task can load less (*Established system*): only the one or two playbooks its new surface needs. It needs the recorded design system, an earlier closed UI task and the same page mode, platform and direction. If any condition fails, it loads the full set. The craft floor and `polish` files are skipped only when the brief names the design section that records their checks. The `polish` pass and every check are still owed. This is an AKILI limit on what is loaded; Impeccable's own files are not changed.
+
+The conditions live in `references/design-routing.md` under *Build route* → *Established system*.
 
 ## Detector Gate
 

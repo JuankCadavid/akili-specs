@@ -194,3 +194,70 @@ clause("docs specify page: one run each", rule("  - *One run each*"), [
   "No suite has to pass several times in a row, except for a concurrency or flakiness defect",
   "still runs on every member",
 ]);
+
+// ---------------------------------------------- T3: impeccable-bridge
+
+const bridge = (...p) => read(".claude", "skills", "impeccable-bridge", ...p);
+const routing = () => bridge("references", "design-routing.md");
+const buildRoute = () => section(routing(), "Build route");
+const established = () => section(routing(), "Established system");
+const inEstablished = (opener) => () => line(established(), opener);
+const ENTRY = "when every condition holds";
+
+clause("3a: a later UI task loads one or two reference files under four conditions", inEstablished("The first UI task of a spec"), [
+  "A later UI task loads only the one or two reference files its new surface needs",
+  ENTRY,
+]);
+test(`${SPEC} 3a: the four conditions`, () => {
+  const rows = established().split("\n").filter((l) => /^\| \d \|/.test(l));
+  assert.equal(rows.length, 4, "expected four conditions");
+  hasAll(rows[0], ["defines the tokens and component rules the surface uses", "`DESIGN.md` exists and agrees with it"]);
+  hasAll(rows[1], ["An earlier UI task of this spec is closed", "names the craft floor and `polish` as read and applied"]);
+  hasAll(rows[2], ["The page mode, the platform and the recorded direction are the same"]);
+  hasAll(rows[3], ["The route names one or two playbooks"]);
+});
+
+test(`${SPEC} 3b: the first UI task, and any failed condition, loads the full set`, () => {
+  hasAll(inEstablished("The first UI task of a spec")(), ["The first UI task of a spec loads the full set", ENTRY]);
+  hasAll(inEstablished("- **Any condition fails:**")(), ["load the full set"]);
+});
+
+test(`${SPEC} 3c: a core file is skipped only for a named section, and the work stays owed`, () => {
+  hasAll(inEstablished("- **`craft-floor.md` and `polish.md`:**")(), [
+    "each is skipped only when `docs/ux-ui/design.md` or `DESIGN.md` already records its checks, and the brief names the section that does",
+    "With no section named, read the file",
+  ]);
+  hasAll(inEstablished("- **Still owed:**")(), ["**Still owed:** the platform reference at ENV-3;", "the tokens and craft rules", "the `polish` pass at its limit", "every check in the task's Verification"]);
+});
+
+test(`${SPEC} 3d: an AKILI limit that the build steps, the Playbook row and SKILL.md point to`, () => {
+  hasAll(inEstablished("- **Not read again:**")(), ["This is an AKILI limit on what is loaded, not an upstream mode"]);
+  hasAll(line(buildRoute(), "2. **Load only what the task names.**"), ["loads less when *Established system* (below) applies"]);
+  hasAll(line(buildRoute(), "5. **Craft floor.**"), ["unless *Established system* lets this file be skipped"]);
+  hasAll(line(buildRoute(), "8. **Completion report.**"), ["(or the *Established system* line)"]);
+  hasAll(line(routing(), "| Playbook(s) |"), ["one or two on a later UI task that uses *Established system*"]);
+  hasAll(line(bridge("SKILL.md"), "| `/akili-execute` UI tasks"), ["a later UI task loads less under its *Established system*"]);
+  const except = "is read first, except where `references/design-routing.md` → *Established system* says it is not read again";
+  hasAll(line(bridge("SKILL.md"), "Use this skill whenever"), [except]);
+  hasAll(line(read("docs", "skills", "impeccable-bridge.md"), "The **AKILI layer**"), [except]);
+});
+
+// The vendored Impeccable folder is locked by test/impeccable-vendor.test.js.
+test(`${SPEC} 6b: size routing, the pre-deploy gate and the personas carry none of the new rules`, () => {
+  const references = ["size-routing.md", "pre-deploy-gate.md"].map((f) => [".claude", "skills", "software-architect", "references", f]);
+  const personas = ["leader.md", "implementer.md", "reviewer.md", "tester.md"].map((f) => [".claude", "templates", f]);
+  const terms = [/established system/i, /one run each/i, /skip run/i, /command-settled/i, /bundle coupled work/i, /whole brief, in the spawn message/i];
+  [...references, ...personas].forEach((file) => {
+    const text = read(...file);
+    terms.forEach((term) => assert.doesNotMatch(text, term, `${file.at(-1)} mentions ${term}`));
+  });
+});
+
+// The newest section that holds the entry, in document order, so a release cut does not move the test.
+test(`${SPEC} NFR-3: the CHANGELOG entry says no gain has been measured`, () => {
+  const title = "- **The full loop repeats less work, with the same protections.**";
+  const release = read("CHANGELOG.md").split(/^## /m).find((s) => s.includes(title));
+  assert.ok(release, "no CHANGELOG section holds the entry");
+  const entry = release.slice(release.indexOf(title)).split(/\n(?=- |#)/)[0];
+  hasAll(entry, ["**No gain has been measured for this change; a benchmark rerun is needed.**"]);
+});

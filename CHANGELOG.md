@@ -32,6 +32,17 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **The full loop repeats less work, with the same protections.** The reason is a second benchmark run that was slower than the first: 107.3 → 142.7 min and 53.34M → 73.82M tokens (run 1 → run 2, one run per arm). **No gain has been measured for this change; a benchmark rerun is needed.**
+  - **`/akili-specify` bundles coupled work.** Setup, entry-point, page-shell and harness work goes in the task of the first slice that needs it, unless a stated reason keeps it apart. A joined task keeps every check and takes the strictest `Review` value.
+  - **One falsifier run.** A task names one falsifier per non-trivial invariant, with no list of variants. A suite is asked to pass several times in a row only for a concurrency or flakiness defect, or a measured value whose spread decides the result.
+  - **Skip claims are commands.** A `skip-eligible` task writes its Disqualifier and every Done criterion as a command and its result. A `checklist` task does so where a command can settle them.
+  - **`/akili-execute` runs each piece of evidence once.** The Implementer runs each named falsifier once on the finished code and each suite once after the last change. The evidence re-run runs each command once, or as often as the task asks, and no longer repeats falsifiers. The exception is one run before a `REVIEW_SKIPPED` close. A missing or older red is an owed item.
+  - **The whole Reviewer brief is in the spawn message**, never a path to a brief file; only the diff may go to a file. Pointers carry line ranges, which never limit the audit.
+  - **Command-settled fields.** A `Disqualifier` is not a judgment when the task itself writes the command that settles it and the result that means it holds. The Leader never supplies one.
+  - **`impeccable-bridge` 2.3 adds *Established system*.** A later UI task of a spec can load only the reference files its new surface needs, when every condition holds. The `polish` pass and every check are still owed.
+  - **What does not change.** The wording of the five skip conditions and of overrides (a) to (g), the never-waived evidence re-run, the LITE rules (`size-routing.md`), the pre-deploy gate, the personas and the vendored Impeccable files. LITE runs the same execute steps, so the `/akili-execute` changes apply to it too.
+  - **Update step.** Run `akili install --force` or `akili update` (both overwrite local edits).
+
 - **No Reviewer before the checks are green, and designs settle overlapping messages.**
   - A design now states how overlapping results in one message area combine, what clears them, and what is never dropped. The task that builds or changes the area carries automated checks for it. A check the project cannot automate is a manual step.
   - `/akili-execute` spawns no Reviewer before the pre-review gate allows it. In a valid run, a check that fails or differs from the report is a `MISMATCH` and uses an attempt. A report that lacks what the re-run needs gets a continuation.

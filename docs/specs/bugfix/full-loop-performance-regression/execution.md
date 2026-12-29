@@ -56,3 +56,33 @@ Advisories, recorded and not worked in:
 | A-8 | *Bundling* evidence | Leaves out T5's later reopening (one more run and review) |
 | A-9 | Item 9 evidence | 22 to 29 are the Leader's counts; the Implementer ran slightly fewer |
 | A-10 | Test 1a | Its needle would survive "never goes in" |
+
+### T3: `impeccable-bridge` and release note — PASS
+
+- **Attempts:** 2. Implementer Sonnet, Reviewer Opus.
+- **Files:** `impeccable-bridge/SKILL.md`; `references/design-routing.md`; `docs/skills/impeccable-bridge.md`; `CHANGELOG.md`; `test/full-loop-performance.test.js`; the version assertions in `test/impeccable-bridge.test.js` and `test/modern-web-guidance.test.js`
+- **Requirements:** 3a to 3d, 6b, NFR-3
+- **Attempt 1:** seven named test files pass. Falsifier 1 (base files): 31 pass, 6 fail, "missing heading: Established system"; 6b keeps base wording and passes. Falsifier 2 ("any condition"): 3b and the first 3a test fail. Leader re-run: 4,166 pass, 0 fail (4,159 plus 7 new).
+- **Reviewer, attempt 1:** `STATUS: FAIL`. The bridge intro said Impeccable's skill "is always read first", against the new "Not read again".
+- **Attempt 2:** the intro and the same sentence in `docs/skills/impeccable-bridge.md` point to the exception. The platform reference at ENV-3, an advisory of the same review, was added to *Still owed*, because leaving it out would drop an existing check. Old wording: 3c and 3d fail.
+- **Leader re-run, attempt 2:** full suite 4,166 pass, 0 fail; `git diff --check` clean; protected files unchanged against `9bb181c`; `verify:cli` and `pack:dry-run` pass
+- **pre-review gate:** VERIFIED, both attempts
+- **spawns:** Implementer 1 (continued once), Reviewer 1 (continued once). **checkpoints:** 0
+- **Reviewer, attempt 2:** `STATUS: PASS`
+
+Advisories, recorded and not worked in:
+
+| ID | Where | Note |
+|---|---|---|
+| A-11 | *Established system* | Does not tell a new worker to read the named sections of the design files; only the general brief does |
+| A-12 | *Done criteria* | Does not ask for the craft floor line that condition 2 needs; step 8 does |
+| A-13 | `CHANGELOG.md` | Two shortenings: craft floor and `polish` still read by default; three listed reasons keep work apart, not any |
+| A-14 | Docs page | Leaves out that the earlier task's log must name the craft floor and `polish` |
+| A-15 | Tests 6b, 3d | 6b only catches the new phrases; no needle covers the Step 0 record |
+
+## 3. Budget
+
+| Row | Estimate | Actual |
+|---|---|---|
+| Tasks | 3 | 3 |
+| Review rounds | 6 | 4 |

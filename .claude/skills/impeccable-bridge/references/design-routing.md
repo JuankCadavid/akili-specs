@@ -68,10 +68,10 @@ Stack skills reach agents only through the project `## Skill Map` and per-task s
 For a UI task in `/akili-execute`, with skill source `vendored` or `user-installed`:
 
 1. **Setup.** Impeccable's Setup, with the bridge's Step 0 gate unchanged: no launcher call before the engine is `ready` or `installed (consented)`; otherwise Impeccable's own *Launcher unavailable* path.
-2. **Load only what the task names.** The playbook reference(s) in the task's `Design route:` line, plus Setup, the craft floor and `polish`; never the whole reference folder.
+2. **Load only what the task names.** The playbook reference(s) in the task's `Design route:` line, plus Setup, the craft floor and `polish`; never the whole reference folder. A later UI task of the same spec loads less when *Established system* (below) applies.
 3. **Code-led, against the recorded direction.** The roll, any dealt structure and any comp were settled at specify and recorded in the spec's design. In execute there is no decision page, no `concept-seed`, no comp round, no image generation and no documenter (`docs/ux-ui/design.md` is the authority; `PRODUCT.md` and `DESIGN.md` stay derived). The questions `new-work` asks before building are answered from the spec's design; a question it does not answer is a spec gap, handled by the Pivot Protocol and never decided by the Implementer.
 4. **Platform guidance** when the route says `platform mwg` (section *Platform guidance*): search and retrieve now; after the UI edits and before `polish` (step 7), check the built code against the retrieved guides.
-5. **Craft floor.** Read it immediately before UI edits.
+5. **Craft floor.** Read it immediately before UI edits, unless *Established system* lets this file be skipped.
 6. **Finish review: not run (AKILI execute).** Impeccable forbids its finish review inside the build thread and its packet needs a roll and screenshots that execute does not produce. The Implementer reports `finish review: not run (AKILI execute)` and never presents the skip as a review; the AKILI Reviewer and `/akili-validate`'s design gate (critique and audit) judge the built result. Impeccable's degraded inline finish pass is never run in the build thread either.
 7. **`polish` within the AKILI scope limit.** Full and light are an AKILI scope limit on `polish`, not an upstream mode; upstream's rules apply inside it.
 
@@ -80,9 +80,27 @@ For a UI task in `/akili-execute`, with skill source `vendored` or `user-install
    | full | Persuade, Experience | The whole screen in task scope | Every drift class of `polish` *Establish the system*; a missing token is added to the authority only when the spec's approved design covers it | Conceptual mismatches outside scope |
    | light | Operate, Read | The task's changed surface | Local defects, one-off implementations | Missing tokens, conceptual mismatches |
 
-8. **Completion report.** Names the playbook(s) run, the polish limit and its result, the finish-review line above and, when step 4 ran, the MWG report line. At ENV-0 it records `skill source missing — frontend-design` instead, and the task neither fails nor stops. The Leader logs the report in `execution.md` and names that entry in the Reviewer brief.
+8. **Completion report.** Names the playbook(s) run, the craft floor as read and applied (or the *Established system* line), the polish limit and its result, the finish-review line above and, when step 4 ran, the MWG report line. At ENV-0 it records `skill source missing — frontend-design` instead, and the task neither fails nor stops. The Leader logs the report in `execution.md` and names that entry in the Reviewer brief.
 
 At ENV-0, *Platform guidance* still runs when the route says `platform mwg`; the `frontend-design` path is otherwise unchanged.
+
+### Established system
+
+The first UI task of a spec loads the full set. A later UI task loads only the one or two reference files its new surface needs, the playbooks its `Design route:` line names, when every condition holds:
+
+| # | Condition |
+|---|---|
+| 1 | `docs/ux-ui/design.md` defines the tokens and component rules the surface uses, and the derived `DESIGN.md` exists and agrees with it |
+| 2 | An earlier UI task of this spec is closed, and its `execution.md` entry names the craft floor and `polish` as read and applied |
+| 3 | The page mode, the platform and the recorded direction are the same as in that task |
+| 4 | The route names one or two playbooks |
+
+- **Any condition fails:** load the full set.
+- **Not read again:** Impeccable's `SKILL.md` and mode guide. The Step 0 record stands in for step 1 (Setup). The Leader puts the phase's Step 0 record (skill source, hash check, engine state) and the earlier entry in the brief, and the Implementer reuses them. This is an AKILI limit on what is loaded, not an upstream mode.
+- **`craft-floor.md` and `polish.md`:** each is skipped only when `docs/ux-ui/design.md` or `DESIGN.md` already records its checks, and the brief names the section that does. With no section named, read the file. A new worker has not read it before.
+- **Still owed:** the platform reference at ENV-3; the tokens and craft rules; the `polish` pass at its limit (step 7); platform guidance when the route asks for it; and every check in the task's Verification.
+- **A question the design files do not answer:** read the reference file that does.
+- **Report:** `established system: <files loaded>; base <task ID>`.
 
 ## Platform guidance
 
@@ -121,7 +139,7 @@ Every UI task carries one line in its Scope:
 
 | Field | Values |
 |---|---|
-| Playbook(s) | Impeccable build, refine, enhance or fix commands; `frontend-design` when ENV-0 |
+| Playbook(s) | Impeccable build, refine, enhance or fix commands, one or two on a later UI task that uses *Established system* (*Build route*); `frontend-design` when ENV-0 |
 | Environment | `ENV-0`, `ENV-1`, `ENV-2` or `ENV-3` (*Environment classification*) |
 | Page mode | Persuade, Operate, Read or Experience |
 | Polish | `full` (Persuade, Experience) or `light` (Operate, Read) |

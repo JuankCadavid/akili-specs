@@ -47,7 +47,7 @@
 
 ## T3: `impeccable-bridge` — *Established system*, and the release note
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1, T2
+- [x] **Status:** done · **Size:** S · **Depends on:** T1, T2
 - **Requirements:** FR-3, FR-6 (6b), NFR-3
 - **Design:** 3.4, DD-5
 - **Scope:** `impeccable-bridge/references/design-routing.md` and `impeccable-bridge/SKILL.md`; `docs/skills/impeccable-bridge.md`; one `CHANGELOG.md` entry under *Unreleased* for the whole spec; clause tests; the two version assertions

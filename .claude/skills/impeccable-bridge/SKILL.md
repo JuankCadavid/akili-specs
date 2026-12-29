@@ -6,12 +6,12 @@ metadata:
   author: Juan Carlos Cadavid — jcadavid.com
   inspired-by: "Impeccable by Paul Bakaus (Apache-2.0) — https://github.com/pbakaus/impeccable"
   binding: conditional
-  version: "2.2"
+  version: "2.3"
 ---
 
 # Impeccable Bridge — AKILI Layer over Impeccable
 
-Use this skill whenever AKILI work touches screens, flows, visual direction or design review. It decides **which design skill leads, where each design activity lives in the AKILI flow, when the engine may be reached, and what counts as a pass**. It teaches no design rules of its own: the `impeccable` skill (`/impeccable`, `$impeccable` in Codex) owns every rule, command and reference and is always read first.
+Use this skill whenever AKILI work touches screens, flows, visual direction or design review. It decides **which design skill leads, where each design activity lives in the AKILI flow, when the engine may be reached, and what counts as a pass**. It teaches no design rules of its own: the `impeccable` skill (`/impeccable`, `$impeccable` in Codex) owns every rule, command and reference and is read first, except where `references/design-routing.md` → *Established system* says it is not read again.
 
 AKILI ships Impeccable **vendored, byte-identical except for a declared frontmatter block (see `NOTICE`)**, under `.claude/skills/impeccable/` (installed to every target), with `LICENSE`, `NOTICE` and `UPSTREAM.md` beside it. AKILI edits none of its instructions. What AKILI adds lives here, in this MIT file.
 
@@ -122,7 +122,7 @@ This table is held **once**, here. Each command states its own row in one line a
 | `/akili-constitution` Step 4 (lead design skill) | Impeccable leads; `init`/`document` produce the derived `PRODUCT.md`/`DESIGN.md` | Fallback chain | Context loader may run | The gate asks only if Impeccable's Setup is about to run | Impeccable's *Launcher unavailable* path |
 | `/akili-specify` Step 2.1 | Impeccable leads `shape` | Fallback | — | Same | Same |
 | `/akili-propose` Visual Reference | The direction picker is offered | Not offered | — | — | — |
-| `/akili-execute` UI tasks (via the task skill list) | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*) | `frontend-design` | — | Asks on first launcher use | Craft floor read directly |
+| `/akili-execute` UI tasks (via the task skill list) | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*) | `frontend-design` | — | Asks on first launcher use | Craft floor read directly |
 | `/akili-test` detector suite | The suite is planned | Planned only if an engine exists | Runs | Asks before planning, or records `Unevaluated` | `Unevaluated (engine not installed)` |
 | `/akili-validate` design gate | Critique/audit + detector + scan matrix + first-visit pass | Checklist review + detector if an engine exists | Gate active | Asks | Detector rows `Unevaluated`; the gate cannot `PASS` on them |
 | `/akili-audit design` | As validate, report-only | As validate | — | Asks | `Unevaluated` rows |
@@ -148,7 +148,7 @@ On conflict `docs/ux-ui/design.md` wins and the difference is reported as **Visu
 | `init` / `document` (context files) | `/akili-constitution` Step 4 | Produce the derived `PRODUCT.md`/`DESIGN.md` from the authority |
 | Page mode (Persuade, Operate, Read, Experience) | `/akili-constitution` Step 4, `/akili-specify` design | Record one mode per screen in `docs/ux-ui/design.md` (screen inventory) or in the spec's `design.md` |
 | `shape` and the direction picker (comp-led or code-led) | `/akili-propose` Visual Reference, `/akili-specify` design | The chosen direction is recorded as the Visual Reference; its approval is the design gate's approval, no second approval |
-| Build (playbook → craft floor → polish) | `/akili-execute` UI tasks | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*); the task's skill list names `impeccable-bridge` |
+| Build (playbook → craft floor → polish) | `/akili-execute` UI tasks | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*); the task's skill list names `impeccable-bridge` |
 | Detector suite | `/akili-test` | See *Detector gate*; evidence only |
 | `critique`, `audit` (and `polish`, `harden`, `clarify` when findings call for them) | `/akili-validate` UI design review | Findings either fixed or waived with a reason before the spec passes |
 | Design evaluation of an existing product | `/akili-audit design` | `references/design-evaluation.md` (it owns the report template, the performance step and the baseline checks) |
