@@ -1,6 +1,6 @@
 # Execute Exceptions
 
-Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
+Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
 The command keeps each block's name and hard rule; "above", "below" and Step numbers in these sections refer to `/akili-execute`.
 
 ## Events
@@ -29,7 +29,7 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 | --- | --- | --- |
 | 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
 | 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
-| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it, or lacks the red of a falsifier the task names | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (section *Continuation*): no attempt used, no Reviewer yet |
+| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it, or lacks the red of a falsifier the task names. A suite that *Proportion* lets the author mark `left to the gate` is not a missing result: the gate's own run decides it | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (section *Continuation*): no attempt used, no Reviewer yet |
 | 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (`.agents/leader.md` → *Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
 | 5 | The task has no automated check | Its manual steps passed. Record the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
 | 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
@@ -42,6 +42,29 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 - **Timing.** A difference only in duration or timestamps is not a different result.
 - **Verifier death.** When a Verifier dies, the Leader runs the re-run inline.
 - **Record.** Rows 2, 4, 5 and 6 go on the `pre-review gate:` line of the task entry. Row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The final statuses do not change: a task the gate stops is `[~]`, recorded as a blocker is today.
+
+## Proportion
+
+These limits cover what is repeated, never what is judged. Everything else in Steps 2.2 and 2.3 still applies: the full brief, the falsifier rules, the evidence re-run, the Reviewer and the 3-attempt ceiling.
+
+**Checks of a UI task.** They bind the Implementer, the Leader, a Verifier and the Reviewer.
+
+- Check each core flow and each case the spec lists once: state logic in a unit test, the rest in one short browser script. About 10 browser checks is normal; more needs a reason in the task.
+- Never enumerate: no generated combinations of states, orders or focus positions, no random runs, and no extra probe beside the task's checks. Three things are not extra: each member of a closed set the spec names, the reproduction of one reported finding, and the test of an assumption (*Gate* row 4).
+- A defect found gets one named regression case.
+
+**Rework and continuation**, of any task. A checkpoint respawn is neither.
+
+- **Skills.** Do not load again a skill that any earlier report of this task names as applied: write `skills: none, applied in attempt <n>`. One that no earlier report names is loaded as usual. When a finding or an owed item needs a rule, name its file and section. When UI changes, name the craft-floor and `polish` sections or files too: both are still owed at the task's limit. The earlier design report stands for the rest.
+- **Checks.** The Implementer runs the task's Verification as usual, with one exception: it leaves an earlier task's browser suite to the gate and reports `left to the gate: <suite>`. It runs that suite itself on attempt 3, or when a finding is about what it covers.
+- **At the gate.** The gate runs that suite once, on every attempt. A pass counts as the reported result, and a failure is a `MISMATCH`.
+
+**Review.** Copied into the brief of each Reviewer of a UI task.
+
+- **One round.** Judge the whole diff against the whole list and report every issue together. A later round checks the fixes and what they changed; anything else it finds is reported by the same two rules.
+- **FAIL:** a breach of a requirement or design clause, a listed case, the floor, a design token, or an accessibility, security or data rule. It is never filed as `ADVISORY`, however rare the case.
+- **`ADVISORY`:** polish that breaks no clause or token, and a chain of events outside the list that breaks no clause and keeps the floor.
+- With no written floor (a LITE spec), use the floor text of `specify-verification.md`, *Bounded interaction*. A design with no list is judged by its clauses as written. The Leader never turns a FAIL into an `ADVISORY`.
 
 ## Edits
 

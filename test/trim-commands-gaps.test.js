@@ -42,6 +42,7 @@ const SECTIONS = {
       Environment: ["- **Environment-dependent verification:**", "- **Deploy target check:**"],
       Parallel: ["4. **Parallel Execution:**", "### Step 2: Execute"],
       Gate: null, // newer than the base: test/pre-review-gate.test.js pins its text
+      Proportion: null, // newer than the base: test/full-loop-perf-round2.test.js pins its text
       Edits: ["   - **execute-time spec edits", "**Review lens modes"],
       Checkpoint: ["**Checkpoint report.**", "When the Implementer"],
       Continuation: ["0. **Checks the report", "1. Extracts"],

@@ -291,6 +291,41 @@ const INTENDED_REWRITES = [
     line: "- **coverage closes at scenario and clause granularity, not requirement ID.** A requirement \"appearing in a task\" is the weakest possible claim: every scenario and every `BUT` / `AND IT MUST` clause of every requirement must be owned by a named task, and the decomposition is not complete until that mapping closes. The failure an ID-keyed table invites is specific: a spec shipped three scenario-level orphans that its requirement-ID traceability table read as covered — and twice, an apparent gap was \"cleared\" by citing a *different* requirement that was satisfied. **A gap may never be discharged by citing a different requirement**; a clearance must quote the exact clause it claims to cover",
     reason: "bugfix/full-loop-perf-round2: incident history shortened to pay for the interaction rules, coverage rule kept",
   },
+  {
+    command: "akili-execute",
+    line: "- the skill set **you select for this task as Leader** — the selection judgment (task list and `## Skill Map` as overridable defaults, deviations recorded in `execution.md`) is canonical in `.agents/leader.md` → *Delegation Discipline*, which is already in your context. In the brief, instruct explicitly: *\"You MUST use the `skill` tool to load these skills: [names] BEFORE you begin writing code\"*",
+    reason: "bugfix/full-loop-perf-round2: the line points a rework or continuation to Proportion",
+  },
+  {
+    command: "akili-execute",
+    line: "- **any forward pointers recorded in `execution.md` against this task — copied, and re-read at the moment you compose this brief.** Earlier tasks' Reviewers routinely defer a branch to a later task, and the Leader records it; the record creates the appearance of ownership without the mechanism of transfer. A pointer filed three tasks ago is not carried by having been filed — the brief carries it or nobody does",
+    reason: "bugfix/full-loop-perf-round2: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- the task's `Falsifier`, `Red run`, and `Consumers` fields, copied beside the verification command (hand-off from `changes/gate-falsifiability`): instruct the Implementer to run every suite `Consumers` names and to report the assertion the red failed on. When the task carries none of these fields, the brief says so instead of copying nothing silently: `no Falsifier / Red run / Consumers fields in this task`",
+    reason: "bugfix/full-loop-perf-round2: a suite may be left to the gate, per Proportion",
+  },
+  {
+    command: "akili-execute",
+    line: "The Implementer must keep changes minimal and within task scope, follow the design spec exactly unless the spec is clearly incomplete or contradictory, and run the verification before reporting completion.",
+    reason: "bugfix/full-loop-perf-round2: a rework or continuation runs the verification as Proportion says",
+  },
+  {
+    command: "akili-execute",
+    line: "   - the **git diff, delivered by size**: a diff of ≤ 300 lines stays inline — it is ephemeral working state, not a project file. Above 300 lines, the Leader writes the diff it extracted to a file in the session scratchpad, outside the working tree, and the brief names the path with the instruction to `Read` it; the wrapper-restricted Reviewer keeps `Read` (only `Bash` is withheld), so the file resolves. A **non-host** Reviewer keeps the inline diff at any size — the same standing exception Step 2.2 already names for non-host workers",
+    reason: "bugfix/full-loop-perf-round2: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "- **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it. The rule above stops advisories from *gating*; this one stops them from *growing the spec* — the other direction, and the one that does the real damage. **A task not in the approved `tasks.md` is scope the user never approved**, and it arrives with none of the review the approved tasks got: no requirement backing it, no design decision, no budget line. Advisories are also the *least*-vetted findings in the run, so this path grows scope fastest from the weakest evidence. The only route from advisory to new work is out of this spec: record it, finish what was approved, and let the user decide whether it earns a proposal. When an advisory genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate rather than bypassing both.",
+    reason: "bugfix/full-loop-perf-round2: rationale trimmed for the byte cap, rule kept",
+  },
+  {
+    command: "akili-execute",
+    line: "**Context checkpoint (this gate is the safe boundary inside a spec):** a task just closed and its full state is in `execution.md` + `tasks.md` — between tasks is the one moment mid-spec where the conversation holds nothing irreplaceable. If your context is getting heavy, say so in one line with the honest options: **`/compact` now** (keeps the session, trims history — safe here, destructive mid-loop), or **park and reset** (`/clear`, then `/akili-resume` rebuilds from the audit trail). You cannot run either — recommend at this gate rather than letting the wind-down protocol fire mid-loop later, which is the expensive version of the same decision. This checkpoint fires even under `pre-approved` mode: it costs one line, not a pause.",
+    reason: "bugfix/full-loop-perf-round2: rationale trimmed for the byte cap, rule kept",
+  },
 ];
 
 // Clauses of the *Reference files* paragraph shared by every trimmed command;

@@ -31,3 +31,30 @@
 - The final checklist of `akili-specify.md` has no item for interaction cases; the cap leaves 1 byte.
 - "Workers follow their persona and brief" only implies the old "Workers do not".
 
+## T2: `/akili-execute`, proportionate checks and one review round
+
+| Step | Result |
+|---|---|
+| Attempt 1 | Text applied, 11 clause tests |
+| Red 1, base files | 11 of 11 fail, among them `expected one line starting: - **Proportion:**` and `missing heading: Proportion` |
+| Red 2 | "breaks no clause and" removed: only 3c fails. Trigger inverted: only the trigger test fails |
+| Evidence re-run, attempt 1 (Leader) | VERIFIED: 354/354 and 4,239/4,239 |
+| Review, attempt 1 | **FAIL**, 2 issues: the skills limit expired at attempt 3 and no report was asked to name its skills (a defect of the drafted text, DD-4); three obligations could be deleted with every test green |
+| Attempt 2 | "any earlier report of this task"; the report request asks for the skills applied; needles added |
+| Reds, attempt 2 | 5 mutations, 1 failure each, on the owning assertion |
+| Evidence re-run, attempt 2 (Leader) | VERIFIED: 357/357 and 4,242/4,242; `git diff --check` clean |
+| Review, attempt 2 | **PASS** |
+| Bytes | `akili-execute.md` 58,789 (< 58,816) |
+| 5a, NFR-1 | Pinned by existing tests: `full-loop-performance.test.js` 6a and 6c; `trim-commands.test.js` cap |
+| Gate | `auto-approved (pre-approved mode)` |
+
+**Recorded advisories** (none becomes a task):
+
+- The Step 2 pseudocode and the docs page's continuation case do not name the `left to the gate` exception; *Gate* row 3 settles it.
+- A checkpoint respawn inside attempt 2 or 3 gets the original brief, which may say `skills: none`, while *Proportion* says a respawn is not covered.
+- When the owed item is the earlier browser suite itself, the continuation names it and *Proportion* leaves it to the gate; the gate decides.
+- The floor text for LITE is cited by file name; the Leader has to paste it for a Reviewer. It is not said whether it covers an older Standard design with no list.
+- The Reviewer and Verifier are bound by *Checks of a UI task*, but no step copies those limits into their briefs.
+- The docs page omits that the author also runs the suite when a finding concerns it.
+- The closed-list reason for the `Falsifier` line does not mention the removed provenance note.
+

@@ -32,7 +32,7 @@
 
 ## T2: `/akili-execute` — proportionate checks, one review round
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1
+- [x] **Status:** done, attempt 2 · **Size:** S · **Depends on:** T1
 - **Requirements:** FR-2 (2b to 2e), FR-3 (3a to 3d), FR-5 (5a), NFR-1, NFR-2
 - **Design:** 3.4 to 3.7, DD-1, DD-3 to DD-5, DD-9
 - **Scope:** `.claude/commands/akili-execute.md`; `execute-exceptions.md`; `docs/commands/akili-execute.md`; clause tests; closed list and section map as in T1
