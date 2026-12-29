@@ -56,8 +56,8 @@ None: no UI.
 | Risk | Answer |
 |---|---|
 | "Never re-read" after compaction means working from memory | The policy says to read again when the text is no longer in context |
-| The recorded checks go stale or lose items | A `Source:` version, one line per item, compared by a Reviewer |
-| The policy itself costs a read | About 6 KB, once per session, only two of its sections |
+| The recorded checks go stale or lose items | A `Source:` value, item counts, one line per item, and a `Compared:` line that only a reviewed task writes |
+| The policy itself costs a read | About 7 KB, once per session; two of its sections, three for UI work |
 
 The saving is limited: the two files are 9,863 bytes per later UI task, less the size of the record read in their place.
 
