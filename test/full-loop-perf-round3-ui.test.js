@@ -122,6 +122,8 @@ test(`${SPEC} 6d: the self-check replaces no re-run or Reviewer and lowers no FA
 });
 
 test(`${SPEC} 6e: every UI task, its reworks and a validation fix`, () => {
+  const checks = line(section(exceptions(), "Proportion"), "- Never enumerate:");
+  assert.ok(checks.endsWith("the test of an assumption (*Gate* row 4). The self-check below is not extra either."));
   assert.equal(
     own("**Self-check of a UI task.**"),
     "**Self-check of a UI task.** Copied into the Implementer's brief, reworks and a UI fix from `/akili-validate` included. The author runs it once, on the finished code, before reporting. Use the task's short browser script where there is one; a row that a listed check already covers is not run twice, and the rows need no reason under the browser-check number. They are the author's own check: the gate repeats only what the task's Verification runs.",
@@ -171,7 +173,7 @@ test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no gain`, 
       "  - `judgment-day` 1.10: each judge reads each document once, runs the citations together where the host allows it, repeats a failed or varying one only once, and on a re-judgment re-runs only what the fix changed or a finding concerns. What a judge may question is not narrowed.",
       "  - `/akili-specify`: each interaction case is one row with an ID, written once, and the list says what a second click does when controls are added, removed or moved. A destructive control never receives it.",
       "  - `/akili-execute`: the author of a UI change runs a self-check before reporting, rework and `/akili-validate` fixes included. A row that could not be run is never a pass and its task gets a Reviewer. It replaces neither the evidence re-run nor the Reviewer.",
-      "  - Unchanged: the hard stops, review-skip conditions and overrides, the evidence re-run, the 3-attempt ceiling, LITE, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits.",
+      "  - Unchanged: the hard stops, the review-skip conditions and existing overrides, the evidence re-run, the 3-attempt ceiling, the LITE gate, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits. LITE specs with UI do get the self-check and the second-click rule.",
       "  - To get it: run `akili install --force` or `akili update`. Both overwrite local edits to installed files.",
     ].join("\n"),
   );

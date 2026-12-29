@@ -15,7 +15,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - `judgment-day` 1.10: each judge reads each document once, runs the citations together where the host allows it, repeats a failed or varying one only once, and on a re-judgment re-runs only what the fix changed or a finding concerns. What a judge may question is not narrowed.
   - `/akili-specify`: each interaction case is one row with an ID, written once, and the list says what a second click does when controls are added, removed or moved. A destructive control never receives it.
   - `/akili-execute`: the author of a UI change runs a self-check before reporting, rework and `/akili-validate` fixes included. A row that could not be run is never a pass and its task gets a Reviewer. It replaces neither the evidence re-run nor the Reviewer.
-  - Unchanged: the hard stops, review-skip conditions and overrides, the evidence re-run, the 3-attempt ceiling, LITE, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits.
+  - Unchanged: the hard stops, the review-skip conditions and existing overrides, the evidence re-run, the 3-attempt ceiling, the LITE gate, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits. LITE specs with UI do get the self-check and the second-click rule.
   - To get it: run `akili install --force` or `akili update`. Both overwrite local edits to installed files.
 
 - **The full loop bounds interaction cases, UI checks, review rounds and pre-approved validation (`bugfix/full-loop-perf-round2`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.

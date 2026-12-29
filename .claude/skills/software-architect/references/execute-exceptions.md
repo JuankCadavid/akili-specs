@@ -50,7 +50,7 @@ These limits cover what is repeated, never what is judged. Everything else in St
 **Checks of a UI task.** They bind the Implementer, the Leader, a Verifier and the Reviewer.
 
 - Check each core flow and each case the spec lists once: state logic in a unit test, the rest in one short browser script. About 10 browser checks is normal; more needs a reason in the task.
-- Never enumerate: no generated combinations of states, orders or focus positions, no random runs, and no extra probe beside the task's checks. Three things are not extra: each member of a closed set the spec names, the reproduction of one reported finding, and the test of an assumption (*Gate* row 4).
+- Never enumerate: no generated combinations of states, orders or focus positions, no random runs, and no extra probe beside the task's checks. Three things are not extra: each member of a closed set the spec names, the reproduction of one reported finding, and the test of an assumption (*Gate* row 4). The self-check below is not extra either.
 - A defect found gets one named regression case.
 
 **Self-check of a UI task.** Copied into the Implementer's brief, reworks and a UI fix from `/akili-validate` included. The author runs it once, on the finished code, before reporting. Use the task's short browser script where there is one; a row that a listed check already covers is not run twice, and the rows need no reason under the browser-check number. They are the author's own check: the gate repeats only what the task's Verification runs.

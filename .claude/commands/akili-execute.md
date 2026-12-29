@@ -361,7 +361,7 @@ After a task PASSes or HALTs, generate a short, easy-to-understand summary (summ
 
 **Unattended Mode (Claude Code + `pre-approved` only):** When the user asks for an unattended run, on any host, Claude Code included, read `software-architect/references/execute-hosts.md`, section *Unattended*. Never use `/goal` under `gated`. Sessions on other hosts run attended.
 
-**Context checkpoint (this gate is the safe boundary inside a spec):** a task just closed and its full state is in `execution.md` + `tasks.md`. If your context is getting heavy, say so in one line with the honest options: **`/compact` now** (keeps the session, trims history — safe here, destructive mid-loop), or **park and reset** (`/clear`, then `/akili-resume` rebuilds from the audit trail). You cannot run either — recommend at this gate. This checkpoint fires even under `pre-approved` mode: it costs one line, not a pause. After the last task, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.
+**Context checkpoint (this gate is the safe boundary inside a spec):** a task just closed and its full state is in `execution.md` + `tasks.md`. If your context is getting heavy, say so in one line with the honest options: **`/compact` now** (keeps the session, trims history — safe here, destructive mid-loop), or **park and reset** (`/clear`, then `/akili-resume` rebuilds from the audit trail). You cannot run either — recommend at this gate. This checkpoint fires even under `pre-approved` mode: it costs one line, not a pause. After the last task closes, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.
 
 ---
 

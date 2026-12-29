@@ -50,3 +50,21 @@ Full suite: tests 4,291, pass 4,291, fail 0, skipped 0. `npm run verify:cli` exi
 | Review rounds | 3 | 3 |
 
 budget note: test lines ran at twice the estimate, one test per clause over full sentences. Test lines never stop the run.
+
+## V-1: Validation fix batch (F-1 to F-5)
+
+- **Final status:** PASS, 1 attempt, 2026-12-29. Implementer `sonnet`, Reviewer `opus`
+- **Files:** archive, validate and execute commands, `kaizen`, `execute-exceptions.md`, `CHANGELOG.md`, `design.md` section 3, the three round-3 test files
+- **Reds:** each new phrase removed on a copy turned a named test red
+- **Evidence re-run (Leader):** 267 of 267 in the round-3, round-2, trim, gate and context-loading tests; `akili-execute.md` 58,814 bytes
+- **Reviewer:** `STATUS: PASS`; 7 mutations, all red
+- **ADVISORY:** (1) `design.md` still said APPROVED: corrected; (2) "after the last task closes" only partly settles a halted task; the HALT stop governs
+
+## Final evidence (Leader, archived tree, no agent running)
+
+| Check | Result |
+|---|---|
+| Full suite | 4,292 of 4,292, 0 failed, 0 skipped, 73 s. The parallel runner printed 4,293: one empty split of `antigravity-discovery` counts as an entry. The four split files match a plain `node --test` run by test name |
+| `npm run verify:cli`, `npm run pack:dry-run`, `git diff --check` | exit 0 |
+| Protected files and `kaizen-log.md` against `485be7f` | no difference |
+| Sizes | specify 62,288 of 62,289; execute 58,814 of 58,816; policy 7,479 of 7,500 |

@@ -29,4 +29,4 @@ Both judges: 10 of 10 rows fixed, P-8 reproduces, **0 severe**.
 | J-12 | WARNING | B | A task with a `not run` row could close with no Reviewer | Applied after the round, not re-judged |
 | J-13 | SUGGESTION | B | P-8 sat outside its table | Applied |
 
-JUDGMENT: APPROVED ✅
+Closing record: `fixed, not re-judged: J-11, J-12`. The round itself ended with 0 severe and 10 of 10 rows fixed. J-11 and J-12 were applied after it and were read later by the T1 and T3 Reviewers and the validator.

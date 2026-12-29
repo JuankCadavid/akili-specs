@@ -64,7 +64,7 @@ Everyone who runs the full loop, most of all under `pre-approved` or on UI work.
 
 ### Observed Symptom
 
-r4 stopped at the end of validate (four questions) and of archive (three). Specify used 1.88M tokens more than r1. T3, T4 and fix V-1 each needed a second attempt.
+r4 stopped at the end of validate (four questions) and of archive (three). Specify used 1.88M tokens more than r1. T2, T3, T4 and fix V-1 each needed a second attempt; T2 has no UI.
 
 ### Reproduction Steps
 

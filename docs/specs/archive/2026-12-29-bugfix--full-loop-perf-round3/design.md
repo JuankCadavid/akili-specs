@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Spec Path | `bugfix/full-loop-perf-round3` |
-| Phase 2 gate | auto-approved (pre-approved mode), 2026-12-29; `JUDGMENT: APPROVED` |
+| Phase 2 gate | auto-approved (pre-approved mode), 2026-12-29; `fixed, not re-judged: J-11, J-12` |
 | Interaction cases | n/a — no UI |
 | Reversion challenge | n/a — nothing that exists is removed except one explanatory clause in `akili-execute.md` (3.5) |
 
@@ -46,7 +46,7 @@ Phase 8, after "follow *Findings under `pre-approved`* instead of asking.":
 
 The bullets:
 
-> - **No closing questions.** End with statements and the next command. Never ask whether to commit, fix a WARN, change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up. Only row 1 and a check that needs a person ask.
+> - **No closing questions.** End with statements and the next command. Never ask whether to commit, fix a WARN, change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up, except the factual correction above. Only row 1 and a check that needs a person ask.
 > - **Commit.** Commit the report, the fixes and their spec edits locally, on the current branch, with the `[SPEC:<spec-path>]` prefix. Stage only what this run changed, and never push. When a file mixes that with earlier uncommitted work, stage only this run's part, or leave the file out and name it. When a project rule or the user forbids commits on this branch, leave the changes uncommitted and say so in one line.
 
 ### 3.2 `akili-archive.md`, new `### Step 1.1: Decisions under `pre-approved`` after Step 1 (FR-2)
@@ -64,9 +64,17 @@ The bullets:
 >
 > Everything else in Step 1 still stops: a missing required document or `validation-report.md`, an open FAIL, a required task that is not `[x]`, the pre-deploy gate, a wrong or unproved `no`, and a parent spec with open children.
 
+Step 4.3, after "(solo fast path).":
+
+> Under `pre-approved`, Step 1.1 applies this spec's own items without that menu.
+
+Step 4.4, end of **Apply-capable-branch runs offer the backlog.**:
+
+> Under `pre-approved`, Step 1.1 replaces the offer with a count.
+
 ### 3.3 `kaizen/SKILL.md`, *Standardize*, after the menu's recommendation (FR-2); version 2.1
 
-> **Under `pre-approved`** (the spec's `Approval Mode` row), on the apply-capable branch, no menu fires. The mandate is the approval for this spec's own items, and for no other. Apply all of them, whatever their severity: run Apply Mode over these items only, with no menu, and note `auto-approved (pre-approved mode)` in the entry file. Two different edits of one file are both applied when they do not contradict each other. The closing report names an upstream report as a file still to be sent. Leave an item `pending`, with its reason and without a question, when the probe cannot settle it, when it contradicts another edit of the same target, or when it would remove or weaken a rule, a check, a review or an approval. The Branch Context gate is unchanged.
+> **Under `pre-approved`** (the spec's `Approval Mode` row), on the apply-capable branch, no menu fires. The mandate is the approval for this spec's own items, and for no other. Apply all of them, whatever their severity: run Apply Mode over these items only, with no menu, and note `auto-approved (pre-approved mode)` in the entry file. Two different edits of one file are both applied when they do not contradict each other. The closing report names an upstream report as a file still to be sent. Leave an item `pending`, with its reason and without a question, when the probe cannot settle it, when it contradicts another edit of the same target, another spec's pending item included, or when it would remove or weaken a rule, a check, a review or an approval. The Branch Context gate is unchanged.
 
 ### 3.4 Handoff lines (FR-3)
 
@@ -78,7 +86,7 @@ The bullets:
 
 Remove " — between tasks is the one moment mid-spec where the conversation holds nothing irreplaceable" (the bold opener already says it). Add at the end:
 
-> After the last task, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.
+> After the last task closes, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.
 
 ### 3.6 `judgment-day/SKILL.md`, *AKILI-SPECS Integration*, one adaptation rule (FR-4); version 1.10
 
@@ -112,6 +120,10 @@ New bullet after it:
 > - **Fix first.** Fix what it finds before reporting, then check every other control with the same cause, and repeat each row the fix can affect.
 > - **Report.** One line per row: `self-check: <row> pass`, `fixed: <what>`, `n/a — <reason>` or `not run — <reason>`. On a rework, repeat only the rows the fix can affect and write `unchanged` for the rest. With no browser automation, read the code for the row and write `not run`, never `pass`. `not run` is only for a row the host cannot run. It stops nothing, but the task then always gets a Reviewer, who receives the row as unverified. A missing row is an owed item (*Gate* row 3).
 > - **No substitute.** The evidence re-run and the Reviewer are owed as before. The Reviewer gets the lines as claims to test, never as a reason to look less or to lower a FAIL.
+
+*Checks of a UI task*, second bullet, at its end:
+
+> The self-check below is not extra either.
 
 ### 3.9 Docs and release note (NFR-3)
 

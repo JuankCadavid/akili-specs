@@ -34,7 +34,7 @@ const judgment = () => read(".claude", "skills", "judgment-day", "SKILL.md");
 const HANDOFF =
   "**Context checkpoint:** once this phase is approved (under `pre-approved`, at once) and every decision given in chat is written to its file, the next command needs nothing from this session, and a session that keeps this phase's context pays for it again on every call. Name the host's context reset before the next command: in Claude Code, `/clear`, then the command. On another host, name its equivalent only if confirmed. It is one line, never a pause: when the same session was asked to run the next phase too, go on.";
 const AFTER_LAST_TASK =
-  "After the last task, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.";
+  "After the last task closes, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.";
 
 // The handoff is the whole line, after `before` and right ahead of the approval question.
 function handoff(name, heading, before, question) {

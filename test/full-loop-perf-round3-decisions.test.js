@@ -48,7 +48,7 @@ const commitRule = () => phaseLine("- **Commit.**", COMMIT);
 const kaizenRule = () => assert.equal(line(standardize(), "**Under `pre-approved`**"), KAIZEN);
 
 const NOQ =
-  '- **No closing questions.** End with statements and the next command. Never ask whether to commit, fix a WARN, change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up. Only row 1 and a check that needs a person ask.';
+  '- **No closing questions.** End with statements and the next command. Never ask whether to commit, fix a WARN, change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up, except the factual correction above. Only row 1 and a check that needs a person ask.';
 const COMMIT =
   '- **Commit.** Commit the report, the fixes and their spec edits locally, on the current branch, with the `[SPEC:<spec-path>]` prefix. Stage only what this run changed, and never push. When a file mixes that with earlier uncommitted work, stage only this run\'s part, or leave the file out and name it. When a project rule or the user forbids commits on this branch, leave the changes uncommitted and say so in one line.';
 const PERSON =
@@ -74,7 +74,7 @@ const TOOLS =
 const STOPS =
   'Everything else in Step 1 still stops: a missing required document or `validation-report.md`, an open FAIL, a required task that is not `[x]`, the pre-deploy gate, a wrong or unproved `no`, and a parent spec with open children.';
 const KAIZEN =
-  '**Under `pre-approved`** (the spec\'s `Approval Mode` row), on the apply-capable branch, no menu fires. The mandate is the approval for this spec\'s own items, and for no other. Apply all of them, whatever their severity: run Apply Mode over these items only, with no menu, and note `auto-approved (pre-approved mode)` in the entry file. Two different edits of one file are both applied when they do not contradict each other. The closing report names an upstream report as a file still to be sent. Leave an item `pending`, with its reason and without a question, when the probe cannot settle it, when it contradicts another edit of the same target, or when it would remove or weaken a rule, a check, a review or an approval. The Branch Context gate is unchanged.';
+  '**Under `pre-approved`** (the spec\'s `Approval Mode` row), on the apply-capable branch, no menu fires. The mandate is the approval for this spec\'s own items, and for no other. Apply all of them, whatever their severity: run Apply Mode over these items only, with no menu, and note `auto-approved (pre-approved mode)` in the entry file. Two different edits of one file are both applied when they do not contradict each other. The closing report names an upstream report as a file still to be sent. Leave an item `pending`, with its reason and without a question, when the probe cannot settle it, when it contradicts another edit of the same target, another spec\'s pending item included, or when it would remove or weaken a rule, a check, a review or an approval. The Branch Context gate is unchanged.';
 
 // ---- /akili-validate
 
@@ -90,7 +90,7 @@ test(`${SPEC} 1a: a pre-approved validation ends with statements and asks no opt
 
 test(`${SPEC} 1b: a change a WARN suggests is written as its follow-up`, () => {
   noQuestions();
-  assert.ok(NOQ.includes("change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up."));
+  assert.ok(NOQ.includes("change a requirement or the design, or download a tool. A change that a WARN suggests is written as its follow-up, except the factual correction above."));
 });
 
 test(`${SPEC} 1c: validate commits locally, only what the run changed, and never pushes`, () => {
@@ -136,6 +136,14 @@ test(`${SPEC} 2b: this spec's own lesson edits are applied without a menu after 
   assert.match(read(".claude", "skills", "kaizen", "SKILL.md"), /^  version: "2\.1"$/m);
 });
 
+test(`${SPEC} 2b, 2e: Steps 4.3 and 4.4 hand the menu and the offer to Step 1.1`, () => {
+  const archive = () => read(".claude", "commands", "akili-archive.md");
+  const menu = line(section(archive(), "4.3 — Standardize (branch-gated HITL)"), "What happens to those proposals");
+  inOrder(menu, ["applied in this pass (solo fast path). Under `pre-approved`, Step 1.1 applies this spec's own items without that menu. **Every edit outside"]);
+  const offer = line(section(archive(), "4.4 — Record"), "**Apply-capable-branch runs offer the backlog.**");
+  assert.ok(offer.endsWith('by name rather than the phrase "the default branch". Under `pre-approved`, Step 1.1 replaces the offer with a count.'));
+});
+
 const HOLD = "Leave an item `pending`, with its reason and without a question, when ";
 const holds = (condition) => () => {
   kaizenRule();
@@ -143,7 +151,7 @@ const holds = (condition) => () => {
   assert.ok(sentence.startsWith(HOLD) && sentence.includes(condition), `missing hold: ${condition}`);
 };
 test(`${SPEC} 2c: an edit the probe cannot settle stays pending`, holds("when the probe cannot settle it,"));
-test(`${SPEC} 2c: an edit that contradicts another of the same target stays pending`, holds("when it contradicts another edit of the same target,"));
+test(`${SPEC} 2c: an edit that contradicts another of the same target stays pending`, holds("when it contradicts another edit of the same target, another spec's pending item included,"));
 test(`${SPEC} 2c: an edit that weakens a guard stays pending`, holds("or when it would remove or weaken a rule, a check, a review or an approval."));
 
 test(`${SPEC} 2d: off the apply-capable branch nothing is applied`, () => {
