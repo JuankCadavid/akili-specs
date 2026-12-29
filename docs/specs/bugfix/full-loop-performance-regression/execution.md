@@ -80,9 +80,36 @@ Advisories, recorded and not worked in:
 | A-14 | Docs page | Leaves out that the earlier task's log must name the craft floor and `polish` |
 | A-15 | Tests 6b, 3d | 6b only catches the new phrases; no needle covers the Step 0 record |
 
+### T1 reopened after validation (W-1) — PASS
+
+- **Why:** the skip run never told the Leader to undo the falsifier's change. With no Reviewer to follow, a mutation could have been committed.
+- **Files:** `akili-execute.md` (*Falsifier* bullet), `docs/commands/akili-execute.md`, `CHANGELOG.md`, both spec test files
+- **Implementer evidence:** old wording fails 2d and the docs test ("missing: run it once yourself, restore the tree…")
+- **Leader re-run:** full suite 4,178 pass, 0 fail (4,166 plus the Tester's 12); 58,815 bytes; protected files unchanged; `verify:cli`, `pack:dry-run`, `git diff --check` clean
+- **pre-review gate:** VERIFIED. **Reviewer:** `STATUS: PASS`
+- **Advisories:** A-16, `git diff` omits untracked files, so "same diff" does not see a mutation in a new file. A-17, one repeated needle in test 2d.
+
+**Correction logged:** T3's Falsifier and Disqualifier now except 6b, as T1's do for 6a and 6c. Source: validation W-3. No scope change.
+
+### Spawns
+
+Tokens are the host's figure per agent, continuations included.
+
+| Agent | Turns given | Tokens | Ended |
+|---|---|---|---|
+| Judges A, B | 2 each | 150,034; 117,273 | completed |
+| T1 Implementer, Reviewer | 2 each | 139,035; 112,806 | completed |
+| T2 Implementer, Reviewer | 2; 1 | 117,187; 107,780 | completed |
+| T3 Implementer, Reviewer | 2 each | 120,911; 107,332 | completed |
+| Tester, validator, walkthrough | 1 each | 126,605; 137,617; 82,699 | completed |
+
 ## 3. Budget
 
 | Row | Estimate | Actual |
 |---|---|---|
-| Tasks | 3 | 3 |
-| Review rounds | 6 | 4 |
+| Tasks | 3 | 3, one reopened |
+| Authored lines | 60 | 60 |
+| Review rounds | 6 | 5 |
+| Test lines | 200 | 460 |
+| Prose lines | 40 | 33 |
+| Copied lines | 0 | 0 |

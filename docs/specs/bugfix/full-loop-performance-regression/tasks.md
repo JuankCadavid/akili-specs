@@ -52,9 +52,9 @@
 - **Design:** 3.4, DD-5
 - **Scope:** `impeccable-bridge/references/design-routing.md` and `impeccable-bridge/SKILL.md`; `docs/skills/impeccable-bridge.md`; one `CHANGELOG.md` entry under *Unreleased* for the whole spec; clause tests; the two version assertions
 - **Verification:** `node --test test/full-loop-performance.test.js test/impeccable-bridge.test.js test/impeccable-vendor.test.js test/modern-web-guidance.test.js test/design-skill-routing.test.js test/design-skill-routing-coverage.test.js test/web-platform-guidance-coverage.test.js`; `git diff --exit-code 9bb181c -- .claude/skills/impeccable .claude/templates .claude/skills/software-architect/references/size-routing.md .claude/skills/software-architect/references/pre-deploy-gate.md`; full suite; `git diff --check`
-- **Falsifier:** restore both base files: every T3 clause test fails. Change "when every condition holds" to "when any condition holds": the 3b test fails
+- **Falsifier:** restore both base files: every T3 clause test for new text fails (6b passes). Change "when every condition holds" to "when any condition holds": the 3b test fails
 - **Red run:** predicted — greenfield artifact (observed in T3): the T3 tests fail on their assertions against the base files
-- **Disqualifier:** a clause test that passes against the base text, or a CHANGELOG sentence that states a gain as measured
+- **Disqualifier:** a clause test that passes against the base text, except 6b, which keeps base wording, or a CHANGELOG sentence that states a gain as measured
 - **Consumers:** `test/impeccable-bridge.test.js`, `test/modern-web-guidance.test.js`
 - **Review:** full — rules text (override a)
 - **Done when:** each clause above has a test; both falsifiers are quoted red; the diff command exits 0; the suite passes

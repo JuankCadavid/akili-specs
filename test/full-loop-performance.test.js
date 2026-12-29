@@ -48,10 +48,12 @@ clause("2c: named falsifiers and suites run once on the finished code", () => li
 ]);
 
 test(`${SPEC} 2d: the re-run runs each command once and repeats no falsifier`, () => {
+  // The skip run leaves a mutated tree unless it is restored, and no Reviewer follows.
+  hasAll(in23("- **Falsifier.**")(), ["run it once yourself, restore the tree (same diff as before), and record the red"]);
   hasAll(in23("- **Covers.**")(), ["Run each command once, or as often as the task asks"]);
   hasAll(in23("- **Falsifier.**")(), [
-    "not a command of the re-run: do not repeat it",
-    "One exception, the **skip run**: before a `REVIEW_SKIPPED` close, run it once yourself and put the red in the record",
+    "not part of the re-run: do not repeat it",
+    "Except the **skip run**: before a `REVIEW_SKIPPED` close, run it once yourself, restore the tree (same diff as before), and record the red",
     "Not red is a `MISMATCH`",
     "if it cannot run, a Reviewer is owed",
   ]);
@@ -59,7 +61,7 @@ test(`${SPEC} 2d: the re-run runs each command once and repeats no falsifier`, (
 });
 
 test(`${SPEC} 2e: a named falsifier with no red on the final code is an owed item`, () => {
-  hasAll(in23("- **Falsifier.**")(), ["the report quotes a red seen on the final code", "a missing or older red is an owed item"]);
+  hasAll(in23("- **Falsifier.**")(), ["the report quotes a red seen on the final code", "a missing or older red is owed"]);
   hasAll(line(step23(), "When the Implementer reports a verification it could not fix"), ["the report lacks what the re-run needs or a named falsifier's red", "spawn no Reviewer"]);
   const gate = section(read(".claude", "skills", "software-architect", "references", "execute-exceptions.md"), "Gate");
   hasAll(line(gate, "| 3 |"), ["does not say the check could not run", "or lacks the red of a falsifier the task names", "no attempt used, no Reviewer yet"]);
@@ -122,6 +124,7 @@ clause("docs execute page: the loop's re-run step", () => line(section(page(), "
 clause("docs execute page: the loop's Reviewer step", () => line(section(page(), "Per-task loop"), "7. "), ["after one run of the falsifier (the skip run)", "the whole brief in the spawn message"]);
 clause("docs execute page: the re-run guardrail", () => line(section(page(), "Guardrails"), "- **Evidence re-run, always.**"), [
   "The falsifier is not repeated",
+  "before a `REVIEW_SKIPPED` close, after which the tree is restored",
   "a missing red is owed",
   "not red is a `MISMATCH`, and if it cannot run, a Reviewer is owed",
 ]);

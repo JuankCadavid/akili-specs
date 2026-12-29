@@ -263,7 +263,7 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 
 - **Runs on.** Run it on every completion report, rework included. Never on a checkpoint.
 - **Covers.** The re-run covers the task's whole Verification (its commands and manual steps), with the test suites its `Consumers` field names, on every attempt. Manual steps stay part of the re-run, and a failed one fails the gate like any check. Add no check that the task does not name. Run each command once, or as often as the task asks.
-- **Falsifier.** It is the author's evidence, not a command of the re-run: do not repeat it. When the task names one, the report quotes a red seen on the final code; a missing or older red is an owed item. One exception, the **skip run**: before a `REVIEW_SKIPPED` close, run it once yourself and put the red in the record. Not red is a `MISMATCH`; if it cannot run, a Reviewer is owed.
+- **Falsifier.** The author's evidence, not part of the re-run: do not repeat it. If the task names one, the report quotes a red seen on the final code; a missing or older red is owed. Except the **skip run**: before a `REVIEW_SKIPPED` close, run it once yourself, restore the tree (same diff as before), and record the red. Not red is a `MISMATCH`; if it cannot run, a Reviewer is owed.
 - **Each automated check.** It is deterministic: a command with a pass/fail result (a scripted browser session with assertions counts). It is reproducible: a non-author can run it from the report. Manual steps alone never count as an automated check.
 - **Green.** When the task has an automated check, and every check and manual step passes with the reported results, the result is `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed.
 
