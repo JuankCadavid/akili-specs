@@ -1,6 +1,6 @@
 # Archive Summary: Trim two command prompts and make the review skip usable
 
-**Delivered, not measured. Both commands are at least 20% smaller, and a low-risk task that proves itself can close without a Reviewer. The time and token result waits for the benchmark rerun.**
+**Delivered, not measured. Both commands are at least 20% smaller, and a low-risk task that proves itself can close without a Reviewer. Measured on 2026-12-27 after the archive: no saving. Execute used 65.1% more tokens and 68.1% more time than the baseline, and no task was skipped (figures and caveats in `CHANGELOG.md`).**
 
 ## 1. Document Control
 
@@ -48,7 +48,7 @@ See `validation-report.md`.
 
 | Item | Owner | When |
 |---|---|---|
-| W-1, W-3: a task that edits the test pinning it can skip review; API requests are not named in override (b). One Lite proposal, with the other rule advisories | JC to approve | Before a release |
+| W-1, W-3: a task that edits the test pinning it can skip review; API requests are not named in override (b). One Lite proposal, with the other rule advisories | JC approved the wording on 2026-12-27; applied in `quick/review-predicate-w1-w3`. The other rule advisories stay open | Done |
 | W-2: rerun the full loop and fill the placeholders. A test fails if a release keeps them | JC | Before a release |
 | CHANGELOG wording for `npx` and commands-only updates; measure the sizes again | JC | Before the announcement |
 | Merge with `feat/loop-performance-routing` and `feat/design-template-pre-review-checks`. The second one freezes the *Review intensity* text this spec changes, and `akili-execute.md` has 24 bytes left | whoever merges second | At merge |

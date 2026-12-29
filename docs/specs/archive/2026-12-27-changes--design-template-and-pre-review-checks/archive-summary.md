@@ -48,7 +48,7 @@ PASS. Five warnings were raised: W-1 was fixed by T6 with Juan Carlos's approval
 
 | Follow-up | Owner | State |
 |---|---|---|
-| Benchmark rerun (same brief, models and approval mode), then replace the five `[TBD % after post-fix benchmark rerun]` slots in `CHANGELOG.md` | Juan Carlos, before the release | **Pending.** The target of at least 10% less execute time and tokens stays until the rerun confirms it. A release cut earlier removes the Benchmark paragraph; a test guards this |
+| Benchmark rerun (same brief, models and approval mode), then replace the five `[TBD % after post-fix benchmark rerun]` slots in `CHANGELOG.md` | Juan Carlos, before the release | **Closed 2026-12-27: missed.** Execute took 68.1% more time and 65.1% more tokens; 4 stops, no HALT, 14 of 14. The entry does not call the change a performance improvement |
 | `akili-execute.md`: two sentences say nothing but a Reviewer `FAIL` or an Implementer-reported failure uses an attempt, while *Evidence Re-Run Never Waived* says a `MISMATCH` does too | Juan Carlos | Open, older than this spec |
 | `docs/cli.md`, *Safety Rules*: says `update` does not overwrite without `--force`; it does | Juan Carlos | Open, older than this spec; fits `/akili-quick` |
 | Another spec, `trim-commands-and-review-intensity`, also edits `akili-specify.md` | Whoever merges second | Expect a merge conflict |
