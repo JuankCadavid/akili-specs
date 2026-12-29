@@ -1,6 +1,6 @@
 # Execute Exceptions
 
-Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
+Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, a task that closes without a Reviewer, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
 The command keeps each block's name and hard rule; "above", "below" and Step numbers in these sections refer to `/akili-execute`.
 
 ## Events
@@ -15,7 +15,7 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 
 ## Environment
 
-- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.
+- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user, in every mode, whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.
 
 ## Parallel
 
@@ -81,11 +81,16 @@ These limits cover what is repeated, never what is judged. Everything else in St
 - **One round.** Judge the whole diff against the whole list and report every issue together. A later round checks the fixes and what they changed; anything else it finds is reported by the same two rules.
 - **FAIL:** a breach of a requirement or design clause, a listed case, the floor, a design token, or an accessibility, security or data rule. It is never filed as `ADVISORY`, however rare the case.
 - **`ADVISORY`:** polish that breaks no clause or token, and a chain of events outside the list that breaks no clause and keeps the floor.
+- **Build facts.** `finish review: not run (AKILI execute)` is the expected record of a UI build, never a finding. At `polish` `light` (Operate, Read) the author reports missing tokens and conceptual mismatches and does not fix them; at `full` (Persuade, Experience) a missing token is added only when the approved design covers it, and conceptual mismatches outside the task's scope are reported, not fixed. A later task may record `established system: <files loaded>; base <task ID>` instead of the full set, and at ENV-0 the record is `skill source missing — frontend-design`.
 - With no written floor (a LITE spec), use the floor text of `specify-verification.md`, *Bounded interaction*. A design with no list is judged by its clauses as written. The Leader never turns a FAIL into an `ADVISORY`.
 
 ## Edits
 
    - **execute-time spec edits since the previous PASS**: each `requirements.md` / `design.md` section the Leader edited during execution — without changing an approved requirement's meaning — is listed as a named conformance check (e.g. "conformance to `design.md#<section>` as amended <date>"); the same sections are carried once more in the next task's Reviewer brief, then drop. Record the edit in the current entry's *decisions made* at the moment you make it. **Boundary:** an edit that changes what an approved requirement means is a Pivot (*Error Handling & Pivot Protocol*, cited by name) — never an edit-carry
+
+## Forward spec edits
+
+- decisions made — including any execute-time spec edits (file + section + reason), recorded at the moment each edit is made. A factual correction that makes shipped text differ from `requirements.md` or `design.md` is such an edit: correct that document in the same task commit, with the *Correction Closure* sweep (`/akili-specify`) — a log line alone leaves the spec stating the superseded value
 
 ## Checkpoint
 
@@ -176,6 +181,15 @@ This also makes the ordering machine-checkable — a gate on `tasks.md` writes c
 | models | Implementer / auditor (if any) |
 
 The flags name which property of the gate was lost: **`inline`** — no independent context (the Leader audited work it supervised); **`same-model`** — an independent context, but on the Implementer's model; **`degraded-pair`** — an independent context on a different model, below the registry's tier or outside it (a `PASS` was issued and stands — the record accompanies it so the metric stays honest). The task entry's Reviewer field reads `WAIVED (inline)` or `WAIVED (same-model)` for the first two, and `PASS (degraded-pair: <impl>/<rev>)` for the third.
+
+## Skip record
+
+| Field | Content |
+|---|---|
+| predicate evidence | the executed falsifier's command and red output; the deterministic-verification basis; the `Consumers` value; the result of each Done criterion |
+| overrides checked | that each override (a)–(g) was evaluated and none applied |
+| evidence re-run | `VERIFIED — verification PASS`, the mode (inline or Verifier), and who performed it |
+| models | the Implementer's model |
 
 ## Pivot
 

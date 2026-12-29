@@ -133,7 +133,7 @@ test(`${SPEC} 2b: this spec's own lesson edits are applied without a menu after 
   stepLine("| This spec's own lesson edits", OWN);
   kaizenRule();
   inOrder(standardize(), ["Recommend option 1 when", KAIZEN, "Standardize decides; Record writes."]);
-  assert.match(read(".claude", "skills", "kaizen", "SKILL.md"), /^  version: "2\.1"$/m);
+  assert.match(read(".claude", "skills", "kaizen", "SKILL.md"), /^  version: "2\.2"$/m);
 });
 
 test(`${SPEC} 2b, 2e: Steps 4.3 and 4.4 hand the menu and the offer to Step 1.1`, () => {
@@ -185,3 +185,13 @@ const stops = (item) => () => {
   "a wrong or unproved `no`",
   "a parent spec with open children",
 ].forEach((item) => test(`${SPEC} 2g: archive still stops for ${item}`, stops(item)));
+
+test("@akili-spec changes/trim-loop-context FR-2d: archive's branch gate compares the checked-out branch, and doubt is a spec branch", () => {
+  const archive = read(".claude", "commands", "akili-archive.md");
+  const gate = line(archive, "**Branch gate — items 2, 3, and 4 only.**");
+  assert.ok(gate.includes("by comparing the checked-out branch against the `kaizen` skill's **apply-capable predicate**"));
+  assert.ok(gate.includes("the apply-capable branch is the `Integration Branch:` pin of the root guide loaded in Step 0 when it exists, else the default branch."));
+  assert.ok(gate.endsWith("Any other outcome, an unresolved comparison included, counts as a **spec branch**."));
+  const kaizen = read(".claude", "skills", "kaizen", "SKILL.md");
+  assert.ok(kaizen.includes("`integration` when the current branch equals the integration pin from step 5; else `default` when it equals the default branch resolved in steps 2–4; else `spec`."));
+});

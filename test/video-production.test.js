@@ -278,7 +278,11 @@ test("FR-6 / DD-12: duration compared with BOTH target ± tolerance (default ± 
 test("NFR-1 / P-22: `Deliverable: video` gates the specify, test and validate blocks (settled enumeration as lower bounds)", () => {
   const expected = { "akili-specify.md": 5, "akili-test.md": 3, "akili-validate.md": 4 };
   for (const [file, min] of Object.entries(expected)) {
-    const n = countOf(read(path.join(COMMANDS, file)), "Deliverable: video");
+    let text = read(path.join(COMMANDS, file));
+    // The video steps of /akili-specify live in the Reference its Video Mode points at.
+    if (file === "akili-specify.md") assert.ok(countOf(text, "Deliverable: video") >= 4, "akili-specify.md itself names the gate at least 4 times");
+    if (file === "akili-specify.md") text += section(read(path.join(ROOT, ".claude", "skills", "software-architect", "references", "specify-modes.md")), "## Video Mode");
+    const n = countOf(text, "Deliverable: video");
     assert.ok(n >= min, `${file}: expected ≥ ${min} "Deliverable: video", got ${n}`);
   }
 });

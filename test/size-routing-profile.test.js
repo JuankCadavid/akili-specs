@@ -88,7 +88,8 @@ test("FR-3 specify: Lite depth row is unchanged and depth is not the profile", (
 });
 
 test("FR-1 specify: a LITE bug with no proposal takes the Bug Track", () => {
-  has(line(specify("### Bug Mode"), "Bug Diagnosis"), "takes the LITE route is the exception", "`/akili-propose` *Bug Track*", "diagnosis approval");
+  has(specify("### Bug Mode"), "`software-architect/references/specify-modes.md`, section *Bug Mode*, before writing `requirements.md`");
+  has(line(reference("specify-modes", "## Bug Mode"), "**Bug Diagnosis**"), "takes the LITE route is the exception", "`/akili-propose` *Bug Track*", "diagnosis approval");
 });
 
 test("FR-3 specify: both judgment-day sentences carry the LITE exception", () => {

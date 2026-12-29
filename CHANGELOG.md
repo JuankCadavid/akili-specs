@@ -8,6 +8,25 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Performance
 
+- **Each phase of the full loop loads less AKILI rule text (`changes/trim-loop-context`).** The figures are bytes of AKILI rule text, about 11 % of the tokens of benchmark run r4, and no run has measured a gain yet.
+
+  | Phase | Bytes before | Bytes after | Change | Estimated tokens before | Estimated tokens after |
+  |---|---|---|---|---|---|
+  | constitution | 270,819 | 185,145 | −31.6 % | 67,705 | 46,286 |
+  | specify | 186,323 | 154,559 | −17.0 % | 46,581 | 38,640 |
+  | execute | 501,712 | 420,991 | −16.1 % | 125,428 | 105,248 |
+  | validate | 120,349 | 113,437 | −5.7 % | 30,087 | 28,359 |
+  | archive | 59,139 | 47,803 | −19.2 % | 14,785 | 11,951 |
+  | total | 1,138,342 | 921,935 | −19.0 % | 284,586 | 230,484 |
+
+  - **Rare parts are read on demand.** Parts of `/akili-constitution`, `/akili-specify`, `/akili-execute`, `leader.md`, `impeccable-bridge` (2.6) and `kaizen` (2.2) moved to reference files. Each pointer names the file, the section, when to read it and what to do when it cannot be read. Repeats were removed and explanations shortened.
+  - **The design bridge is loaded by role.** A UI Implementer reads by path only the bridge sections its brief names, and the detector rules moved to `references/evaluation-gate.md`, which `/akili-validate`, `/akili-audit design` and the detector suite of `/akili-test` always read.
+  - **The guardrail hook script ships as a file.** `/akili-constitution` copies `akili-tasks-gate.sh` instead of retyping it. An existing copy is compared with `cmp`; a difference is reported, never overwritten.
+  - **`pre-approved` asks no optional question in three more commands.** `/akili-test` records failures and gaps, commits locally and names the next command. `/akili-resume` states the next command when one unblocked spec is active. `/akili-audit`, for a request you pre-approve, writes its report and names a route for each finding. Hard stops, downloads and pushes keep their own approval.
+  - **Default sentences corrected.** Sentences that said "ask", "offer" or "always" now agree with their later exceptions, or point to them.
+  - Unchanged: the gates, hard stops, limits, reviewer and evidence rules, the LITE gate, the pre-deploy gate and vendored Impeccable.
+  - To get it: run `akili install --force` or `akili update`, then `akili doctor --agents --fix` in each project for the personas. The first two overwrite local edits to installed files.
+
 - **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
   - `/akili-validate` under `pre-approved`: ends with statements and the next command, asks no optional question, records a suggested requirement or design change as the WARN's follow-up, and commits locally, never a push. A project rule or the user can forbid the commit. Row 1 stops and checks that need a person still ask.
   - `/akili-archive` under `pre-approved`: decides the optional questions and logs them, accepts a missing `test-report.md` only when the validation report covers every requirement with no open FAIL or BLOCKED result, and commits locally. `kaizen` 2.1 applies this spec's own lesson edits without a menu, on the apply-capable branch only; an edit that cannot be settled, conflicts or would weaken a rule, check, review or approval stays pending. Its hard stops stay.

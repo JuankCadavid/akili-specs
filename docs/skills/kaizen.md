@@ -17,7 +17,7 @@ The loop runs in **two phases with two different homes**, so parallel branches n
 
 - `/akili-archive` reaches its **Kaizen Retrospective** step (the primary, automatic trigger).
 - The user explicitly requests a kaizen retrospective or continuous-improvement pass over a spec or project.
-- **Apply Mode** — the user asks to apply pending kaizen standardizations ("kaizen apply", "aplicar estandarizaciones kaizen"), or `/akili-archive` finishes a retrospective with the apply-capable branch checked out and offers the pending backlog. Apply Mode is standalone: no spec argument, no active archive, so it stays reachable long after the specs that produced the backlog were archived. Invoked anywhere else it declines in one line, naming the apply-capable branch. It is an activation of this skill, not a separate command.
+- **Apply Mode** — the user asks to apply pending kaizen standardizations ("kaizen apply", "aplicar estandarizaciones kaizen"), or `/akili-archive` finishes a retrospective with the apply-capable branch checked out and offers the pending backlog. Apply Mode is standalone: no spec argument, no active archive, so it stays reachable long after the specs that produced the backlog were archived. Invoked anywhere else it declines in one line, naming the apply-capable branch. It is an activation of this skill, not a separate command. Its steps and the log format are in `references/apply-mode.md`, read only on the apply-capable branch or for this request; if it cannot be read, every item stays pending.
 
 ## Core Rules
 

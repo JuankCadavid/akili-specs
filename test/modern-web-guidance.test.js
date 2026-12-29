@@ -308,8 +308,8 @@ test("bridge entry (FR-2 BUT): the Roles row names references/modern-web.md and 
   assert.match(r, /never loaded directly/);
 });
 
-test("bridge entry (design §3): bridge version is 2.5", () => {
-  assert.match(read(BRIDGE_SKILL), /^  version: "2\.5"$/m);
+test("bridge entry (design §3): bridge version is 2.6", () => {
+  assert.match(read(BRIDGE_SKILL), /^  version: "2\.6"$/m);
 });
 
 // ---- matrix (design §8.2, T4): design-routing.md edits, read from the shipped file ----

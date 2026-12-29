@@ -195,21 +195,24 @@ test(`${SPEC} 4a: pre-approved validation neither asks nor downloads, records de
     "Detector rows read `Unevaluated (engine not installed)` with the reason; the design gate cannot be `PASS` on them: it is `WARN`, and the report says why",
   ]);
   hasAll(consent("**Consent is never implied.**")(), [
-    "One step skips the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later.",
+    "These steps skip the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later;",
+    "`/akili-test` under `pre-approved` and a pre-approved `/akili-audit` record the suite or the detector rows as `Unevaluated`, with the state.",
   ]);
 });
 
 test(`${SPEC} 4a: every bridge line that orders the question names the exception`, () => {
-  hasAll(line(bridge(), "4. **Consent.**"), ["ask **once per session** (see *Engine consent*, which also names the one step that skips the question)"]);
-  hasAll(line(bridge(), "| `consent needed` |"), ["Ask once per session (*Engine consent*, with its one exception); no launcher call until answered"]);
+  hasAll(line(bridge(), "4. **Consent.**"), ["ask **once per session** (see *Engine consent*, which also names the steps that skip the question)"]);
+  hasAll(line(bridge(), "| `consent needed` |"), ["Ask once per session (*Engine consent*, with its exceptions); no launcher call until answered"]);
   hasAll(line(bridge(), "| `declined` |"), [
     "The user said no, or did not answer, or was not asked (`/akili-validate` under `pre-approved`) | Do not call the launcher.",
   ]);
   hasAll(line(bridge(), "| `/akili-validate` design gate |"), ["| Asks; under `pre-approved` records `declined` without asking |"]);
+  hasAll(line(bridge(), "| `/akili-test` detector suite |"), ["under `pre-approved` records it without asking"]);
+  hasAll(line(bridge(), "| `/akili-audit design` | As validate"), ["Asks; a pre-approved request records `Unevaluated` without asking"]);
 });
 
 clause("4b: the record is no answer, and nothing downloads without a yes", consent("**Consent is never implied.**"), [
-  "That record is not an answer, so another step may still ask.",
+  "Such a record is not an answer, so another step may still ask.",
   "Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode.",
   "records `declined` without asking again, when the user was asked; a new session asks again",
 ]);

@@ -1,0 +1,1570 @@
+{
+ "files": [
+  ".claude/commands/akili-validate.md",
+  ".claude/commands/akili-archive.md",
+  ".claude/skills/impeccable-bridge/SKILL.md",
+  ".claude/skills/impeccable-bridge/references/design-routing.md",
+  ".claude/skills/kaizen/SKILL.md",
+  ".claude/skills/impeccable-bridge/references/design-evaluation.md"
+ ],
+ "targets": [
+  ".claude/skills/impeccable-bridge/references/bridge-exceptions.md",
+  ".claude/skills/kaizen/references/apply-mode.md",
+  ".claude/skills/impeccable-bridge/references/evaluation-gate.md"
+ ],
+ "moves": [
+  {
+   "from": ".claude/skills/impeccable-bridge/SKILL.md",
+   "to": ".claude/skills/impeccable-bridge/references/bridge-exceptions.md",
+   "pointer": "When the command is `/akili-audit design`, read `references/bridge-exceptions.md`, section *Suppressed in `/akili-audit design`*, before running or delegating Impeccable's `critique`. If it cannot be read: never write `.impeccable/critique/`, never start `live-server` or an inject, ask no closing question, and run Assessment A only as a sub-agent that gets no detector output."
+  },
+  {
+   "from": ".claude/skills/impeccable-bridge/SKILL.md",
+   "to": ".claude/skills/impeccable-bridge/references/bridge-exceptions.md",
+   "pointer": "The vendored skill arrives with `akili install`; nothing else is required. When the user asks to install or update Impeccable or its engine from upstream, or the skill source is `missing` and you say how to install it, read `references/bridge-exceptions.md`, section *Install routes (optional)*. If it cannot be read, name https://github.com/pbakaus/impeccable and run nothing. No route runs without consent."
+  },
+  {
+   "from": ".claude/skills/impeccable-bridge/SKILL.md",
+   "to": ".claude/skills/impeccable-bridge/references/bridge-exceptions.md",
+   "pointer": "**Exclusion.** When the user excluded `~/.impeccable`, in this session or in a recorded choice, read `references/bridge-exceptions.md`, section *Excluded location*, before this probe: it changes the probe, the consent question and the download call. Never read or launch from an excluded location; if the file cannot be read, record the engine as `unavailable (exclusion rules not readable)`."
+  },
+  {
+   "from": ".claude/skills/kaizen/SKILL.md",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "pointer": "On the apply-capable branch, or when the user asks to apply pending items, read `references/apply-mode.md`, sections *Apply Mode* and *Kaizen Log Format*, before applying anything. If the file cannot be read, leave every item pending and say so."
+  },
+  {
+   "from": ".claude/skills/impeccable-bridge/SKILL.md",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "pointer": "Before they evaluate, `/akili-validate`, `/akili-audit design` and the detector suite of `/akili-test` always read `references/evaluation-gate.md`: when the gate is active, *Scan matrix*, *First-visit pass* and *Exit codes*. If it cannot be read, the detector rows are `Unevaluated` and the gate cannot be `PASS` on them. Any other step that runs the detector, such as a task whose Verification names it, reads it first too."
+  }
+ ],
+ "rows": [
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Validate that a spec path's implementation matches its AKILI-SPECS documents. Produce `validation-report.md` with pass, warning, fail, and remediation details.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Validate that a spec path's implementation matches its approved requirements, scenarios, design, tasks, tests and constitutional baseline. Produce `validation-report.md` with pass, warning, fail, and remediation details."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Validation is the final conformance audit. It checks whether the implementation still matches the approved requirements, scenarios, design decisions, tasks, tests, and constitutional baseline.",
+   "cut": "repeat",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Validate that a spec path's implementation matches its approved requirements, scenarios, design, tasks, tests and constitutional baseline."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Recommended model tier:** T3 Auditor (deep independent review). Ensure you are using a strong reasoning model that differs from the one used during implementation.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "> **Recommended model tier:** T3 Auditor (deep independent review), on a different model than the one used during implementation."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Model checkpoint:** This phase runs best on **T3 Auditor** — and it MUST resolve to a different model than the one that implemented the work (author ≠ auditor). If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps that tier to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *\"This phase is T3 — the registry recommends `/model opus`; you are on sonnet, which also implemented the spec\"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode) at the first approval pause. Never block on this; continuing on the current model is always allowed.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Model checkpoint:** This phase runs best on **T3 Auditor**, and it MUST resolve to a different model than the one that implemented the work (author ≠ auditor). The project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) is a floor, not a ceiling: if the session model is the stronger one, pass silently and flag the stale registry entry for update. Only when the registry's model for this tier is stronger, tell the user in one line and offer to switch at the first approval pause (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts); under `pre-approved`, only the line. Never block on this or add a pause for it: continuing on the current model is always allowed."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- `docs/specs/$SPEC_PATH/proposal.md` if present. If it has a **Visual Reference** section, note the design source (Figma, an agent-generated mockup under `docs/specs/$SPEC_PATH/mockup/`, including an OpenDesign one under `docs/specs/$SPEC_PATH/mockup/opendesign/`, or a `.stitch/DESIGN.md` reference) so UI conformance can be audited against it, not only `docs/ux-ui/design.md`. A difference between the mockup and `docs/ux-ui/design.md` that was settled at the design gate is not a finding.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- `docs/specs/$SPEC_PATH/proposal.md` if present. If it has a **Visual Reference** section, note the design source (Figma, an agent-generated mockup under `docs/specs/$SPEC_PATH/mockup/`, an OpenDesign one under `docs/specs/$SPEC_PATH/mockup/opendesign/`, or `.stitch/DESIGN.md`) and audit UI conformance against it as well as `docs/ux-ui/design.md`. A difference between the mockup and `docs/ux-ui/design.md` that was settled at the design gate is not a finding."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- `docs/specs/$SPEC_PATH/test-report.md` if present. **Reuse its evidence** — the requirement-to-test matrix and each suite's `PASS` / `FAIL` / `PRODUCT_BUG` status — instead of re-deriving coverage from scratch. This is a deliberate token saving: validate audits and cross-checks the recorded evidence rather than re-running the whole test analysis.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- `docs/specs/$SPEC_PATH/test-report.md` if present. **Reuse its evidence** in Phase 4: audit and cross-check it instead of re-running the test analysis."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Run the project's relevant build, type-check, and lint commands.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Run the build, type-check, and lint commands that the repo defines; never assume a fixed stack."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Prefer the commands defined by the repo rather than assuming a fixed stack.",
+   "cut": "repeat",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Run the build, type-check, and lint commands that the repo defines; never assume a fixed stack."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "When `Deliverable: video`, `hyperframes check` is the build-integrity command (invoked as `video-production` instructs, including its telemetry rule). A passing `check` is not approval: it never replaces the final look in Phase 6.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "When `Deliverable: video`, `hyperframes check` is the build-integrity command (invoked as `video-production` instructs, including its telemetry rule). A passing `check` never replaces the final look in Phase 6."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Environment boot smoke (optional):** when `docs/infrastructure.md` has a `## Local Environment` contract and the spec's behavior warrants it, boot the stack per the contract (pre-check first; fallback route if the primary is unavailable) and confirm the health check passes. Record boot failure as **FAIL**, a missing contract as a **WARN** gap recommending `/akili-constitution` (Step 6B).",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Environment boot smoke (optional):** when `docs/infrastructure.md` has a `## Local Environment` contract and the spec's behavior warrants it, boot the stack per the contract (pre-check first; fallback route if the primary is unavailable) and confirm the health check. A boot failure is a **FAIL**; a missing contract is a **WARN** that recommends `/akili-constitution` (Step 6B)."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "1. it appears in at least one task — checked at **scenario and clause granularity**: every scenario and every `BUT` / `AND IT MUST` clause is owned by a named task. An apparent gap is never discharged by citing a *different* requirement that is satisfied; the clearance must quote the exact clause it claims to cover (ID-level presence in a traceability table is not closure — scenario-level orphans have shipped under a complete-looking ID-keyed table)",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "1. a named task owns every scenario and every `BUT` / `AND IT MUST` clause, not only the requirement ID. An apparent gap is never discharged by citing a *different* requirement that is satisfied: the clearance quotes the exact clause it claims to cover"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Reuse `test-report.md` as the primary coverage evidence** when it exists. Cross-check its requirement-to-test matrix against `requirements.md` rather than re-deriving coverage, and carry its verdicts through:",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Reuse `test-report.md` as the primary coverage evidence** when it exists: cross-check its requirement-to-test matrix against `requirements.md`, and carry its verdicts through:"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- **Stack skills come from the project's `## Skill Map`** (root `AGENTS.md`/`CLAUDE.md`) — load the entries matching the code under validation; do not assume a fixed list.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- **Stack skills** come from the project's `## Skill Map` (root `AGENTS.md`/`CLAUDE.md`): load the entries matching the code under validation."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- Conditional skills by situation: `impeccable-bridge` (lead design skill; fallback `ui-ux-pro-max` + `frontend-design` only when its skill source is `missing`) for UX/UI-heavy validation; `systematic-debugging` when failures or inconsistencies appear.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- `impeccable-bridge` for UX/UI-heavy validation (*UI design review*, below); `systematic-debugging` when failures or inconsistencies appear."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- UX consistency with the UX/UI design document, and with the proposal's **Visual Reference** (a Figma design or an agent-generated mockup) when the spec was designed against one",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- UX consistency with the UX/UI design document and any **Visual Reference**"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**4R lens sweep (advisory):** Sweep the implementation through the four execution review lenses — **readability, reliability, resilience, risk** (see `.agents/reviewer.md`). Findings that are not spec violations are reported as **advisory** notes in the validation report (they inform remediation and future specs, but only spec violations drive PASS/WARN/FAIL). Also carry forward any unresolved `ADVISORY` findings recorded in `execution.md` so they surface in the report instead of dying in the audit trail.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**4R lens sweep (advisory):** sweep the implementation through **readability, reliability, resilience, risk** (see `.agents/reviewer.md`). A finding that is not a spec violation is reported as **advisory** and never drives PASS/WARN/FAIL. Carry forward any unresolved `ADVISORY` finding of `execution.md`."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**UI design review (UI-heavy specs).** Load `impeccable-bridge`, run its Step 0 (skill source and engine gate), record both values, and with the app running act on this row of its *Who does what in each state* table (`/akili-validate` design gate):",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**UI design review (UI-heavy specs).** Load `impeccable-bridge`, run its Step 0 (skill source and engine gate), record both values, always read its `references/evaluation-gate.md` before evaluating, and with the app running act on the `/akili-validate` design gate row of its *Who does what in each state* table:"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "First-visit pass without browser automation: the bridge's *First-visit pass* rule holds. The HITL pause asks the user for a manual fold check at every first-visit viewport (the bridge's *First-visit pass*) and records the result; without one the design gate is `WARN (unverified first visit)`, never `PASS`.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "First-visit pass without browser automation: the HITL pause asks for a manual fold check at every first-visit viewport and records the result; without one the design gate is `WARN (unverified first visit)`, never `PASS`."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Compare the implementation against the module design and the constitutional docs where relevant.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Compare the implementation against the module design and, where relevant, the constitutional docs."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "If the implementation intentionally differs from the design, verify that the design or execution notes explain the change. Otherwise mark the drift as WARN or FAIL depending on risk.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "For an intentional difference, verify that the design or execution notes explain it. Any other drift is WARN or FAIL depending on risk."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Cross-document figure check:** numbers are claims, and two documents agreeing is not evidence — it is often one wrong idea copied forward. Contrast every count, total, and quantity a spec document asserts against the prose of the other in-scope documents (requirements ↔ design ↔ supporting analyses): a figure contradicted by another document's own prose is a finding, and it is detectable without opening any external artifact.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Cross-document figure check:** two documents agreeing is not evidence. Contrast every count, total, and quantity a spec document asserts against the prose of the other in-scope documents (requirements ↔ design ↔ supporting analyses): a contradicted figure is a finding."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Final look (when `Deliverable: video`):** validate MUST NOT report PASS for the spec without a final look, whatever else is green. Review decoded frames of the draft render against every acceptance criterion and the storyboard in `design.md`, as `video-production` `references/render-evidence.md` describes. The reviewer is a human at the HITL pause, or a tier-T6 Multimodal review routed per the registry's *Cross-host dispatch* (see `/akili-specify`, the defect-class rule's substitute for classes with no automated check). Record the look and its verdict in the report; until it is recorded and approved, the video requirements are at best BLOCKED.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Final look (when `Deliverable: video`):** validate MUST NOT report PASS for the spec without a final look, whatever else is green. Review decoded frames of the draft render against every acceptance criterion and the storyboard in `design.md`, as `video-production` `references/render-evidence.md` describes. The reviewer is a human at the HITL pause, or a tier-T6 Multimodal review routed per the registry's *Cross-host dispatch*. Record the look and its verdict in the report; until it is recorded and approved, the video requirements are at best BLOCKED."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Delivery render (when `Deliverable: video`):** only after the final look is approved, run the local `render --quality delivery` as `video-production` instructs, in the window after any delegated agent's completion report, never while one is active. When `requirements.md` records `Delivery: deferred`, skip the delivery render but keep the final look in full: it still runs on the draft render and still gates PASS. Record `Delivery: deferred — final look on draft render <path>` in the report, which never states the delivery render ran. A `Delivery` value other than `render` or `deferred` is read as `render` and reported in the validation report as an unrecognized value; an absent row means `render`. `Delivery` on a software spec is ignored.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Delivery render (when `Deliverable: video`):** only after the final look is approved, run the local `render --quality delivery` as `video-production` instructs, never while a delegated agent is active. When `requirements.md` records `Delivery: deferred`, skip the delivery render but keep the final look in full: it still runs on the draft render and still gates PASS. Record `Delivery: deferred — final look on draft render <path>` in the report, which never states the delivery render ran. A `Delivery` value other than `render` or `deferred` is read as `render` and reported in the validation report as an unrecognized value; an absent row means `render`. `Delivery` on a software spec is ignored."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "If `proposal.md` exists, also verify that final behavior remains aligned with the approved intent, scope, non-goals, and success criteria. When the proposal has a **Visual Reference** (Figma or a generated mockup), confirm the delivered UI is consistent with it.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "If `proposal.md` exists, also verify that final behavior matches the approved intent, scope, non-goals and success criteria."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Agent Guide / Constitution Impact check (lightweight):** If `execution.md` contains `## Constitution Impact` notes (a task created or reshaped a module, moved a boundary, or changed a public surface), verify that the referenced child `CLAUDE.md`/`AGENTS.md` and the parent `## Module Guides` index are present and not stale. Do not perform a full guide-drift sweep here — that is `/akili-audit`'s job — but flag any unsynced guide as **WARN** and note it as pending work for `/akili-archive` (Constitution & Graph Sync).",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Agent Guide / Constitution Impact check (lightweight):** when `execution.md` contains `## Constitution Impact` notes, verify that each child `CLAUDE.md`/`AGENTS.md` they reference and the parent `## Module Guides` index are present and not stale. Flag an unsynced guide as **WARN**, pending for `/akili-archive` (Constitution & Graph Sync). A full guide-drift sweep is `/akili-audit`'s job, not this one."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Create `docs/specs/$SPEC_PATH/validation-report.md`. Write it following `cognitive-doc-design`: lead with the verdict, progressive disclosure, tables over prose.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Write the report following `cognitive-doc-design`: lead with the verdict, tables over prose."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "6. Requirement Coverage (when `AI Agent: yes`, the eval gate's verdict and the row that decided it are recorded here, not in a new section). When the pre-deploy gate applies, this section also records the pre-deploy gate's verdict and the row that decided it, with `CLEARED` or `NOT CLEARED for production traffic`",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "6. Requirement Coverage (when `AI Agent: yes`, the eval gate's verdict and the row that decided it are recorded here, not in a new section). When the pre-deploy gate applies, also the pre-deploy gate's verdict and the row that decided it, with `CLEARED` or `NOT CLEARED for production traffic`"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If AKILI-SPECS documents are missing, report the missing files and stop.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- AKILI-SPECS documents missing: report the missing files and stop."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If build fails, continue other checks when possible.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- Build fails: continue other checks when possible."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If a skill is unavailable, fall back to the next documented skill and note it in the report.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- Skill unavailable: fall back to the next documented skill and note it in the report."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If no tasks are complete, still allow partial validation but make the incompleteness explicit.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- No task complete: partial validation is allowed; make the incompleteness explicit."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If implementation evidence is inconclusive, mark WARN or BLOCKED instead of guessing.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- Inconclusive evidence: mark WARN or BLOCKED instead of guessing."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If validation finds spec drift, recommend whether to update the spec, update implementation, or split follow-up work.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- Spec drift: recommend whether to update the spec, update the implementation, or split follow-up work."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- If validation corrects a spec document, apply **correction closure** (see `/akili-specify` → *Correction Closure*): grep the superseded value across the whole spec folder (forward — sites the finding did not cite), and grep references *to* the corrected section (backward — a document that cited the old text may now assert a falsehood). A correction whose sweep did not run is not applied, only relocated.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- A corrected spec document gets **correction closure** (`/akili-specify` → *Correction Closure*): grep the superseded value across the whole spec folder, and grep references *to* the corrected section, which may now assert a falsehood. A correction whose sweep did not run is not applied."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "**Token Optimization (Prompt Caching):** Always read the constitutional baseline documents FIRST, in the exact same order across all sessions, before task-specific files. Load the rest by `software-architect/references/context-loading.md`, sections *Rules*, *Validate* and, for UI work, *Impeccable*, read once now; if missing, continue.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "**Token Optimization (Prompt Caching):** read the constitutional baseline FIRST, in the exact same order across all sessions, before task-specific files. Load the rest by `software-architect/references/context-loading.md`, sections *Rules*, *Validate* and, for UI work, *Impeccable*, read once now; if missing, continue."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Verify task status coverage and report PASS, WARN, or FAIL per task.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Report PASS, WARN, or FAIL per task, from its status, execution notes and verification evidence."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Parse the design file tree and verify expected new, modified, and deleted files.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Verify the new, modified, and deleted files of the design file tree."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "If no command exists, record the gap and recommend the smallest useful command to add.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "If none exists, record the gap and recommend the smallest useful command to add."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking. Its *No closing questions* and *Commit* rules also apply when there are no findings. If the work is archive-ready, show the exact next command:",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Generate a short, easy-to-understand summary of what was done, the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking. Its *No closing questions* and *Commit* rules also apply when there are no findings. If the work is archive-ready, show the exact next command:"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "Check that completed tasks include execution notes and verification evidence.",
+   "cut": "repeat",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "Report PASS, WARN, or FAIL per task, from its status, execution notes and verification evidence."
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "| Engine `ready` / `installed (consented)` | Gate active: run the bridge's *Detector gate* (scan matrix at both viewports, first-visit pass for Persuade and Operate screens) on the dev server URL and the changed UI source. Its *Exit codes* table decides: a `2` not fixed or waived is **FAIL**; `Unevaluated` rows are reported and never count as a pass |",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "| Engine `ready` / `installed (consented)` | Gate active: run that file's *Detector gate*, *Scan matrix* and *First-visit pass* included, on the dev server URL and the changed UI source. By its *Exit codes*, a `2` not fixed or waived is **FAIL**; `Unevaluated` rows are reported and never count as a pass |"
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Archive a completed AKILI-SPECS spec path after implementation, testing, and validation are done.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Archive a completed AKILI-SPECS spec path, with its full decision trail, after implementation, testing, and validation are done."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Archiving preserves the full decision trail. It keeps active `docs/specs/` easier to scan while retaining proposal, requirements, design, tasks, execution notes, test evidence, and validation evidence for future review.",
+   "cut": "reason",
+   "why": "It says why archiving is useful; the files that move are named in Output and Step 5."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Recommended model tier:** T5 Fast-Cheap. This is a format-following and file-moving job; a deep reasoning model is not required. The Kaizen Learn sub-step (Step 4.2) is a judgment task — if convenient, run it on a T3 Auditor model; otherwise keep the whole command on T5 and keep lessons few.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "> **Recommended model tier:** T5 Fast-Cheap. The Kaizen Learn sub-step (Step 4.2) is a judgment task: if convenient, run it on a T3 Auditor model; otherwise keep the whole command on T5 and keep lessons few."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Model checkpoint:** This phase runs best on **T5 Fast-Cheap** (summarization and bookkeeping). If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps that tier to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *\"This phase is T5 — the registry recommends `/model haiku`; you are on opus\"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode) at the first approval pause. Never block on this; continuing on the current model is always allowed.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Model checkpoint:** This phase runs best on **T5 Fast-Cheap**. The project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) is a floor, not a ceiling: if the session model is the stronger one, pass silently and flag the stale registry entry for update. Only when the registry's model for this tier is stronger, tell the user in one line and offer to switch at the first approval pause (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts); under `pre-approved`, only the line. Never block on this or add a pause for it: continuing on the current model is always allowed."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Token Optimization (Prompt Caching):** To maximize prompt caching, always read the constitutional baseline documents FIRST and in the exact same order across all sessions before reading task-specific files.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Token Optimization (Prompt Caching):** read the constitutional baseline documents FIRST, in the exact same order across all sessions, before task-specific files."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- `docs/specs/kaizen-log.md` — the `## Active Lessons` digest. Its `## Entries` section is frozen history: readable as a permanent legacy fallback, never written.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- `docs/specs/kaizen-log.md` — the `## Active Lessons` digest. Its `## Entries` section is frozen history, never written."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- the most recent drift report (`drift-*.md`) under `docs/specs/audits/` — a `security-*.md` index is never a drift source. **Most recent** means the highest `Date` header *inside* the `drift-*.md` reports, ties broken by the newest filename in lexical order — never filesystem mtime, which a checkout destroys. A scaffolded `README.md` or `.gitkeep` is not a report.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- the most recent drift report (`drift-*.md`) under `docs/specs/audits/` — a `security-*.md` index is never a drift source. **Most recent** means the highest `Date` header *inside* the `drift-*.md` reports, ties broken by the newest filename in lexical order, never filesystem mtime. A scaffolded `README.md` or `.gitkeep` is not a report."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "If readiness is unclear, stop and ask the user whether to proceed, validate first, or keep the spec active.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "If readiness is unclear, stop and ask the user whether to proceed, validate first, or keep the spec active. Under `pre-approved`, Step 1.1 decides first."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Write the summary (and later the Kaizen entry file) following `cognitive-doc-design`: lead with the outcome, keep sections small, and prefer tables and checklists over prose.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Write the summary (and later the Kaizen entry file) following `cognitive-doc-design`: lead with the outcome, small sections, tables and checklists over prose."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Before moving the folder, sync the project constitution with what the spec actually changed:",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Before moving the folder, sync the constitution with what the spec changed:"
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Branch gate — items 2, 3, and 4 only.** Those three items write shared files (root and child guides, the TRD), so they may write **only on the apply-capable branch**. Resolve Branch Context once, here, by comparing the checked-out branch against the `kaizen` skill's **apply-capable predicate** (Hard Rules › Branch Context): `integration` when the `Integration Branch:` pin exists in the constitution summary of the root `CLAUDE.md`/`AGENTS.md` already loaded in Step 0, else `default`, resolved from the `Default Branch:` pin there. The default branch while an `Integration Branch:` pin exists is **not** apply-capable — it is held to the same non-writing rule as a spec branch. Any other outcome (no pin, or a comparison that cannot be resolved) counts as a **spec branch** — the `kaizen` skill's Branch Context owns the full fallback resolution and its defer-on-failure default; do not restate that procedure here.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Branch gate — items 2, 3, and 4 only.** They write shared files (root and child guides, the TRD), so they write **only on the apply-capable branch**. Resolve Branch Context once, here, by comparing the checked-out branch against the `kaizen` skill's **apply-capable predicate** (Hard Rules › Branch Context, which owns every fallback): the apply-capable branch is the `Integration Branch:` pin of the root guide loaded in Step 0 when it exists, else the default branch. Any other outcome, an unresolved comparison included, counts as a **spec branch**."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Off the apply-capable branch — a spec branch, or the default branch while an `Integration Branch:` pin holds — items 2–4 make no edit at all. Each records what it *would* have written as a typed pending item — `Kind: guide-sync`, `factual-sweep`, or `trd-adr`, with the target file, the verbatim 1–3 lines, and a severity, in the schema the kaizen skill defines. Compose the items here; Step 4.4's Record write puts them in this spec's entry file under `## Pending Items` — one write, not one per item — and Step 6 reports them as pending. Items 5 and 6 are outside this gate and run on any branch: the `family.md` row flip is spec-scoped, and the CodeGraph hook only recommends a re-index.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Off the apply-capable branch** (a spec branch, or the default branch while an `Integration Branch:` pin exists), items 2 to 4 find the same edits but write none of them: create no guide, touch no index, do not open `docs/trd/trd.md` for writing. Record each edit as a typed pending item (`Kind: guide-sync`, `factual-sweep`, or `trd-adr`) with the target file, the verbatim 1–3 lines and a severity, in the kaizen skill's schema. Step 4.4 writes them all at once into this spec's entry file under `## Pending Items`, and Step 6 reports them as pending. Items 5 and 6 run on any branch."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "1. **Read impact notes:** Collect every `## Constitution Impact` block from `execution.md` and the files-changed summary. If none exist but the diff clearly introduced a new module/package, treat that as an implicit impact note.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "1. **Read impact notes:** collect every `## Constitution Impact` block from `execution.md` and the files-changed summary. A diff that clearly introduced a new module or package counts as an implicit note."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- Follow the inheritance convention from `/akili-constitution` Step 7 — if the project has no `## Module Guides` index yet, add it rather than inventing a parallel structure.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Follow the inheritance convention of `/akili-constitution` Step 7; if the project has no `## Module Guides` index yet, add it rather than a parallel structure."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- **Off the apply-capable branch** (a spec branch, or the default branch while an `Integration Branch:` pin exists)**:** determine the same edits, then record each one as a `guide-sync` pending item naming the guide and the exact lines. Create no guide, touch no index.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Off the apply-capable branch: one `guide-sync` item per edit, naming the guide and the exact lines."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "3. **Factual-claims sweep of the root guides — runs always, even with zero impact notes.** The per-module sync above only fires for modules the impact notes name, which is exactly how a stale claim survives: a cycle that implements ten components leaves `CLAUDE.md` still asserting *\"No application code yet\"* because no single module impact pointed at that sentence. Sweep the root `CLAUDE.md`/`AGENTS.md` for **factual assertions this cycle falsified** — CodeGraph/init status lines, \"no code yet\"/project-stage claims, stack or command statements, counts and lists — and fix the ones that are now false. The test is the same one `/akili-audit` applies to specs: a guide is constitution, and a constitution that states falsehoods trains every future agent on them. **The sweep itself runs on any branch — the gate moves the write, not the detection.** **Off the apply-capable branch** (a spec branch, or the default branch while an `Integration Branch:` pin exists)**:** each falsified claim becomes a `factual-sweep` pending item quoting the stale sentence and its replacement; the guide is left untouched.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "3. **Factual-claims sweep of the root guides: runs always, on any branch, even with zero impact notes.** Sweep the root `CLAUDE.md`/`AGENTS.md` for **factual assertions this cycle falsified** (CodeGraph/init status lines, \"no code yet\"/project-stage claims, stack or command statements, counts and lists) and fix the ones that are now false. Off the apply-capable branch: each one becomes a `factual-sweep` item quoting the stale sentence and its replacement."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "4. **TRD & ADR sync (apply-capable branch):** if the spec's `design.md` decisions or any `## Pivot Record` overturned an architecture decision recorded in the TRD, append the superseding ADR to the TRD's Architecture Overview & Decisions (new `ADR-MMM` with status `accepted`, its Issue citing the pivot/design evidence) and flip the old entry to `superseded by ADR-MMM` in the ADR index. Never edit or delete the superseded entry — the trail of why the architecture turned is the asset (`software-architect` ADR profile). **Off the apply-capable branch** (a spec branch, or the default branch while an `Integration Branch:` pin exists)**:** record a `trd-adr` pending item carrying the superseding decision text and the identifier of the ADR it supersedes, with **no ADR number of its own** — numbering is an apply-time act on the apply-capable branch, and allocating one from a branch is exactly the collision this gate exists to prevent. Do not open `docs/trd/trd.md` for writing.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "4. **TRD & ADR sync:** if the spec's `design.md` decisions or any `## Pivot Record` overturned an architecture decision recorded in the TRD, append the superseding ADR to the TRD's Architecture Overview & Decisions (new `ADR-MMM`, status `accepted`, its Issue citing the pivot/design evidence) and flip the old entry to `superseded by ADR-MMM` in the ADR index. Never edit or delete the superseded entry (`software-architect` ADR profile). Off the apply-capable branch: a `trd-adr` item with the superseding decision text and the identifier of the ADR it supersedes, with **no ADR number of its own**: numbers are allocated at apply time."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "5. **Spec family manifest sync:** if this spec is a child listed in a parent's `family.md` (schema defined once in constitution Step 7 item 4 / `docs/specs/general-setup/family.md` — check the spec's `Parent Spec:` Document Control row, or the parent folder for a manifest naming this spec's path), flip that child's row `Status` to `done` in the parent manifest before the Step 5 move. Precedent: item 2's Module Guides index refresh and item 4's ADR status flip above. This is the one edit the Error Handling write-constraint bullet exempts.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "5. **Spec family manifest sync:** if this spec is a child listed in a parent's `family.md` (schema in constitution Step 7 item 4 / `docs/specs/general-setup/family.md`; check the spec's `Parent Spec:` row, or the parent folder for a manifest naming this spec's path), flip that child's row `Status` to `done` in the parent manifest before the Step 5 move."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "6. **CodeGraph Refresh Hook:** Check if `.codegraph/` exists in the repository root. If it does, recommend that the user or environment runs a fresh CodeGraph indexing/update (e.g. running `codegraph index` or equivalent) so the graph reflects the new or reshaped modules.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "6. **CodeGraph Refresh Hook:** if `.codegraph/` exists in the repository root, recommend a fresh CodeGraph indexing (e.g. `codegraph index`)."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Before moving the folder, **load the `kaizen` skill and follow its loop contract**: one bounded continuous-improvement pass over the completed spec — **Measure → Learn → Standardize → Record**. The pass reads only files already loaded in Step 0, produces at most 3 lessons and one entry file, and must never block the archive.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Before moving the folder, **load the `kaizen` skill and follow its loop contract** over the completed spec: one bounded pass, **Measure → Learn → Standardize → Record**. It reads only files already loaded in Step 0, produces at most 3 lessons and one entry file, and must never block the archive."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Extract the improvement signals listed in the skill's Measure table from the spec's own evidence: Reviewer FAIL rework attempts, HALTs and FATAL_FAILs, `## Pivot Record` blocks, PRODUCT_BUG findings, severe judgment-day findings, validation FAIL/WARN counts, `/akili-quick` escalations, tasks closed under `REVIEW_WAIVED` (by flag), tasks closed under `REVIEW_SKIPPED` (by task), escaped defects, and drift attributable to this spec.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Extract the improvement signals of the skill's Measure table from the spec's own evidence.",
+   "why": "The list repeated the Measure table of the kaizen skill, loaded one line above; each signal has its row there."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Distill **0 to 3** lessons following the skill's hard rules: every lesson names a root cause and cites its evidence (file + section); generic lessons are banned; prefer zero lessons over filler; a root cause that already exists — in the digest or in another entry file — becomes a `digest-update` pending item (recurrence noted, severity raised) instead of a duplicate lesson or a live digest edit. Classify each lesson's target as **Product** (this project) or **Methodology** (the root cause is AKILI itself).",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Distill **0 to 3** lessons by the skill's hard rules (root cause and cited evidence; a known root cause becomes a `digest-update` pending item) and classify each target as **Product**, **Methodology** or both.",
+   "why": "The dropped clauses are the hard rules in phase 2 of the kaizen skill, which this step loads and names."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "For each lesson, propose exactly one minimal edit (1–3 lines) to the most durable home (constitution guides, `docs/specs/general-setup/` templates, `docs/ux-ui/design.md`, or `.agents/` personas — append-only). Methodology lessons get no local edit — they, and the upstream half of a dual (Product + Methodology) lesson, are recorded as a `Kind: upstream` pending item (on any branch) for upstreaming to the AKILI methodology repository.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "For each lesson, propose exactly one minimal edit (1–3 lines) to the most durable home the skill lists. A Methodology lesson gets no local edit: it, and the upstream half of a dual (Product + Methodology) lesson, is recorded as a `Kind: upstream` pending item on any branch."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "What happens to those proposals is the skill's two-phase contract, decided by the same Branch Context Step 3 resolved — follow the skill's Standardize phase for the menu, its recommendation rule, and the severity scale rather than restating them here. In short: on a **spec branch** every proposal is recorded as a `standardization` pending item with `Status: pending` and still presented to the user for review — the gate moves the write, not the review — while no shared file is touched and no menu fires. On the **apply-capable branch** the approval menu fires and approved edits are applied in this pass (solo fast path). Under `pre-approved`, Step 1.1 applies this spec's own items without that menu. **Every edit outside this spec's own entry file requires that approval — and on a spec branch, or on the default branch while an `Integration Branch:` pin exists, no such edit happens, approved or not.**",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "What happens to those proposals is decided by the Branch Context of Step 3 and the skill's Standardize phase, which owns the menu and the severity scale. On a **spec branch** every proposal is recorded as a `standardization` pending item with `Status: pending` and still presented to the user for review, while no shared file is touched and no menu fires. On the **apply-capable branch** the approval menu fires and approved edits are applied in this pass (solo fast path). Under `pre-approved`, Step 1.1 applies this spec's own items without that menu. **Every edit outside this spec's own entry file requires that approval (under `pre-approved`, the mandate for this spec's own items), and off the apply-capable branch no such edit happens, approved or not.**"
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "Write the retrospective to this spec's entry file, `docs/specs/kaizen/<safe-spec-slug>.md`, following the skill's Record phase and entry-file schema: metrics, lessons, `## Noted, not a lesson`, and the `## Pending Items` queue — which carries Step 3's typed items alongside Standardize's own, including on a clean run that distilled no lessons. Re-run detection is the exact-name existence check the skill defines: update the file in place, never create a second one for the same spec. Never prepend to `## Entries` and never touch `## Active Lessons` in `docs/specs/kaizen-log.md` — the digest's single writer is the apply phase on the apply-capable branch.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "Write the retrospective to this spec's entry file, `docs/specs/kaizen/<safe-spec-slug>.md`, by the skill's Record phase and schema: metrics, lessons, `## Noted, not a lesson`, and `## Pending Items` with Step 3's typed items and Standardize's own, also on a clean run. On a re-run, update that file in place, never create a second one. Never write `docs/specs/kaizen-log.md` here: the apply phase on the apply-capable branch is the digest's single writer."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Apply-capable-branch runs offer the backlog.** When Branch Context resolved to the apply-capable branch (the `kaizen` skill's predicate — the pinned integration branch when the `Integration Branch:` pin exists, otherwise the default branch), then — after this spec's own retrospective is recorded — offer the skill's Apply Mode over the **whole pending backlog**: every entry file under `docs/specs/kaizen/` holding pending or deferred items, not only this spec's. State the item count and the highest severity in the offer, and run the skill's apply loop if the user accepts; declining leaves every item `pending` for the next pass, losing nothing. Off the apply-capable branch — a spec branch, or the default branch while an `Integration Branch:` pin holds — the offer does not fire: say in one line that the recorded items await the apply phase on `<pinned apply-capable branch name>`, naming that branch by name rather than the phrase \"the default branch\". Under `pre-approved`, Step 1.1 replaces the offer with a count.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Apply-capable-branch runs offer the backlog.** On the apply-capable branch, after this spec's own retrospective is recorded, offer the skill's Apply Mode over the **whole pending backlog**: every entry file under `docs/specs/kaizen/` holding pending or deferred items, not only this spec's. State the item count and the highest severity, and run the apply loop if the user accepts; declining leaves every item `pending`. Off the apply-capable branch the offer does not fire: say in one line that the recorded items await the apply phase on `<pinned apply-capable branch name>`, naming that branch by name rather than the phrase \"the default branch\". Under `pre-approved`, Step 1.1 replaces the offer with a count."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "3. If the target archive folder already exists, do not overwrite it. Add a numeric suffix such as `-2` and report the final path.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "3. If the target folder already exists, do not overwrite it: add a numeric suffix such as `-2` and report the final path."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "6. constitution sync summary: guides created or updated, parent index entries touched, and whether a CodeGraph re-index is recommended — or, on a spec branch, the guide, sweep, and TRD edits recorded as pending items instead of written",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "6. constitution sync summary: guides and index entries written, or the guide, sweep and TRD edits recorded as pending items instead, and whether a CodeGraph re-index is recommended"
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "7. Kaizen summary: metrics captured, lessons recorded (IDs), the entry file path, and every pending-item outcome named by status — `applied`, `deferred`, `pending`, `superseded`, `upstreamed` — plus the upstream report path when this pass wrote one",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "7. Kaizen summary: metrics, lesson IDs, the entry file path, every pending-item outcome by status (`applied`, `deferred`, `pending`, `superseded`, `upstreamed`), and the upstream report path when this pass wrote one"
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "**Context checkpoint (post-archive is the cleanest boundary in the whole methodology):** the spec is closed, and everything durable now lives in files — the archive, the kaizen entry file, and either the synced guides or the pending items recorded in their place. Nothing in this session's context is worth carrying forward. If the session has been long, say so in one line and recommend the host's context reset before starting new work — `/clear` in Claude Code (then a fresh session picks up with `/akili-resume` or `/akili-propose`); on other hosts, name the equivalent only if confirmed. You cannot run it — it is the user's command — but recommending it *here*, at the boundary where it costs nothing, beats the user guessing mid-task where it destroys working state.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "**Context checkpoint:** everything durable now lives in files, so nothing in this session's context is worth carrying forward. If the session has been long, say so in one line and recommend the host's context reset before new work: `/clear` in Claude Code (a fresh session picks up with `/akili-resume` or `/akili-propose`); on another host, name its equivalent only if confirmed. It is the user's command: you cannot run it."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- If the spec path does not exist, report the missing path and stop.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Spec path does not exist: report the missing path and stop."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- If required docs are missing, ask whether to archive anyway or run the missing command first.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Required docs missing: ask whether to archive anyway or run the missing command first, also under `pre-approved` (Step 1.1)."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- If validation has unresolved FAIL findings, recommend fixing or explicitly accepting risk before archive.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Unresolved FAIL findings: stop, also under `pre-approved`, and recommend fixing or explicitly accepting the risk before archive. Accepted risk never opens the pre-deploy gate or a wrong or unproved `no` (Step 1)."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- If moving the folder fails, leave the original folder in place and report the reason.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Moving the folder fails: leave the original in place and report the reason."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- If Step 1's spec family readiness gate blocks a parent archive, leave the parent folder in place and do not move it; report the non-terminal children by name, and proceed only if the user explicitly overrides via the stop-and-ask path.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- A parent blocked by Step 1's spec family gate: leave its folder in place, name the non-terminal children, and proceed only if the user explicitly overrides at the stop."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- Do not delete spec folders as part of archiving; only move them into `docs/specs/archive/`.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- Do not delete spec folders; only move them into `docs/specs/archive/`."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- The Kaizen retrospective must never block the archive. If retrospective inputs are missing or the user declines the menu, write a metrics-only (or clean-run) **entry file** at `docs/specs/kaizen/<safe-spec-slug>.md` and continue to Step 5. The fallback write target is always the entry file — never `docs/specs/kaizen-log.md`, whose digest has one writer, on the apply-capable branch.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- The Kaizen retrospective must never block the archive. If its inputs are missing or the user declines the menu, write a metrics-only (or clean-run) **entry file** at `docs/specs/kaizen/<safe-spec-slug>.md`, never `docs/specs/kaizen-log.md`, and continue to Step 5."
+  },
+  {
+   "file": ".claude/commands/akili-archive.md",
+   "line": "- **Writable set, in branch terms.** On a **spec branch** — or on the **default branch while an `Integration Branch:` pin exists** (that combination is not apply-capable under the `kaizen` skill's predicate) — this command may write only the spec's own folder (`archive-summary.md` included), the spec's kaizen entry file, and Step 3 item 5's flip of the archived child's own row in the parent `family.md` — plus the Step 5 move of the spec folder itself. Everything else is off-limits, shared guides and the TRD included: what would have been written becomes a pending item. On the **apply-capable branch** the writable set additionally includes the shared files whose edits the user approved through Step 4.3's menu or Step 4.4's backlog offer. No approval, no edit — on any branch.",
+   "to": ".claude/commands/akili-archive.md",
+   "now": "- **Writable set.** Off the apply-capable branch, this command may write only the spec's own folder (`archive-summary.md` included), its kaizen entry file, and Step 3 item 5's row flip in the parent `family.md`, plus the Step 5 move. Everything else, shared guides and the TRD included, becomes a pending item. On the **apply-capable branch** the set adds the shared files whose edits the user approved through Step 4.3's menu or Step 4.4's backlog offer or through the `pre-approved` mandate (Step 1.1). No approval, no edit, on any branch."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "After the download succeeds, with or without an exclusion, set the pin to `${IMPECCABLE_HOME:-~/.impeccable}/bin/<VERSION>/impeccable` (`impeccable.exe` on Windows) for every later launcher call in the phase, then run `<pin> engine-probe` directly; a pin that does not answer records `unavailable (<first stderr line>)` instead. Record the header fields `IMPECCABLE_BIN: <pinned path>` and `Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`; the whole field reads `none` when there is no exclusion.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "After the download succeeds, with or without an exclusion, set the pin to `${IMPECCABLE_HOME:-~/.impeccable}/bin/<VERSION>/impeccable` (`impeccable.exe` on Windows) for every later launcher call in the phase, then run `<pin> engine-probe` directly; a pin that does not answer records `unavailable (<first stderr line>)` instead. Record the header fields `IMPECCABLE_BIN: <pinned path>` and `Download home override`; the whole field reads `none` when there is no exclusion.",
+   "why": "The shape of the Download home override field applies only under an exclusion: it is in bridge-exceptions.md, Excluded location, behind the Exclusion pointer."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "version: \"2.5\"",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "  binding: conditional\n  version: \"2.6\"\n---",
+   "why": "Version bump"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Use this skill whenever AKILI work touches screens, flows, visual direction or design review. It decides **which design skill leads, where each design activity lives in the AKILI flow, when the engine may be reached, and what counts as a pass**. It teaches no design rules of its own: the `impeccable` skill (`/impeccable`, `$impeccable` in Codex) owns every rule, command and reference and is read first, except where `references/design-routing.md` → *Established system* says it is not read again.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Use this skill whenever AKILI work touches screens, flows, visual direction or design review. It decides **which design skill leads, where each design activity lives in the AKILI flow, when the engine may be reached, and what counts as a pass**. It teaches no design rules: the `impeccable` skill (`/impeccable`, `$impeccable` in Codex) owns them and is read first, except where `references/design-routing.md` → *Established system* says it is not read again."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "AKILI ships Impeccable **vendored, byte-identical except for a declared frontmatter block (see `NOTICE`)**, under `.claude/skills/impeccable/` (installed to every target), with `LICENSE`, `NOTICE` and `UPSTREAM.md` beside it. AKILI edits none of its instructions. What AKILI adds lives here, in this MIT file.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "AKILI ships Impeccable **vendored, byte-identical except for a declared frontmatter block (see `NOTICE`)**, under `.claude/skills/impeccable/`, and edits none of its instructions. What AKILI adds lives here."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `ui-ux-pro-max` (packaged) | **Reference catalog** only: palettes, font pairings, styles, chart types and anti-patterns by industry. Consulted for options; never the style authority | Never leads; at ENV-0 (skill source `missing`) it supports the `frontend-design` lead with catalog options |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `ui-ux-pro-max` (packaged) | **Reference catalog** only: palettes, font pairings, styles, chart types and anti-patterns by industry; never the style authority | Never leads; at ENV-0 (skill source `missing`) it supports the `frontend-design` lead with catalog options |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "`references/design-routing.md` is the routing authority: which skill serves each design activity, per environment. Stack skills (for example `tailwind-design-system`, `shadcn-ui`) are implementation layers that reach agents through the project `## Skill Map`; they never lead the design.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "`references/design-routing.md` is the routing authority: which skill serves each design activity, per environment. Stack skills (for example `tailwind-design-system`, `shadcn-ui`) reach agents through the project `## Skill Map`; they never lead the design."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Load one lead only. Two design skills giving rules at once pull the agent in different directions; the catalog and the mockup tool supply inputs, the lead decides.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Load one lead only: the catalog and the mockup tool supply inputs, the lead decides."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "A design step runs these in order. Nothing in steps 1 to 4 may call the launcher except where stated.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Run these in order. Nothing in steps 1 to 4 may call the launcher except where stated."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "1. **Next to this bridge.** The `impeccable/` folder beside this bridge's own folder, wherever the host installed AKILI skills. It is the AKILI copy whatever the target, so check it first.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "1. **Next to this bridge**, checked first: the `impeccable/` folder beside this bridge's own folder. It is the AKILI copy whatever the target."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "A root given to `akili install` through a `--*-target` flag is not in the table; the folder beside this bridge (1) covers it.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "A root set through a `--*-target` flag of `akili install` is covered by location 1."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "**Verify.** For any selected copy, `vendored` or `user-installed`, record `Copy` (the absolute path of the copy it selects), `Home` (what `~` resolved to: the agent process's `HOME`, or `USERPROFILE` on Windows) and `Other copies`: every other `impeccable/SKILL.md` found in the locations above, with its version, or `none`. **Never select another copy.** Hashing applies only to a `vendored` copy (`UPSTREAM.md` present); the table keeps `vendored (<version>)` as the skill-source reading, and verification extends the recorded value. Hash every file `UPSTREAM.md` lists with any sha256 tool: `shasum -a 256`, `sha256sum`, or `certutil -hashfile <file> SHA256` on Windows (Microsoft's `certutil` reference, https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil, documents `-hashfile InFile [HashAlgorithm]` and lists `SHA256`). Hash `SKILL.md` with its `metadata:` block removed, from the line `metadata:` up to, **not** including, the closing `---` fence. The strip is byte-exact: it removes only those lines, matched as whole lines, and keeps every other byte, a missing final newline included. A tool that adds or removes any other byte does not conform; the known case is a strip that appends a final newline (some `awk` forms do), which gives a different hash. A reference command that conforms, run from the vendored folder, prints the sha256 to compare with `UPSTREAM.md`: `node -e \"const l=require('fs').readFileSync(process.argv[1],'latin1').split('\\n'),s=l.indexOf('metadata:'),e=l.indexOf('---',s);console.log(require('crypto').createHash('sha256').update(l.slice(0,s).concat(l.slice(e)).join('\\n'),'latin1').digest('hex'))\" SKILL.md`. A file in the folder that is neither listed nor one of `LICENSE`, `NOTICE`, `UPSTREAM.md` counts as modified. Record `vendored (<version>, verified)` or `vendored (<version>, modified: <n> files: <first 3 names>)`. A `modified` copy still leads; the report states it as an environment finding, never a design finding.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "**Verify.** For any selected copy, `vendored` or `user-installed`, record `Copy` (the absolute path of the copy it selects), `Home` (what `~` resolved to: the agent process's `HOME`, or `USERPROFILE` on Windows) and `Other copies`: every other `impeccable/SKILL.md` found in the locations above, with its version, or `none`. **Never select another copy.** Hashing applies only to a `vendored` copy (`UPSTREAM.md` present); the table keeps `vendored (<version>)`, and verification extends the recorded value. Hash every file `UPSTREAM.md` lists with any sha256 tool (`shasum -a 256`, `sha256sum`, or `certutil -hashfile <file> SHA256` on Windows). Hash `SKILL.md` with its `metadata:` block removed, from the line `metadata:` up to, **not** including, the closing `---` fence. The strip is byte-exact: it removes only those whole lines and keeps every other byte, a missing final newline included. A tool that adds or removes any other byte does not conform, such as one that appends a final newline (some `awk` forms). Reference command, run from the vendored folder, whose output is compared with `UPSTREAM.md`: `node -e \"const l=require('fs').readFileSync(process.argv[1],'latin1').split('\\n'),s=l.indexOf('metadata:'),e=l.indexOf('---',s);console.log(require('crypto').createHash('sha256').update(l.slice(0,s).concat(l.slice(e)).join('\\n'),'latin1').digest('hex'))\" SKILL.md`. A file in the folder that is neither listed nor one of `LICENSE`, `NOTICE`, `UPSTREAM.md` counts as modified. Record `vendored (<version>, verified)` or `vendored (<version>, modified: <n> files: <first 3 names>)`. A `modified` copy still leads; the report states it as an environment finding, never a design finding."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "2. **Engine probe (no download).** Try these locations in order, calling each candidate **directly** with `engine-probe`, never through the launcher, so no download path is reachable during the probe. A candidate counts only if it prints `impeccable-engine <version>` and exits `0` (on Windows the candidate name carries `.exe`).",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "2. **Engine probe (no download).** Call each candidate **directly** with `engine-probe`, in this order, never through the launcher: the launcher can download, and its own probe mode skips locations 3 and 5. A candidate counts only if it prints `impeccable-engine <version>` and exits `0` (on Windows the candidate name carries `.exe`)."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Why direct: the launcher's own probe mode skips locations 3 and 5, so it would report an engine as missing when one exists. The launcher with `IMPECCABLE_BIN` set execs that binary first and never reaches its download block, which is why step 3 pins it.",
+   "cut": "repeat",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "never through the launcher: the launcher can download, and its own probe mode skips locations 3 and 5."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "3. **Ready.** When a candidate answers, export `IMPECCABLE_BIN=<that candidate>` for **every** launcher call in the phase. Shell state may not persist between an agent's tool calls, so every launcher call also carries `IMPECCABLE_BIN=<pinned path>` as an inline prefix (*Launcher form*). Record `ready (<location>, engine <version>)`, and note a version different from `scripts/VERSION`.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "3. **Ready.** When a candidate answers, export `IMPECCABLE_BIN=<that candidate>` for **every** launcher call in the phase: the launcher then runs that binary and never reaches its download block. Shell state may not persist between an agent's tool calls, so every launcher call also carries `IMPECCABLE_BIN=<pinned path>` as an inline prefix (*Launcher form*). Record `ready (<location>, engine <version>)`, and note a version different from `scripts/VERSION`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "**The gate, stated once:** no AKILI step invokes the launcher — any verb, including Impeccable's Setup `context` and the `build-phase` verbs its references call — before the engine state is `ready` or `installed (consented)`. Until then, Impeccable's Setup follows its own **Launcher unavailable** path (read `PRODUCT.md` and `DESIGN.md` directly, then continue; launcher failure alone blocks neither planning nor editing). The state is **probed per phase and never persisted across runs**.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "**The gate, stated once:** no AKILI step invokes the launcher, with any verb, including Impeccable's Setup `context` and the `build-phase` verbs, before the engine state is `ready` or `installed (consented)`. Until then, Impeccable's Setup follows its own **Launcher unavailable** path (read `PRODUCT.md` and `DESIGN.md` directly, then continue: a launcher failure blocks neither planning nor editing). The state is **probed per phase and never persisted across runs**."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Record both the skill source and the engine state at every design step. A machine whose only engine is a cached `npx` copy has no probe location, so it reads `vendored (<version>)` + `consent needed`: never record the fallback for it, and never route to the fallback skills. The no-download way to reuse an existing engine is to point `IMPECCABLE_BIN` at it.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Record both the skill source and the engine state at every design step. A machine whose only engine is a cached `npx` copy reads `vendored (<version>)` + `consent needed`: never record the fallback for it, and never route to the fallback skills. To reuse an existing engine without a download, point `IMPECCABLE_BIN` at it."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "**Consent is never implied.** Under `Approval Mode: pre-approved`, downloading a binary is an outward-facing action, so it **always stops for the user** like any other. One step skips the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later. That record is not an answer, so another step may still ask. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. If the user declines, the launcher makes no network request and the state is `declined`. A later phase in the same session that probes again and still finds nothing records `declined` without asking again, when the user was asked; a new session asks again.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "**Consent is never implied.** Under `Approval Mode: pre-approved`, a download **still stops for the user**. These steps skip the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later; `/akili-test` under `pre-approved` and a pre-approved `/akili-audit` record the suite or the detector rows as `Unevaluated`, with the state. Such a record is not an answer, so another step may still ask. `/akili-execute` asks only before a task that needs the launcher, such as one whose Verification names the detector. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. A later phase in the same session that probes again and still finds nothing records `declined` without asking again, when the user was asked; a new session asks again."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "This table is held **once**, here. Each command states its own row in one line and points at this section; it does not restate it.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "This table is held **once**, here: each command states its own row in one line and points at this section; it does not restate it."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "A project `## Skill Map` row for `impeccable` is a per-developer availability note, never an assumption that the skill or the engine is present.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "A project `## Skill Map` row for `impeccable` is a per-developer availability note: never assume from it that the skill or the engine is present."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "The gate is active only when the engine state is `ready` or `installed (consented)` (*Engine state*). In every other state the detector rows read `Unevaluated (engine not installed)` and nothing here runs.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "The gate is active only when the engine state is `ready` or `installed (consented)`. In every other state the detector rows read `Unevaluated (engine not installed)` and nothing here runs."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "`<skill-dir>` is the folder holding the `impeccable` `SKILL.md`; on Windows call `scripts/impeccable.cmd` with `IMPECCABLE_BIN` and both variables set in its environment. `DO_NOT_TRACK=1` is dropped only when the user opted in to telemetry (*Privacy and consent*); `IMPECCABLE_NO_UPDATE_CHECK=1` is never dropped. Every call carries the Step 0 pin inline as `IMPECCABLE_BIN=<pinned path>`; never rely on an earlier `export` alone. Use no `npx` form for the detector or for Lighthouse unless it carries `--no-install`. The one exception is the optional upstream routes under *Install routes*, which are never run without consent.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "`<skill-dir>` is the folder holding the `impeccable` `SKILL.md`; on Windows call `scripts/impeccable.cmd` with `IMPECCABLE_BIN` and both variables set in its environment. `DO_NOT_TRACK=1` is dropped only when the user opted in to telemetry; `IMPECCABLE_NO_UPDATE_CHECK=1` is never dropped. Every call carries the Step 0 pin inline; never rely on an earlier `export` alone. Use no `npx` form for the detector or for Lighthouse unless it carries `--no-install`; the one exception is the upstream routes under *Install routes*, never run without consent."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- **Without browser automation:** the screenshot and hit-test read `Unevaluated (no browser automation)` at every first-visit viewport (the short-height captures included) and the detector part still runs. In `/akili-validate` the HITL pause asks for a manual fold check at every first-visit viewport and records its result. Without one, the design gate is `WARN (unverified first visit)` and never `PASS`. Use whatever browser automation the host has; Impeccable's `live-browser.js` is its own interactive tool, not AKILI's measurement harness.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- **Without browser automation:** the screenshot and hit-test read `Unevaluated (no browser automation)` at every first-visit viewport (the short-height captures included) and the detector part still runs. In `/akili-validate` the HITL pause asks for a manual fold check at every first-visit viewport and records its result. Without one, the design gate is `WARN (unverified first visit)` and never `PASS`. Use the host's own browser automation, never Impeccable's `live-browser.js`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- **A rejected flag** (an engine version that lacks it) reads `Unevaluated (engine <version> lacks <flag>)`, never a silent pass.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- **A flag or capability that another engine version lacks** reads `Unevaluated (engine <version> lacks <flag>)`, never a silent pass."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Report the command, the target, the viewport, the exit code, the finding count by rule id and each waiver in the phase's report. Another engine version's missing flag or capability yields `Unevaluated` with the reason, never a silent pass.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "Report the command, the target, the viewport, the exit code, the finding count by rule id and each waiver in the phase's report."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "The list starts with one row. Adding a row changes the bridge, so it needs a spec.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Adding a row changes the bridge, so it needs a spec."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Example: `design.md` approves rounded top borders on colored cards (clause 8-06) with no waiver row. `border-accent-on-rounded` findings read `Proposed waiver (8-06)` and are counted in the header, they do not appear among P1–P3, and the row is not written. With no clause IDs in the baseline, a proposed waiver cites `§<section> l.<line>` instead (for example `Proposed waiver (§7 l.144)`).",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Example: `design.md` approves rounded top borders on colored cards (clause 8-06) with no waiver row: `border-accent-on-rounded` findings read `Proposed waiver (8-06)`. With no clause IDs in the baseline, a proposed waiver cites `§<section> l.<line>` instead (for example `Proposed waiver (§7 l.144)`)."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- Prefix every launcher run an AKILI step makes or directs, including Impeccable's Setup `context` call, with `IMPECCABLE_NO_UPDATE_CHECK=1`, unconditionally. Also prefix `DO_NOT_TRACK=1` unless the user opted in to telemetry; record the choice. On Windows set the same variables in the environment of `scripts/impeccable.cmd`. The engine's update check ignores `DO_NOT_TRACK`; only `IMPECCABLE_NO_UPDATE_CHECK` (or `updateCheck: false` in `.impeccable/config.json`) switches it off (upstream `docs/CLI-CONTRACT.md`, section `context.mjs` -> `impeccable context`, bullets *Update cache* and *Env vars read*; detail in `docs/skills/impeccable.md`). `\"telemetry\": false` and `updateCheck: false` in `.impeccable/config.json` remain the user's choices for the project.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- Prefix every launcher run an AKILI step makes or directs, including Impeccable's Setup `context` call, with `IMPECCABLE_NO_UPDATE_CHECK=1`, unconditionally: the engine's update check ignores `DO_NOT_TRACK`. Also prefix `DO_NOT_TRACK=1` unless the user opted in to telemetry; record the choice. On Windows set the same variables in the environment of `scripts/impeccable.cmd`. `telemetry` and `updateCheck` in `.impeccable/config.json` stay the user's choice."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- **Disclosure (outside this gate).** Invoking `/impeccable` directly, outside an AKILI command, follows upstream behavior, including the launcher's first-run engine download. The gate above governs AKILI steps only; upstream text run on its own is not gated.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- **Disclosure (outside this gate).** Invoking `/impeccable` directly, outside an AKILI command, follows upstream behavior, including the launcher's first-run engine download. The gate above governs AKILI steps only."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `missing` | Neither found in any location below | **Fallback leads** (see *Fallback*); record the gap. No STOP |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `missing` | Neither found in any location below | **Fallback leads** (see *Fallback*); record the gap. How to install it: *Install routes (optional)*. No STOP |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Keyed on the **skill source**, not the engine: only `missing` falls back. `frontend-design` leads direction and craft; `ui-ux-pro-max` supports with options (palette, font pairing, style by industry), `stitch-design` for mockups. The page-mode column, the source-of-truth rule and the design-evaluation report template still apply. Detector rows follow the engine state, never the skill source: with no engine they read `Unevaluated (engine not installed)`. An engine state of `consent needed`, `declined` or `unavailable` never selects the fallback.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Keyed on the **skill source**, not the engine: only `missing` falls back, never an engine state of `consent needed`, `declined` or `unavailable`. `frontend-design` leads direction and craft; `ui-ux-pro-max` supports with options (palette, font pairing, style by industry), `stitch-design` with mockups. The page mode, the source-of-truth rule and the design-evaluation report template still apply. Detector rows still follow the engine state."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Original AKILI-SPECS bridge by Juan Carlos Cadavid — jcadavid.com (MIT). It leads with Impeccable by Paul Bakaus (Apache-2.0, https://github.com/pbakaus/impeccable, https://impeccable.style), whose skill AKILI ships as a vendored copy under `.claude/skills/impeccable/`: upstream's build, unmodified apart from the declared frontmatter block, with its `LICENSE`, `NOTICE` and `UPSTREAM.md` (pin and checksums). This bridge contains no Impeccable text, rule, reference or anti-pattern catalog of its own, and AKILI-SPECS is not affiliated with the Impeccable project.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "Original AKILI-SPECS bridge by Juan Carlos Cadavid — jcadavid.com (MIT). It leads with Impeccable by Paul Bakaus (Apache-2.0, https://github.com/pbakaus/impeccable), shipped as a vendored copy with its `LICENSE`, `NOTICE` and `UPSTREAM.md`. AKILI-SPECS is not affiliated with the Impeccable project."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `open-design` (packaged) | Mockup generation through OpenDesign | The user asks for OpenDesign, or `references/design-tools.md` selects it |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `open-design` (packaged) | OpenDesign mockups | The user asks for one, or `references/design-tools.md` selects it |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `modern-web-guidance` (environment-provided) | **Supporting**: platform implementation for web UI. Reached through `references/modern-web.md`, never loaded directly | Never leads; the route `platform mwg` reaches it through that file |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `modern-web-guidance` (environment-provided) | **Supporting**: platform implementation for web UI. Reached through `references/modern-web.md`, never loaded directly | Never leads; the route `platform mwg` selects it |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `user-installed (<version>)` | A same-name skill without `UPSTREAM.md` (a foreign copy the installer did not overwrite, or a plugin such as `/impeccable:impeccable`) | Impeccable leads; the user's copy is never overwritten without `install --force` |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `user-installed (<version>)` | A same-name skill without `UPSTREAM.md`, a plugin included | Impeccable leads; the user's copy is never overwritten without `install --force` |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `ready (<location>, engine <version>)` | The engine probe answers at one of its locations | Detector gate active; launcher calls allowed with `IMPECCABLE_BIN` pinned |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `ready (<location>, engine <version>)` | The engine probe answers at one of its locations | Detector gate active, with `IMPECCABLE_BIN` pinned |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "**`docs/ux-ui/design.md` is the single design authority** (legacy fallback `docs/system-design/design.md`). Every other design file is derived from it or feeds it:",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "**`docs/ux-ui/design.md` is the single design authority** (legacy fallback `docs/system-design/design.md`). Every other design file derives from it or feeds it:"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "On conflict `docs/ux-ui/design.md` wins and the difference is reported as **Visual/Design Token Mismatch** drift. When Impeccable's `init` or `document` would write `PRODUCT.md`/`DESIGN.md` from scratch, feed it the authority instead of letting it infer.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "On conflict `docs/ux-ui/design.md` wins and the difference is reported as **Visual/Design Token Mismatch** drift. When Impeccable's `init` or `document` would write `PRODUCT.md`/`DESIGN.md`, feed it the authority instead of letting it infer."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `shape` and the direction picker (comp-led or code-led) | `/akili-propose` Visual Reference, `/akili-specify` design | The chosen direction is recorded as the Visual Reference; its approval is the design gate's approval, no second approval |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `shape` and the direction picker (comp-led or code-led) | `/akili-propose` Visual Reference, `/akili-specify` design | The chosen direction is recorded as the Visual Reference; the design gate's approval approves it, with no second approval |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- The consent-hiding default passes are never presented as covering the first visit.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- The consent-hiding default passes never count as covering the first visit."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- On Persuade and Operate screens, `covered` or `below fold` at any first-visit viewport is a **P1** in `/akili-audit design` and a **FAIL** in `/akili-validate`, unless a *Design Waivers* row with Rule `first-visit` covers that screen and viewport. An `Unevaluated` outcome is never a pass: in `/akili-validate` the gate reads `WARN (unverified first visit)` until a manual or automated capture gives an outcome. A screen's first visit is never reported as passed on the strength of the `1280x800` pass alone: every first-visit viewport reports its own outcome.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- On Persuade and Operate screens, `covered` or `below fold` at any first-visit viewport is a **P1** in `/akili-audit design` and a **FAIL** in `/akili-validate`, unless a *Design Waivers* row with Rule `first-visit` covers that screen and viewport. An `Unevaluated` outcome is never a pass: in `/akili-validate` the gate reads `WARN (unverified first visit)` until a manual or automated capture gives an outcome. Every first-visit viewport reports its own outcome; a first visit is never reported as passed on the strength of the `1280x800` pass alone."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- **Read** screens need no first-visit pass; the report says so for that screen.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- **Read** screens need no first-visit pass; the report says so."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "Record the **first stderr line** for every non-zero exit other than `2`. Findings returned with exit `1` are listed, but the pass stays `Unevaluated`.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "Record the **first stderr line** for every non-zero exit other than `2`. Findings returned with exit `1` are listed; the pass stays `Unevaluated`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- Installing, updating or adding Impeccable as a git submodule changes the project: only with explicit consent.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- Install, update or add Impeccable as a git submodule only with explicit consent."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- Mockup-first direction uses image generation and may spend the user's API credit: ask before each use.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- Image generation for a mockup-first direction may spend the user's API credit: ask before each use."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "description: \"Trigger: UI design direction, visual craft, design review, critique, audit, polish, build, design routing, design evaluation of an existing product, /akili-audit design. The AKILI layer over the vendored Impeccable design skill: skill source, engine probe and consent gate, phase map, design source of truth, detector gate (scan matrix, first-visit pass, exit codes), Design Waivers, privacy, and fallback to ui-ux-pro-max + frontend-design when the skill source is missing.\"",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "description: \"Trigger: UI design direction, visual craft, design review, critique, audit, polish, build, design routing, design evaluation of an existing product, /akili-audit design. The AKILI layer over the vendored Impeccable design skill: skill source, engine consent, phase map, design source of truth, detector gate, Design Waivers and fallback.\""
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `stitch-design` (packaged) | Mockup generation through Stitch | A spec asks for a Stitch mockup |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `stitch-design` (packaged) | Stitch mockups | A spec asks for one |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `PRODUCT.md`, `DESIGN.md` (root, Impeccable context) | Derived views | Generated from `docs/prd.md` and `docs/ux-ui/design.md`; first line `<!-- Derived from docs/prd.md and docs/ux-ui/design.md — edit there -->`. Never edited by hand; regenerated when the authority changes |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `PRODUCT.md`, `DESIGN.md` (root, Impeccable context) | Derived views | First line `<!-- Derived from docs/prd.md and docs/ux-ui/design.md — edit there -->`. Never edited by hand; regenerated when the authority changes |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `critique`, `audit` (and `polish`, `harden`, `clarify` when findings call for them) | `/akili-validate` UI design review | Findings either fixed or waived with a reason before the spec passes |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `critique`, `audit` (and `polish`, `harden`, `clarify` when findings call for them) | `/akili-validate` UI design review | Findings are fixed or waived with a reason before the spec passes |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- Every detector URL scan, in `/akili-audit design` and the `/akili-validate` design gate, runs both passes. `/akili-test`'s detector suite plans both. The matrix stays at **two** passes: the short-height pair is browser-only (see *First-visit pass*).",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- Every detector URL scan runs both passes, in `/akili-audit design`, the `/akili-validate` design gate and `/akili-test`'s detector suite. The matrix stays at **two** passes: the short-height pair is browser-only (see *First-visit pass*)."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- `desktop` takes its value from *Responsive Behavior* in `docs/ux-ui/design.md` when declared, else `1280x800`. `<mobile>` is the mobile viewport declared in `docs/ux-ui/design.md` when present, else `390x844`. The report records each value and its source.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "- `desktop` takes its value from *Responsive Behavior* in `docs/ux-ui/design.md` when declared, else `1280x800`. `<mobile>` is the one declared there, else `390x844`. The report records each value and its source."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "4. When the product has a consent banner (named in `docs/ux-ui/design.md`, or found in the UI source), each capture asserts it is visible, using the item 3 measurement applied to the banner. If it is not rendered, the banner state reads `not rendered: <reason>`, recorded beside the CTA outcome, and only a would-be `pass` changes: the capture reads `Unevaluated (consent banner not rendered: <reason>)` and never reads `pass`. A `below fold` or `covered` outcome stands, with its P1 or FAIL, because a banner that is absent cannot bring the CTA into view or uncover it. An item 3 `Unevaluated` outcome keeps its own reason. The report, whatever the CTA outcome, names the remedy: a build that renders the banner with **test** identifiers, never production ones. The detector's first-visit flags count as banner evidence only where the capture confirmed the banner on screen; otherwise the report states that the detector pass added no first-visit evidence.",
+   "to": ".claude/skills/impeccable-bridge/references/evaluation-gate.md",
+   "now": "4. When the product has a consent banner (named in `docs/ux-ui/design.md`, or found in the UI source), each capture asserts it is visible, using the item 3 measurement applied to the banner. If it is not rendered, the banner state reads `not rendered: <reason>`, recorded beside the CTA outcome, and only a would-be `pass` changes: the capture reads `Unevaluated (consent banner not rendered: <reason>)` and never reads `pass`. A `below fold` or `covered` outcome stands, with its P1 or FAIL, because a banner that is absent cannot bring the CTA into view or uncover it; an item 3 `Unevaluated` outcome keeps its own reason. The report, whatever the CTA outcome, names the remedy: a build that renders the banner with **test** identifiers, never production ones. The detector's first-visit flags count as banner evidence only where the capture confirmed the banner on screen; otherwise the report states that the detector pass added no first-visit evidence."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "A waiver is either an upstream ignore with a reason (an `impeccable-disable` comment, or the engine's `ignores add-value <rule> <value> --reason \"…\"`; both stay valid) or a row in `docs/ux-ui/design.md` *Design Waivers*.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "A waiver is an upstream ignore with a reason (an `impeccable-disable` comment, or the engine's `ignores add-value <rule> <value> --reason \"…\"`) or a row in `docs/ux-ui/design.md` *Design Waivers*."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- Downloading the engine, Lighthouse or a browser needs explicit consent in every approval mode (*Engine consent*).",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- A download of the engine, Lighthouse or a browser needs explicit consent in every approval mode (*Engine consent*)."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "- The design hook runs outside model approval in some hosts. Offer it; never enable it silently.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "- The design hook runs outside model approval in some hosts. Offer it (under `pre-approved`, name it in the report instead); never enable it silently."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "Used by every AKILI step that needs to know **which design skill leads which design activity**: `/akili-constitution`, `/akili-specify`, `/akili-propose`, `/akili-execute` UI tasks, `/akili-seo` (UX/UI recommendations) and the project `### Design routing` block. This file is the one place where the matrix rows and the expertise cards live; every other surface names this file and a section of it, never a line number and never a copied row. It decides routing only. Which AKILI phase runs an activity is the bridge's *Phase map*; engine and consent rules are the bridge's *Step 0 — Skill source and engine gate*.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "**Which design skill leads which design activity**, for every AKILI step that needs to know, and for the project `### Design routing` block. The matrix rows and the expertise cards live only here; every other surface names this file and a section of it, never a line number and never a copied row. It decides routing only: which phase runs an activity is the bridge's *Phase map*; engine and consent rules are its *Step 0 — Skill source and engine gate*. Read the sections that its *Routing sections per phase* table lists for your phase, not the whole file."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "1. **Impeccable decides what and why; the stack decides how.** Direction, composition, hierarchy, type, color, motion intent and copy come from Impeccable (`/impeccable`, `$impeccable` in Codex). Tokens and components are written in the project's stack, through the stack skills the project `## Skill Map` lists.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "1. **Impeccable decides what and why; the stack decides how.** Direction, composition, hierarchy, type, color, motion intent and copy come from Impeccable (`/impeccable`, `$impeccable` in Codex). Tokens and components are written through the stack skills of the project `## Skill Map`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "3. **The environment picks the column, the activity picks the row.** Which AKILI phase runs an activity is the bridge's *Phase map*, not this file's job.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "3. **The environment picks the column, the activity picks the row.**"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "6. If a reference this file names is absent from the Impeccable copy found (a `user-installed` version), use Impeccable's *Commands* table to pick the nearest command, report it, and continue.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "6. If a reference this file names is absent from the Impeccable copy, pick the nearest command from Impeccable's *Commands* table, report it, and continue."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "The environment picks the column; the activity picks the row. Each cell names exactly one lead.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "Each cell names exactly one lead."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "At ENV-0 `frontend-design` is the existing fallback for direction and craft, unchanged, with `ui-ux-pro-max` as support.",
+   "cut": "repeat",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "| `frontend-design` | Direction and craft when Impeccable is missing | ENV-0 lead only |",
+   "why": "The matrix ENV-0 column names frontend-design in its rows and the supporting line keeps ui-ux-pro-max as support in every cell; this card states the fallback."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "One card per design skill. Evidence names a file and an exact heading of that skill's own text.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "Evidence names a file and an exact heading of that skill's own text."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "1. **Setup.** Impeccable's Setup, with the bridge's Step 0 gate unchanged: no launcher call before the engine is `ready` or `installed (consented)`; otherwise Impeccable's own *Launcher unavailable* path.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "1. **Setup.** Impeccable's Setup, behind the bridge's Step 0 gate: no launcher call before the engine is `ready` or `installed (consented)`; otherwise Impeccable's own *Launcher unavailable* path."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "2. **Load only what the task names.** The playbook reference(s) in the task's `Design route:` line, plus Setup, the craft floor and `polish`; never the whole reference folder. A later UI task of the same spec loads less when *Established system* (below) applies.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "2. **Load only what the task names.** The playbook reference(s) of its `Design route:` line, plus Setup, the craft floor and `polish`; never the whole reference folder. A later UI task loads less when *Established system* (below) applies."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "3. **Code-led, against the recorded direction.** The roll, any dealt structure and any comp were settled at specify and recorded in the spec's design. In execute there is no decision page, no `concept-seed`, no comp round, no image generation and no documenter (`docs/ux-ui/design.md` is the authority; `PRODUCT.md` and `DESIGN.md` stay derived). The questions `new-work` asks before building are answered from the spec's design; a question it does not answer is a spec gap, handled by the Pivot Protocol and never decided by the Implementer.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "3. **Code-led, against the recorded direction.** The roll, any dealt structure and any comp were settled at specify. In execute there is no decision page, no `concept-seed`, no comp round, no image generation and no documenter (`docs/ux-ui/design.md` is the authority). `new-work`'s questions are answered from the spec's design; one it does not answer is a spec gap, handled by the Pivot Protocol and never decided by the Implementer."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "6. **Finish review: not run (AKILI execute).** Impeccable forbids its finish review inside the build thread and its packet needs a roll and screenshots that execute does not produce. The Implementer reports `finish review: not run (AKILI execute)` and never presents the skip as a review; the AKILI Reviewer and `/akili-validate`'s design gate (critique and audit) judge the built result. Impeccable's degraded inline finish pass is never run in the build thread either.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "6. **Finish review: not run (AKILI execute).** Its packet needs a roll and screenshots that execute does not produce. The Implementer reports `finish review: not run (AKILI execute)` and never presents the skip as a review; the AKILI Reviewer and `/akili-validate`'s design gate judge the built result. Impeccable's degraded inline finish pass is never run in the build thread either."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "8. **Completion report.** Names the playbook(s) run, the craft floor as read and applied (or the *Established system* line), the polish limit and its result, the finish-review line above and, when step 4 ran, the MWG report line. At ENV-0 it records `skill source missing — frontend-design` instead, and the task neither fails nor stops. The Leader logs the report in `execution.md` and names that entry in the Reviewer brief.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "8. **Completion report.** Names the playbook(s) run, the craft floor as read and applied (or the *Established system* line), the polish limit and its result, the finish-review line above and, when step 4 ran, the MWG report line. At ENV-0 it records `skill source missing — frontend-design` instead; the task does not stop. The Leader logs the report in `execution.md` and names that entry in the Reviewer brief."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "- **`craft-floor.md` and `polish.md`:** each is skipped only when the *Craft and polish record* (below) is current and the brief names its section; the Implementer reads that section instead. With no section named, read the file. A new worker has not read it before.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "- **`craft-floor.md` and `polish.md`:** each is skipped only when the *Craft and polish record* (below) is current and the brief names its section; the Implementer reads that section instead. With no section named, read the file."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "`docs/ux-ui/design.md` holds a *Craft and Polish Checks* subsection under *Design Tokens*, so a later UI task reads it instead of `craft-floor.md` and `polish.md`.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "`docs/ux-ui/design.md` holds a *Craft and Polish Checks* subsection under *Design Tokens*, which a later UI task reads instead of `craft-floor.md` and `polish.md`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "- **Who compares it.** The first UI task that finds no `Compared:` line, the task that wrote the record included, because that task reads both files anyway. Its Implementer compares the record item by item, adds what is missing and writes the line; its Reviewer makes the same comparison.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "- **Who compares it.** The first UI task that finds no `Compared:` line, the task that wrote the record included, against both files. Its Implementer compares the record item by item, adds what is missing and writes the line; its Reviewer makes the same comparison."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "- **`DESIGN.md`** carries the section when it is next regenerated. Until then its absence there is not a disagreement.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "- **`DESIGN.md`** carries the section when it is next regenerated; until then its absence there is not a disagreement."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "Runs for every task whose route says `platform mwg`, **whatever the skill source**: it is keyed on the route field, never on the skill source, so it reaches ENV-0 as well as `vendored` and `user-installed`.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "Runs for every task whose route says `platform mwg`, **whatever the skill source**: it is keyed on the route field, never on the skill source, so it reaches ENV-0 too."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "4. **Report.** The gate's report line and the disclosure go into the completion report (`modern-web.md` → *Disclosure*).",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "4. **Report.** The gate's report line and the disclosure (`modern-web.md` → *Disclosure*) go into the completion report."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "**Sizing note.** A UI task covers one screen or one component family, so Setup, the playbook, the craft floor and `polish` fit the Implementer's tool-call bound. A larger surface is split at specify.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "**Sizing note.** A UI task covers one screen or one component family, to fit the Implementer's tool-call bound. A larger surface is split at specify."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "Original AKILI-SPECS reference by Juan Carlos Cadavid — jcadavid.com (MIT). It routes to Impeccable by Paul Bakaus (https://github.com/pbakaus/impeccable), whose skill AKILI ships as a vendored copy under its own license. This file contains no Impeccable text; it names Impeccable's commands and headings only.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "Original AKILI-SPECS reference by Juan Carlos Cadavid — jcadavid.com (MIT). It names the commands and headings of Impeccable by Paul Bakaus (https://github.com/pbakaus/impeccable) and contains no Impeccable text."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "A route that reads `none — <reason>` skips this section; the gate does not run and no install route is printed.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "A route that reads `none — <reason>` skips this section: no gate, no install route printed."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "- **Skill source `vendored` or `user-installed`:** offer Impeccable's direction picker first (comp-led needs the image-credit yes; code-led does not). Name Stitch and OpenDesign as available on request and generate with `stitch-design` or `open-design` only when the user asks; Claude Design is used when the user names it. The picker's result is a Visual Reference that `/akili-specify`'s `shape` consumes, not a second direction round. Impeccable runs `init` first when `PRODUCT.md` is missing.",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "- **Skill source `vendored` or `user-installed`:** offer Impeccable's direction picker first (comp-led needs the image-credit yes; code-led does not); no offer when `/akili-propose` skips its source questions under `pre-approved`. Name Stitch and OpenDesign as available on request and generate with `stitch-design` or `open-design` only when the user asks; Claude Design only when the user names it. The picker's result is the Visual Reference that `/akili-specify`'s `shape` consumes, not a second round. Impeccable runs `init` first when `PRODUCT.md` is missing."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "Image generation and engine download keep their consent rules in every approval mode (bridge *Privacy and consent*).",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "Image generation and engine download need consent in every approval mode (bridge *Privacy and consent*)."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "line": "1. **When.** After the playbook load, before the craft-floor read (*Build route*).",
+   "to": ".claude/skills/impeccable-bridge/references/design-routing.md",
+   "now": "1. **When.** After the playbook load, before the craft-floor read."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "version: \"2.1\"",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "  binding: core\n  version: \"2.2\"\n",
+   "why": "Version bump"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Kaizen (改善, *kai* = change, *zen* = better) is the Japanese philosophy of continuous improvement through small, disciplined, daily steps. This skill turns that philosophy into an executable retrospective for AI-assisted development: every archived spec must leave the project — and the methodology itself — slightly better than it found them.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Kaizen (改善, *kai* = change, *zen* = better) is continuous improvement through small, disciplined steps: every archived spec must leave the project, and the methodology itself, slightly better than it found them."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Other methodologies execute specs. AKILI learns from every spec.",
+   "cut": "reason",
+   "why": "A slogan: it tells the reader to do nothing."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Apply Mode** — the user asks to *apply pending kaizen standardizations* (\"kaizen apply\", \"aplicar estandarizaciones kaizen\"), or `/akili-archive` finishes a retrospective with the apply-capable branch checked out and offers the pending backlog.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Apply Mode**: the user asks to *apply pending kaizen standardizations* (\"kaizen apply\", \"aplicar estandarizaciones kaizen\"), or `/akili-archive` finishes a retrospective on the apply-capable branch and offers the pending backlog (under `pre-approved` it only counts it)."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Apply Mode is **standalone**: no spec argument, no active archive — it works over the whole pending backlog, so it stays reachable long after the specs that produced it were archived. Invoked anywhere else, it declines in one line naming the apply-capable branch — its pinned name when the `Integration Branch:` pin exists, otherwise the resolved default branch (\"Apply Mode runs only on `<apply-capable branch>` — see Branch Context; the pending backlog stays recorded and is re-offered there\") — and does nothing else. No separate kaizen command exists; this is an activation of this skill.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Apply Mode is **standalone**: no spec argument, no active archive, over the whole pending backlog. Off the apply-capable branch it declines in one line naming that branch, its pinned name when the `Integration Branch:` pin exists, otherwise the resolved default branch (\"Apply Mode runs only on `<apply-capable branch>` — see Branch Context; the pending backlog stays recorded and is re-offered there\"), and does nothing else. No separate kaizen command exists."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Each Kaizen concept maps to a concrete AKILI mechanism. Use this vocabulary in reports so the improvement culture stays visible.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Run the four phases in order. Beyond the artifacts the invoking command already loaded, read only the kaizen inputs these phases name: the drift report (phase 1), the digest and the entry files under `docs/specs/kaizen/` (phase 2).",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Run the four phases in order. Beyond what the invoking command already loaded, read only the drift report (phase 1), and the digest and the entry files under `docs/specs/kaizen/` (phase 2)."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| Escaped defects (§3) | a defect found after a task closed — at `/akili-test`, `/akili-validate`, a later task, the closure gate, or HITL — in a task carrying a `REVIEW_SKIPPED` record: `test-report.md`, `validation-report.md`, `execution.md` (later tasks), closure gate output, HITL notes |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| Escaped defects (§3) | a defect found after a task closed (at `/akili-test`, `/akili-validate`, a later task, the closure gate, or HITL) in a task carrying a `REVIEW_SKIPPED` record: `test-report.md`, `validation-report.md`, `execution.md`, closure gate output, HITL notes |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "**Most recent report** means the highest `Date` header *inside* the `drift-*.md` files (a `security-*.md` index is not a drift report), ties broken by the newest filename in lexical order — never filesystem mtime, which a checkout destroys. A scaffolded `README.md` or `.gitkeep` is not a report: fall back to legacy `docs/specs/drift-report.md` only when the directory holds **no `drift-*.md` file**. Both reads are optional — a missing drift source is a blank row, not a blocker.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "**Most recent report** means the highest `Date` header *inside* the `drift-*.md` files (a `security-*.md` index is not a drift report), ties broken by the newest filename in lexical order, never filesystem mtime. A scaffolded `README.md` or `.gitkeep` is not a report: fall back to legacy `docs/specs/drift-report.md` only when the directory holds **no `drift-*.md` file**. A missing drift source is a blank row, not a blocker."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "If every signal is clean (zero rework, no pivots, no product bugs, no severe findings, no `REVIEW_WAIVED` waiver flagged `inline` or `same-model`, and no escaped defect in any task carrying a `REVIEW_SKIPPED` record), write a one-line **clean run** entry file in phase 4 and skip phases 2–3. A clean spec teaches nothing new — say so. A `REVIEW_SKIPPED` record with no escaped defect against it is routine and does not by itself break the clean read; an escaped defect against one does.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "If every signal is clean (zero rework, no pivots, no product bugs, no severe findings, no `REVIEW_WAIVED` waiver flagged `inline` or `same-model`, and no escaped defect in any task carrying a `REVIEW_SKIPPED` record), write a one-line **clean run** entry file in phase 4 and skip phases 2–3. A `REVIEW_SKIPPED` record with no escaped defect against it is routine and does not by itself break the clean read."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "First load the recurrence inputs: the `## Active Lessons` digest **and** every entry file under `docs/specs/kaizen/`, including their `## Noted, not a lesson` sections. Sub-threshold signals now accumulate in entry files across branches; the digest alone no longer sees them.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "First load the recurrence inputs: the `## Active Lessons` digest **and** every entry file under `docs/specs/kaizen/`, including their `## Noted, not a lesson` sections."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Every lesson names a **root cause** (apply 5W1H) and cites its evidence — file + section, e.g. `execution.md — Task 4, attempts 1–2 (Violated Rule: design.md#tokens)`. Gemba: real facts only.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- Every lesson names a **root cause** (apply 5W1H) and cites its evidence, file + section, e.g. `execution.md — Task 4, attempts 1–2 (Violated Rule: design.md#tokens)`."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Sub-threshold signals that are not yet lessons go under `## Noted, not a lesson` in the entry file — that section is the recurrence feed for later retrospectives.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- Sub-threshold signals go under `## Noted, not a lesson` in the entry file: later retrospectives read them for recurrence."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- If the same root cause already exists — in the digest or in another entry file, under **either** ID grammar (legacy `KZ-###` or `KZ-<safe-spec-slug>-<n>`) — do not duplicate it. Record a **`digest-update` pending item** instead: `Target` = that `KZ-id`, `Severity` = the raised severity, `Edit` = the digest change (this spec added as a source, plus the recurrence note). A repeat is a strong standardization signal, but it is a digest mutation, so it is recorded here and merged at apply time — never written live to the digest from any branch.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- A root cause that already exists, in the digest or in another entry file, under **either** ID grammar (legacy `KZ-###` or `KZ-<safe-spec-slug>-<n>`), is not duplicated. Record a **`digest-update` pending item** instead: `Target` = that `KZ-id`, `Severity` = the raised severity, `Edit` = the digest change (this spec added as a source, plus the recurrence note). It is merged at apply time, never written live to the digest from any branch."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Methodology**: the root cause is AKILI itself — an ambiguous command step, a template gap, a missing skill. These lessons make the methodology learn from every tool built with it.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Methodology**: the root cause is AKILI itself — an ambiguous command step, a template gap, a missing skill."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Product + Methodology** (dual): the lesson fixes this project *and* names nothing project-specific — no stack, domain, or local convention (a universal persona rule is the standing example). A generalizable lesson is a template gap in disguise: propose the local edit **and** the upstream. The local edit is applied or recorded pending according to Branch Context (phase 3); the upstream recommendation is recorded as a `Kind: upstream` pending item in the entry file either way.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Product + Methodology** (dual): the lesson fixes this project *and* names nothing project-specific — no stack, domain, or local convention. Propose the local edit **and** the upstream."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Methodology lessons:** no local edit — record a `Kind: upstream` pending item (`Target: methodology`, `Edit` = the proposed upstream text) in the entry file, on any branch. The proposal is still presented to the user; it is collected into one upstream report at the next apply pass (see Apply Mode).",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Methodology lessons:** no local edit. Record a `Kind: upstream` pending item (`Target: methodology`, `Edit` = the proposed upstream text) in the entry file, on any branch, and still present the proposal to the user."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Dual (Product + Methodology) lessons:** both, not either — the local edit follows the branch gate below, *and* the upstream half is recorded as its own `Kind: upstream` pending item, independent of how the local edit resolves.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Dual (Product + Methodology) lessons:** both: the local edit follows the branch gate below, *and* the upstream half is its own `Kind: upstream` pending item, however the local edit resolves."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Spec branch** (or unresolved) | Record every proposed edit as a pending item (`Kind: standardization`, `Status: pending`) with its exact target and verbatim text. **Present the lessons and their proposed edits to the user anyway** — the gate moves the *write*, not the *review* — and say in one line that they await the apply phase on the apply-capable branch. No HITL apply menu fires. No shared file is edited: not a persona, guide, template, design doc, TRD, or the digest. |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| **Spec branch** (or unresolved) | Record every proposed edit as a pending item (`Kind: standardization`, `Status: pending`) with its exact target and verbatim text. **Present the lessons and their proposed edits to the user anyway**, and say in one line that they await the apply phase on the apply-capable branch. No HITL apply menu fires. No shared file is edited: not a persona, guide, template, design doc, TRD, or the digest. |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Default branch, while an `Integration Branch:` pin exists** | The same as a spec branch: record every proposed edit as a pending item and present it to the user anyway. No HITL menu fires here — the default branch is not the writer while the pin stands — and the one-line note names the pinned integration branch instead of saying \"the default branch\". |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| **Default branch, while an `Integration Branch:` pin exists** | The same as a spec branch; the one-line note names the pinned integration branch instead of saying \"the default branch\". |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Apply-capable branch** (the pinned integration branch when the pin exists, otherwise the default branch) | Run the HITL menu below and apply approved edits in this pass (solo fast path — today's behavior), then stamp each item's `Status` in the entry file. |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| **Apply-capable branch** (the pinned integration branch when the pin exists, otherwise the default branch) | Run the HITL menu below and apply approved edits in this pass (solo fast path), then stamp each item's `Status` in the entry file. Under `pre-approved`, the rule below replaces the menu. |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Recommend option 1 when any High-severity lesson exists, otherwise option 3. Writing the entry file is automatic; **every edit outside the entry file requires this approval** — and on a spec branch, or on the default branch while an integration pin exists, no such edit happens at all, approved or not.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Recommend option 1 when any High-severity lesson exists, otherwise option 3. Writing the entry file is automatic; **every edit outside the entry file requires this approval**, or the `pre-approved` mandate below. Off the apply-capable branch no such edit happens at all, approved or not."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Standardize decides; Record writes. On a spec branch — or on the default branch while an integration pin exists — the pending items are composed here and land in the entry file in phase 4; on the apply-capable branch the edits are applied here and their resulting statuses are stamped into the same entry file in phase 4 — one write, not two.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Standardize decides; Record writes. The pending items composed here, or the statuses of the edits applied here, land in the entry file in phase 4, in one write."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "1. Derive the filename from the spec path with the archive's `$SAFE_NAME` rule (`/` → `--`): `changes/feature-a` → `changes--feature-a.md`. **No date prefix** — the date lives in the entry's Document Control.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "1. Derive the filename from the spec path with the archive's `$SAFE_NAME` rule (`/` → `--`): `changes/feature-a` → `changes--feature-a.md`. **No date prefix.**"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "2. Re-run detection is an **exact-name existence check** on that path — never a glob. If the file exists (the archive was re-run for the same spec), update it in place; never create a second file for the same spec.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "2. Re-run detection is an **exact-name existence check** on that path, never a glob. If the file exists, update it in place; never create a second file for the same spec."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "3. Create `docs/specs/kaizen/` if it does not exist. In a legacy project this is the only structural change the retrospective makes.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "3. Create `docs/specs/kaizen/` if it does not exist."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "4. Never prepend to `## Entries` and never touch `## Active Lessons` in `docs/specs/kaizen-log.md` — the apply phase on the apply-capable branch is the digest's single writer, and the legacy entries are frozen.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "4. Never prepend to `## Entries` and never touch `## Active Lessons` in `docs/specs/kaizen-log.md`: the first is frozen, the second belongs to the apply phase."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "**Lesson IDs** are `KZ-<safe-spec-slug>-<n>` — the same `$SAFE_NAME` slug as the filename, so the ID is legal in the digest's ID column and in inline citations. The global `KZ-###` counter is retired for new lessons; existing `KZ-###` IDs are never renumbered and stay valid targets for recurrence.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "**Lesson IDs** are `KZ-<safe-spec-slug>-<n>`, with the same `$SAFE_NAME` slug as the filename. Existing `KZ-###` IDs are never renumbered and stay valid targets for recurrence; new lessons never use that counter."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Every write decision in this skill turns on one question: **which branch, if any, is apply-capable right now?** Resolve it once per run and refer to the answer by name (\"Branch Context\") everywhere else. Plain `git` only — no host-specific API.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Every write decision turns on one question: **which branch, if any, is apply-capable right now?** Resolve it once per run, with plain `git` only."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "2. **Default branch — the pin first.** The `Default Branch:` line in the constitution summary of the root `AGENTS.md` / `CLAUDE.md`. `/akili-constitution` writes it, and every command already loads those files, so in a pinned project the resolution ends here.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "2. **Default branch — the pin first.** The `Default Branch:` line in the constitution summary of the root `AGENTS.md` / `CLAUDE.md`. In a pinned project the resolution ends here."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "3. **No pin (legacy projects):** `git symbolic-ref refs/remotes/origin/HEAD --short`, stripping the leading `origin/`. This ref is unset in many clones until someone runs `git remote set-head origin --auto` — an error here is normal, not exceptional; fall through quietly.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "3. **No pin (legacy projects):** `git symbolic-ref refs/remotes/origin/HEAD --short`, stripping the leading `origin/`. The ref is unset in many clones: on an error, fall through quietly."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "5. **Integration Branch: pin, and nothing else.** The `Integration Branch: <name>` line in the same constitution summary block, immediately after `Default Branch:`, is the **sole source** for this resolution.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "5. **Integration Branch: pin, and nothing else.** The `Integration Branch: <name>` line in the same summary block is the **sole source**: no branch-name heuristic (`develop`, `staging`, …), no ref lookup, no merge-history inference. A missing pin means `integration` cannot occur."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "No fallback of any kind exists for step 5: no branch-name heuristic (`develop`, `staging`, …), no ref lookup, no merge-history inference. A missing pin means `integration` cannot occur; it is never inferred from git.",
+   "cut": "repeat",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "is the **sole source**: no branch-name heuristic (`develop`, `staging`, …), no ref lookup, no merge-history inference. A missing pin means `integration` cannot occur."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "`git config init.defaultBranch` is **never consulted** at any step: it describes the name *newly created* repositories get, not the branch this repository integrates into, so it resolves the wrong branch silently.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "`git config init.defaultBranch` is **never consulted** at any step: it names newly created repositories' branch, not this one's."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "**Apply-capable predicate (defined once here; every other surface cites it by name):** `integration` when the `Integration Branch:` pin exists; `default` when it does not. **Never both** — exactly one branch per project is apply-capable at any time. When the integration pin exists, a checkout of the default branch resolves to `default` and is **non-writing**: every gate that would otherwise write there records pending items instead and names the integration branch as the place to apply (Writable set, below).",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "**Apply-capable predicate (defined once here; every other surface cites it by name):** `integration` when the `Integration Branch:` pin exists; `default` when it does not. **Never both.** While the integration pin exists, a checkout of the default branch is **non-writing**: every gate that would write there records pending items instead and names the integration branch as the place to apply (Writable set, below)."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "**Both pins naming the same branch:** the integration pin is redundant. The context is `default`, it is apply-capable, and the skill says so in one line so the redundancy is visible rather than silently ignored.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "**Both pins naming the same branch:** the context is `default`, it is apply-capable, and the skill says in one line that the integration pin is redundant."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "**On unresolved or failure** — both `main` and `master` present, detached HEAD, no git repository — **treat the context as a spec branch and defer**: deferring is always safe, applying is not. Say so in one line and name the remedy — pin `Default Branch: <name>` in the constitution summary.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "**On unresolved or failure** (both `main` and `master` present, detached HEAD, no git repository) **treat the context as a spec branch and defer**. Say so in one line and name the remedy: pin `Default Branch: <name>` in the constitution summary."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| Spec branch (or unresolved), or the default branch while an `Integration Branch:` pin exists | The spec's own entry file `docs/specs/kaizen/<safe-spec-slug>.md` — nothing else. No persona, guide, template, design doc, TRD, or digest. (With the pin present, the default branch is held to this same restriction — it is not the writer while the pin stands.) |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| Spec branch (or unresolved), or the default branch while an `Integration Branch:` pin exists | The spec's own entry file `docs/specs/kaizen/<safe-spec-slug>.md` — nothing else. No persona, guide, template, design doc, TRD, or digest |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| Apply-capable branch (the pinned integration branch when the pin exists, otherwise the default branch) | The above, plus HITL-approved shared files and the digest, through the Standardize menu or Apply Mode |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "| Apply-capable branch | The above, plus approved shared files and the digest, through the Standardize menu, its `pre-approved` rule or Apply Mode |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Never block the archive** (or any invoking command). Missing inputs or a declined menu → write a metrics-only or clean-run **entry file** and continue. The fallback write target is always the entry file, never the log.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Never block the archive** (or any invoking command). Missing inputs or a declined menu: write a metrics-only or clean-run **entry file**, never the log, and continue."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **The digest has one writer:** Apply Mode, on the apply-capable branch. No retrospective phase writes `## Active Lessons` on any branch for any reason — recurrence included; it becomes a `digest-update` pending item.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **The digest has one writer:** Apply Mode, on the apply-capable branch. No retrospective phase writes `## Active Lessons` on any branch for any reason, recurrence included."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Accepted residual:** while an `Integration Branch:` pin exists, a spec branch cut from the default branch (a hotfix) does not see standardizations applied on the integration branch until the next release merge — the same visibility any developer has of unmerged sibling work.",
+   "cut": "reason",
+   "why": "It describes an accepted visibility limit; no reader acts on it."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- **Never edit a shared file without explicit HITL approval** — and never from a spec branch, approval or not.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- **Never edit a shared file without explicit HITL approval**, or the `pre-approved` mandate for that spec's own items, and never from a spec branch, approval or not."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Legacy `## Entries` are **frozen**: read them as history, never rewrite, renumber, or delete them. There is no migration step.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- Legacy `## Entries` are **frozen**: read them as history, never rewrite, renumber, or delete them."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Consumers (`/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-resume`) read **only** the `## Active Lessons` digest for lesson content, never `## Entries` and never entry files. The single addition: `/akili-resume` counts pending items under `docs/specs/kaizen/` for its dashboard footer — a read-only count, not a lesson read.",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- Consumers (`/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-resume`) read **only** the `## Active Lessons` digest for lesson content, never `## Entries` and never entry files. `/akili-resume` also counts pending items under `docs/specs/kaizen/`: a count, not a lesson read."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| Concept | Meaning | In AKILI |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*",
+   "why": "Header of a table that is now one paragraph"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Kai + Zen** | Small changes that make things better, every day, forever | Every `/akili-archive` is an improvement opportunity; the loop never \"finishes\" |",
+   "cut": "repeat",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "every archived spec must leave the project, and the methodology itself, slightly better than it found them.",
+   "why": "A concept row of the philosophy table; the surviving rule is the only instruction in it"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Small steps** (Maurer) | Improvements so small they cannot fail or trigger resistance | Standardization edits are 1–3 lines; never rewrite a document to institutionalize a lesson |",
+   "cut": "repeat",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "- Standardization edits are **1–3 lines**; never rewrite whole documents.",
+   "why": "A concept row of the philosophy table; the surviving rule is the only instruction in it"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Small questions** (Maurer) | Gentle questions unlock root causes better than big alarming ones | Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"* |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **PDCA** (Deming) | Plan → Do → Check → Act | Plan = the spec; Do = execute/test; Check = validate + **Measure**; Act = **Standardize**. The retrospective closes the cycle the pipeline opened |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **MUDA** | Waste: any activity that adds no value | Rework attempts (defects), pivots (planning waste), token waste (oversized context, re-reading), stale docs (drift = inventory waste), quick-escalations (misrouted work). **Measure = hunt MUDA** |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Jidoka** | Stop the line the moment a defect appears | AKILI already practices it: the Tester keeps a test red on `PRODUCT_BUG`; the harness HALTs on `FATAL_FAIL`. Name it in reports — the methodology owns this concept |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Gemba / 3 GEN** | Real place, real thing, real facts — never speculate | Every lesson must cite evidence from the actual artifacts (`execution.md`, `test-report.md`, `validation-report.md`); use **5W1H** to reach root cause |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **LUP** (one-point lesson) | One lesson, one page, instantly teachable | The `## Active Lessons` digest row: one lesson, one line, one owner document |",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Use this vocabulary in reports: **PDCA** (the spec plans, execute and test do, validate and **Measure** check, **Standardize** acts); **MUDA**, waste (rework, pivots, token waste, stale docs, quick-escalations), which Measure hunts; **Jidoka**, stopping the line at a defect (a test kept red on `PRODUCT_BUG`, a HALT on `FATAL_FAIL`); **Gemba**, real facts from the actual artifacts, never speculation; **LUP**, one lesson in one digest row. The Learn step asks: *\"What is the smallest rule that would have prevented this rework?\"*"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| **Standardize & repeat** | A fix becomes a standard, then the next improvement begins | Applied lessons live in constitution guides/templates; the digest retires them once institutionalized |",
+   "cut": "repeat",
+   "to": ".claude/skills/kaizen/SKILL.md",
+   "now": "Digest capped at **10 Active Lessons**; retire institutionalized lessons instead of letting the table grow.",
+   "why": "A concept row of the philosophy table; the surviving rule is the only instruction in it"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Runs **only on the apply-capable branch** (Branch Context — the pinned integration branch when the `Integration Branch:` pin exists, otherwise the default branch; never both). Invocation: *\"apply pending kaizen standardizations\"* (also \"kaizen apply\", \"aplicar estandarizaciones kaizen\"); `/akili-archive` offers it automatically when its own retrospective ran on the apply-capable branch, and `/akili-resume` recommends it there, by its pinned name. Input: every pending item in every entry file — not one spec's. Output: HITL-approved edits, a refreshed digest, stamped statuses, and — when the backlog holds `upstream` items — one upstream report.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "Runs **only on the apply-capable branch**. Input: every pending item in every entry file, not one spec's; under `pre-approved`, only the archived spec's own items. Output: approved edits, a refreshed digest, stamped statuses, and one upstream report when `upstream` items were approved."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "1. **Collect.** Scan `docs/specs/kaizen/*.md` for items whose `Status` is `pending` or `deferred`. Process them in **entry-filename lexical order** — one deterministic order, so the same backlog yields the same result on any run. If there is nothing to apply, say so in one line and stop. An item the collector cannot parse (an unknown `Status` encoding, a missing `Target`, a non-table pending block) is this step's own named outcome, not a fall-through: list it in the pass report by file and position, leave its `Status` as `pending`, append one one-line note to the item, and move on — never guessed at, never silently skipped, never half-applied.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "1. **Collect.** Scan `docs/specs/kaizen/*.md` for items whose `Status` is `pending` or `deferred`, in **entry-filename lexical order**. Nothing to apply: say so in one line and stop. An item that cannot be parsed (unknown `Status`, missing `Target`, a non-table block) stays `pending`: list it in the pass report by file and position, add a one-line note to the item, and move on. Never guess at it, skip it silently, or half-apply it."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "2. **Group by `Target`** — a file path, a `KZ-id` for `digest-update` items, or the literal `methodology` for `upstream` items. Three outcomes, in this order: the first (Merge) applies to `KZ-id` targets; the second and third (Dedupe, Decide) apply only to **file targets**. `upstream` items are exempt from all three — however many share the `methodology` target, and however their `Edit` text differs, every `upstream` item groups under `methodology` and is collected **whole**, unmerged, in step 4b:",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "2. **Group by `Target`.** `upstream` items are exempt from these rules: they are collected **whole**, unmerged, in step 4b."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| `digest-update` items on the same `KZ-id` | **Merge**, never prompt: the highest proposed severity wins, source specs union, one digest row updated. Two branches hitting the same root cause is the expected case, not a conflict |",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "| `digest-update` items on the same `KZ-id` | **Merge**, never prompt: the highest proposed severity wins, source specs union, one digest row updated |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "| Differing `Edit` text targeting the same file | **Decide**: quote both proposals side by side with their source entry files and let the user choose. Never apply both silently; never auto-pick a winner |",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "| Differing `Edit` text targeting the same file | **Decide**: quote both proposals side by side with their source entry files and let the user choose. Never apply both silently; never auto-pick a winner. Under `pre-approved`, the rule in `SKILL.md` decides instead |"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "3. **Present the HITL menu** over the grouped items — the same four options as the Standardize phase (Apply all / Apply selected / Defer / adjust).",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "3. **Present the HITL menu** over the grouped items, with the four options of the Standardize phase. Under `pre-approved` no menu fires."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "3b. **Re-verify.** Before writing each item the user approved, run one bounded probe: confirm the `Target` still exists at HEAD, then confirm the one specific fact the `Edit` names with one grep or existence check — nothing wider than that. Three outcomes only:",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "3b. **Re-verify.** Before writing each approved item, run one bounded probe: confirm that the `Target` exists at HEAD, then confirm the one specific fact the `Edit` names, with one grep or existence check. Never widen it to an investigation, the source spec, the archive or the rest of the codebase."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- The probe holds → proceed to step 4.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- The probe holds: go to step 4."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- The probe is refuted → the item closes as `superseded (reason)`: never written; the reason names what changed.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- The probe is refuted: close the item as `superseded (reason)`, unwritten; the reason names what changed."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- The fact cannot be settled by a single check → present the item to the user as **unverifiable**, with the reason; the user decides apply / defer / reject. Re-verify never expands into an investigation and never re-reads the source spec, the archive, or the codebase beyond the one named fact.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- One check cannot settle the fact: present the item as **unverifiable**, with the reason; the user decides apply / defer / reject. Under `pre-approved` it stays `pending`."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "`upstream` items are exempt from this probe: their `Target` is the literal `methodology`, not a path, and their `Edit` names no fact in this repository for a grep or existence check to confirm — they pass to step 4b unprobed.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "`upstream` items are not probed.",
+   "why": "The dropped words only say why there is nothing to probe; Group already sends them to step 4b."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "For a `digest-update` item, the `Target` is a `KZ-id`, not a path: \"exists at HEAD\" means a row with that ID in the `## Active Lessons` digest, or a lesson heading with that ID in any entry file under `docs/specs/kaizen/`; the fact probe is the item's recurrence claim (the source spec the item adds names a real entry file). An absent `docs/specs/kaizen-log.md` alone never supersedes it — the digest is created in the same pass.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "`upstream` items are not probed. For a `digest-update` item, \"exists at HEAD\" means a row with that `KZ-id` in the `## Active Lessons` digest, or a lesson heading with it in any entry file; the fact is that the source spec it adds names a real entry file. An absent `docs/specs/kaizen-log.md` alone never supersedes it: step 5 creates the digest."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- `standardization`, `guide-sync`, `factual-sweep` — write the recorded 1–3 lines to the recorded target.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- `standardization`, `guide-sync`, `factual-sweep`: write the recorded 1–3 lines to the recorded target."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- `trd-adr` — allocate the next free `ADR-MMM` **at this moment**, sequentially in the processing order above, append the decision to `docs/trd/trd.md`, and flip the ADR it supersedes to `superseded by ADR-MMM`. If `docs/trd/trd.md` does not exist, leave the item `pending`, add a one-line note in the item block saying why, and move on — never invent the file.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- `trd-adr`: allocate the next free `ADR-MMM` **now**, in the processing order above, append the decision to `docs/trd/trd.md`, and flip the ADR it supersedes to `superseded by ADR-MMM`. If that file does not exist, leave the item `pending` with a one-line note; never invent the file."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- `digest-update` — handled in step 5.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- `digest-update`: step 5. `upstream`: step 4b."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- `upstream` — handled in step 4b.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- `digest-update`: step 5. `upstream`: step 4b."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "4b. **Upstream report.** Collect every approved `upstream` item into one file, `docs/specs/kaizen/upstream-<YYYY-MM-DD>[-N].md` (a numeric suffix on a same-day collision), written only on the apply-capable branch:",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "4b. **Upstream report.** Collect every approved `upstream` item into one file, `docs/specs/kaizen/upstream-<YYYY-MM-DD>[-N].md` (a numeric suffix on a same-day collision). With none approved, write no file."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Header: project, apply-capable branch (by pinned name), date, methodology version installed, item count.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- Header: project, apply-capable branch by name, date, methodology version installed, item count."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- One row per item: lesson ID, source entry file, severity, one-line root cause, the proposed upstream edit verbatim from the item.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- One row per item: lesson ID, source entry file, severity, one-line root cause, the proposed upstream edit verbatim."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "- Footer: the invocation the methodology maintainer runs to intake it (`/akili-propose` with the report as context) — a recommendation, not automation.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "- Footer: the invocation the methodology maintainer runs to intake it (`/akili-propose` with the report as context), as a recommendation."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Flip each collected item's `Status` to `upstreamed (<date>, <report path>)`. `upstream` items add no digest row and are never written into a guide, persona, template, or design doc. A scaffolded `README.md` under `docs/specs/kaizen/` is never an upstream report. If no `upstream` items were approved this pass, skip this step and write no file.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "Flip each collected item to `upstreamed (<date>, <report path>)`. `upstream` items add no digest row and are never written into a guide, persona, template, or design doc. A scaffolded `README.md` there is never an upstream report."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "5. **Refresh the digest in the same pass.** This step is the `## Active Lessons` table's only writer:",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "5. **Refresh the digest in the same pass.** This step is the only writer of the `## Active Lessons` table:"
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "0. **Normalize first.** Dedupe the digest's existing rows by `ID` — a digest inherited from a hand edit or a pre-pin merge can carry duplicates — then re-enforce the 10-row cap through the retirement rule below, before any new row is added.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "0. **Normalize first:** dedupe the existing rows by `ID`, then enforce the 10-row cap by rule 3, before any new row is added."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "1. Apply the merged `digest-update` items first (severity raises, added source specs, recurrence notes).",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "1. Apply the merged `digest-update` items (severity raises, added source specs, recurrence notes)."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "2. Then add a row for each newly applied lesson.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "2. Add a row for each newly applied lesson."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "3. Keep the table at **10 rows or fewer**. If it would exceed 10, retire `Applied` rows — the ones institutionalized longest first. Never retire a `Deferred` row or a row still linked to a pending item.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "3. Keep the table at **10 rows or fewer**: retire `Applied` rows, the ones institutionalized longest first. Never retire a `Deferred` row or a row still linked to a pending item."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "4. If `docs/specs/kaizen-log.md` does not exist, create it with the header and the digest section only, on the apply-capable branch.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "4. If `docs/specs/kaizen-log.md` does not exist, create it with the header and the digest section only."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "5. If it still carries a populated legacy `## Entries` section without the freeze note, add the freeze note (below) on this first apply pass. Historical entries are never rewritten, renumbered, or deleted.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "5. If it has a populated legacy `## Entries` section without the freeze note, add the note (below). Historical entries are never rewritten, renumbered, or deleted."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "6. **Stamp statuses** back into each source entry file: `applied (date)`, `rejected (reason)`, `deferred`, `superseded (reason)`, or `upstreamed (date, report)`. Nothing is silently dropped — a declined menu leaves every item `pending`, and the backlog is re-offered next pass.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "6. **Stamp statuses** back into each source entry file: `applied (date)`, `rejected (reason)`, `deferred`, `superseded (reason)`, or `upstreamed (date, report)`. Nothing is silently dropped: a declined menu leaves every item `pending` for the next pass."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "`docs/specs/kaizen-log.md` holds one live section: the `## Active Lessons` digest — same path, same columns, same semantics as before, and still the only kaizen content other AKILI commands read. Its single writer is Apply Mode. Per-retrospective content lives in the entry file (phase 4), not here.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "`docs/specs/kaizen-log.md` holds one live section, the `## Active Lessons` digest. Per-retrospective content lives in the entry file, not here."
+  },
+  {
+   "file": ".claude/skills/kaizen/SKILL.md",
+   "line": "Both ID grammars coexist in the digest: legacy `KZ-###` rows keep their IDs, new rows carry `KZ-<safe-spec-slug>-<n>`.",
+   "to": ".claude/skills/kaizen/references/apply-mode.md",
+   "now": "Legacy `KZ-###` rows keep their IDs; new rows carry `KZ-<safe-spec-slug>-<n>`."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "4. **Consent.** When nothing answers and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*, which also names the one step that skips the question). Yes: run `<launcher> engine-probe` (this call is the download) and record `installed (consented)`, or `unavailable (<first stderr line>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask.",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "4. **Consent.** When nothing answers and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*, which also names the steps that skip the question). Yes: run `<launcher> engine-probe` (this call is the download) and record `installed (consented)`, or `unavailable (<first stderr line>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `consent needed` | The probe found nothing and the platform is supported | Ask once per session (*Engine consent*, with its one exception); no launcher call until answered |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `consent needed` | The probe found nothing and the platform is supported | Ask once per session (*Engine consent*, with its exceptions); no launcher call until answered |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `/akili-audit design` | As validate, report-only | As validate | — | Asks | `Unevaluated` rows |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `/akili-audit design` | As validate, report-only | As validate | — | Asks; a pre-approved request records `Unevaluated` without asking | `Unevaluated` rows |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `/akili-test` detector suite | The suite is planned | Planned only if an engine exists | Runs | Asks before planning, or records `Unevaluated` | `Unevaluated (engine not installed)` |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `/akili-test` detector suite | The suite is planned | Planned only if an engine exists | Runs | Asks before planning, or records `Unevaluated`; under `pre-approved` records it without asking | `Unevaluated (engine not installed)` |"
+  },
+  {
+   "file": ".claude/commands/akili-validate.md",
+   "line": "- **A fix** runs as `/akili-execute` Steps 2.2 to 2.4 state: an Implementer briefed on the FAIL findings only, the evidence re-run by a non-author, a Reviewer on a different model, and a HALT after 3 failed attempts. The count is its own and starts at 1; override (e) applies, so it always gets a Reviewer. Record it in `execution.md`. Then repeat the checks that failed and those the fix can affect, never the whole validation.",
+   "to": ".claude/commands/akili-validate.md",
+   "now": "- **A fix** runs as `/akili-execute` Steps 2.2 to 2.4 state: an Implementer briefed on the FAIL findings only, the evidence re-run by a non-author, a Reviewer on a different model, and a HALT after 3 failed attempts. The brief of a UI fix follows the *UI task* rule of Step 2.2. The count is its own and starts at 1; override (e) applies, so it always gets a Reviewer. Record it in `execution.md`. Then repeat the checks that failed and those the fix can affect, never the whole validation."
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| `/akili-execute` UI tasks (via the task skill list) | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*) | `frontend-design` | — | Asks on first launcher use | Craft floor read directly |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| `/akili-execute` UI tasks (via the task skill list) | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*) | `frontend-design` | — | The Leader asks before a task that needs the launcher; an Implementer never asks and takes *Launcher unavailable* | Craft floor read directly |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/SKILL.md",
+   "line": "| Build (playbook → craft floor → polish) | `/akili-execute` UI tasks | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*); the task's skill list names `impeccable-bridge` |",
+   "to": ".claude/skills/impeccable-bridge/SKILL.md",
+   "now": "| Build (playbook → craft floor → polish) | `/akili-execute` UI tasks | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*); the task's skill list names `impeccable-bridge`, which the Implementer reads by path (*UI Implementer*) |"
+  },
+  {
+   "file": ".claude/skills/impeccable-bridge/references/design-evaluation.md",
+   "line": "| E3 | **Detector.** Run the bridge's *Detector gate*: the *Scan matrix* on the URL and the source, and the *First-visit pass* for each Persuade and Operate screen. Record each result as a row of the *Scan matrix* and *Capture conditions* tables, with exit code and findings by rule id. Exit codes read as the bridge's *Exit codes* table says |",
+   "to": ".claude/skills/impeccable-bridge/references/design-evaluation.md",
+   "now": "| E3 | **Detector.** Run the *Detector gate* of `evaluation-gate.md`: the *Scan matrix* on the URL and the source, and the *First-visit pass* for each Persuade and Operate screen. Record each result as a row of the *Scan matrix* and *Capture conditions* tables, with exit code and findings by rule id. Exit codes read as the bridge's *Exit codes* table says |"
+  }
+ ]
+}

@@ -68,13 +68,17 @@
 
 **DD-3. Personas change through the normal path.** Section ids and markers stay. `scripts/release.js` updates `since=` and `digests.json` at the next release, and `akili doctor --agents --fix` updates projects. No task edits either by hand. A persona may name an installed reference only for a part whose reader has the skills folder: `leader.md` only.
 
-**DD-4. The model checkpoint** becomes one short form in the phase commands: tier, "the registry in the root guide is a floor", one line to the user only when the registry's model is stronger, never blocks, how to switch per host only in `docs/model-routing.md`. It keeps the rule about a stale registry entry.
+**DD-4. The model checkpoint** becomes one short form in the phase commands: tier, "the registry in the root guide is a floor", one line to the user only when the registry's model is stronger, never blocks, and how to switch in one phrase (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts). Corrected in execution: `docs/model-routing.md` is not installed in projects. It keeps the rule about a stale registry entry.
 
 **DD-5. The existing closed lists stay closed.** `INTENDED_REWRITES` in `test/trim-commands.test.js` gets the new rewrites of the two commands from the ledger files through one JSON fixture with the same fields plus the current text, and the test checks that this text is present.
 
 **DD-6. Ceilings per phase, not lower caps per file.** The two caps stay, so the headroom is real. The phase test stops growth that hides in references.
 
 **DD-7. Not included:** a tool list for the Implementer wrapper (proposal, section 6).
+
+**DD-8, added in execution (T6 measured execute at −5 % and specify at −16 %; same goal, FR-2a and 2c).** The bridge is loaded by role. (a) *Detector gate* and *First-visit pass* move to `references/evaluation-gate.md`; the evaluating phases (`/akili-validate`, `/akili-audit design`, the detector suite of `/akili-test`) always read it, the building phases do not. This keeps J-5: the trigger is the phase itself. (b) A UI Implementer does not load the bridge as a skill: it reads the sections that the bridge names for it, by path. In r4 both UI Implementers loaded all 34 KB at the start and kept it for every call. (c) The Reviewer's brief carries the *Build route* facts it judges by; the Leader has read them already.
+
+**Base corrected in execution.** The Reviewer of T6 showed that the script charged `design-routing.md` to the old execute Leader and to validate, although no rule loaded it, and left out `backend-routing.md` for specify. The base is 1,138,342 bytes: 270,819 + 186,323 + 501,712 + 120,349 + 59,139. The tables of section 2 and P-5 keep the figures the judges saw (1,163,454). Achieved figures: `execution.md`.
 
 ## 5. Rules added for FR-5
 

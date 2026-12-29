@@ -541,7 +541,7 @@ If the file is missing, the command continues with its own rules.
 
 ## Multi-Spec Parallel Execution (fleet of sessions)
 
-When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**.
+When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**. The coordinator's rules are in `software-architect` → `references/leader-dispatch.md`, *Coordinating a fleet of sessions*; if that file cannot be read, no fleet starts.
 
 ```text
 Principal CLI (coordinator/dispatcher)
@@ -777,14 +777,16 @@ parallel branches never contend for the same file.
   templates, design tokens, or `.agents/` personas — small steps, never rewrites. The proposals are always presented for review;
   whether they are *written* is gated on the branch — **no shared file is edited from a spec
   branch, or from the default branch while an `Integration Branch:` pin exists, approved or not**,
-  and on the apply-capable branch every such edit still requires approval.
+  and on the apply-capable branch every such edit still requires approval, which a `pre-approved`
+  mandate gives for that spec's own items.
 * **Record:** write one entry file per spec at `docs/specs/kaizen/<safe-spec-slug>.md`, carrying the
   metrics, the lessons, the sub-threshold `## Noted, not a lesson` signals, and the pending-item
   queue. Two branches archiving in parallel produce two distinct files and zero conflicts.
 
 **Apply phase — the apply-capable branch only** (the pinned integration branch when the
 `Integration Branch:` pin exists, otherwise the default branch — never both). Reached through the
-skill's **Apply Mode** ("apply pending kaizen standardizations"), offered automatically by
+skill's **Apply Mode** ("apply pending kaizen standardizations"; steps in the skill's
+`references/apply-mode.md`), offered automatically by
 `/akili-archive` when it already runs there, and surfaced with its count and highest severity by
 `/akili-resume`. It works the whole backlog through the approval menu, re-verifies each approved
 item before writing it (closing a refuted one as `superseded` instead), applies what was approved,

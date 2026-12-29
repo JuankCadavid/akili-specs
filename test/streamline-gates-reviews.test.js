@@ -143,19 +143,18 @@ test("FR-4 Review Checklist: the Approval Mode item records the gate of a mid-ru
   assert.match(item, /a mid-run mandate also records the gate it applies from/);
 });
 
-// --- FR-9: the three copies of the mandate sentence stay identical -----------
+// --- FR-9: the two copies of the mandate sentence stay identical -------------
 // command-contracts.test.js pins them against its own MANDATE constant; this
-// test makes sure the propose copy and both execute copies agree with each
-// other, with no constant that could drift in step.
+// test makes sure the propose copy and the execute copy agree with each other,
+// with no constant that could drift in step.
 
-test("FR-9 THEN: the mandate sentence is byte-identical in /akili-propose and both /akili-execute copies", () => {
+test("FR-9 THEN: the mandate sentence is byte-identical in /akili-propose and /akili-execute", () => {
   const re = /No mandate widens pre-approval:[^\n]*?quotes this sentence\./g;
   const propose = read(CMD("propose")).match(re) || [];
   const execute = read(CMD("execute")).match(re) || [];
   assert.equal(propose.length, 1, "one copy in /akili-propose");
-  assert.equal(execute.length, 2, "two copies in /akili-execute");
+  assert.equal(execute.length, 1, "one copy in /akili-execute");
   assert.equal(execute[0], propose[0]);
-  assert.equal(execute[1], propose[0]);
 });
 
 // --- T2: /akili-execute §2.4 Budget Tripwire, Step 5, Pivot Protocol ----------
@@ -189,10 +188,10 @@ function topic(name) {
   return found;
 }
 
-test("FR-2 first line: the stop rule, the mandate sentence and the never-auto-approved sentence stay on the bullet's first line", () => {
+test("FR-2 first line: the stop rule, the owner-mandate rule and the never-auto-approved sentence stay on the bullet's first line", () => {
   const b = tripwireBullet();
   assert.match(b, /\*\*stop and escalate to the user\*\*/);
-  assert.match(b, /No mandate widens pre-approval:/);
+  assert.match(b, /This stop holds under `pre-approved` and under any owner mandate, and its message quotes the mandate sentence of Step 5 \*Approval Mode\*\./);
   assert.match(b, /The tripwire is never logged `auto-approved`\./);
 });
 
@@ -204,11 +203,11 @@ test("FR-2 first line: no surviving sentence says that any excess stops the run,
   assert.match(tripwireBullet(), /not on every excess/);
 });
 
-test("FR-2 first line: the finalize-time comparison, the running-totals obligation and the reason both exist stay", () => {
+test("FR-2 first line: the finalize-time comparison, the running-totals obligation and the stop at that gate stay", () => {
   const b = tripwireBullet();
   assert.match(b, /at every task's Step 3 finalize/);
   assert.match(b, /writes the running totals \(tasks, authored lines, review rounds\) into that task's `execution\.md` entry/);
-  assert.match(b, /never at the closing summary \(`changes\/routing-keyboard-select`/);
+  assert.match(b, /at that gate and never at the closing summary/);
 });
 
 // The factor and both floors are parsed from the shipped text. Every worked
@@ -447,6 +446,7 @@ test("FR-6 Pivot Detection: the spec-tension amendment names the stale-task rule
 // in the Verification Checklist must not satisfy a Step 2.2 or Step 2.4 test.
 
 const specify = () => read(CMD("specify"));
+const specifyModes = (name) => section(read(path.join(ROOT, ".claude", "skills", "software-architect", "references", "specify-modes.md")), `## ${name}`);
 const specifyStep22 = () => section(specify(), "#### Step 2.2");
 const specifyStep24 = () => section(specify(), "#### Step 2.4");
 const specifyStep25 = () => section(specify(), "#### Step 2.5");
@@ -592,7 +592,8 @@ test("FR-1 Step 2.4: the size-check table counts authored lines, and no bare LOC
 });
 
 test("FR-2/FR-9 Step 2.4 rules-document paragraph: an overrun no longer stops the run, and the round is defined where it is counted", () => {
-  const p = lineWith(specifyStep24(), "**Review rounds for rules documents.**", "Step 2.4");
+  assert.match(specifyStep22(), /When the spec changes text that other agents execute .*, read `software-architect\/references\/specify-modes\.md`, section \*Rules Text\*/);
+  const p = lineWith(specifyModes("Rules Text"), "**Review rounds for rules documents.**", "Rules Text");
   assert.doesNotMatch(p, /each overrun stops the run/);
   assert.match(p, /estimate two review rounds per task/);
   assert.match(p, /review round is defined in the `\/akili-execute` \*Budget Tripwire\*/);
@@ -607,7 +608,7 @@ test("FR-9 Step 2.4 closing paragraph: cites the /akili-execute thresholds by na
 });
 
 test("FR-9 the Video gate multiplier sentence the video test pins is unchanged", () => {
-  const p = lineWith(specifyStep24(), "**Video gate multiplier.**", "Step 2.4");
+  const p = lineWith(specifyModes("Video Mode"), "**Video gate multiplier.**", "Video Mode");
   assert.match(p, /at 2–3× its first estimate and record the factor beside the number in the budget\./);
   assert.match(p, /A `software` spec takes no factor\./);
 });
@@ -669,7 +670,9 @@ test("FR-7 Reviewing the task: the [advisory-grade] bullet lower in reviewer.md 
 });
 
 const widthBullet = () => {
-  const text = section(read(TEMPLATE("leader")), "### 🚢 Coordinating a fleet");
+  // The section moved to a Reference; the Leader reads it before launching a fleet.
+  assert.match(section(read(TEMPLATE("leader")), "### 🚢 Coordinating a fleet"), /read `software-architect\/references\/leader-dispatch\.md`, section \*Coordinating a fleet of sessions\*, before you launch, resume or merge one/);
+  const text = section(read(REF("leader-dispatch")), "## Coordinating a fleet of sessions");
   const lines = text.split("\n");
   const i = lines.findIndex((l) => l.startsWith("- **Width:"));
   assert.ok(i >= 0, "expected a Width bullet");

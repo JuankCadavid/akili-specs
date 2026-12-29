@@ -23,11 +23,20 @@ const slice = (s, from, to) => {
 };
 
 const bridge = () => read(...BRIDGE, "SKILL.md");
-const firstVisit = () => slice(bridge(), "### First-visit pass", "### Exit codes");
+const gateRef = () => read(...BRIDGE, "references", "evaluation-gate.md");
+const firstVisit = () => slice(gateRef(), "### First-visit pass", "### Exit codes");
 const ctaItem = () => slice(firstVisit(), "3. A fold screenshot", "4. When the product has a consent banner");
 const identification = () => slice(ctaItem(), "- Identification, in order:", "- Measurement:");
+// The rules for an excluded ~/.impeccable moved to a reference; the bridge keeps the trigger, the pointer and the "never" rule.
+const excluded = () => {
+  const p = slice(slice(bridge(), "## Step 0", "### Engine state"), "**Exclusion.**", "3. **Ready.**");
+  assert.ok(p.includes("When the user excluded `~/.impeccable`, in this session or in a recorded choice, read `references/bridge-exceptions.md`, section *Excluded location*, before this probe"), "pointer");
+  assert.ok(p.includes("Never read or launch from an excluded location; if the file cannot be read, record the engine as `unavailable"), "fallback");
+  const r = read(...BRIDGE, "references", "bridge-exceptions.md");
+  return r.slice(index(r, "## Excluded location"));
+};
+// Normal path: SKILL.md alone must carry it, so this never reads the reference.
 const consentStep = () => slice(slice(bridge(), "## Step 0", "### Engine state"), "4. **Consent.**", "**The gate, stated once:**");
-const engineConsent = () => slice(bridge(), "### Engine consent", "### Who does what");
 const launcherForm = () => slice(bridge(), "### Launcher form", "### Scan matrix");
 const bannerItem = () => slice(firstVisit(), "4. When the product has a consent banner", "- The consent-hiding");
 
@@ -64,21 +73,21 @@ test("FR-1: CTA identification never depends on the CTA's text", () => {
 });
 
 test("FR-3: the download call runs with `IMPECCABLE_BIN` unset", () => {
-  assert.ok(consentStep().includes("also runs with `IMPECCABLE_BIN` unset"), "bin unset");
+  assert.ok(excluded().includes("also runs with `IMPECCABLE_BIN` unset"), "bin unset");
 });
 
 test("FR-3: the download call drops every PATH entry under ~/.impeccable, resolved against the real home before the override", () => {
-  const c = consentStep();
+  const c = excluded();
   assert.ok(c.includes("every `PATH` entry removed whose resolved path lies under `~/.impeccable`"), "path filter");
   assert.ok(c.includes("resolved against the user's real home before the home override"), "resolution order");
 });
 
 test("FR-3: the reason ships", () => {
-  assert.ok(consentStep().includes("each launcher runs `IMPECCABLE_BIN` and then an `impeccable` on `PATH` before it downloads"), "reason");
+  assert.ok(excluded().includes("each launcher runs `IMPECCABLE_BIN` and then an `impeccable` on `PATH` before it downloads"), "reason");
 });
 
 test("FR-3 (BUT): no other call overrides, unsets or filters; every call after the pin carries the pin, PATH and home", () => {
-  const c = consentStep();
+  const c = excluded();
   assert.ok(c.includes("No other call overrides the home variable, unsets `IMPECCABLE_BIN` or filters `PATH`"), "no other call");
   assert.ok(c.includes("every call after the pin carries the pinned `IMPECCABLE_BIN` with the user's `PATH` and home variable"), "after the pin");
   assert.ok(!c.includes("No other call changes it"), "retired sentence gone");
@@ -86,13 +95,13 @@ test("FR-3 (BUT): no other call overrides, unsets or filters; every call after t
 
 test("FR-3 (AND IT MUST): the record carries the widened override field", () => {
   const c = consentStep();
-  assert.ok(c.includes("`Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`"), "record shape");
-  assert.ok(c.includes("PATH entries removed:"), "PATH entries field");
+  assert.ok(excluded().includes("`Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`"), "record shape");
+  assert.ok(excluded().includes("PATH entries removed:"), "PATH entries field");
   assert.ok(/field reads `none` when there is no exclusion/.test(c), "none without exclusion");
 });
 
 test("FR-3: the Engine consent Home override row names IMPECCABLE_BIN and PATH", () => {
-  assert.match(engineConsent(), /\| Home override \|[^\n]*, with `IMPECCABLE_BIN` unset and no `PATH` entry under `~\/\.impeccable` \|/);
+  assert.match(excluded(), /\| Home override \|[^\n]*, with `IMPECCABLE_BIN` unset and no `PATH` entry under `~\/\.impeccable` \|/);
 });
 
 test("FR-3 (BUT): Launcher form gains no environment change", () => {
@@ -171,7 +180,7 @@ test("FR-4: the reference template line carries the bridge's download-override s
   const line = "  - Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call) | none";
   assert.ok(ref.includes(line), "template line");
   const field = "`Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`";
-  assert.ok(bridge().includes(field), "bridge record sentence carries the same field value");
+  assert.ok(excluded().includes(field), "bridge record sentence carries the same field value");
 });
 
 test("FR-4: the doc restates that a missing banner turns only a would-be pass into Unevaluated", () => {

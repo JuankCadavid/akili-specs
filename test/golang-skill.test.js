@@ -130,7 +130,9 @@ test("@akili-spec changes/go-backend-routing/golang-skill FR-3: golang-pro is in
   const skillMap = section(cons, /^1\. A table `Skill \| Applies To/, /^2\. /);
   assert.match(skillMap, /Candidates shipped with AKILI:[^.]*`golang-pro`/, "constitution Step 8D candidates");
   const spec = repo(".claude/commands/akili-specify.md");
-  const fallback = section(spec, /^Use additional stack skills as needed/, /^#### Step 2\.2/);
+  const step21 = section(spec, /^Use additional stack skills as needed/, /^#### Step 2\.2/);
+  assert.match(step21, /When the project has no Skill Map, read `software-architect\/references\/specify-modes\.md`, section \*Stack Skills\*/, "specify Step 2.1 pointer");
+  const fallback = section(repo(".claude/skills/software-architect/references/specify-modes.md"), /^## Stack Skills/, /^## Reversion Challenge/);
   assert.match(fallback, /^- `golang-pro`$/m, "specify Step 2.1 fallback list");
   const doc = repo("docs/commands/akili-constitution.md");
   const line = doc.split("\n").find((l) => l.startsWith("- Stack skills matching the repo"));

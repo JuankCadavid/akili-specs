@@ -836,7 +836,8 @@ without anyone editing by hand:
 - **After running v2.50.0 or earlier on a newer answers file.** That version refuses the fence but
   rewrites the file without the digest. The next run of this version still recognizes the fence if it
   was last written in the same month; otherwise its `Updated:` line differs, and it needs `--force`.
-- **After the Step 8C inline fallback**, which writes the fence but no answers file, the first
+- **After the Step 8C inline fallback** (`software-architect` → `references/constitution-routing.md`,
+  *Fallback*), which writes the fence but no answers file, the first
   `akili routing` run reads the fence as unknown provenance and needs `--force` — unless the
   hand-written body already equals the new render, which is `unchanged`.
 
@@ -872,9 +873,9 @@ dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 
 | Host | Files | Reviewer restriction | Effort | Shape pin |
 |---|---|---|---|---|
-| Claude Code | `.claude/agents/akili-<role>.md` | `tools: Read, Grep, Glob` | none | Step 8E, Claude Code bullet (no vendor URL) |
-| OpenCode | `.opencode/agent/akili-<role>.md` (`--opencode-agent-dir` overrides) | none — reported `read-only by instruction` on every run that writes it | none | Step 8E, OpenCode bullet (no vendor URL) |
-| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper: `model:` is a tier value (see [Antigravity wrappers](#antigravity-wrappers)), at the effort the host fixes | Step 8E, Antigravity bullet (no vendor URL) |
+| Claude Code | `.claude/agents/akili-<role>.md` | `tools: Read, Grep, Glob` | none | `constitution-routing.md`, *Per tool* → *Claude Code* (no vendor URL) |
+| OpenCode | `.opencode/agent/akili-<role>.md` (`--opencode-agent-dir` overrides) | none — reported `read-only by instruction` on every run that writes it | none | `constitution-routing.md`, *Per tool* → *OpenCode* (no vendor URL) |
+| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper: `model:` is a tier value (see [Antigravity wrappers](#antigravity-wrappers)), at the effort the host fixes | `constitution-routing.md`, *Per tool* → *Google Antigravity* (no vendor URL) |
 | Codex | `.codex/agents/akili-<role>.toml` | `sandbox_mode = "read-only"`, which the vendor page no longer honors in an agent file (read 2026-12-23): read-only by instruction | `model_reasoning_effort` | <https://learn.chatgpt.com/docs/agent-configuration/subagents>, `Last verified: 2026-09-16` |
 | Grok CLI | `.grok/agents/akili-<role>.md` | `tools: read_file, grep, list_dir`, Reviewer only (enforcement `UNVERIFIED`) | none | <https://docs.x.ai/build/overview>, `Last verified: 2026-12-26` |
 | Cursor | `.cursor/agents/akili-<role>.md` | `readonly: true` | `[effort=<rung>]` bracket, only for a confirmed rung | <https://cursor.com/docs/context/subagents>, `Last verified: 2026-10-01` |
@@ -896,7 +897,7 @@ dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 - **Team upgrade:** an answers file that selects `grok` is refused by v2.53.0 and earlier ("unknown host"), so upgrade the whole team together. To go back to an older CLI, remove `grok` from the answers file first.
 
 - **OpenCode, v1 limit:** only the agent-directory form is written. The `opencode.json` `agent`
-  block stays manual (the Step 8E fallback), and no Reviewer restriction is written — its shape is
+  block stays manual (`constitution-routing.md`, *Per tool* → *OpenCode*), and no Reviewer restriction is written — its shape is
   unconfirmed.
 - **Cursor (now Grok Build):** the `grok` CLI does not read `.cursor/agents/`, so there neither the model
   nor `readonly` applies; select the `grok` host to bind the roles there (see [Enforced routing](model-routing.md#enforced-routing-tool-native-agent-bindings)).

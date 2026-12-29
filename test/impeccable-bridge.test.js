@@ -25,16 +25,19 @@ const stateRows = (cmd) =>
     .map((l) => l.trim())
     .filter((l) => /^\| (Skill source|Engine) /.test(l));
 
+// How a design is evaluated moved to a reference; test/trim-loop-context-bridge.test.js pins its pointer.
+const gateRef = () => read(...BRIDGE, "references", "evaluation-gate.md");
+
 test("@akili-spec changes/impeccable-design FR-1/FR-2: bridge skill ships with MIT frontmatter, conditional binding and attribution, leading with the vendored Impeccable", () => {
   const s = read(...BRIDGE, "SKILL.md");
   assert.match(s, /^---\nname: impeccable-bridge\n/);
   assert.match(s, /license: MIT/);
   assert.match(s, /binding: conditional/);
-  assert.match(s, /version: "2\.5"/);
+  assert.match(s, /version: "2\.6"/);
   assert.match(s, /pbakaus\/impeccable/);
   assert.match(s, /Apache-2\.0/);
   const files = fs.readdirSync(path.join(ROOT, ...BRIDGE), { recursive: true }).filter((f) => f.endsWith(".md")).sort();
-  assert.deepStrictEqual(files, ["SKILL.md", path.join("references", "design-evaluation.md"), path.join("references", "design-routing.md"), path.join("references", "design-tools.md"), path.join("references", "modern-web.md")]);
+  assert.deepStrictEqual(files, ["SKILL.md", path.join("references", "bridge-exceptions.md"), path.join("references", "design-evaluation.md"), path.join("references", "design-routing.md"), path.join("references", "design-tools.md"), path.join("references", "evaluation-gate.md"), path.join("references", "modern-web.md")]);
   const vendored = path.join(ROOT, ".claude", "skills", "impeccable");
   for (const f of ["SKILL.md", "LICENSE", "NOTICE", "UPSTREAM.md"]) assert.ok(fs.existsSync(path.join(vendored, f)), `vendored impeccable/${f} ships`);
   assert.match(s, /vendored \(<version>\)/);
@@ -46,7 +49,8 @@ test("@akili-spec changes/impeccable-hardening FR-4: skill source values, engine
   for (const k of ["ready (<location>, engine <version>)", "`consent needed`", "installed (consented)", "`declined`", "unavailable (<reason>)"]) {
     assert.ok(s.includes(k), `engine state ${k}`);
   }
-  const exits = s.slice(index(s, "### Exit codes"), index(s, "## Design Waivers"));
+  const g = gateRef();
+  const exits = g.slice(index(g, "### Exit codes"));
   for (const row of ["| `0` | Pass |", "| `2` | Fail", "| `1` | `Unevaluated`", "| `127` | `Unevaluated (engine not available)`", "| any other | `Unevaluated` |"]) {
     assert.ok(exits.includes(row), `exit table row ${row}`);
   }
@@ -72,14 +76,16 @@ test("@akili-spec changes/impeccable-hardening FR-6/FR-8/FR-9: launcher form car
   const s = read(...BRIDGE, "SKILL.md");
   assert.ok(s.includes("DO_NOT_TRACK=1 IMPECCABLE_NO_UPDATE_CHECK=1 <skill-dir>/scripts/impeccable detect --json [flags] <targets>"), "launcher form");
   assert.match(s, /`IMPECCABLE_NO_UPDATE_CHECK=1` is never dropped/);
-  assert.ok(s.includes("--no-consent-hiding --no-overlay-hiding"), "first-visit flags");
-  assert.ok(s.includes("`desktop`") && s.includes("`mobile`") && s.includes("390x844") && s.includes("1280x800"), "both viewports");
+  const g = gateRef();
+  assert.ok(g.includes("--no-consent-hiding --no-overlay-hiding"), "first-visit flags");
+  assert.ok(g.includes("`desktop`") && g.includes("`mobile`") && g.includes("390x844") && g.includes("1280x800"), "both viewports");
 });
 
 test("@akili-spec changes/impeccable-hardening D-2/D-3: unverified first visit is a WARN, proposed waivers are counted in the header only", () => {
   const s = read(...BRIDGE, "SKILL.md");
-  assert.ok(s.includes("`WARN (unverified first visit)`") && /never `PASS`/.test(s), "D-2");
-  assert.ok(s.includes("`Unevaluated (no browser automation)`"), "D-2 screenshot reading");
+  const g = gateRef();
+  assert.ok(g.includes("`WARN (unverified first visit)`") && /never `PASS`/.test(g), "D-2");
+  assert.ok(g.includes("`Unevaluated (no browser automation)`"), "D-2 screenshot reading");
   assert.match(s, /Proposed waivers do \*\*not\*\* count toward P1/);
   assert.ok(s.includes("`Proposed waivers: N`"), "D-3 header line");
 });
@@ -172,4 +178,52 @@ test("@akili-spec changes/impeccable-hardening FR-11/FR-14: no shipped file keep
     });
   }
   assert.deepStrictEqual(hits, [], `stale pre-hardening phrasing:\n${hits.join("\n")}`);
+});
+
+test("@akili-spec changes/trim-loop-context FR-2d: every routing section listed per phase is a heading of design-routing.md", () => {
+  const s = read(...BRIDGE, "SKILL.md");
+  const table = s.slice(index(s, "### Routing sections per phase"), index(s, "#### UI Implementer"));
+  const rows = table.split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Phase or role"));
+  for (const who of ["constitution`", "propose`", "specify`", "Leader", "Implementer", "Reviewer", "validate`", "audit design`"]) {
+    assert.ok(rows.some((l) => l.split("|")[1].includes(who)), `row for ${who}`);
+  }
+  const headings = [...read(...BRIDGE, "references", "design-routing.md").matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
+  const named = [...rows.join("\n").matchAll(/\*([A-Z][^*]+)\*/g)].map((m) => m[1]);
+  assert.ok(named.length > 20, "the table names sections");
+  for (const n of named) assert.ok(headings.includes(n), `heading ${n}`);
+});
+
+// The sections each phase owes on every run. A row that loses one leaves an agent without a rule its command relies on.
+const ALWAYS = {
+  "`/akili-constitution`": ["Decision rule", "Environment classification", "Matrix", "Craft and polish record", "Motion", "Mockup route"],
+  "`/akili-propose` Visual Reference": ["Decision rule", "Environment classification", "Matrix", "Mockup route"],
+  "`/akili-specify`": ["Decision rule", "Environment classification", "Matrix", "Craft and polish record", "Design route line"],
+  "`/akili-execute` Leader": ["Established system", "Craft and polish record"],
+  "`/akili-execute` Implementer": ["Decision rule", "Matrix", "Build route", "Established system"],
+  "`/akili-audit design`": ["Decision rule", "Environment classification", "Matrix"],
+};
+for (const [who, owed] of Object.entries(ALWAYS)) {
+  test(`@akili-spec changes/trim-loop-context FR-2d: ${who} always reads ${owed.join(", ")}`, () => {
+    const s = read(...BRIDGE, "SKILL.md");
+    const table = s.slice(index(s, "### Routing sections per phase"), index(s, "#### UI Implementer"));
+    const row = table.split("\n").map((l) => l.split("|").map((c) => c.trim())).filter((c) => c[1] === who);
+    assert.equal(row.length, 1, "one row");
+    for (const n of owed) assert.ok(row[0][2].includes(`*${n}*`), `Always cell lacks ${n}`);
+  });
+}
+
+// Two roles had no rule that loaded the matrix before this table: they read it on a trigger, never by default.
+test("@akili-spec changes/trim-loop-context FR-2d: the execute Leader and validate reach the matrix on a stated trigger", () => {
+  const s = read(...BRIDGE, "SKILL.md");
+  for (const text of [
+    "*Decision rule*, *Matrix*: you change a task's design skill or route, or it has no `Design route:` line, as a UI fix from `/akili-validate` (then *Design route line* too).",
+    "*Build route*: the build facts in `execute-exceptions.md` do not answer a question.",
+    "| `/akili-validate` | — | *Environment classification*, the *evaluate* row of *Matrix*: the design records no environment class, or records ENV-0 or ENV-3. *Decision rule*: a named reference is absent from the Impeccable copy.",
+  ]) assert.ok(s.includes(text), text);
+});
+
+test("@akili-spec changes/trim-loop-context FR-2d: a `missing` skill source leads to the install routes", () => {
+  const s = read(...BRIDGE, "SKILL.md");
+  assert.ok(s.includes("| `missing` | Neither found in any location below | **Fallback leads** (see *Fallback*); record the gap. How to install it: *Install routes (optional)*."), "Step 0 row");
+  assert.ok(s.includes("or the skill source is `missing` and you say how to install it, read `references/bridge-exceptions.md`, section *Install routes (optional)*"), "pointer");
 });

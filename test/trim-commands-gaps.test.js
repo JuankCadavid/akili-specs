@@ -21,13 +21,27 @@ const base = (name) => read("test", "fixtures", "trim-base", `${name}.md`);
 const reference = (name) => read(".claude", "skills", "software-architect", "references", `${name}.md`);
 
 // Each Reference section and the base region its text came from: the first line
-// that starts with `from`, up to the next line that starts with `to`.
+// that starts with `from`, up to the next line that starts with `to`. A section
+// that gathers one subject from several places lists its regions in base order.
 const SECTIONS = {
   "akili-specify": {
     "specify-modes": {
       "Video Mode": ["### Video Mode", "### AI Agent Mode"],
       "AI Agent Mode": ["### AI Agent Mode", "### Deployed Surface Mode"],
       "Deployed Surface Mode": ["### Deployed Surface Mode", "### Approval Mode"],
+      "Bug Mode": ["### Bug Mode", "### Video Mode"],
+      "Visual Reference": ["   - A generated mockup under", "   - Any mockup"],
+      "Spec Family": ["- When recommending the build order", "#### Step 1.2"],
+      "Stack Skills": ["Use additional stack skills as needed", "#### Step 2.2"],
+      "Reversion Challenge": ["The challenge is deliberately small", "#### Step 2.4"],
+      // One subject from five places of the base.
+      "Rules Text": [
+        ["- **A named mechanism is checked", "#### Step 2.3"],
+        ["**Review rounds for rules documents.**", "#### Step 2.5"],
+        ["- **a task that edits rules text", "- **A list a requirement ports"],
+        ["- **A list a requirement ports", "- **Phase-scoped gates:**"],
+        ["- **Phase-scoped gates:**", "#### Step 3.3"],
+      ],
     },
     "specify-premise-ledger": { "Premise Ledger": ["- **Premise Ledger.**", "#### Step 2.3"] },
     "specify-verification": {
@@ -44,6 +58,7 @@ const SECTIONS = {
       Gate: null, // newer than the base: test/pre-review-gate.test.js pins its text
       Proportion: null, // newer than the base: test/full-loop-perf-round2.test.js pins its text
       Edits: ["   - **execute-time spec edits", "**Review lens modes"],
+      "Forward spec edits": ["- decisions made", "- issues encountered"],
       Checkpoint: ["**Checkpoint report.**", "When the Implementer"],
       Continuation: ["0. **Checks the report", "1. Extracts"],
       Ceiling: ["- **Effort Ceiling:**", "- **Evidence Re-Run"],
@@ -52,6 +67,7 @@ const SECTIONS = {
       Impact: ["5. **Constitution Impact Check:**", "### Step 4: HALT"],
       HALT: ["### Step 4: HALT", "### Step 5"],
       Waiver: ["**`## REVIEW_WAIVED", "**`## REVIEW_SKIPPED"],
+      "Skip record": ["**`## REVIEW_SKIPPED", "A `REVIEW_SKIPPED` record"],
       Pivot: ["- **Pivot Protocol:**", "---"],
     },
     "execute-hosts": {
@@ -72,8 +88,8 @@ function bounds(lines, from, to) {
 
 // Lines that also exist in the base must keep the base order. Returns the first
 // line that does not fit between `start` and `stop`, or null.
-function firstMisplaced(lines, baseLines, start, stop) {
-  const known = new Set(baseLines);
+function firstMisplaced(lines, baseLines, start, stop, knownLines = baseLines) {
+  const known = new Set(knownLines);
   let at = start;
   for (const line of lines) {
     if (!line.trim() || !known.has(line)) continue;
@@ -98,8 +114,9 @@ for (const [name, refs] of Object.entries(SECTIONS)) {
           assert.deepEqual(old, [], `${ref} section "${title}" holds base lines`);
           continue;
         }
-        const [start, stop] = bounds(baseLines, ...sections[title]);
-        const wrong = firstMisplaced(lines, baseLines, start, stop);
+        const regions = Array.isArray(sections[title][0]) ? sections[title] : [sections[title]];
+        const own = regions.flatMap((region) => baseLines.slice(...bounds(baseLines, ...region)));
+        const wrong = firstMisplaced(lines, own, 0, own.length, baseLines);
         assert.equal(wrong, null, `${ref} section "${title}" holds a line of another block, or out of order: ${wrong}`);
       }
     }
@@ -193,11 +210,17 @@ test("FR-4 4c /akili-specify: the tasks gate names each such task, or says there
 });
 
 test("FR-4 4b: the skip record satisfies the PASS check of the Step 8F hook", () => {
-  const hook = command("akili-constitution").match(/if ! grep -q "([^"]+)" "\$exec_md"/);
-  assert.ok(hook, "the Step 8F hook no longer greps execution.md");
+  const hook = read(".claude", "skills", "software-architect", "references", "akili-tasks-gate.sh").match(/if ! grep -q "([^"]+)" "\$exec_md"/);
+  assert.ok(hook, "the Step 8F hook script no longer greps execution.md");
   const lines = command("akili-execute").split("\n");
   const [start, stop] = bounds(lines, "**`## REVIEW_SKIPPED", "A `REVIEW_SKIPPED` record");
-  const row = lines.slice(start, stop).find((line) => line.startsWith("| evidence re-run |"));
+  assert.ok(
+    lines.slice(start, stop).join("\n").includes("references/execute-exceptions.md`, section *Skip record*, for the fields it must hold"),
+    "the command no longer points at the skip record's fields"
+  );
+  const fields = reference("execute-exceptions").split("\n");
+  const [from, to] = bounds(fields, "## Skip record", "## ");
+  const row = fields.slice(from, to).find((line) => line.startsWith("| evidence re-run |"));
   assert.ok(row, "the skip record has no evidence re-run row");
   assert.ok(row.includes(hook[1]), `a skip recorded this way is blocked, no "${hook[1]}": ${row}`);
 });

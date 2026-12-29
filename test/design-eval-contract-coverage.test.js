@@ -24,7 +24,8 @@ const slice = (s, from, to) => {
 const has = (s, ...parts) => parts.forEach((p) => assert.ok(s.includes(p), `missing: ${p}`));
 
 const bridge = () => read(...BRIDGE, "SKILL.md");
-const firstVisit = () => slice(bridge(), "### First-visit pass", "### Exit codes");
+const gateRef = () => read(...BRIDGE, "references", "evaluation-gate.md");
+const firstVisit = () => slice(gateRef(), "### First-visit pass", "### Exit codes");
 const ref = () => read(...BRIDGE, "references", "design-evaluation.md");
 const e6 = () => slice(ref(), "## E6 - Report location", "## Priorities");
 const tplHeader = () => slice(ref(), "## Report template", "## Executive Summary");

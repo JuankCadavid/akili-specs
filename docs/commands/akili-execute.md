@@ -26,7 +26,8 @@ Reads:
 - `docs/specs/kaizen-log.md` when present — only the `## Active Lessons` digest; the Leader passes matching rows to the Implementer per task
 - Constitution docs (`docs/prd.md`, `docs/ux-ui/design.md`, `docs/trd/trd.md`)
 - `CLAUDE.md` and `AGENTS.md`
-- `.agents/leader.md`, `.agents/implementer.md`, `.agents/reviewer.md`
+- `.agents/leader.md`; `.agents/implementer.md` and `.agents/reviewer.md` only for a role with no Step 8E wrapper
+- On demand, by path: `software-architect` → `references/execute-exceptions.md` (for example *Skip record* and *Forward spec edits*), `execute-hosts.md`, and `leader-dispatch.md` when a worker runs on another host or terminal, or several specs run at the same time
 
 ## LITE Profile
 
@@ -96,6 +97,7 @@ On `FAIL`, every finding lists three fields so the Implementer has actionable in
 
 - **Maximum retries.** Hard ceiling of 3 rework attempts per task. An attempt is consumed only by a Reviewer `FAIL`, an Implementer-reported verification failure, or a re-run `MISMATCH` — a runtime event (spawn failure, provider-limit death, pane/terminal timeout) recovers per the Leader's per-role ladder and never touches the ceiling. After 3 consecutive FAILs the loop HALTS and presents the audit trail.
 - **UI checks run once.** Each core flow and listed case is checked once, and no role enumerates combinations of states, orders or focus positions beyond a closed set the spec names.
+- **A UI task reads the design bridge by section.** The Leader runs the *Step 0* of `impeccable-bridge` once, and each UI brief carries the result and the sections to read. The Implementer reads those by path and does not load the skill whole, unless the brief gives no folder or sections, or a path cannot be read.
 - **The author checks a UI change first.** On every UI task, its reworks and a UI fix from `/akili-validate`, the author runs a self-check once on the finished code, before reporting: focus after a click, second click, 320 px, both themes, control states, target size, messages that stay true, and the task's other clauses. It fixes what it finds, checks every other control with the same cause, and reports one line per row; a missing row is owed at the gate, and a row that could not be run is `not run`, never a pass, so the task always gets a Reviewer. It replaces nothing: the evidence re-run and the Reviewer are owed as before, and nothing lowers what counts as a `FAIL`.
 - **A rework repeats less.** On a rework or continuation, skills that any earlier report of the task applied are not loaded again, and an earlier task's browser suite is left to the gate, which still runs it on every attempt (the author runs it on attempt 3).
 - **One round of review.** Each Reviewer reports every issue it finds at once. On a UI task, breaking a clause, listed case, the floor, a token, or an accessibility, security or data rule is a `FAIL`, however rare. `ADVISORY` is only polish, or a chain of events outside the list, that breaks none of these.
