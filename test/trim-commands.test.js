@@ -114,7 +114,7 @@ const INTENDED_REWRITES = [
   {
     command: "akili-execute",
     line: "- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task. This prevents infinite loops and token waste. **Accounting rule** (Step 2 preamble, *Runtime-failure fallback*): an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a runtime event recovered per that table's ladder never touches this ceiling.",
-    reason: "FR-1 1d: the citation names the Reference section its target moved to",
+    reason: "FR-1 1d: the citation names the Reference section its target moved to; bugfix/full-loop-perf-round2: rationale sentence trimmed, 3-attempt ceiling kept",
   },
   {
     command: "akili-execute",
@@ -134,7 +134,7 @@ const INTENDED_REWRITES = [
   {
     command: "akili-execute",
     line: "- the verification command to run before reporting completion (copied)",
-    reason: "merge of changes/design-template-and-pre-review-checks: the brief asks for what a non-author re-run needs",
+    reason: "merge of changes/design-template-and-pre-review-checks: the brief asks for what a non-author re-run needs; bugfix/full-loop-perf-round2: the report is also asked for the skills applied",
   },
   {
     command: "akili-execute",
@@ -249,12 +249,12 @@ const INTENDED_REWRITES = [
   {
     command: "akili-execute",
     line: "- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads. A lookup answers \"what is this / who uses it\" for a fraction of the tokens of the file that contains it; a file it is about to edit follows the persona's *Bounded reads* rule instead of a full read for discovery. **Staleness rule — include it in the brief:** the graph reflects the last index, not this run's changes, and it cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins** — read the file, don't trust the graph. Graph answers are reliable for the code this spec has not modified, which is exactly the exploration the lookups are for. If `.codegraph/` is absent, say nothing — the worker explores by file as before, and the graph's absence is already controlled where it belongs (`/akili-constitution` offers init; `/akili-audit` records the state; `/akili-archive` recommends the re-index)",
-    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept; bugfix/full-loop-perf-round2: explanation of when graph answers are reliable trimmed, staleness rule kept",
   },
   {
     command: "akili-execute",
     line: "- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, as a pattern anchor: *\"mimic `src/modules/orders/orders.service.ts` — structure, naming, error handling, test layout\"*. You choose it as Leader (CodeGraph or the module tree makes this a cheap lookup). A worked example steers a model more reliably than any list of conventions, and the pointer costs one line while replacing paragraphs of style prose; on conflict, the constitution and design spec still win over the exemplar. Skip it when nothing comparable exists — a forced, dissimilar exemplar teaches the wrong pattern",
-    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept",
+    reason: "bugfix/full-loop-performance-regression: rationale trimmed for the byte cap, rule kept; bugfix/full-loop-perf-round2: \"You choose it as Leader\" sentence trimmed, rule kept",
   },
   {
     command: "akili-execute",

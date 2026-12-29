@@ -28,7 +28,7 @@
 - Two sentences are not pinned by a test: "The exact focus position and row order are not specified" and "Leave out longer chains of events".
 - No example separates a keyboard-access obligation from a choice of focus target, so "accessibility clauses are never limited" can be read two ways.
 - The docs page says "usable by keyboard" without "reachable", and omits the 10-check guide and the `none` line.
-- The final checklist of `akili-specify.md` has no item for interaction cases; the cap leaves 1 byte.
+- The final checklist of `akili-specify.md` has no item for interaction cases; the cap leaves no byte (62,288, and the test wants less than 62,289).
 - "Workers follow their persona and brief" only implies the old "Workers do not".
 
 ## T2: `/akili-execute`, proportionate checks and one review round
@@ -91,6 +91,34 @@
 | Test lines (added) | 300 | 328 |
 | Prose lines (docs, CHANGELOG, added) | 45 | 30 |
 
-All three first reviews failed for the same reason: a clause test that stayed green with its rule inverted, moved or cut.
+All three first reviews failed on a clause test that stayed green with its rule inverted, moved or cut. T2's also failed on a defect of the drafted rule text (the skills limit expired at attempt 3).
 
 **Author and auditor.** The Leader (Opus) drafted the rule text, a Sonnet worker applied it and wrote the tests, and Opus reviewed. The check of the text by another model is judge B (Sonnet) in `judgment.md`.
+
+## Validation fix F-1: rewritten base lines
+
+Base `94cc950`. These are the rewritten lines under `.claude/` that the closed list in `test/trim-commands.test.js` does not name for this spec. The other 12 are on that list.
+
+| File | Base line starts | What changed | Reason |
+|---|---|---|---|
+| `commands/akili-execute.md` | `` - **CodeGraph, when `` | Removed: "Graph answers are reliable for the code this spec has not modified, which is exactly the exploration the lookups are for." The staleness rule stays | Rationale trimmed for the byte cap |
+| `commands/akili-execute.md` | `` - **an exemplar file `` | Removed: "You choose it as Leader (CodeGraph or the module tree makes this a cheap lookup)." The exemplar rule stays; the brief is still the Leader's to compose | Rationale trimmed for the byte cap |
+| `commands/akili-execute.md` | `` - the verification command to run `` | Added: the report is also asked for the skills applied. No text removed. The list entry for this bullet holds an earlier form of the line | FR-2: a rework leaves out the skills that any earlier report of the task names |
+| `commands/akili-execute.md` | `` - **Maximum Retries:** `` | Removed: "This prevents infinite loops and token waste." The ceiling of 3 attempts and the accounting rule stay | Rationale trimmed for the byte cap |
+| `commands/akili-validate.md` | `` \| Engine `consent needed` \| `` | Added the `pre-approved` exception: not asked, nothing downloaded, `declined` recorded | FR-4 4a |
+| `commands/akili-validate.md` | `` Generate a short, easy-to-understand summary `` | Added: under `pre-approved`, follow *Findings under `pre-approved`* instead of asking | FR-4 4c to 4e, 4g |
+| `commands/akili-validate.md` | `` - WARN findings are accepted `` | Added: accepted by the user or by default under `pre-approved` | FR-4 4d |
+| `commands/akili-validate.md` | `` - the user has reviewed `` | Added: or the mode is `pre-approved` and the summary was shown | FR-4: a pre-approved run does not wait for a review |
+| `skills/impeccable-bridge/SKILL.md` | ``   version: "2.4" `` | Version 2.4 is now 2.5 | Skill text changed |
+| `skills/impeccable-bridge/SKILL.md` | `` 4. **Consent.** `` | Added: *Engine consent* names the one step that skips the question | FR-4 4a |
+| `skills/impeccable-bridge/SKILL.md` | `` \| `consent needed` \| `` | Added: with its one exception | FR-4 4a |
+| `skills/impeccable-bridge/SKILL.md` | `` \| `declined` \| `` | Added: or was not asked (`/akili-validate` under `pre-approved`) | FR-4 4a |
+| `skills/impeccable-bridge/SKILL.md` | `` **Consent is never implied.** `` | Added: the one step that skips the question and the download, that its record is not an answer, and "when the user was asked" | FR-4 4a, 4b |
+| `skills/impeccable-bridge/SKILL.md` | `` \| `/akili-validate` design gate \| `` | Added: under `pre-approved` records `declined` without asking | FR-4 4a |
+| `skills/software-architect/references/context-loading.md` | `` The session that runs a command reads `` | Shortened: "its own phase section" is "its phase section"; "Workers do not: their persona and brief say what to load" is "Workers follow their persona and brief". The rule stays | Byte cap of the policy (NFR-1) |
+| `skills/software-architect/references/context-loading.md` | `` \| `specify-verification.md` \| `` | Added the trigger "work with UI" and *Bounded interaction* at Step 1.2 | FR-1 |
+| `skills/software-architect/references/context-loading.md` | `` "In full" means `` | Removed: "It never means the whole reference folder." The sentence that lists what "In full" means stays, and the rule stays in *Rules* item 1: "never a whole reference folder" | Byte cap of the policy (NFR-1) |
+| `skills/software-architect/references/execute-exceptions.md` | `` Read by `/akili-execute` when an exception fires `` | Added: a UI task, a rework or a continuation as reasons to read it | FR-2: *Proportion* needs a way in |
+| `skills/software-architect/references/execute-exceptions.md` | `` \| 3 \| The report lacks `` | Added: a suite marked `left to the gate` is not a missing result | FR-2 2c |
+| `skills/software-architect/references/specify-verification.md` | `` Read by `/akili-specify` at the start of Step 3.2 `` | Added: also read at Step 1.2 for work with UI | FR-1 |
+| `skills/software-architect/references/specify-verification.md` | `` It holds the numbered rules `` | Added *Bounded interaction* to the list of contents; the "and" moved to the new last item | FR-1 |

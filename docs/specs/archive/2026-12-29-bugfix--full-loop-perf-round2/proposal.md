@@ -109,7 +109,7 @@ Run `~/Development/akili-bench/PROMPT.md` through the Standard flow with this br
 
 ## 11. Recommended Approach
 
-Option A. `akili-execute.md` has 11 bytes left under its cap and `akili-specify.md` 69, so the detail goes in the Reference files.
+Option A. `akili-execute.md` has 10 bytes left under its cap and `akili-specify.md` 68, so the detail goes in the Reference files.
 
 ## 12. Risks, Dependencies, And Open Questions
 
