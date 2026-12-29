@@ -58,6 +58,18 @@ docs/specs/<spec-path>/validation-report.md
 
 When `requirements.md` records `AI Agent: yes` (an absent row means `no`), validate loads `ai-agent-development` in its setup and applies an **agent eval gate**: it refuses PASS without an eval-gate task, recorded Agent Evals results, and an online monitoring plan in `design.md`. A guardrail violation or a missed threshold is a **FAIL**; a triggered no-pass condition is **BLOCKED**. Validate does not report the spec PASS while the gate is FAIL or BLOCKED, and the report records the verdict and the row that decided it.
 
+## Pre-approved Runs
+
+With `Approval Mode: pre-approved`, validation does not ask what to fix. The first matching row decides:
+
+| Finding | What happens |
+|---|---|
+| A hard stop, a `PRODUCT_BUG`, a BLOCKED result, or a FAIL whose fix changes a requirement, design decision or scope, or needs something only you can give | Stops and asks |
+| Any other FAIL | Fixed, re-run by a non-author and reviewed on a different model; halts after 3 failed attempts |
+| WARN | Recorded with its consequence and follow-up, accepted by default, not fixed (unless the mandate asks, or it is a single-answer factual correction of a spec document) |
+
+A default acceptance lifts no gate, a FAIL is never recorded as a WARN, and checks that need a person still ask. If the design engine is missing, validation does not ask to download it: it records `declined (pre-approved, not asked)`, the design gate reads `WARN`, and the report says how to run the detector later. With no `Approval Mode` row, or under `gated`, it asks as before.
+
 ## Deployed Surface
 
 When the change is a deployed surface (`Deployed Surface: yes`, or a classified change, below), validate judges the *Pre-Deploy Gate* rows of `test-report.md`, or earlier evidence where the reference allows it, against `software-architect` → `references/pre-deploy-gate.md`. The first matching row decides (a [LITE spec](../flow.md#live-software) gets this verdict from the `/akili-execute` close, unless `/akili-validate` is owed):

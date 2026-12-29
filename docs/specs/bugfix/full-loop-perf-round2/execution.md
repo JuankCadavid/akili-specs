@@ -58,3 +58,39 @@
 - The docs page omits that the author also runs the suite when a finding concerns it.
 - The closed-list reason for the `Falsifier` line does not mention the removed provenance note.
 
+## T3: `/akili-validate`, the engine question and the release note
+
+| Step | Result |
+|---|---|
+| Attempt 1 | Text applied, 8 clause tests, docs, CHANGELOG, bridge 2.5 |
+| Red 1, base files | 8 of 8 fail on missing lines or needles |
+| Red 2 | 4 mutations (4a, 4b, 4d, 4f): each fails only its own test |
+| Evidence re-run, attempt 1 (Leader) | VERIFIED: 388/388 and 4,250/4,250; protected-files diff exit 0 |
+| Review, attempt 1 | **FAIL**, 2 issues, tests only: the engine half of 4g was not pinned; two readiness bullets were searched in the whole file |
+| Attempt 2 | Both pinned in their own section |
+| Reds, attempt 2 | Engine row "Do not ask": only 4g fails. WARN bullet moved: only 4d fails |
+| Evidence re-run, attempt 2 (Leader) | VERIFIED: 388/388 and 4,250/4,250; protected-files diff exit 0; `git diff --check` clean |
+| Review, attempt 2 | **PASS** |
+| Gate | `auto-approved (pre-approved mode)` |
+
+**Recorded advisories** (none becomes a task):
+
+- No outcome is stated when a check repeated after a reviewed fix still fails; "starts at 1" could be read as a new count each time.
+- A validation fix belongs to no task, but the Step 2.4 HALT marks a task and may restore the tree. Its blanket restore applies only when nothing else is uncommitted, so an uncommitted `validation-report.md` selects the scoped restore.
+- With both a row 1 and a row 2 finding, the text does not say whether to fix before stopping.
+- If the user already said no in the session, `not asked` would be a false record; plain `declined` fits.
+- The Modern Web Guidance consent question can still stop a pre-approved validation.
+
+## Summary
+
+| | Estimate | Actual |
+|---|---|---|
+| Tasks | 3 | 3 |
+| Review rounds | 6 | 6 |
+| Authored lines (`.claude`, added) | 80 | 88 |
+| Test lines (added) | 300 | 328 |
+| Prose lines (docs, CHANGELOG, added) | 45 | 30 |
+
+All three first reviews failed for the same reason: a clause test that stayed green with its rule inverted, moved or cut.
+
+**Author and auditor.** The Leader (Opus) drafted the rule text, a Sonnet worker applied it and wrote the tests, and Opus reviewed. The check of the text by another model is judge B (Sonnet) in `judgment.md`.

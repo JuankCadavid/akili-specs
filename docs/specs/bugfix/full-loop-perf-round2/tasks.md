@@ -47,7 +47,7 @@
 
 ## T3: `/akili-validate` and the engine question; the release note
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T1, T2
+- [x] **Status:** done, attempt 2 · **Size:** S · **Depends on:** T1, T2
 - **Requirements:** FR-4 (4a to 4g), FR-5 (5b), NFR-3
 - **Design:** 3.8, 3.9, DD-6 to DD-8
 - **Scope:** `.claude/commands/akili-validate.md`; `impeccable-bridge/SKILL.md`; `docs/commands/akili-validate.md`; `docs/skills/impeccable-bridge.md`; one `CHANGELOG.md` entry under *Unreleased* for the whole spec; clause tests; the two version assertions

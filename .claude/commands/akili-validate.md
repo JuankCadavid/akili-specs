@@ -164,7 +164,7 @@ Check for:
 | Skill source `vendored` / `user-installed` | Impeccable leads: run `critique` and `audit` on each screen in scope, judged against the screen's page mode in `docs/ux-ui/design.md` or the spec's `design.md` |
 | Skill source `missing` | Run the same review with `ui-ux-pro-max` + `frontend-design`; run the detector only if an engine exists; continue, no STOP |
 | Engine `ready` / `installed (consented)` | Gate active: run the bridge's *Detector gate* (scan matrix at both viewports, first-visit pass for Persuade and Operate screens) on the dev server URL and the changed UI source. Its *Exit codes* table decides: a `2` not fixed or waived is **FAIL**; `Unevaluated` rows are reported and never count as a pass |
-| Engine `consent needed` | Ask once per session through the bridge's *Engine consent*, then take the row the answer selects |
+| Engine `consent needed` | Ask once per session through the bridge's *Engine consent*, then take the row the answer selects. Under `pre-approved`, do not ask and download nothing: record `declined (pre-approved, not asked)`, take the `declined` row and go on |
 | Engine `declined` / `unavailable` | Detector rows read `Unevaluated (engine not installed)` with the reason; the design gate cannot be `PASS` on them: it is `WARN`, and the report says why |
 
 First-visit pass without browser automation: the bridge's *First-visit pass* rule holds. The HITL pause asks the user for a manual fold check at every first-visit viewport (the bridge's *First-visit pass*) and records the result; without one the design gate is `WARN (unverified first visit)`, never `PASS`.
@@ -212,11 +212,24 @@ The report title must be `# Validation Report — {Spec Name}`.
 
 ### Phase 8: Report to User
 
-Generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. If the work is archive-ready, show the exact next command:
+Generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the overall status, key findings, remediation count, and archive readiness. If issues exist, ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking. If the work is archive-ready, show the exact next command:
 
 ```text
 /akili-archive $SPEC_PATH
 ```
+
+**Findings under `pre-approved`.** The mode comes from the `Approval Mode` row of `proposal.md`, or of `requirements.md` when there is no proposal; with no row, ask as under `gated`. The first row that matches decides:
+
+| Order | Finding | Action |
+|---|---|---|
+| 1 | A hard stop of `/akili-propose` Step 1 *Approval Mode* (a `PRODUCT_BUG` recorded in `test-report.md` included), a BLOCKED result, or a FAIL whose fix changes a requirement, a design decision or the scope, or needs something only the user can give | Stop and ask |
+| 2 | Any other FAIL | Fix it without asking, then update the report |
+| 3 | WARN | Do not stop and do not fix it. Record its consequence and its follow-up, marked `accepted by default (pre-approved mode)` |
+
+- **A fix** runs as `/akili-execute` Steps 2.2 to 2.4 state: an Implementer briefed on the FAIL findings only, the evidence re-run by a non-author, a Reviewer on a different model, and a HALT after 3 failed attempts. The count is its own and starts at 1; override (e) applies, so it always gets a Reviewer. Record it in `execution.md`. Then repeat the checks that failed and those the fix can affect, never the whole validation.
+- **A WARN is fixed** only when the mandate asks for it, or when it is a single-answer factual correction of a spec document. Never record a FAIL as a WARN to avoid its fix.
+- **A default acceptance** lifts no gate: `NOT CLEARED for production traffic` stays, and a design gate at `WARN` stays `WARN`. The summary lists every WARN, so the user can still ask for a fix.
+- **A check that needs a person** (the final look, the manual fold check) still asks.
 
 ---
 
@@ -238,10 +251,10 @@ The work is ready to consider complete when:
 
 - all required tasks are `[x]`
 - no FAIL findings remain unresolved
-- WARN findings are accepted or have follow-up tasks
+- WARN findings are accepted, by the user or by default under `pre-approved`, or have follow-up tasks
 - tests cover the key requirements and scenarios
 - implementation drift is reflected in the AKILI-SPECS docs or execution notes
-- the user has reviewed the validation summary
+- the user has reviewed the validation summary, or the mode is `pre-approved` and it was shown
 
 ---
 

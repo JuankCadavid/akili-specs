@@ -28,7 +28,7 @@ At every design step the bridge records two separate values. The rules, location
 
 Only `missing` selects the fallback (`ui-ux-pro-max` + `frontend-design` + `stitch-design`, gap recorded). An engine that is not ready never does: the skill still leads and the detector rows read `Unevaluated`. There is no STOP.
 
-**Nothing downloads the engine, Lighthouse or a browser without your explicit yes**, in every approval mode; the question and its fields are in *Engine consent*. Using Impeccable directly, outside an AKILI command, is not gated: see [Using it outside AKILI](impeccable.md#using-it-outside-akili), which also records what upstream documents for its update check and telemetry.
+**Nothing downloads the engine, Lighthouse or a browser without your explicit yes**, in every approval mode; the question and its fields are in *Engine consent*. One step skips the question: `/akili-validate` under `pre-approved` downloads nothing, records `declined (pre-approved, not asked)` and goes on. Using Impeccable directly, outside an AKILI command, is not gated: see [Using it outside AKILI](impeccable.md#using-it-outside-akili), which also records what upstream documents for its update check and telemetry.
 
 ## Design Source of Truth
 

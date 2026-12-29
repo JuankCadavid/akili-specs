@@ -8,6 +8,16 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Performance
 
+- **The full loop bounds interaction cases, UI checks, review rounds and pre-approved validation (`bugfix/full-loop-perf-round2`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
+  - `/akili-specify`: UI work (not LITE) gets a closed list of interaction cases with results, focus and a floor for everything outside it. Clauses are limited while they are written, never narrowed after the requirements gate; security, access, privacy, data and accessibility clauses stay whole.
+  - `/akili-execute`, UI checks: each core flow and listed case is checked once, with no generated combinations beyond a closed set the spec names.
+  - `/akili-execute`, rework and continuation: applied skills are not loaded again, and an earlier task's browser suite is left to the gate, except on attempt 3 or for a finding about it.
+  - `/akili-execute`, review: each Reviewer reports every issue in one round. On a UI task, a broken clause, listed case, floor, token, or accessibility, security or data rule is FAIL, never `ADVISORY`; polish and unlisted event chains that break none of these are `ADVISORY`.
+  - `/akili-validate` under `pre-approved`: fixes FAIL findings, records WARN findings as accepted by default, and still stops for hard stops, BLOCKED results, fixes that change scope, requirements or design, and checks that need a person.
+  - `/akili-validate` under `pre-approved` no longer asks to download the design engine: it records `declined` and goes on (`impeccable-bridge` 2.5).
+  - Unchanged: the review skip conditions and overrides, the evidence re-run, the 3-attempt ceiling, the LITE rules file (`size-routing.md`), the pre-deploy gate, the personas, vendored Impeccable, and no download without an explicit yes.
+  - To get it: run `akili install --force` or `akili update`. Both overwrite local edits to installed files.
+
 - **Small changes and small apps that pass the LITE gate can now take a path with fewer phases and approvals: the LITE profile (minor).** Small changes to software that is already live are included. One approval instead of three, few tasks, and no separate test and validate runs, with an independent Reviewer kept; a logic bug still starts in `/akili-propose`. With a waived criterion, `/akili-test` and `/akili-validate` are owed. LITE has no separate Tester and no `judgment-day`, so its checks are lighter than the full loop. See `docs/flow.md` → *LITE Profile for Small Changes*.
 
   | Metric | Baseline (full loop, 2026-12-27) | Target for LITE | Measured change |

@@ -178,3 +178,86 @@ clause("3d: no list means the clauses, LITE gets the default floor, no FAIL turn
 // 5a adds no test: test/full-loop-performance.test.js 6a pins the five conditions, overrides a-g and the
 // never-waived re-run, and 6c the 3-attempt ceiling and the Reviewer-model rule.
 // NFR-1's execute cap is test/trim-commands.test.js (akili-execute maxBytes 58816).
+
+// ---- T3: /akili-validate
+
+const validate = () => read(".claude", "commands", "akili-validate.md");
+const bridge = () => read(".claude", "skills", "impeccable-bridge", "SKILL.md");
+const report = (opener) => () => line(section(validate(), "Phase 8: Report to User"), opener);
+const consent = (opener) => () => line(section(bridge(), "Engine consent"), opener);
+const inFile = (get, opener) => () => line(get(), opener);
+
+test(`${SPEC} 4a: pre-approved validation neither asks nor downloads, records declined and goes on`, () => {
+  hasAll(line(validate(), "| Engine `consent needed` |"), [
+    "Under `pre-approved`, do not ask and download nothing: record `declined (pre-approved, not asked)`, take the `declined` row and go on",
+  ]);
+  hasAll(line(validate(), "| Engine `declined` / `unavailable` |"), [
+    "Detector rows read `Unevaluated (engine not installed)` with the reason; the design gate cannot be `PASS` on them: it is `WARN`, and the report says why",
+  ]);
+  hasAll(consent("**Consent is never implied.**")(), [
+    "One step skips the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later.",
+  ]);
+});
+
+test(`${SPEC} 4a: every bridge line that orders the question names the exception`, () => {
+  hasAll(line(bridge(), "4. **Consent.**"), ["ask **once per session** (see *Engine consent*, which also names the one step that skips the question)"]);
+  hasAll(line(bridge(), "| `consent needed` |"), ["Ask once per session (*Engine consent*, with its one exception); no launcher call until answered"]);
+  hasAll(line(bridge(), "| `declined` |"), [
+    "The user said no, or did not answer, or was not asked (`/akili-validate` under `pre-approved`) | Do not call the launcher.",
+  ]);
+  hasAll(line(bridge(), "| `/akili-validate` design gate |"), ["| Asks; under `pre-approved` records `declined` without asking |"]);
+});
+
+clause("4b: the record is no answer, and nothing downloads without a yes", consent("**Consent is never implied.**"), [
+  "That record is not an answer, so another step may still ask.",
+  "Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode.",
+  "records `declined` without asking again, when the user was asked; a new session asks again",
+]);
+
+test(`${SPEC} 4c: a FAIL is fixed unasked, re-run, reviewed and capped at 3 attempts of its own`, () => {
+  hasAll(report("| 2 |")(), ["| Any other FAIL | Fix it without asking, then update the report |"]);
+  hasAll(report("- **A fix**")(), [
+    "runs as `/akili-execute` Steps 2.2 to 2.4 state: an Implementer briefed on the FAIL findings only, the evidence re-run by a non-author, a Reviewer on a different model, and a HALT after 3 failed attempts.",
+    "The count is its own and starts at 1; override (e) applies, so it always gets a Reviewer.",
+    "Record it in `execution.md`. Then repeat the checks that failed and those the fix can affect, never the whole validation.",
+  ]);
+});
+
+test(`${SPEC} 4d: a WARN is recorded and accepted by default, neither fixed nor asked about`, () => {
+  hasAll(report("| 3 |")(), [
+    "| WARN | Do not stop and do not fix it. Record its consequence and its follow-up, marked `accepted by default (pre-approved mode)` |",
+  ]);
+  hasAll(report("- **A WARN is fixed**")(), ["only when the mandate asks for it, or when it is a single-answer factual correction of a spec document."]);
+  hasAll(section(validate(), "Archive Readiness Guidance"), [
+    "\n- WARN findings are accepted, by the user or by default under `pre-approved`, or have follow-up tasks\n",
+    "\n- the user has reviewed the validation summary, or the mode is `pre-approved` and it was shown\n",
+  ]);
+});
+
+test(`${SPEC} 4e: hard stops, blocked results and person checks still ask, first match first`, () => {
+  hasAll(report("**Findings under `pre-approved`.**")(), ["The first row that matches decides:"]);
+  hasAll(report("| 1 |")(), [
+    "| A hard stop of `/akili-propose` Step 1 *Approval Mode* (a `PRODUCT_BUG` recorded in `test-report.md` included), a BLOCKED result, or a FAIL whose fix changes a requirement, a design decision or the scope, or needs something only the user can give | Stop and ask |",
+  ]);
+  hasAll(report("- **A check that needs a person**")(), ["(the final look, the manual fold check) still asks."]);
+});
+
+test(`${SPEC} 4f: default acceptance lifts no gate and a FAIL is never recorded as a WARN`, () => {
+  hasAll(report("- **A WARN is fixed**")(), ["Never record a FAIL as a WARN to avoid its fix."]);
+  hasAll(report("- **A default acceptance**")(), [
+    "lifts no gate: `NOT CLEARED for production traffic` stays, and a design gate at `WARN` stays `WARN`.",
+    "The summary lists every WARN, so the user can still ask for a fix.",
+  ]);
+});
+
+test(`${SPEC} 4g: gated, or no Approval Mode row, asks as before`, () => {
+  hasAll(line(section(validate(), "Phase 5: Quality Audit"), "| Engine `consent needed` |"), [
+    "Ask once per session through the bridge's *Engine consent*, then take the row the answer selects.",
+  ]);
+  hasAll(inFile(validate, "Generate a short, easy-to-understand summary")(), [
+    "ask whether to fix all, fix critical only, or keep only the report. Under `pre-approved`, follow *Findings under `pre-approved`* instead of asking.",
+  ]);
+  hasAll(report("**Findings under `pre-approved`.**")(), [
+    "The mode comes from the `Approval Mode` row of `proposal.md`, or of `requirements.md` when there is no proposal; with no row, ask as under `gated`.",
+  ]);
+});

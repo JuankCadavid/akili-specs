@@ -6,7 +6,7 @@ metadata:
   author: Juan Carlos Cadavid — jcadavid.com
   inspired-by: "Impeccable by Paul Bakaus (Apache-2.0) — https://github.com/pbakaus/impeccable"
   binding: conditional
-  version: "2.4"
+  version: "2.5"
 ---
 
 # Impeccable Bridge — AKILI Layer over Impeccable
@@ -78,7 +78,7 @@ A design step runs these in order. Nothing in steps 1 to 4 may call the launcher
 
 3. **Ready.** When a candidate answers, export `IMPECCABLE_BIN=<that candidate>` for **every** launcher call in the phase. Shell state may not persist between an agent's tool calls, so every launcher call also carries `IMPECCABLE_BIN=<pinned path>` as an inline prefix (*Launcher form*). Record `ready (<location>, engine <version>)`, and note a version different from `scripts/VERSION`.
 
-4. **Consent.** When nothing answers and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*). Yes: run `<launcher> engine-probe` (this call is the download) and record `installed (consented)`, or `unavailable (<first stderr line>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask.
+4. **Consent.** When nothing answers and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*, which also names the one step that skips the question). Yes: run `<launcher> engine-probe` (this call is the download) and record `installed (consented)`, or `unavailable (<first stderr line>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask.
 
    Under an exclusion, the consent question also asks for an `IMPECCABLE_HOME` outside `~/.impeccable` when none is set, or the one set lies under `~/.impeccable`; if no outside home is given, record `unavailable (excluded location, no IMPECCABLE_HOME)` and do not download. That one download call runs with the launcher's home variable set to an empty directory inside `IMPECCABLE_HOME`: `HOME` for `scripts/impeccable`, `USERPROFILE` for `scripts/impeccable.cmd`. The same call also runs with `IMPECCABLE_BIN` unset and with every `PATH` entry removed whose resolved path lies under `~/.impeccable`, resolved against the user's real home before the home override: each launcher runs `IMPECCABLE_BIN` and then an `impeccable` on `PATH` before it downloads. No other call overrides the home variable, unsets `IMPECCABLE_BIN` or filters `PATH`; every call after the pin carries the pinned `IMPECCABLE_BIN` with the user's `PATH` and home variable.
 
@@ -91,9 +91,9 @@ A design step runs these in order. Nothing in steps 1 to 4 may call the launcher
 | Engine state | When | Consequence |
 |---|---|---|
 | `ready (<location>, engine <version>)` | The engine probe answers at one of its locations | Detector gate active; launcher calls allowed with `IMPECCABLE_BIN` pinned |
-| `consent needed` | The probe found nothing and the platform is supported | Ask once per session (*Engine consent*); no launcher call until answered |
+| `consent needed` | The probe found nothing and the platform is supported | Ask once per session (*Engine consent*, with its one exception); no launcher call until answered |
 | `installed (consented)` | The user said yes and the launcher's download succeeded | Detector gate active |
-| `declined` | The user said no, or did not answer | Do not call the launcher. The skill takes its own *Launcher unavailable* path; detector rows read `Unevaluated (engine not installed)` |
+| `declined` | The user said no, or did not answer, or was not asked (`/akili-validate` under `pre-approved`) | Do not call the launcher. The skill takes its own *Launcher unavailable* path; detector rows read `Unevaluated (engine not installed)` |
 | `unavailable (<reason>)` | Unsupported platform, no network, a checksum refusal, or a failed download | The same as `declined`, with the reason in the row |
 
 Record both the skill source and the engine state at every design step. A machine whose only engine is a cached `npx` copy has no probe location, so it reads `vendored (<version>)` + `consent needed`: never record the fallback for it, and never route to the fallback skills. The no-download way to reuse an existing engine is to point `IMPECCABLE_BIN` at it.
@@ -111,7 +111,7 @@ Ask once per session, in one question that names all of:
 | Home override | Under an exclusion, the download call alone runs with `HOME` (or `USERPROFILE`) set to an empty directory inside `IMPECCABLE_HOME`, with `IMPECCABLE_BIN` unset and no `PATH` entry under `~/.impeccable` |
 | No-download alternatives | `IMPECCABLE_BIN` pointing at an existing engine, e.g. the npm CLI; or a global `impeccable` the user installs themselves |
 
-**Consent is never implied.** Under `Approval Mode: pre-approved`, downloading a binary is an outward-facing action, so it **always stops for the user** like any other. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. If the user declines, the launcher makes no network request and the state is `declined`. A later phase in the same session that probes again and still finds nothing records `declined` without asking again; a new session asks again.
+**Consent is never implied.** Under `Approval Mode: pre-approved`, downloading a binary is an outward-facing action, so it **always stops for the user** like any other. One step skips the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later. That record is not an answer, so another step may still ask. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. If the user declines, the launcher makes no network request and the state is `declined`. A later phase in the same session that probes again and still finds nothing records `declined` without asking again, when the user was asked; a new session asks again.
 
 ### Who does what in each state
 
@@ -124,7 +124,7 @@ This table is held **once**, here. Each command states its own row in one line a
 | `/akili-propose` Visual Reference | The direction picker is offered | Not offered | — | — | — |
 | `/akili-execute` UI tasks (via the task skill list) | The Implementer builds code-led with the task's `Design route:` playbook, reads the craft floor before edits and runs `polish` (`references/design-routing.md` → *Build route*; a later UI task loads less under its *Established system*) | `frontend-design` | — | Asks on first launcher use | Craft floor read directly |
 | `/akili-test` detector suite | The suite is planned | Planned only if an engine exists | Runs | Asks before planning, or records `Unevaluated` | `Unevaluated (engine not installed)` |
-| `/akili-validate` design gate | Critique/audit + detector + scan matrix + first-visit pass | Checklist review + detector if an engine exists | Gate active | Asks | Detector rows `Unevaluated`; the gate cannot `PASS` on them |
+| `/akili-validate` design gate | Critique/audit + detector + scan matrix + first-visit pass | Checklist review + detector if an engine exists | Gate active | Asks; under `pre-approved` records `declined` without asking | Detector rows `Unevaluated`; the gate cannot `PASS` on them |
 | `/akili-audit design` | As validate, report-only | As validate | — | Asks | `Unevaluated` rows |
 
 A project `## Skill Map` row for `impeccable` is a per-developer availability note, never an assumption that the skill or the engine is present.
