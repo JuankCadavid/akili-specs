@@ -8,6 +8,16 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Performance
 
+- **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
+  - `/akili-validate` under `pre-approved`: ends with statements and the next command, asks no optional question, records a suggested requirement or design change as the WARN's follow-up, and commits locally, never a push. A project rule or the user can forbid the commit. Row 1 stops and checks that need a person still ask.
+  - `/akili-archive` under `pre-approved`: decides the optional questions and logs them, accepts a missing `test-report.md` only when the validation report covers every requirement with no open FAIL or BLOCKED result, and commits locally. `kaizen` 2.1 applies this spec's own lesson edits without a menu, on the apply-capable branch only; an edit that cannot be settled, conflicts or would weaken a rule, check, review or approval stays pending. Its hard stops stay.
+  - `/akili-constitution`, `/akili-propose`, `/akili-execute` (after the last task) and `/akili-validate` close with a line that names the host's context reset before the next command. It is never a pause. The saving from a cleared session needs you to run that reset.
+  - `judgment-day` 1.10: each judge reads each document once, runs the citations together where the host allows it, repeats a failed or varying one only once, and on a re-judgment re-runs only what the fix changed or a finding concerns. What a judge may question is not narrowed.
+  - `/akili-specify`: each interaction case is one row with an ID, written once, and the list says what a second click does when controls are added, removed or moved. A destructive control never receives it.
+  - `/akili-execute`: the author of a UI change runs a self-check before reporting, rework and `/akili-validate` fixes included. A row that could not be run is never a pass and its task gets a Reviewer. It replaces neither the evidence re-run nor the Reviewer.
+  - Unchanged: the hard stops, review-skip conditions and overrides, the evidence re-run, the 3-attempt ceiling, LITE, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits.
+  - To get it: run `akili install --force` or `akili update`. Both overwrite local edits to installed files.
+
 - **The full loop bounds interaction cases, UI checks, review rounds and pre-approved validation (`bugfix/full-loop-perf-round2`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
   - `/akili-specify`: UI work (not LITE) gets a closed list of interaction cases with results, focus and a floor for everything outside it. Clauses are limited while they are written, never narrowed after the requirements gate; security, access, privacy, data and accessibility clauses stay whole.
   - `/akili-execute`, UI checks: each core flow and listed case is checked once, with no generated combinations beyond a closed set the spec names.

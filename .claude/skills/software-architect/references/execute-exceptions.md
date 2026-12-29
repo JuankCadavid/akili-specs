@@ -53,6 +53,23 @@ These limits cover what is repeated, never what is judged. Everything else in St
 - Never enumerate: no generated combinations of states, orders or focus positions, no random runs, and no extra probe beside the task's checks. Three things are not extra: each member of a closed set the spec names, the reproduction of one reported finding, and the test of an assumption (*Gate* row 4).
 - A defect found gets one named regression case.
 
+**Self-check of a UI task.** Copied into the Implementer's brief, reworks and a UI fix from `/akili-validate` included. The author runs it once, on the finished code, before reporting. Use the task's short browser script where there is one; a row that a listed check already covers is not run twice, and the rows need no reason under the browser-check number. They are the author's own check: the gate repeats only what the task's Verification runs.
+
+| Row | Look at |
+| --- | --- |
+| Focus after a click | Where focus is after each action, read after the last request the action starts. Also with a click that does not focus the control, as Safari does for buttons and checkboxes |
+| Second click | A double click on every control that adds, removes or moves rows or controls. The result is the one the spec gives. No action is sent twice by accident, and no other destructive control receives the click |
+| 320 px | The longest title, error and button label: no horizontal scroll, clipping or overlap |
+| Themes | Every theme the product has: text, borders, focus ring and states are readable |
+| States | Disabled, pending, hover and active look different, and match what the control does |
+| Targets | Every control has the design's minimum size, those the browser draws included |
+| Messages | Each text is still true after the list changes, empties or fails to load |
+| Clauses | Each other requirement, NFR and token rule the task names, walked once |
+
+- **Fix first.** Fix what it finds before reporting, then check every other control with the same cause, and repeat each row the fix can affect.
+- **Report.** One line per row: `self-check: <row> pass`, `fixed: <what>`, `n/a — <reason>` or `not run — <reason>`. On a rework, repeat only the rows the fix can affect and write `unchanged` for the rest. With no browser automation, read the code for the row and write `not run`, never `pass`. `not run` is only for a row the host cannot run. It stops nothing, but the task then always gets a Reviewer, who receives the row as unverified. A missing row is an owed item (*Gate* row 3).
+- **No substitute.** The evidence re-run and the Reviewer are owed as before. The Reviewer gets the lines as claims to test, never as a reason to look less or to lower a FAIL.
+
 **Rework and continuation**, of any task. A checkpoint respawn is neither.
 
 - **Skills.** Do not load again a skill that any earlier report of this task names as applied: write `skills: none, applied in attempt <n>`. One that no earlier report names is loaded as usual. When a finding or an owed item needs a rule, name its file and section. When UI changes, name the craft-floor and `polish` sections or files too: both are still owed at the task's limit. The earlier design report stands for the rest.

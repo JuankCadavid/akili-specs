@@ -21,7 +21,7 @@ Fields shared by all tasks: **Red run** predicted — greenfield artifact (obser
 
 ## T1: Validate and archive decide without optional questions
 
-- [ ] **Status:** open · **Size:** S · **Depends on:** none
+- [x] **Status:** done, attempt 1 · **Size:** S · **Depends on:** none
 - **Requirements:** FR-1, FR-2, and FR-3 for `/akili-validate` · **Design:** 3.1, 3.2, 3.3, 3.4 (validate)
 - **Scope:** `.claude/commands/akili-validate.md`, `.claude/commands/akili-archive.md`, `.claude/skills/kaizen/SKILL.md`, `docs/commands/akili-validate.md`, `docs/commands/akili-archive.md`, `docs/skills/kaizen.md`, the *Kaizen Loop* bullet of `AGENTS.md`, `test/full-loop-perf-round3-decisions.test.js`
 - **Verification:** `node --test test/full-loop-perf-round3-decisions.test.js` plus each `test/*.test.js` that names one of the scoped files; `git diff --check`
@@ -30,7 +30,7 @@ Fields shared by all tasks: **Red run** predicted — greenfield artifact (obser
 
 ## T2: Phases hand over to a cleared session; judges use few calls
 
-- [ ] **Status:** open · **Size:** S · **Depends on:** none
+- [x] **Status:** done, attempt 1 · **Size:** S · **Depends on:** none
 - **Requirements:** FR-3 (other commands), FR-4, NFR-1 · **Design:** 3.4 (constitution, propose), 3.5, 3.6
 - **Scope:** `.claude/commands/akili-constitution.md`, `.claude/commands/akili-propose.md`, `.claude/commands/akili-execute.md`, `.claude/skills/judgment-day/SKILL.md`, `docs/commands/akili-constitution.md`, `docs/commands/akili-propose.md`, `docs/skills/judgment-day.md`, *Context Discipline* of `docs/flow.md`, `test/full-loop-perf-round3-handoff.test.js`; the recorded reason in `test/trim-commands.test.js` when the closed list needs it
 - **Verification:** as T1 with its own file; `wc -c .claude/commands/akili-execute.md` ≤ 58,816
@@ -39,7 +39,7 @@ Fields shared by all tasks: **Red run** predicted — greenfield artifact (obser
 
 ## T3: Short interaction cases and the UI self-check; release note
 
-- [ ] **Status:** open · **Size:** S · **Depends on:** none
+- [x] **Status:** done, attempt 1 · **Size:** S · **Depends on:** none
 - **Requirements:** FR-5, FR-6, NFR-3 · **Design:** 3.7, 3.8, 3.9
 - **Scope:** `specify-verification.md` and `execute-exceptions.md` in `.claude/skills/software-architect/references/`, `docs/commands/akili-specify.md`, `docs/commands/akili-execute.md` (the self-check, and the handoff after the last task), one `CHANGELOG.md` entry under *Unreleased* → *Performance* for the whole spec, `test/full-loop-perf-round3-ui.test.js`
 - **Verification:** as T1 with its own file
