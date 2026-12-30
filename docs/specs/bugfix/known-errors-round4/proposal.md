@@ -33,7 +33,7 @@ Every hint, gate, guide and count that AKILI gives is true, and a broken link in
 | 4 | Dangling link stops the repair | **Real** | `doctor --fix` exits 1 with a raw `ENOENT` for a skill folder that is a dangling link (Claude, Codex) and for a command folder (Codex). `install`, with or without `--force`, fails the same way for a command folder. Antigravity reports the skill as not repaired |
 | 5 | `MISMATCH` contradiction | **Already fixed** by `f73c50d` | Two sentences said an attempt is used by a FAIL or a reported failure "and by nothing else". Both now name `MISMATCH`. Left: the list of non-runtime events in *Runtime-failure fallback* omits it. The brief's path `templates/commands/` does not exist; the file is `.claude/commands/akili-execute.md` |
 | 6 | `update` wording | **Real** | `docs/cli.md` says `update` skips existing files unless `--force` is given. `runUpdate` always sets `args.force = true`. Three examples run `npx … update`, which only prints guidance |
-| 7 | Pending kaizen lessons | **Real** | 76 pending items: 25 methodology edits (`upstream`), 9 guide, persona or reference edits, 42 digest updates |
+| 7 | Pending kaizen lessons | **Real** | 76 open items, 70 `pending` and 6 `deferred`: 25 methodology edits (`upstream`), 9 guide, persona or reference edits, 42 digest updates |
 | 8 | 4,332 → 4,331 tests | **No test lost, none flaky** | See below |
 
 ### Item 8: the exact cause
@@ -64,7 +64,7 @@ Items 1 to 4, 6 and 7, the leftover of item 5, one regression test or more for e
 ## 6. Non-Goals
 
 - `akili update --dry-run` still updates the package: found here, reported, not fixed.
-- An `apply_patch` that touches two specs is checked against the last one only: found here, reported, not fixed.
+- A patch that renames a file onto `tasks.md` (`*** Move to:`) is not scanned: older gap, reported, not fixed.
 - Rewriting custom target flags inside hints. The hint names them in words (decision DD-9 of `install-stale-skills`).
 - Editing the vendored `impeccable/` folder, or `~/.claude`.
 
