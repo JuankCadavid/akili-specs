@@ -175,7 +175,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - Personas: a deliberate mutation is undone only from a byte copy, a pointer test checks that the target holds the rule, and the Implementer's bound of 60 tool calls is counted by the host, about 45 by its own count.
   - `judgment-day` 1.11: a rule that turns a safety check off needs a positive statement, not a hint.
   - To get it: run `akili install --force` or `akili update`, then `akili doctor --agents --fix` in each project for the personas. The first two overwrite local edits to installed files.
-- **On a HALT, `/akili-execute` records and asks before it restores anything.** The task's edits stay in the tree until you choose to stop or start over; the tree is read again just before a restore. The HALT still stops, and unattributed paths are never restored.
+- **On a HALT, `/akili-execute` records and asks before it restores anything.** The task's edits stay in the tree until you choose to stop or start over; the tree is read again just before a restore. The restore keeps the spec's own records: it never touches this spec's folder, which holds the `[~]` and the `## HALT` block. The HALT still stops, and unattributed paths are never restored.
 
 ### Fixed
 

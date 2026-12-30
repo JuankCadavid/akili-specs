@@ -7,7 +7,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { execFileSync } = require("child_process");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 
 const ROOT = process.env.LESSONS_TEST_ROOT || path.join(__dirname, "..");
@@ -145,3 +147,67 @@ test("7c command Step 4: restore only after the answer", () => has(section(EXECU
 test("7b docs: the HALT page asks before it restores", () =>
   has(line(read("docs/commands/akili-execute.md"), "- **Rollback by tree state.**"), "records and asks first", "it restores only after the answer, when you choose to stop, going on to another task included, or to start over", "never before another attempt you grant, a waiver or a Pivot", "it reads the tree again just before", "unattributed changes are never restored"));
 test("7b docs: One run each names the rules-text falsifier", () => has(line(read("docs/commands/akili-specify.md"), "- *One run each*"), "a task whose tests pin rules text runs one inversion or deletion per obligation"));
+
+// F-1: the block is written before the restore, so the restore must keep it.
+const SPEC_DIR = "docs/specs/changes/x";
+const cleanRow = () => line(section(EXCEPTIONS, "HALT"), "| **Clean**");
+
+// The commands of the row, as argument lists for git: no shell, so it runs on Windows.
+function restoreCommands() {
+  const found = [...cleanRow().matchAll(/`git ([^`]+)`/g)].map((m) => m[1].split(" ").map((a) => a.replace(/^'(.*)'$/, "$1").replace("docs/specs/<spec-path>", SPEC_DIR)));
+  assert.deepEqual(found.map((args) => args[0]), ["restore", "clean"], "the Clean row does not name one restore and one clean");
+  return found;
+}
+
+// `tracked`: which of the two starting files are committed before the task runs.
+function haltedRepo(t, tracked) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "halt-restore-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: "pipe" });
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), text);
+  };
+  git("init", "-q");
+  for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.com"], ["core.autocrlf", "false"]]) git("config", key, value);
+  write("src/app.js", "old\n");
+  if (tracked !== "none") write("docs/readme.md", "docs\n");
+  if (tracked === "spec") write(`${SPEC_DIR}/tasks.md`, "- [ ] T1\n");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  write("src/app.js", "broken\n");
+  write("src/new/file.js", "broken\n");
+  write("staged.js", "staged\n");
+  git("add", "staged.js");
+  write(`${SPEC_DIR}/tasks.md`, "- [~] T1\n");
+  write(`${SPEC_DIR}/execution.md`, "## HALT: T1\n");
+  const state = () =>
+    Object.fromEntries(
+      ["src/app.js", "src/new/file.js", "staged.js", "docs/readme.md", `${SPEC_DIR}/tasks.md`, `${SPEC_DIR}/execution.md`].map((f) => [f, fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), "utf8") : null]),
+    );
+  return { git, state };
+}
+
+for (const [tracked, name] of [["spec", "spec folder tracked"], ["docs", "spec folder untracked"], ["none", "whole docs/ untracked"]]) {
+  test(`F-1 HALT: the Clean restore keeps the record, ${name}`, (t) => {
+    const { git, state } = haltedRepo(t, tracked);
+    for (const args of restoreCommands()) git(...args);
+    const after = state();
+    assert.equal(after[`${SPEC_DIR}/tasks.md`], "- [~] T1\n", "the [~] mark was lost");
+    assert.equal(after[`${SPEC_DIR}/execution.md`], "## HALT: T1\n", "the HALT block was lost");
+    assert.equal(after["src/app.js"], "old\n", "the task's edit stayed");
+    assert.equal(after["src/new/file.js"], null, "the task's new file stayed");
+    // A file staged with git add ends as under the plain commands: no worse.
+    const plain = haltedRepo(t, tracked);
+    plain.git("restore", ".");
+    plain.git("clean", "-fd");
+    assert.equal(after["staged.js"], plain.state()["staged.js"]);
+  });
+}
+
+test("F-1 HALT: no restore touches this spec's folder", () => {
+  has(line(section(EXCEPTIONS, "HALT"), "4. **Rollback"), "A restore never touches this spec's folder: it holds the `[~]` and this block.");
+  has(cleanRow(), "only the halted task's changes and this spec's own records are uncommitted", "so no broken code stays behind");
+  assert.ok(!cleanRow().includes("Do not leave broken code"), "the old reason clashes with the edits that stay");
+});
+test("F-1 HALT: the docs page says the record is kept", () => has(line(read("docs/commands/akili-execute.md"), "- **Rollback by tree state.**"), "a restore never touches this spec's folder, so the `[~]` and the HALT record stay"));

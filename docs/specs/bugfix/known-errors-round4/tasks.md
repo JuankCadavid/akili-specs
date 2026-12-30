@@ -54,7 +54,7 @@ Fields shared by all tasks: **Disqualifier** a test that passes before the fix, 
 
 ## T5: Apply the other pending kaizen items on a branch from `dev`
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** T4
+- [x] **Status:** done · **Size:** S · **Depends on:** T4
 - **Requirements:** FR-7d · **Design:** DD-10, 6.7
 - **Scope:** branch `kaizen/apply-2026-12-30` in its own worktree, cut from `origin/dev`: `AGENTS.md`, `.claude/skills/finops/references/coverage.md`, `docs/specs/kaizen-log.md`, the status rows in `docs/specs/kaizen/*.md`, the upstream report. Nothing on this branch but the record in `execution.md`
 - **Verification:** a script lists no `pending` item without a reason; the digest has ≤ 10 rows; `npm test` on that branch

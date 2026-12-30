@@ -38,9 +38,31 @@
 - Attempt 2 `PASS`. 38 falsifiers red. Rewritten lines outside the two trimmed commands: the *HALT* section of `execute-exceptions.md`, item 9 and item 1 of *Falsifiability*, the call bound in `implementer.md`.
 - Sizes: specify 157,442 bytes (ceiling 157,650, not raised).
 
+## T5 Pending kaizen items, on `kaizen/apply-2026-12-30` — PASS, attempt 2
+
+- Author: the Leader (`opus`); Reviewer: `sonnet`. Branch cut from `origin/dev` `0f2051d`, commit `74393cc`, local only.
+- 76 open items closed: 24 upstreamed (`docs/specs/kaizen/upstream-2026-12-30.md`), 3 superseded, the rest applied. Two guide edits in `AGENTS.md`, one rule in finops `coverage.md`, one CHANGELOG line. Digest: 10 rows, none removed.
+- A script lists 0 open items; with one status row restored it lists that one. Suite on that branch: 4,331 of 4,331, run before the CHANGELOG line; the tests that read the CHANGELOG ran again after it, 1,143 of 1,143.
+- Attempt 1 `FAIL`: eight statuses gave a false reason, and three raised severities were not recorded. Attempt 2 `PASS`.
+- **Merge order:** this spec first, or both together. `git merge-tree` finds no conflict.
+
+## Totals
+
+- Suite at `2d9672f`: 4,434 of 4,434. `verify:cli`, `pack:dry-run`, `git diff --check`, `install --tool all --dry-run`: exit 0. `doctor --tool all` exits 1 here and on the base: this machine's installed copy is older.
+- Non-author re-run: each Reviewer ran the task's tests and its own mutations; the Leader ran the suite.
+- `spawns:` 4 Implementers, 5 Reviewers and 1 validator, resumed for rework. Calls and tokens were not added up per task.
+- `budget note:` about 290 authored lines vs 300, 1,040 test lines vs 800, 12 review rounds vs 9, the validation fix included: every task needed a second attempt and T2 a third. Below the tripwire (451 lines, 14 rounds).
+
+## Validation fix F-1 (FR-7c) — PASS, attempt 1
+
+- The new HALT order writes the `[~]` and the `## HALT` block before the restore, and the *Clean* row then erased both. The design, both judges and the T4 reviews missed it; the validator reproduced it.
+- The two commands now leave out this spec's folder. Five new tests, red on the old text; three run the commands taken from the row in scratch repositories. Reviewer: nine folder states, only the spec folder differs from the old result.
+
 ## Advisories (recorded, not acted on)
 
 - Gate, older gaps: Unicode look-alikes of `tasks.md`; a trailing dot or space in the name; an `apply_patch` with a `file_path` is judged by that path only.
 - `akili update` is still suggested without "same flags" after `--grokbot-target` (as designed).
 - Step 0.4 of the bridge has a code mark inside another one. `design-evaluation.md` still says "its first stderr line".
 - *Moved text* gives the Reviewer a duty in a file the Reviewer does not read. "Pause" after a HALT is not named; it reads as "no answer": the edits stay.
+- The *Clean* restore assumes that `docs/specs/` sits at the git root. In a project kept in a subfolder of its repository, `git clean -e` can still delete an untracked record.
+- `docs/cli.md` does not describe the stop on a broken root folder, the `not repaired` line or the notice about an unchecked local install. `reviewer.md` has no rule for undoing a mutation.
