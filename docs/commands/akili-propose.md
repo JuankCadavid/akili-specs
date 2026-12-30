@@ -118,6 +118,8 @@ When a proposal is too large for one spec, the command can split it into child p
 
 ## Next Step
 
+The closing report names the host's context reset (`/clear` in Claude Code) to run before the next command. It is one line, never a pause: a session asked to run the next phase too goes on.
+
 After approval:
 
 ```text

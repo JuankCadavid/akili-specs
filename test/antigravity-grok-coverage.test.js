@@ -71,7 +71,12 @@ function between(text, start, end) {
 }
 
 const constitution = () => read(ROOT, ".claude", "commands", "akili-constitution.md").replace(/\r\n/g, "\n");
-const step8F = () => between(constitution(), "### Step 8F: ", "\n### Step 9: ");
+const architect = (name) => read(ROOT, ".claude", "skills", "software-architect", "references", name).replace(/\r\n/g, "\n");
+// Step 8F sends the reader to constitution-hooks.md, which holds steps 1 to 5; the script is a file.
+const step8F = () => {
+  assert.ok(between(constitution(), "### Step 8F: ", "\n### Step 9: ").includes("`software-architect/references/constitution-hooks.md`"), "Step 8F names its reference");
+  return architect("constitution-hooks.md");
+};
 // A fenced block inside a numbered step: three spaces of indentation.
 function fence(text, anchor, lang) {
   assert.ok(text.includes(anchor), `anchor not found: ${anchor}`);
@@ -162,7 +167,7 @@ test("FR-10: the Step 8F entry alone gates a Grok Implementer's edit in a routed
   ok("routing", "--hosts", "grok", "--models", "grok=grok-4.7,composer-2.5,claude-opus-5-6", "--cli", "grok=grok", "--wrappers", "yes", "--yes");
   const entry = JSON.parse(fence(step8F(), "2. Merge into the project's `.claude/settings.json`", "json")).hooks.PreToolUse[0];
   const command = entry.hooks[0].command;
-  write(path.join(project, command.replace(/^bash /, "")), fence(step8F(), "Write the gate script", "bash"));
+  write(path.join(project, command.replace(/^bash /, "")), architect("akili-tasks-gate.sh"));
   const spec = path.join(project, "docs", "specs", "changes", "x");
   write(path.join(spec, "tasks.md"), "- [ ] T1\n");
   write(path.join(spec, "execution.md"), "started\n");

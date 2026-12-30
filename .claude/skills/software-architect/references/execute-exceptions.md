@@ -1,6 +1,6 @@
 # Execute Exceptions
 
-Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
+Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, a task that closes without a Reviewer, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.
 The command keeps each block's name and hard rule; "above", "below" and Step numbers in these sections refer to `/akili-execute`.
 
 ## Events
@@ -15,7 +15,7 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 
 ## Environment
 
-- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.
+- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user, in every mode, whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.
 
 ## Parallel
 
@@ -29,7 +29,7 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 | --- | --- | --- |
 | 1 | The Implementer reports a verification it could not fix | Implicit FAIL, as today; no re-run is needed |
 | 2 | In a valid run, any automated check or manual step fails, or its result differs from the report | `MISMATCH`: implicit FAIL, one attempt used, no Reviewer |
-| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (section *Continuation*): no attempt used, no Reviewer yet |
+| 3 | The report lacks a check's result and does not say the check could not run, or lacks what a non-author needs to run it, or lacks the red of a falsifier the task names. A suite that *Proportion* lets the author mark `left to the gate` is not a missing result: the gate's own run decides it | The gate raises it as an owed item, under the accounting, cap and modes of item 0's continuation (section *Continuation*): no attempt used, no Reviewer yet |
 | 4 | A check or manual step cannot run, or its `Disqualifier` holds | `NOT GREEN`: no Reviewer and no attempt used. The Leader first tests the assumption (`.agents/leader.md` → *Deferring a check*). If the check then runs, its result decides; if not, the task is `[~]` and goes to the user |
 | 5 | The task has no automated check | Its manual steps passed. Record the reason; condition 2 of *Review intensity* is not met, so a Reviewer is owed |
 | 6 | Every automated check and manual step passes with the reported results | `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed |
@@ -43,9 +43,54 @@ The command keeps each block's name and hard rule; "above", "below" and Step num
 - **Verifier death.** When a Verifier dies, the Leader runs the re-run inline.
 - **Record.** Rows 2, 4, 5 and 6 go on the `pre-review gate:` line of the task entry. Row 1 is logged as a FAIL and row 3 on the `continuations:` line, both as today. The final statuses do not change: a task the gate stops is `[~]`, recorded as a blocker is today.
 
+## Proportion
+
+These limits cover what is repeated, never what is judged. Everything else in Steps 2.2 and 2.3 still applies: the full brief, the falsifier rules, the evidence re-run, the Reviewer and the 3-attempt ceiling.
+
+**Checks of a UI task.** They bind the Implementer, the Leader, a Verifier and the Reviewer.
+
+- Check each core flow and each case the spec lists once: state logic in a unit test, the rest in one short browser script. About 10 browser checks is normal; more needs a reason in the task.
+- Never enumerate: no generated combinations of states, orders or focus positions, no random runs, and no extra probe beside the task's checks. Three things are not extra: each member of a closed set the spec names, the reproduction of one reported finding, and the test of an assumption (*Gate* row 4). The self-check below is not extra either.
+- A defect found gets one named regression case.
+
+**Self-check of a UI task.** Copied into the Implementer's brief, reworks and a UI fix from `/akili-validate` included. The author runs it once, on the finished code, before reporting. Use the task's short browser script where there is one; a row that a listed check already covers is not run twice, and the rows need no reason under the browser-check number. They are the author's own check: the gate repeats only what the task's Verification runs.
+
+| Row | Look at |
+| --- | --- |
+| Focus after a click | Where focus is after each action, read after the last request the action starts. Also with a click that does not focus the control, as Safari does for buttons and checkboxes |
+| Second click | A double click on every control that adds, removes or moves rows or controls. The result is the one the spec gives. No action is sent twice by accident, and no other destructive control receives the click |
+| 320 px | The longest title, error and button label: no horizontal scroll, clipping or overlap |
+| Themes | Every theme the product has: text, borders, focus ring and states are readable |
+| States | Disabled, pending, hover and active look different, and match what the control does |
+| Targets | Every control has the design's minimum size, those the browser draws included |
+| Messages | Each text is still true after the list changes, empties or fails to load |
+| Clauses | Each other requirement, NFR and token rule the task names, walked once |
+
+- **Fix first.** Fix what it finds before reporting, then check every other control with the same cause, and repeat each row the fix can affect.
+- **Report.** One line per row: `self-check: <row> pass`, `fixed: <what>`, `n/a — <reason>` or `not run — <reason>`. On a rework, repeat only the rows the fix can affect and write `unchanged` for the rest. With no browser automation, read the code for the row and write `not run`, never `pass`. `not run` is only for a row the host cannot run. It stops nothing, but the task then always gets a Reviewer, who receives the row as unverified. A missing row is an owed item (*Gate* row 3).
+- **No substitute.** The evidence re-run and the Reviewer are owed as before. The Reviewer gets the lines as claims to test, never as a reason to look less or to lower a FAIL.
+
+**Rework and continuation**, of any task. A checkpoint respawn is neither.
+
+- **Skills.** Do not load again a skill that any earlier report of this task names as applied: write `skills: none, applied in attempt <n>`. One that no earlier report names is loaded as usual. When a finding or an owed item needs a rule, name its file and section. When UI changes, name the craft-floor and `polish` sections or files too: both are still owed at the task's limit. The earlier design report stands for the rest.
+- **Checks.** The Implementer runs the task's Verification as usual, with one exception: it leaves an earlier task's browser suite to the gate and reports `left to the gate: <suite>`. It runs that suite itself on attempt 3, or when a finding is about what it covers.
+- **At the gate.** The gate runs that suite once, on every attempt. A pass counts as the reported result, and a failure is a `MISMATCH`.
+
+**Review.** Copied into the brief of each Reviewer of a UI task.
+
+- **One round.** Judge the whole diff against the whole list and report every issue together. A later round checks the fixes and what they changed; anything else it finds is reported by the same two rules.
+- **FAIL:** a breach of a requirement or design clause, a listed case, the floor, a design token, or an accessibility, security or data rule. It is never filed as `ADVISORY`, however rare the case.
+- **`ADVISORY`:** polish that breaks no clause or token, and a chain of events outside the list that breaks no clause and keeps the floor.
+- **Build facts.** `finish review: not run (AKILI execute)` is the expected record of a UI build, never a finding. At `polish` `light` (Operate, Read) the author reports missing tokens and conceptual mismatches and does not fix them; at `full` (Persuade, Experience) a missing token is added only when the approved design covers it, and conceptual mismatches outside the task's scope are reported, not fixed. A later task may record `established system: <files loaded>; base <task ID>` instead of the full set, and at ENV-0 the record is `skill source missing — frontend-design`.
+- With no written floor (a LITE spec), use the floor text of `specify-verification.md`, *Bounded interaction*. A design with no list is judged by its clauses as written. The Leader never turns a FAIL into an `ADVISORY`.
+
 ## Edits
 
    - **execute-time spec edits since the previous PASS**: each `requirements.md` / `design.md` section the Leader edited during execution — without changing an approved requirement's meaning — is listed as a named conformance check (e.g. "conformance to `design.md#<section>` as amended <date>"); the same sections are carried once more in the next task's Reviewer brief, then drop. Record the edit in the current entry's *decisions made* at the moment you make it. **Boundary:** an edit that changes what an approved requirement means is a Pivot (*Error Handling & Pivot Protocol*, cited by name) — never an edit-carry
+
+## Forward spec edits
+
+- decisions made — including any execute-time spec edits (file + section + reason), recorded at the moment each edit is made. A factual correction that makes shipped text differ from `requirements.md` or `design.md` is such an edit: correct that document in the same task commit, with the *Correction Closure* sweep (`/akili-specify`) — a log line alone leaves the spec stating the superseded value
 
 ## Checkpoint
 
@@ -136,6 +181,15 @@ This also makes the ordering machine-checkable — a gate on `tasks.md` writes c
 | models | Implementer / auditor (if any) |
 
 The flags name which property of the gate was lost: **`inline`** — no independent context (the Leader audited work it supervised); **`same-model`** — an independent context, but on the Implementer's model; **`degraded-pair`** — an independent context on a different model, below the registry's tier or outside it (a `PASS` was issued and stands — the record accompanies it so the metric stays honest). The task entry's Reviewer field reads `WAIVED (inline)` or `WAIVED (same-model)` for the first two, and `PASS (degraded-pair: <impl>/<rev>)` for the third.
+
+## Skip record
+
+| Field | Content |
+|---|---|
+| predicate evidence | the executed falsifier's command and red output; the deterministic-verification basis; the `Consumers` value; the result of each Done criterion |
+| overrides checked | that each override (a)–(g) was evaluated and none applied |
+| evidence re-run | `VERIFIED — verification PASS`, the mode (inline or Verifier), and who performed it |
+| models | the Implementer's model |
 
 ## Pivot
 

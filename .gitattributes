@@ -108,3 +108,11 @@ assets/flow/akili-flow.mjs -text
 # 6fa086b, hash-locked by test/routing.test.js; a Windows checkout
 # (core.autocrlf=true) would change the hashes.
 .claude/templates/legacy/** -text
+
+# changes/trim-loop-context T1, FR-2 2c Cross-platform.
+#
+# The guardrail hook is a bash script that /akili-constitution copies into a
+# project and later compares byte for byte (cmp). A Windows checkout
+# (core.autocrlf=true) would turn its LF into CRLF: the script would not run
+# and every comparison would differ.
+.claude/skills/software-architect/references/akili-tasks-gate.sh -text

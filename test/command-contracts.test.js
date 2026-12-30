@@ -114,10 +114,10 @@ test("FR-12 AND: propose bullet quotes the owner's mandate in Document Control",
   assert.match(line(step1, "- No mandate widens"), /Quote the owner's mandate wording in Document Control beside the `Approval Mode` row\./);
 });
 
-test("FR-12 THEN: execute Budget Tripwire bullet carries the identical sentence, tripwire never auto-approved", () => {
+test("FR-12 THEN: execute Budget Tripwire bullet stops under any mandate and quotes the Step 5 sentence, tripwire never auto-approved", () => {
   const guard = section(read(CMD("execute")), "#### 2.4");
   const bullet = line(guard, "- **Budget Tripwire:**");
-  assert.equal(mandateIn(bullet), MANDATE);
+  assert.match(bullet, /This stop holds under `pre-approved` and under any owner mandate, and its message quotes the mandate sentence of Step 5 \*Approval Mode\*\./);
   assert.match(bullet, /The tripwire is never logged `auto-approved`\./);
 });
 
@@ -273,7 +273,9 @@ test("FR-7 THEN: Outline defines beats, assets, constraints including Delivery",
 test("FR-7 Specify converts: specify Step 1.2 converts the Outline into criteria, no delta to convert", () => {
   const step12 = section(read(CMD("specify")), "#### Step 1.2");
   const para = line(step12, "If the proposal instead carries a **Deliverable Outline**");
-  assert.match(para, /beats become acceptance criterion 6 and the beat table, assets become criterion 9 and the evidence plan, constraints become criteria 1–4 and 10 and the `Delivery` row/);
+  assert.match(para, /convert it as \*Video Mode\* states\./);
+  const rule = line(videoMode(), "- **Convert the Deliverable Outline.**");
+  assert.match(rule, /its beats feed acceptance criterion 6 and the design's beat table, its assets feed criterion 9 and the evidence plan, and its constraints feed criteria 1–4, 10 and the `Delivery` row/);
   assert.match(para, /The Outline replaces the Delta, so there is no delta to convert\./);
 });
 
@@ -310,8 +312,7 @@ test("FR-9: Verification Checklist carries the greenfield clause", () => {
 // --- FR-12 video multiplier -------------------------------------------------
 
 test("FR-12 Video multiplier THEN/BUT: Step 2.4 multiplies guard code 2-3x for video, software takes no factor", () => {
-  const step24 = section(read(CMD("specify")), "#### Step 2.4");
-  const para = line(step24, "**Video gate multiplier.**");
+  const para = line(videoMode(), "- **Video gate multiplier.**");
   assert.match(para, /When `Deliverable: video`, estimate guard\/gate code \(check scripts, falsifier harnesses, parity tools\) at 2–3× its first estimate and record the factor beside the number in the budget\./);
   assert.match(para, /A `software` spec takes no factor\./);
 });

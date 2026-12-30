@@ -25,13 +25,23 @@ const slice = (s, from, to) => {
 const bridge = () => read(...BRIDGE, "SKILL.md");
 const step0 = () => slice(bridge(), "## Step 0", "### Engine state");
 const verify = () => slice(step0(), "**Verify.**", "2. **Engine probe");
-const exclusion = () => slice(step0(), "**Exclusion.**", "3. **Ready.**");
+// The rules for an excluded ~/.impeccable moved to a reference; the bridge keeps the trigger, the pointer and the "never" rule.
+const excluded = () => {
+  const p = slice(slice(bridge(), "## Step 0", "### Engine state"), "**Exclusion.**", "3. **Ready.**");
+  assert.ok(p.includes("When the user excluded `~/.impeccable`, in this session or in a recorded choice, read `references/bridge-exceptions.md`, section *Excluded location*, before this probe"), "pointer");
+  assert.ok(p.includes("Never read or launch from an excluded location; if the file cannot be read, record the engine as `unavailable"), "fallback");
+  const r = read(...BRIDGE, "references", "bridge-exceptions.md");
+  return r.slice(index(r, "## Excluded location"));
+};
+const exclusion = () => slice(excluded(), "**Exclusion.**", "Under an exclusion, the consent question");
 const ready = () => slice(step0(), "3. **Ready.**", "4. **Consent.**");
+// Normal path: SKILL.md alone must carry it, so these two never read the reference.
 const consentStep = () => slice(step0(), "4. **Consent.**", "**The gate, stated once:**");
 const engineConsent = () => slice(bridge(), "### Engine consent", "### Who does what");
 const launcherForm = () => slice(bridge(), "### Launcher form", "### Scan matrix");
-const scanMatrix = () => slice(bridge(), "### Scan matrix", "### First-visit pass");
-const firstVisit = () => slice(bridge(), "### First-visit pass", "### Exit codes");
+const scanMatrix = () => slice(gateRef(), "### Scan matrix", "### First-visit pass");
+const gateRef = () => read(...BRIDGE, "references", "evaluation-gate.md");
+const firstVisit = () => slice(gateRef(), "### First-visit pass", "### Exit codes");
 const ctaItem = () => slice(firstVisit(), "3. A fold screenshot", "4. When the product has a consent banner");
 const outcomes = () => ctaItem().slice(index(ctaItem(), "- Outcomes, checked in this order:"));
 const bannerItem = () => slice(firstVisit(), "4. When the product has a consent banner", "- The consent-hiding");
@@ -39,7 +49,13 @@ const priorityBullet = () => slice(firstVisit(), "- On Persuade and Operate scre
 const waivers = () => slice(bridge(), "## Design Waivers", "## Privacy and consent");
 const waiverRow = (name) => slice(waivers(), `| ${name} |`, "\n");
 const closedList = () => slice(waivers(), "| Rule id | Allowed `false positive` reason |", "\n\n");
-const suppressed = () => slice(bridge(), "## Suppressed in `/akili-audit design`", "## Detector gate");
+// The section moved to a reference; the bridge keeps its heading with a pointer and the "never" rules.
+const suppressed = () => {
+  const pointer = slice(bridge(), "## Suppressed in `/akili-audit design`", "## Detector gate");
+  assert.ok(pointer.includes("When the command is `/akili-audit design`, read `references/bridge-exceptions.md`, section *Suppressed in `/akili-audit design`*"), "pointer");
+  assert.ok(pointer.includes("If it cannot be read: never write `.impeccable/critique/`, never start `live-server` or an inject, ask no closing question, and run Assessment A only as a sub-agent that gets no detector output."), "fallback");
+  return slice(read(...BRIDGE, "references", "bridge-exceptions.md"), "## Suppressed in `/akili-audit design`", "## Install routes (optional)");
+};
 
 test("FR-1: after a consented download the pin is the written binary, `.exe` on Windows, probed directly", () => {
   const c = consentStep();
@@ -57,7 +73,7 @@ test("FR-1: Engine consent says IMPECCABLE_HOME alone does not isolate and names
     c.includes("`IMPECCABLE_HOME` alone does not isolate: without the pin, each launcher reads `~/.impeccable/bin/impeccable[.exe]` first, before `IMPECCABLE_HOME`."),
     "destination note",
   );
-  assert.match(c, /\| Home override \| Under an exclusion, the download call alone runs with `HOME` \(or `USERPROFILE`\) set to an empty directory inside `IMPECCABLE_HOME`, with `IMPECCABLE_BIN` unset and no `PATH` entry under `~\/\.impeccable` \|/);
+  assert.match(excluded(), /\| Home override \| Under an exclusion, the download call alone runs with `HOME` \(or `USERPROFILE`\) set to an empty directory inside `IMPECCABLE_HOME`, with `IMPECCABLE_BIN` unset and no `PATH` entry under `~\/\.impeccable` \|/);
 });
 
 test("FR-1: the Exclusion paragraph skips location 3 and resolved ~/.impeccable paths, requires an outside IMPECCABLE_HOME, and states the state-file limit", () => {
@@ -72,7 +88,7 @@ test("FR-1: the Exclusion paragraph skips location 3 and resolved ~/.impeccable 
 });
 
 test("FR-1: the one download call changes the home variable, HOME for the shell launcher and USERPROFILE for the cmd launcher, inside IMPECCABLE_HOME", () => {
-  const c = consentStep();
+  const c = excluded();
   assert.ok(c.includes("Under an exclusion, the consent question also asks"), "scoped to an exclusion");
   assert.ok(c.includes("asks for an `IMPECCABLE_HOME` outside `~/.impeccable` when none is set"), "consent asks for the home");
   assert.ok(c.includes("`unavailable (excluded location, no IMPECCABLE_HOME)` and do not download"), "no home given");
@@ -93,7 +109,7 @@ test("FR-1: every launcher call carries IMPECCABLE_BIN= as an inline prefix (she
 });
 
 test("FR-1 (BUT): the home variable never changes for any call other than the one download call, nor after the pin", () => {
-  const c = consentStep();
+  const c = excluded();
   assert.ok(c.includes("No other call overrides the home variable, unsets `IMPECCABLE_BIN` or filters `PATH`; every call after the pin carries the pinned `IMPECCABLE_BIN` with the user's `PATH` and home variable."), "no other call, none after the pin");
   const l = launcherForm();
   assert.doesNotMatch(l, /\bHOME=|USERPROFILE=/, "the launcher form never sets a home variable");
@@ -103,7 +119,8 @@ test("FR-1 (AND IT MUST): the report records Excluded: and IMPECCABLE_BIN: (and 
   assert.ok(exclusion().includes("Record `Excluded: ~/.impeccable`"), "Excluded field");
   const c = consentStep();
   assert.ok(c.includes("`IMPECCABLE_BIN: <pinned path>`"), "IMPECCABLE_BIN field");
-  assert.ok(c.includes("`Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`"), "Download home override field");
+  assert.ok(c.includes("`Download home override`; the whole field reads `none` when there is no exclusion"), "normal-path value");
+  assert.ok(excluded().includes("`Download home override: <variable>=<dir>; IMPECCABLE_BIN unset; PATH entries removed: <entries, or none> (one call)`"), "Download home override field");
 });
 
 test("FR-2: the Verify paragraph hashes every UPSTREAM.md file, with SKILL.md minus its metadata: block (up to, not including, the closing fence)", () => {
@@ -129,7 +146,7 @@ test("FR-2: Copy, Home and Other copies are recorded for any selected copy, vend
 });
 
 test("FR-1: an IMPECCABLE_HOME set inside ~/.impeccable is asked for again under an exclusion, never used for the download", () => {
-  const c = consentStep();
+  const c = excluded();
   assert.ok(c.includes("when none is set, or the one set lies under `~/.impeccable`; if no outside home is given, record `unavailable (excluded location, no IMPECCABLE_HOME)`"), "inside-home case");
 });
 

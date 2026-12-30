@@ -26,7 +26,8 @@ Reads:
 - `docs/specs/kaizen-log.md` when present — only the `## Active Lessons` digest; the Leader passes matching rows to the Implementer per task
 - Constitution docs (`docs/prd.md`, `docs/ux-ui/design.md`, `docs/trd/trd.md`)
 - `CLAUDE.md` and `AGENTS.md`
-- `.agents/leader.md`, `.agents/implementer.md`, `.agents/reviewer.md`
+- `.agents/leader.md`; `.agents/implementer.md` and `.agents/reviewer.md` only for a role with no Step 8E wrapper
+- On demand, by path: `software-architect` → `references/execute-exceptions.md` (for example *Skip record* and *Forward spec edits*), `execute-hosts.md`, and `leader-dispatch.md` when a worker runs on another host or terminal, or several specs run at the same time
 
 ## LITE Profile
 
@@ -60,9 +61,9 @@ Each task may carry a `Review` field (`skip-eligible` / `checklist` / `full` / `
 2. Spawn Implementer with task scope, design context, and prior FAIL feedback (if rework)
 3. Implementer writes code and runs the verification command, within a bounded self-correction loop, then reports back
 4. If the Implementer reports STATUS: CHECKPOINT instead of completing: no re-run, no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
-5. Leader extracts git diff and re-runs the task's whole verification itself (or via a Verifier) — always, on every task, never waived
+5. Leader extracts git diff and re-runs the task's whole verification itself (or via a Verifier) — always, on every task, never waived; each command runs once, or as often as the task asks, and falsifiers are not repeated
 6. Pre-review gate: no Reviewer is spawned before it allows it (MISMATCH, an incomplete report and NOT GREEN are under Guardrails)
-7. If the gate allows it: spawn a Reviewer, unless Review intensity (`/akili-execute` Step 2.3) is met and no override applies — in which case the Reviewer is skipped and the task closes REVIEW_SKIPPED
+7. If the gate allows it: spawn a Reviewer, unless Review intensity (`/akili-execute` Step 2.3) is met and no override applies — in which case the Reviewer is skipped and, after one run of the falsifier (the skip run), the task closes REVIEW_SKIPPED. A spawned Reviewer gets the whole brief in the spawn message
 8. Reviewer returns STATUS: PASS or STATUS: FAIL
    (a runtime event — spawn failure, provider-limit death, pane/terminal timeout — recovers per the Leader's per-role ladder; the attempt count is unchanged)
 
@@ -88,14 +89,20 @@ On `FAIL`, every finding lists three fields so the Implementer has actionable in
 - Focused code or documentation changes (only after Reviewer PASS, a `REVIEW_SKIPPED` closure, or a `REVIEW_WAIVED` record when the Reviewer ladder is exhausted).
 - Updated `tasks.md` with `[x]`, `[~]`, or `[ ]` status.
 - Updated `execution.md` with files changed, requirements covered, decisions, every Implementer attempt, every Reviewer verdict (or the reason none ran), verification evidence, the `checkpoints:`, `spawns:` and `pre-review gate:` lines, and final status (`PASS` / `WAIVED (flag)` / `SKIPPED` / `HALT` / `pivot`).
-- When a task closes because Review intensity (Step 2.3) was met and no override applied, a `## REVIEW_SKIPPED` record naming the predicate evidence — a sibling of `REVIEW_WAIVED`, never merged with it: a skip is a gate proved never owed, a waiver is a gate that was owed and lost.
+- When a task closes because Review intensity (Step 2.3) was met and no override applied, a `## REVIEW_SKIPPED` record naming the predicate evidence, the skip run's red included — a sibling of `REVIEW_WAIVED`, never merged with it: a skip is a gate proved never owed, a waiver is a gate that was owed and lost.
 - When a task closes without an independent Reviewer PASS or an earned skip, a `## REVIEW_WAIVED` record (flag, cause, who approved, the verification that stood in, models involved).
 - Commit prefixed with `[SPEC:<spec-path>]`.
 
 ## Guardrails
 
 - **Maximum retries.** Hard ceiling of 3 rework attempts per task. An attempt is consumed only by a Reviewer `FAIL`, an Implementer-reported verification failure, or a re-run `MISMATCH` — a runtime event (spawn failure, provider-limit death, pane/terminal timeout) recovers per the Leader's per-role ladder and never touches the ceiling. After 3 consecutive FAILs the loop HALTS and presents the audit trail.
-- **Evidence re-run, always.** Every task's verification is re-executed by a context other than its author — Leader-inline or a spawned Verifier — whatever Review intensity decides for the Reviewer; a mismatch is an implicit FAIL and consumes a rework attempt like any other. This duty is never waived.
+- **UI checks run once.** Each core flow and listed case is checked once, and no role enumerates combinations of states, orders or focus positions beyond a closed set the spec names.
+- **A UI task reads the design bridge by section.** The Leader runs the *Step 0* of `impeccable-bridge` once, and each UI brief carries the result and the sections to read. The Implementer reads those by path and does not load the skill whole, unless the brief gives no folder or sections, or a path cannot be read.
+- **The author checks a UI change first.** On every UI task, its reworks and a UI fix from `/akili-validate`, the author runs a self-check once on the finished code, before reporting: focus after a click, second click, 320 px, both themes, control states, target size, messages that stay true, and the task's other clauses. It fixes what it finds, checks every other control with the same cause, and reports one line per row; a missing row is owed at the gate, and a row that could not be run is `not run`, never a pass, so the task always gets a Reviewer. It replaces nothing: the evidence re-run and the Reviewer are owed as before, and nothing lowers what counts as a `FAIL`.
+- **A rework repeats less.** On a rework or continuation, skills that any earlier report of the task applied are not loaded again, and an earlier task's browser suite is left to the gate, which still runs it on every attempt (the author runs it on attempt 3).
+- **One round of review.** Each Reviewer reports every issue it finds at once. On a UI task, breaking a clause, listed case, the floor, a token, or an accessibility, security or data rule is a `FAIL`, however rare. `ADVISORY` is only polish, or a chain of events outside the list, that breaks none of these.
+- **Evidence re-run, always.** Every task's verification is re-executed by a context other than its author — Leader-inline or a spawned Verifier — whatever Review intensity decides for the Reviewer; a mismatch is an implicit FAIL and consumes a rework attempt like any other. This duty is never waived. Each command runs once, or as often as the task asks. The falsifier is not repeated: the report quotes its red, and a missing red is owed. The one exception is the skip run, before a `REVIEW_SKIPPED` close, after which the tree is restored: not red is a `MISMATCH`, and if it cannot run, a Reviewer is owed.
+- **Complete Reviewer brief.** The brief is in the spawn message, never a path to a brief file; only the diff may go to a file. Falsifier reds are a named check, and section line ranges say where to start, never what the audit is limited to.
 - **No Reviewer before the pre-review gate.** The gate runs on every completion report, rework included, never on a checkpoint. It adds no check that the task does not name. `/akili-execute` Step 2.3, *Pre-review gate*, is the definition, with its outcome table in `software-architect/references/execute-exceptions.md`, section *Gate*; this bullet only summarizes it. Two limits come before any case below. A run spoiled by something other than the change is recorded and run again. A check or manual step whose `Disqualifier` holds has no valid result, red or green, so it can never make a `MISMATCH`: it falls to the `NOT GREEN` case below. A valid red of another check still matches the `MISMATCH` case first. After these limits, the first case below that matches decides.
   - An Implementer-reported verification failure is a FAIL, as before; no re-run is needed.
   - In a valid run, a check or manual step that fails, or differs from the report, is a `MISMATCH`: a FAIL, one attempt used, no Reviewer.
@@ -133,3 +140,5 @@ Continue executing tasks until implementation is complete, then run (a LITE spec
 ```text
 /akili-test <spec-path>
 ```
+
+After the last task, the command names the host's context reset (in Claude Code, `/clear`) and then the route's next command: `/akili-test`, or what *LITE Profile* names. It is a line, never a pause.

@@ -73,9 +73,9 @@
       "doc": "docs/commands/akili-execute.md",
       "interchange": false,
       "details": [
-        {"type":"role","label":"Leader","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/leader.md` — orchestration rules and audit conventions (your own playbook)."}},
-        {"type":"role","label":"Implementer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` — the persona used when delegating implementation."}},
-        {"type":"role","label":"Reviewer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/reviewer.md` — the persona used when delegating spec-conformance audit."}},
+        {"type":"role","label":"Leader","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/leader.md` — always: it is your own playbook."}},
+        {"type":"role","label":"Implementer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.**"}},
+        {"type":"role","label":"Reviewer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.**"}},
         {"type":"gate","label":"3 rework attempts, then HALT","evidence":{"source":".claude/commands/akili-execute.md","quote":"### Step 4: HALT on Rework Limit\n\nIf 3 attempts fail in a row"}},
         {"type":"artifact","label":"execution.md","evidence":{"source":".claude/commands/akili-execute.md","quote":"## Execution Log Format (`execution.md`)"}},
         {"type":"skill","label":"caveman","evidence":{"source":".claude/commands/akili-execute.md","quote":"load the `caveman` skill and apply its Scope Contract to all transient output"}}
@@ -323,7 +323,7 @@
       ]
     },
     {"id":"ci-review","from":"ci","to":"review","type":"platform","evidence":[{"source":"docs/ci/README.md","quote":"Run `/akili-review` on every pull request and get one summary plus at most 10 inline comments."}]},
-    {"id":"routing-execute","from":"routing","to":"execute","type":"platform","evidence":[{"source":".claude/commands/akili-execute.md","quote":"if the project has tool-native AKILI agent wrappers (scaffolded by `/akili-constitution` Step 8E"}]},
+    {"id":"routing-execute","from":"routing","to":"execute","type":"platform","evidence":[{"source":".claude/commands/akili-execute.md","quote":"if the project has tool-native AKILI agent wrappers (`/akili-constitution` Step 8E"}]},
     {"id":"routing-test","from":"routing","to":"test","type":"platform","evidence":[{"source":".claude/commands/akili-test.md","quote":"if the project has a tool-native `akili-tester` agent wrapper (scaffolded by `/akili-constitution` Step 8E"}]},
     {"id":"panel-track-loop","from":"panel","to":"track:loop","type":"platform","evidence":[{"source":".claude/skills/akili-panel/hooks/flow.mjs","quote":"export const PHASES = Object.freeze(['propose', 'specify', 'execute', 'test', 'validate', 'archive'])"}]}
   ],

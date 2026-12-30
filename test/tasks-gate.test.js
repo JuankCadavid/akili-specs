@@ -10,19 +10,14 @@
 // a [x] with no PASS) are run red before the edit (exit 0 -- the silent
 // allow) and green after (exit 2)."
 //
-// Extraction contract: no packaged copy of the gate script exists under
-// .claude/hooks/ (P-13) -- its only source is the Step 8F fenced block in
-// .claude/commands/akili-constitution.md. These fixtures locate the line
-// containing the sentence "Write the gate script", then the next line that
-// is exactly "   ```bash" (three-space indent, so this can never match
-// either of the two later JSON fences in the same file), and read through
-// the next line that is exactly "   ```". The first extracted line must be
-// "#!/bin/bash" and the last must be "exit 0" -- both asserted before any
-// fixture runs, so a wrong-fence extraction fails loudly instead of
-// silently testing the wrong text.
+// Source contract: the gate script ships as one file,
+// software-architect/references/akili-tasks-gate.sh, which
+// /akili-constitution Step 8F copies into a project. These fixtures run a
+// copy of that file. Its first line must be "#!/bin/bash" and its last
+// "exit 0" -- both asserted before any fixture runs.
 //
 // AKILI_GATE_SCRIPT: set this env var to point every fixture at a
-// throwaway copy of the script instead of the extraction result above.
+// throwaway copy of the script instead of the packaged file above.
 // This exists only for a manual falsifier run against a scratch mutation
 // of the script (proving the fixtures catch a mis-scoped deny) -- it is
 // never set in CI, and no path reachable from it is the constitution file
@@ -44,7 +39,7 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const CONSTITUTION_FILE = path.join(__dirname, "..", ".claude", "commands", "akili-constitution.md");
+const GATE_SCRIPT_FILE = path.join(__dirname, "..", ".claude", "skills", "software-architect", "references", "akili-tasks-gate.sh");
 
 const BASE_TASKS = "- [x] T1 first\n- [ ] T2 second\n";
 const TASKS_WITH_SECOND_X = "- [x] T1 first\n- [x] T2 second\n";
@@ -71,56 +66,14 @@ function makeSpecDir(tmpDir, { tasksContent, executionContent }) {
   return { specDir, tasksPath, executionPath };
 }
 
-// Reads the Step 8F fenced block verbatim from the constitution file. See
-// the "Extraction contract" header comment above.
-function extractGateScript() {
-  const source = fs.readFileSync(CONSTITUTION_FILE, "utf8");
+// Reads the packaged gate script. See the "Source contract" header comment.
+function readGateScript() {
+  const source = fs.readFileSync(GATE_SCRIPT_FILE, "utf8");
+  assert.ok(!source.includes("\r"), "the packaged gate script must keep LF line endings");
   const lines = source.split("\n");
-
-  const anchorIndex = lines.findIndex((line) => line.includes("Write the gate script"));
-  assert.notEqual(
-    anchorIndex,
-    -1,
-    'extraction failed: no line containing "Write the gate script" was found in akili-constitution.md'
-  );
-
-  let fenceStart = -1;
-  for (let i = anchorIndex; i < lines.length; i++) {
-    if (lines[i] === "   ```bash") {
-      fenceStart = i;
-      break;
-    }
-  }
-  assert.notEqual(
-    fenceStart,
-    -1,
-    'extraction failed: no "   ```bash" fence found after the "Write the gate script" sentence'
-  );
-
-  let fenceEnd = -1;
-  for (let i = fenceStart + 1; i < lines.length; i++) {
-    if (lines[i] === "   ```") {
-      fenceEnd = i;
-      break;
-    }
-  }
-  assert.notEqual(fenceEnd, -1, 'extraction failed: no closing "   ```" fence found for the gate script block');
-
-  const indented = lines.slice(fenceStart + 1, fenceEnd);
-  const stripped = indented.map((line) => (line.startsWith("   ") ? line.slice(3) : line));
-
-  assert.equal(
-    stripped[0],
-    "#!/bin/bash",
-    "extraction failed: first extracted line is not the shebang -- wrong fence was picked"
-  );
-  assert.equal(
-    stripped[stripped.length - 1],
-    "exit 0",
-    "extraction failed: last extracted line is not the terminal exit 0 -- wrong fence was picked"
-  );
-
-  return stripped.join("\n") + "\n";
+  assert.equal(lines[0], "#!/bin/bash", "the first line of the packaged gate script is not the shebang");
+  assert.deepEqual(lines.slice(-2), ["exit 0", ""], "the packaged gate script does not end with exit 0");
+  return source;
 }
 
 function runGate(gateScriptPath, payload, cwd, { home = cwd, env = {} } = {}) {
@@ -181,7 +134,7 @@ if (process.platform === "win32") {
       `AKILI_GATE_SCRIPT points at a file that does not exist: ${gateScriptPath}`
     );
   } else {
-    const scriptText = extractGateScript();
+    const scriptText = readGateScript();
     const scriptDir = fs.mkdtempSync(path.join(os.tmpdir(), "akili-gate-script-"));
     cleanupScriptDir = scriptDir;
     gateScriptPath = path.join(scriptDir, "akili-tasks-gate.sh");

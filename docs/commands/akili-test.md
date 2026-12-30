@@ -82,6 +82,12 @@ The report includes:
 
 Testing must prove the behavior promised in `requirements.md`, not only increase test count.
 
+## Under `pre-approved`
+
+The command asks no closing question and offers no fix. It records failures and gaps in the report, commits the tests and the report locally (never a push, and no commit where a project rule or you forbid it), and names the context reset and `/akili-validate`. If the environment is unavailable, it tries the documented start once, then the fallback route, then stops. An engine that needs consent is not downloaded: its suite is `Unevaluated`.
+
+It still stops for a `PRODUCT_BUG`, a missing persona, an environment that does not start, missing test infrastructure or eval runner, no distinct Tester model, and the hard stops of `/akili-propose` Step 1.
+
 ## Next Step
 
 After test evidence is recorded:

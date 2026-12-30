@@ -56,6 +56,8 @@ Ready to continue? Next eligible task:
   [ ] Task 7: Add remember-me checkbox to login form
 ```
 
+**Under `pre-approved`** the briefing ends with the next command as a statement, not a question. This needs exactly one active spec, a single next command, and no blocked task, open question, open FAIL or BLOCKED result or hard stop. If your request also asked to go on, the command runs it. In every other case it asks as shown.
+
 ### Multiple Specs
 
 If multiple specs are active, presents a dashboard:

@@ -7,7 +7,7 @@ metadata:
   adapted-by: "Juan Carlos Cadavid — jcadavid.com"
   adapted-for: "AKILI-SPECS"
   binding: core
-  version: "1.9"
+  version: "1.10"
 ---
 
 ## Activation Contract
@@ -86,3 +86,4 @@ Adaptation rules:
 - The two-judge blind protocol, the two-round fix ceiling, and the `APPROVED`/`ESCALATED` terminal states apply unchanged.
 - Under AKILI `pre-approved` the review still runs. A target corrected without re-judgment (`/akili-specify` Step 2.5 **Fix only**) closes `judgment.md` with the AKILI annotation `fixed, not re-judged` plus the fixed finding IDs, never `JUDGMENT: APPROVED`. The annotation is an AKILI-layer record; this skill's terminal states stay unchanged (see Hard Rules).
 - Prefer running the two judges on a model different from the one that authored the design (author ≠ auditor, per AKILI model routing).
+- **Few calls, same review.** Put these rules in both judges' briefs. Read each document once, several per call. Re-run every Premise Ledger citation, all together in one command where the host allows it. A citation that fails or varies is repeated once, alone; then report what was seen, and never keep sampling. In a re-judgment, re-run only the citations that the fix changed or a finding concerns. None of this narrows what a judge may question.

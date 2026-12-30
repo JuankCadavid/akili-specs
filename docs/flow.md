@@ -187,7 +187,7 @@ You: /akili-execute changes/add-remember-me
 AI:  Runs the Leader → Implementer → Reviewer harness on the next approved task
      ✓ Implementer writes code and runs verification, within a bounded self-correction loop
      ✓ Leader re-runs the verification (pre-review gate); no Reviewer until the gate allows it
-     ✓ Reviewer audits the diff and emits STATUS: PASS or STATUS: FAIL — skipped when Review intensity (Step 2.3) is met and no override applies, closing the task REVIEW_SKIPPED instead
+     ✓ Reviewer audits the diff and emits STATUS: PASS or STATUS: FAIL — skipped when Review intensity (Step 2.3) is met and no override applies, closing the task REVIEW_SKIPPED instead, after one run of the falsifier
      ✓ Up to 3 rework attempts on FAIL, then HALT for human guidance
      ✓ updates tasks.md
      ✓ appends execution.md with full PASS/FAIL audit trail
@@ -513,17 +513,35 @@ The agent **cannot** run `/compact` or `/clear` — those are user commands in t
 | Moment | Checkpoint says | Why it is safe |
 |---|---|---|
 | After `/akili-archive` | `/clear`, then fresh session for new work | The cleanest boundary in the methodology — the spec is closed and fully externalized |
+| After `/akili-constitution` approval | `/clear`, then the next command | The baseline docs, guides and `.agents/` are on disk, once every decision given in chat is written there |
+| After `/akili-propose` approval | `/clear`, then the next command (`/akili-specify <spec-path>`) | The proposal is on disk, once every decision given in chat is written there. A line, never a pause |
 | After `/akili-specify` approval | `/clear`, then `/akili-execute <spec-path>` fresh | Execution reloads everything from the spec files; nothing it needs lives only in chat |
 | `/akili-execute` Step 5 (between tasks) | `/compact` (keep session) or park + `/clear` + `/akili-resume` | Task state is fully in `execution.md`/`tasks.md`; between tasks the conversation holds nothing irreplaceable |
+| After the last `/akili-execute` task | `/clear`, then `/akili-test`, or what the LITE rules name | Results are in `execution.md`/`tasks.md`. A line, never a pause |
+| After `/akili-validate` | `/clear`, then the next command (the archive command) | The verdict is on disk, once every decision given in chat is written there. A line, never a pause |
 | Mid-task, context critically low | Not a checkpoint — the Leader's **wind-down protocol** governs: finish or park `[~]` with full history, write the audit trail, stop | Mid-loop is exactly where resetting destroys working state |
 
 Host specifics: Claude Code has `/compact` (trim, keep session) and `/clear` (full reset) plus automatic compaction as a safety net. Other hosts have their own equivalents — per the methodology's own rule, **name them only when confirmed for the user's installed version, never by guessing**.
+
+### Context Loading Policy
+
+**Each file is loaded once, when a rule asks for it, and only the part that rule names.** [`context-loading.md`](../.claude/skills/software-architect/references/context-loading.md) lists what specify, execute (Leader, Implementer, Reviewer) and validate load, when, and how much. `/akili-specify`, `/akili-execute` and `/akili-validate` read their part at their first step.
+
+| Rule | What it means |
+|---|---|
+| Once per run | A run is one command in one session. A methodology reference is not read again for each task. |
+| Read it again | The file changed, another section is needed, or its exact words are quoted. |
+| After compaction | After compaction, or in a cleared or resumed session, every section whose trigger already fired for the open work is read first. A summary is not the rule. |
+| Owners win | The policy is an index. Where it and a command, persona or skill differ, that owner applies. |
+| Checks stay | Reading less never skips a check, gate, review or override. |
+
+If the file is missing, the command continues with its own rules.
 
 ---
 
 ## Multi-Spec Parallel Execution (fleet of sessions)
 
-When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**.
+When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**. The coordinator's rules are in `software-architect` → `references/leader-dispatch.md`, *Coordinating a fleet of sessions*; if that file cannot be read, no fleet starts.
 
 ```text
 Principal CLI (coordinator/dispatcher)
@@ -626,13 +644,13 @@ Rather than manually compiling assertion results during `/akili-test`:
 Leader picks the next task → spawns Implementer with task + persona
 Implementer writes code, runs verification → reports back
 if the Implementer reports STATUS: CHECKPOINT: no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
-Leader re-runs the whole verification (pre-review gate): no Reviewer before the gate allows it
+Leader re-runs the whole verification (pre-review gate): no Reviewer before the gate allows it; each command once, falsifiers not repeated
   outcomes FAIL, continuation, NOT GREEN and VERIFIED, their conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate (table: execute-exceptions.md, section Gate)
   cost: FAIL uses an attempt; a continuation and NOT GREEN use none; NOT GREEN sets the task [~] and goes to the user
-If the gate allows it: Leader extracts git diff → spawns Reviewer with diff + persona, unless Review intensity (Step 2.3) is met and no override applies
+If the gate allows it: Leader extracts git diff → spawns Reviewer with diff + persona and the whole brief in the spawn message, unless Review intensity (Step 2.3) is met and no override applies
 Reviewer returns STATUS: PASS, STATUS: FAIL, or STATUS: FATAL_FAIL
 
-if PASS, or the gate allows it and Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran)
+if PASS, or the gate allows it and Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran, after one run of the falsifier)
 if FAIL and attempts < 3 → respawn Implementer with the Reviewer's structured findings (or the re-run's MISMATCH evidence when no Reviewer ran)
 if FATAL_FAIL → abort loop immediately, mark task [~], trigger Pivot Protocol
 if 3 consecutive FAILs → HALT, mark task [~], present audit trail
@@ -759,14 +777,16 @@ parallel branches never contend for the same file.
   templates, design tokens, or `.agents/` personas — small steps, never rewrites. The proposals are always presented for review;
   whether they are *written* is gated on the branch — **no shared file is edited from a spec
   branch, or from the default branch while an `Integration Branch:` pin exists, approved or not**,
-  and on the apply-capable branch every such edit still requires approval.
+  and on the apply-capable branch every such edit still requires approval, which a `pre-approved`
+  mandate gives for that spec's own items.
 * **Record:** write one entry file per spec at `docs/specs/kaizen/<safe-spec-slug>.md`, carrying the
   metrics, the lessons, the sub-threshold `## Noted, not a lesson` signals, and the pending-item
   queue. Two branches archiving in parallel produce two distinct files and zero conflicts.
 
 **Apply phase — the apply-capable branch only** (the pinned integration branch when the
 `Integration Branch:` pin exists, otherwise the default branch — never both). Reached through the
-skill's **Apply Mode** ("apply pending kaizen standardizations"), offered automatically by
+skill's **Apply Mode** ("apply pending kaizen standardizations"; steps in the skill's
+`references/apply-mode.md`), offered automatically by
 `/akili-archive` when it already runs there, and surfaced with its count and highest severity by
 `/akili-resume`. It works the whole backlog through the approval menu, re-verifies each approved
 item before writing it (closing a refuted one as `superseded` instead), applies what was approved,

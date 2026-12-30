@@ -372,7 +372,11 @@ function slice(text, from, to) {
 const fallback = () => slice(command("akili-propose"), "#### Mockup Fallback (No Visual Input)", "Use `brainstorming`");
 const visualReference = () => slice(command("akili-propose"), "### Visual Reference\n", "For `Deliverable: video`");
 const specifyContext = () => slice(command("akili-specify"), "3. Read `docs/specs/$SPEC_PATH/proposal.md`", "4. Read nearby or dependent specs");
-const specifyBullet = () => row(specifyContext(), "   - A Visual Reference under `docs/specs/$SPEC_PATH/mockup/opendesign/`");
+const specifyBullet = () => {
+  has(specifyContext(), "OpenDesign), read `software-architect/references/specify-modes.md`, section *Visual Reference*");
+  const modes = read(".claude", "skills", "software-architect", "references", "specify-modes.md");
+  return row(section(modes, "Visual Reference"), "- A Visual Reference under `docs/specs/$SPEC_PATH/mockup/opendesign/`");
+};
 const skillRule = () => slice(command("akili-specify"), "Preferred UI/UX skill rule:", "#### Step 3.3");
 
 test(`${SPEC} FR-2 GIVEN no visual input: the fallback offers OpenDesign in the FR-1 order`, () => {

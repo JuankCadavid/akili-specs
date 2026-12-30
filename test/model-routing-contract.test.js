@@ -127,19 +127,45 @@ test("docs/model-routing.md excerpt is a valid, publishable document once the ho
 
 // @akili-spec changes/antigravity-grok-cli (FR-11)
 const CONSTITUTION = ".claude/commands/akili-constitution.md";
+// Step 8C *Fallback* and Step 8E *Per tool* continue in this reference.
+const ROUTING_REF = ".claude/skills/software-architect/references/constitution-routing.md";
+const namesRef = (step) => assert.ok(step.includes("`software-architect/references/constitution-routing.md`"), "the step names its reference");
 
 test("Step 8C Fallback table has the columns the CLI renders", () => {
   const packaged = JSON.parse(read(".claude", "templates", "model-registry.json"));
   const rendered = renderRegistryTable({}, packaged, {}).split("\n")[0];
-  const fallback = section(CONSTITUTION, "#### Fallback (no `akili routing`)");
+  namesRef(section(CONSTITUTION, "#### Fallback (no `akili routing`)"));
+  const fallback = section(ROUTING_REF, "## Fallback");
   const written = fallback.match(/`(\|? ?Tier \|[^`]*)`/);
   assert.ok(written, "Fallback names no registry table header");
   const columns = (header) => header.split("|").map((c) => c.trim()).filter(Boolean);
   assert.deepEqual(columns(written[1]), columns(rendered));
 });
 
+// @akili-spec changes/trim-loop-context (FR-3 3a): question 2 is asked before the reference is read.
+test("Step 8C question 2 and the Fallback name the same plan-gated ids and substitutes", () => {
+  const step = section(CONSTITUTION, "### Step 8C: Scaffold Model Routing");
+  const gated = step.split("\n").find((l) => l.startsWith("| 2 |")).match(/\(plan-gated: ([\s\S]*?no Neon[^)]*)\)/);
+  assert.ok(gated, "question 2 names no plan-gated ids");
+  const ids = [...gated[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  for (const id of ["claude-opus-5-6", "gpt-6.2-sol", "gemini-helium", "grok-4.7", "--models codex=gpt-6.1-terra,gpt-6-luna", "gemini-helium-high", "gemini-4-hydrogen-high"]) {
+    assert.ok(ids.includes(id), `question 2 lost ${id}`);
+  }
+  const paragraphs = section(ROUTING_REF, "## Fallback").split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " "));
+  const limits = paragraphs.filter((p) => /plan-gated|Plus plan|Not every plan/.test(p)).join("\n");
+  for (const id of ids) assert.ok(limits.includes(id), `the Fallback's plan limits do not name ${id}`);
+});
+
+test("Step 8C flags stale registry entries in Safe Update before the Fallback, so a CLI run does it too", () => {
+  const step = section(CONSTITUTION, "### Step 8C: Scaffold Model Routing");
+  const normal = step.slice(0, step.indexOf("#### Fallback (no `akili routing`)"));
+  assert.match(normal, /\*\*Active AKILI-SPECS \(Safe Update\)\*\* mode[^\n]*\*\*flag stale entries\*\*[^\n]*`docs\/model-routing\.md`[^\n]*do not edit[^\n]*The user decides/);
+});
+
 test("Step 8E no longer says the Antigravity Leader and Reviewer go without a wrapper", () => {
-  const step = section(CONSTITUTION, "### Step 8E: Bind Personas to Models (Tool-Native Agent Wrappers)").replace(/\s+/g, " ");
+  const command = section(CONSTITUTION, "### Step 8E: Bind Personas to Models (Tool-Native Agent Wrappers)");
+  namesRef(command);
+  const step = `${command}\n${section(ROUTING_REF, "## Per tool")}`.replace(/\s+/g, " ");
   assert.doesNotMatch(step, /Leader and Reviewer (\([^)]*\) )?are skipped/i);
   assert.doesNotMatch(step, /no AKILI entry appears/i);
 });

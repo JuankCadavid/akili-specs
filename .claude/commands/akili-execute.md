@@ -8,7 +8,7 @@ metadata:
 
 # Execute AKILI-SPECS Tasks
 
-Execute implementation tasks from an approved AKILI-SPECS spec path using the AKILI **Leader → Implementer → Reviewer** multi-agent triad. Read `tasks.md`, choose the next eligible task, delegate implementation, audit the diff, retry on failure (max 3 attempts), update task status, and record the full audit trail in `execution.md`.
+Execute the tasks of an approved AKILI-SPECS spec with the AKILI **Leader → Implementer → Reviewer** multi-agent triad (max 3 attempts per task), update their status in `tasks.md`, and record the full audit trail in `execution.md`.
 
 Execution should be incremental. Do not turn one approved task into a broader refactor unless the spec explicitly requires it or the user approves the scope change.
 
@@ -32,11 +32,9 @@ Execution should be incremental. Do not turn one approved task into a broader re
 
 Each successful task execution should produce:
 
-- focused code or documentation changes within task scope
-- updated task status in `tasks.md`
-- an appended audit entry in `execution.md` covering every Implementer attempt and every Reviewer verdict
-- verification evidence from the command or check listed in the task
-- a closing record — a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record — before the task is marked complete
+- focused code or documentation changes within task scope, with verification evidence from the check the task lists
+- updated task status in `tasks.md`, and an `execution.md` entry covering every attempt and verdict
+- a closing record (Step 3) before the task is marked complete
 
 Use `[~]` for a started but incomplete or blocked task, `[x]` for a completed task, and `[ ]` for pending work.
 
@@ -44,34 +42,30 @@ Use `[~]` for a started but incomplete or blocked task, `[x]` for a completed ta
 
 ## Multi-Agent Triad
 
-In this command you act as the **Leader** (Orchestrator). You delegate concrete work to two subordinate agent roles defined in the project's `.agents/` directory:
-
-- `.agents/leader.md` — orchestration rules and audit conventions (your own playbook).
-- `.agents/implementer.md` — the persona used when delegating implementation.
-- `.agents/reviewer.md` — the persona used when delegating spec-conformance audit.
+In this command you act as the **Leader** (Orchestrator). The project's `.agents/` directory defines the roles: `leader.md` (your own playbook), and `implementer.md` and `reviewer.md` (the personas used when delegating).
 
 If `.agents/` is missing, run `/akili-constitution` first to scaffold it. Do not invent personas inline — the constitution is the source of truth. A spec with a `Profile` row does not stop here (*LITE Profile*).
 
-If `.agents/` exists, run `akili doctor --agents` before the first spawn (when the CLI is available; otherwise compare against the installed templates per `docs/cli.md` → *Persona Drift*). A persona reported `outdated`, `unmarked` or `missing` does not carry the current rules, and a rule stated only in the brief is not enforced: in `changes/persona-upgrade`, 7 of 26 Implementer spawns ran past the 60-call checkpoint bound — every self-count lower than the host's — because the deployed `implementer.md` predated the bound. Run `akili doctor --agents --fix` (or report the drift to the user) before spawning; do not paper over it in the brief.
+If `.agents/` exists, run `akili doctor --agents` before the first spawn (when the CLI is available; otherwise compare against the installed templates per `docs/cli.md` → *Persona Drift*). When a persona is `outdated`, `unmarked` or `missing`, run `akili doctor --agents --fix`, or report the drift to the user, before spawning. Never paper over it in the brief.
 
 **Delegation mechanism by tool:**
 
-- **Claude Code / OpenCode:** if the project has tool-native AKILI agent wrappers (scaffolded by `/akili-constitution` Step 8E — e.g. `.claude/agents/akili-implementer.md` / `akili-reviewer.md` with `model:` bindings from the `## Model Routing` registry), **spawn those named agents** so each role runs on its tier's model and author ≠ auditor is enforced by configuration. Otherwise, spawn a focused subagent (or sub-prompt context) seeded with the persona file plus the task/diff context.
+- **Claude Code / OpenCode:** if the project has tool-native AKILI agent wrappers (`/akili-constitution` Step 8E — e.g. `.claude/agents/akili-implementer.md` / `akili-reviewer.md` with `model:` bindings), **spawn those named agents**, so each role runs on its tier's model. Otherwise, spawn a focused subagent seeded with the persona file plus the task/diff context.
 - **Other hosts** (Antigravity, Codex, Cursor, Grok CLI): before dispatching, read `software-architect/references/execute-hosts.md`, section *Dispatch*. Spawn the named wrapper when the project has one for that role; otherwise use the persona prompt.
 
 The Leader does not write production code itself unless the rework loop is exhausted and the user has explicitly approved a fallback.
 
-**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem — **spawn failure** (the harness could not start the worker), **provider-limit death** (the worker was killed mid-task by a quota, rate, or session limit), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — handled entirely by `leader.md`'s idle-without-report protocol, cited by name, nothing restated here). Closing the enumeration, these are **not** runtime events and consume an attempt or stop the loop by the existing rules: an Implementer-reported verification failure (implicit FAIL), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*).
+**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem: **spawn failure** (the harness could not start the worker), **provider-limit death** (a quota, rate, or session limit killed the worker mid-task), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — follow `leader.md`'s idle-without-report protocol). These are **not** runtime events, and consume an attempt or stop the loop by their own rules: an Implementer-reported verification failure (implicit FAIL), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*).
 
-**Accounting rule:** an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a checkpoint is not a reported verification failure. No runtime event touches the attempt counter. Each role climbs its own fixed ladder, rung by rung, never improvising:
+**Accounting rule:** an attempt is consumed by a Reviewer `FAIL`, an Implementer-reported verification failure or a re-run `MISMATCH` (both implicit FAILs), and by nothing else: no runtime event, checkpoint or continuation touches the attempt counter.
 
-On a runtime event, read `software-architect/references/execute-exceptions.md`, section *Events* (the ladder and its **Entry rungs**). The event consumes no attempt. The Leader never does the Reviewer's work, and a waiver needs the user.
+On a runtime event, read `software-architect/references/execute-exceptions.md`, section *Events* (the ladder and its **Entry rungs**); each role climbs its own fixed ladder, rung by rung, never improvising. The event consumes no attempt. The Leader never does the Reviewer's work, and a waiver needs the user.
 
-**Delegation Thresholds:** the Leader's inline-vs-delegate boundary is quantified in `.agents/leader.md` → *Delegation Thresholds* (inline only for 1-file checks and puntual verifications; 4+ full-file reads → scout subagent; 2+ non-trivial file writes → Implementer; CodeGraph lookups don't count toward the read threshold). Apply it to your own research inside this command — e.g. investigating a Reviewer FAIL across many files is scout work, not Leader-inline work.
+**Delegation Thresholds:** apply the table in `.agents/leader.md` → *Delegation Thresholds* to your own research inside this command.
 
-**Delegation Ceiling:** that table is the floor; `.agents/leader.md` → *Delegation Ceiling* is the cap, and on current-generation models it is the one that binds. One subagent beats several for a single task, parallelism is bounded by the count of genuinely independent tasks in `tasks.md`, you commit to a delegation rather than re-deriving its result, and you never spawn a subagent to verify your own work. **The Implementer → Reviewer gate is exempt** — it is `author ≠ auditor` independence, not self-verification, and is never collapsed for efficiency.
+**Delegation Ceiling:** `.agents/leader.md` → *Delegation Ceiling* is the cap. **The Implementer → Reviewer gate is exempt** — it is `author ≠ auditor` independence, not self-verification, and is never collapsed for efficiency.
 
-**Communication economy:** load the `caveman` skill and apply its Scope Contract to all transient output in this command — inter-agent messages (Leader ↔ Implementer/Reviewer briefs, reports, feedback relays) at `full`, user-visible progress lines at `lite`. It never applies to `execution.md` audit entries, PR descriptions, HITL summaries, Pivot blockers, or verbatim evidence (Reviewer FAIL reports pass unchanged — the Structured Feedback rule wins).
+**Communication economy:** load the `caveman` skill and apply its Scope Contract to all transient output in this command: inter-agent messages at `full`, user-visible progress lines at `lite`. It never applies to `execution.md` audit entries, PR descriptions, HITL summaries, Pivot blockers, or verbatim evidence (Reviewer FAIL reports pass unchanged).
 
 ### LITE Profile
 
@@ -89,9 +83,9 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
 
 ### Step 0: Load Context
 
-**Model checkpoint:** As Leader you run best on **T1** — orchestration here is judgment, not dispatch: you decompose in flight, **select each Implementer's skills**, adjudicate Reviewer FAILs, and decide pivots. You write no code, but these calls gate the whole run (low volume, high leverage). The Implementer/Reviewer route through the Step 8E agent wrappers (their own tier models — Implementer T2, Reviewer T3) when present. If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps T1 to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *"The Leader loop is T1 — the registry recommends `/model opus`; you are on sonnet"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode, `/model` in Codex — which also sets reasoning effort when available, `Last verified: 2026-09-17` — https://learn.chatgpt.com/docs/cli/slash-commands; `/model` in the Cursor `agent` CLI, <https://cursor.com/docs/cli/reference/configuration>, `Last verified: 2026-10-01`, and the IDE's model picker (`UNVERIFIED — confirm at source before relying on it`)) at the first approval pause. Never block on this; continuing on the current model is always allowed.
+**Model checkpoint:** the Leader runs best on **T1**; the Implementer (T2) and Reviewer (T3) run on the models of their Step 8E wrappers when present. The `## Model Routing` registry in the root guide is a floor, not a ceiling. Only when its T1 model is stronger than the session model, tell the user in one line, at the first approval pause, and offer to switch (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts); under `pre-approved`, print the line and go on without waiting. When the session model is the stronger one, pass silently and flag the stale registry entry for update. Never block on this.
 
-**Token Optimization (Prompt Caching):** To maximize prompt caching, always read the constitutional baseline documents FIRST and in the exact same order across all sessions before reading task-specific files.
+**Token Optimization (Prompt Caching):** Always read the constitutional baseline documents FIRST, in the exact same order across all sessions, before task-specific files. Load the rest by `software-architect/references/context-loading.md`, sections *Rules*, *Execute* and, for UI work, *Impeccable*, read once now; if missing, continue.
 
 1. Read the project constitutional docs (IN THIS ORDER):
    - root `CLAUDE.md`
@@ -101,16 +95,16 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
    - `docs/trd/trd.md` (legacy fallback: `docs/detailed-design/detailed-design.md`)
    - Package-level `CLAUDE.md` and `AGENTS.md` files if they exist
 
-   (`docs/specs/general-setup/` is deliberately **not** in this list: those are the *format templates* `/akili-specify` writes specs from. By the time execute runs, the spec documents are already written and this command's own log format is defined below — the executor consumes specs, it never authors them.)
+   (Not `docs/specs/general-setup/`: it holds format templates.)
 2. Read the AKILI-SPECS documents for the spec path:
    - `docs/specs/$SPEC_PATH/requirements.md`
    - `docs/specs/$SPEC_PATH/design.md`
    - `docs/specs/$SPEC_PATH/tasks.md`
-3. Read `docs/specs/$SPEC_PATH/execution.md` if it exists — **bounded, never cover to cover**: the Document Control block, the entry for any `[~]` task you may resume, and the most recent task entry. The log is append-only history that grows with every task; routine task selection does not need it, and reading it whole makes every run of a spec cost more than the one before. The full read belongs to `/akili-resume`, a HALT investigation, or a Pivot — the moments that are *about* the history.
+3. Read `docs/specs/$SPEC_PATH/execution.md` if it exists — **bounded, never cover to cover**: the Document Control block, the entry for any `[~]` task you may resume, and the most recent task entry. The full read belongs to `/akili-resume`, a HALT investigation, or a Pivot.
    - Also read `docs/specs/kaizen-log.md` if it exists — ONLY the `## Active Lessons` table (skip `## Entries`).
 4. Read the agent personas — **which ones depends on how you will spawn**:
    - `.agents/leader.md` — always: it is your own playbook.
-   - `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper's entire body is the instruction to load its own persona, so a wrapper spawn reads it in the worker's context; the Leader reading it too pays the same tokens twice, and re-sending it in the brief pays them a third time as output. With wrappers present you orchestrate against the roles' **contracts** — the report shapes and `STATUS:` lines this command already defines — not against their persona text.
+   - `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper loads its own persona; work against the role's **contract** (the report shapes and `STATUS:` lines defined here).
 5. Identify current task state: `[x]`, `[~]`, `[ ]`.
 
 ### Step 1: Select Next Task(s)
@@ -124,7 +118,7 @@ When the `requirements.md` Document Control has a `Profile` row, read by path, i
 
 ### Step 2: Execute Task via Rework Loop
 
-The Leader executes each task through a bounded loop. The loop terminates on a passing verdict — a Reviewer `PASS`, or a task that meets **Review intensity** (Step 2.3) with no Reviewer owed — on HALT after 3 failed attempts or a third checkpoint (the checkpoint cap), or on a Pivot.
+The Leader executes each task through this bounded loop. A passing verdict is a Reviewer `PASS`, or a task that meets **Review intensity** (Step 2.3) with no Reviewer owed.
 
 ```text
 attempt = 1
@@ -157,7 +151,7 @@ loop:
     mark task [~], escalate to user         # attempt unchanged
     exit loop
   elif Review intensity met (Step 2.3) and no override applies:
-    verdict = SKIPPED   # gate never owed — write REVIEW_SKIPPED, not a Reviewer PASS
+    verdict = SKIPPED   # after the skip run; gate never owed — write REVIEW_SKIPPED, not a Reviewer PASS
   else:
     spawn Reviewer with diff + spec context
     verdict = Reviewer verdict (PASS | FAIL)
@@ -171,7 +165,7 @@ loop:
       HALT, mark task [~], present audit trail (Step 4)
       exit loop
     feedback = Reviewer issues, or the re-run's MISMATCH evidence if no Reviewer ran
-    effort = bump one level (medium → high → xhigh)   # a failed fix is usually under-thinking
+    effort = bump one level (medium → high → xhigh)
     # already at the tier ceiling (xhigh on T2) before this retry: no bump, no `max` — apply the ceiling rung (Loop Rules)
     attempt += 1
     continue loop
@@ -179,8 +173,7 @@ loop:
 
 #### 2.1 — Read Scope & Design (Leader)
 
-- Re-read the specific design sections referenced by the task.
-- Re-read the requirements and scenarios covered by the task.
+- Re-read the design sections, requirements and scenarios the task references.
 - Identify the smallest safe change that satisfies the task.
 - Identify the verification command listed in the task.
 - **Environment-dependent verification:** when the verification needs a running stack, read `software-architect/references/execute-exceptions.md`, section *Environment*, and run its pre-check now, before spawning the Implementer.
@@ -188,33 +181,36 @@ loop:
 
 #### 2.2 — Spawn Implementer
 
-Delegate to the Implementer with a **pointer brief, not an anthology**. A host worker (see *Cross-host dispatch*) can read any project file itself, and what it reads lands in its context as cacheable input — while content you inline lands as your **output**, the most expensive tokens in the loop. Name paths and sections; copy only what the list below says to copy. A **non-host** worker is the standing exception: it cannot resolve project paths, so it keeps the self-contained brief.
+Delegate to the Implementer with a **pointer brief, not an anthology**: name paths and sections, and copy only what the list below says to copy. A **non-host** worker (see *Cross-host dispatch*) is the standing exception: it cannot resolve project paths, so it keeps the self-contained brief.
 
-- the persona: **nothing** when spawning the Step 8E wrapper — its body already loads `.agents/implementer.md`. Only the fallback sub-prompt path (no wrapper) seeds the persona content
-- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. For a **non-host** worker (the standing exception), the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*
-- the active task ID, title, and scope from `tasks.md` (copied — it is the work order)
-- **pointers** to the relevant sections of `requirements.md` and `design.md` — path + section anchor, with the instruction to read the named scenarios **verbatim at the source**. The verbatim rule protects against paraphrase drift, and a pointer satisfies it exactly as a quote does: the worker still reads the untouched text, it just reads it as input instead of receiving it as your output
-- **the constitution by reference** — root guides by path (`CLAUDE.md`, `AGENTS.md`); for each of `docs/trd/trd.md` and `docs/ux-ui/design.md`, the path and the sections this task touches, or the word `none` — an omitted entry is not a valid empty state. For a **non-host** worker (the standing exception, above), the brief substitutes for what a persona otherwise does: the root-guide rules that bind this task, copied, stand in for the worker's own full read; the named sections, copied, stand in for reading them at the source; and, since no persona gives that worker an action for any other state, you settle the entry to named sections or `none` yourself before writing the brief. For the one case that can still arise mid-task — the work touching a reference document the brief gave it nothing from — the brief adds a single instruction: stop and report. That is a stop, not a fallback; it adds no option the task lacks
-- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads. A lookup answers "what is this / who uses it" for a fraction of the tokens of the file that contains it; a file it is about to edit follows the persona's *Bounded reads* rule instead of a full read for discovery. **Staleness rule — include it in the brief:** the graph reflects the last index, not this run's changes, and it cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins** — read the file, don't trust the graph. Graph answers are reliable for the code this spec has not modified, which is exactly the exploration the lookups are for. If `.codegraph/` is absent, say nothing — the worker explores by file as before, and the graph's absence is already controlled where it belongs (`/akili-constitution` offers init; `/akili-audit` records the state; `/akili-archive` recommends the re-index)
-- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, as a pattern anchor: *"mimic `src/modules/orders/orders.service.ts` — structure, naming, error handling, test layout"*. You choose it as Leader (CodeGraph or the module tree makes this a cheap lookup). A worked example steers a model more reliably than any list of conventions, and the pointer costs one line while replacing paragraphs of style prose; on conflict, the constitution and design spec still win over the exemplar. Skip it when nothing comparable exists — a forced, dissimilar exemplar teaches the wrong pattern
-- the skill set **you select for this task as Leader** — the selection judgment (task list and `## Skill Map` as overridable defaults, deviations recorded in `execution.md`) is canonical in `.agents/leader.md` → *Delegation Discipline*, which is already in your context. In the brief, instruct explicitly: *"You MUST use the `skill` tool to load these skills: [names] BEFORE you begin writing code"*
-- the **effort you select for this task** — the dial and its defaults are canonical in `.agents/leader.md` → *Delegation Discipline* and the registry's *Effort dial*. Where the tool exposes a per-spawn effort knob, set it; otherwise steer depth in the brief
-- any prior Reviewer feedback when this is a rework attempt — **copied verbatim, never a pointer** (the Structured Feedback rule wins over brief economy), plus a one-line **Attempt History** so the retry does not repeat the dead end: *"attempt 1 tried X and failed with Y — do not repeat X"*
-- any Active Lessons from `docs/specs/kaizen-log.md` relevant to the task's domain — **copied rows, never a pointer**: a pointer would make the worker read the full log, which costs more than the rows. Pointer-vs-copy is decided by economy, not dogma — point at what the worker would read anyway, copy what spares it a bigger read
-- **any forward pointers recorded in `execution.md` against this task — copied, and re-read at the moment you compose this brief.** Earlier tasks' Reviewers routinely defer a branch to a later task, and the Leader records it; the record creates the appearance of ownership without the mechanism of transfer. A pointer filed three tasks ago is not carried by having been filed — the brief carries it or nobody does
-- the verification command to run before reporting completion (copied); ask the report, for each check, for its command, script path, setup and result
-- the task's `Falsifier`, `Red run`, and `Consumers` fields, copied beside the verification command (hand-off from `changes/gate-falsifiability`): instruct the Implementer to run every suite `Consumers` names and to report the assertion the red failed on. When the task carries none of these fields, the brief says so instead of copying nothing silently: `no Falsifier / Red run / Consumers fields in this task`
-- **when its own verification may be the gate:** the brief tells the Implementer that, absent an override, its executed falsifier and fully deterministic verification may be the only check this task gets before it closes — see *Review intensity* at Step 2.3.
+- the persona: **nothing** when spawning the Step 8E wrapper, which loads it; the persona content only when there is no wrapper
+- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. A **non-host** worker gets the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*
+- the active task ID, title, and scope from `tasks.md` (copied)
+- **pointers** to the relevant sections of `requirements.md` and `design.md` — path + section anchor, with the instruction to read the named scenarios **verbatim at the source**
+- **the constitution by reference** — root guides by path (`CLAUDE.md`, `AGENTS.md`); for each of `docs/trd/trd.md` and `docs/ux-ui/design.md`, the path and the sections this task touches, or the word `none` — never an omitted entry. A **non-host** worker gets the text instead: copy the root-guide rules that bind this task and the named sections, settle each entry to named sections or `none` yourself, and add one instruction: if the work touches a reference document the brief gave it nothing from, stop and report. That is a stop, not a fallback, and adds no option the task lacks
+- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads; a file it is about to edit follows the persona's *Bounded reads* rule. **Staleness rule — include it in the brief:** the graph reflects the last index and cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins**: read the file. If `.codegraph/` is absent, say nothing
+- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, to mimic in structure, naming, error handling and test layout. On conflict, the constitution and design spec win over it. Skip it when nothing comparable exists
+- the skill set **you select for this task as Leader** (`.agents/leader.md` → *Delegation Discipline*). In the brief, instruct explicitly: *"You MUST use the `skill` tool to load these skills: [names] BEFORE you begin writing code"* (a rework or continuation: *Proportion*)
+- **UI task:** never put `impeccable-bridge` in that instruction, even when the task's list names it; the Implementer reads it by path. Its folder is beside `software-architect/`: project install, then user install. Before the first UI brief, read its `SKILL.md`, *Step 0* with *Engine state*, *Launcher form*, *Privacy and consent* and *Routing sections per phase*, and run *Step 0* once (*Engine consent* only when a task needs the launcher and none answers). The brief gives the absolute folder, the skill source with its copy's path, the engine state with the pin, and the sections to read: the *UI Implementer* section itself, those of its table that apply, and the Implementer row of the table for `references/design-routing.md`. Copy those texts for a **non-host** worker. Before you re-run a detector check, read the bridge's *Detector gate* and what it names. If you cannot read the folder, assign the skill as any other
+- the **effort you select for this task**, by the defaults and mechanics of `.agents/leader.md` → *Delegation Discipline*
+- any prior Reviewer feedback when this is a rework attempt — **copied verbatim, never a pointer** — plus a one-line **Attempt History**: *"attempt 1 tried X and failed with Y — do not repeat X"*
+- any Active Lessons from `docs/specs/kaizen-log.md` relevant to the task's domain — **copied rows, never a pointer** to the log
+- **any forward pointers recorded in `execution.md` against this task** (work an earlier Reviewer deferred to it) — **copied, and re-read at the moment you compose this brief**
+- the verification command to run before reporting completion (copied); ask the report, for each check, for its command, script path, setup and result; and for the skills applied
+- the task's `Falsifier`, `Red run`, and `Consumers` fields, copied beside the verification command: instruct the Implementer to run every suite `Consumers` names (one may be left to the gate: *Proportion*) and to report the assertion the red failed on. When the task carries none of these fields, the brief says so instead of copying nothing silently: `no Falsifier / Red run / Consumers fields in this task`
+- **one run each:** the brief asks for each named `Falsifier` once, on the finished code, its red quoted, with no other variants, and for each suite once after the last change. A later change makes both stale: run them again. Otherwise repeat only when the task asks for it
+- **Proportion:** When the task builds UI, or the spawn is a rework or a continuation, read `software-architect/references/execute-exceptions.md`, section *Proportion*, and add the limits that apply. UI task: no generated combinations, by any role, beyond a closed set the spec names. Rework or continuation: no applied skill loaded again, and an earlier task's browser suite left to the gate
+- **when its own verification may be the gate:** the brief tells the Implementer that, absent an override, its executed falsifier and fully deterministic verification may be the only check this task gets (*Review intensity*, Step 2.3).
 
-The Implementer must keep changes minimal and within task scope, follow the design spec exactly unless the spec is clearly incomplete or contradictory, and run the verification before reporting completion.
+The Implementer must keep changes minimal and within task scope, follow the design spec exactly unless it is clearly incomplete or contradictory, and run the verification before reporting completion (rework or continuation: *Proportion*).
 
-**Brief contract.** The brief is law to the worker: whatever it adds or drops is executed faithfully, so what goes into it is bound by five clauses.
+**Brief contract.** The worker executes whatever the brief adds or drops, so five clauses bind it.
 
-- **(a) Narrow-never-widen.** The brief may restrict a task — fewer files, a tighter scope, an explicit order — but must add no fallback, option, "honest alternative", or deliverable the task text lacks; if the task cannot be done as written, that is a spec gap for the Pivot Protocol, never a workaround in the brief. `AGENTS.md`'s *Scope only grows through approval* binds the brief exactly as it binds advisories, and a tag of `[advisory-grade]` does not lift this clause — narrow-never-widen still governs. **Falsifier:** a brief line offering to record an unmeasurable value "as not measurable" for a task that requires the measurement.
-- **(b) Convention files, by lookup.** Name every convention file governing the target using this two-step lookup and nothing wider: walk the target's folder up to the repository root, listing every agent guide (`CLAUDE.md` / `AGENTS.md`) and every cap or contract file such a guide names, one listing per level; then add the constitution's `## Module Guides` entries whose path prefixes the target, plus any file the task or design already cites. A chain deeper than the *Delegation Thresholds*' read budget goes to a scout, never an open-ended search. When the lookup finds nothing, say so: `convention files: none found by lookup`. **Falsifier:** zero convention files named for a target whose folder holds a `CLAUDE.md`.
-- **(c) Source-or-`UNVERIFIED`.** Every infrastructure or third-party fact the brief states — an environment-variable meaning, a message envelope, a response key, a route — cites a source the worker can read (file + section, or a command output) or carries the marker `UNVERIFIED — confirm at source before relying on it`. **Falsifier:** a bare "the env var means X" with no source and no marker.
-- **(d) Advisory-grade tagging.** Any item the Leader adds beyond the task text is tagged `[advisory-grade]`; the Reviewer audits an advisory-grade item as `ADVISORY` only and can never FAIL the task on it. The tag lowers the item's tier — it does not license the addition, and narrow-never-widen (a) still forbids new scope; a Leader who needs the scope raises it to the user. **Falsifier:** a brief whose Leader-added test item is untagged and reads as though it were already part of the task.
-- **(e) Copied verification fields.** Alongside the verification command, the brief carries the task's `Falsifier`, `Red run`, and `Consumers` fields — see the bullet above. **Falsifier:** a brief that copies the command alone for a task whose fields are present.
+- **(a) Narrow-never-widen.** The brief may restrict a task — fewer files, a tighter scope, an explicit order — but must add no fallback, option, "honest alternative", or deliverable the task text lacks. If the task cannot be done as written, that is a spec gap for the Pivot Protocol, never a workaround in the brief. An `[advisory-grade]` tag does not lift this clause.
+- **(b) Convention files, by lookup.** Name every convention file governing the target using this two-step lookup and nothing wider: walk the target's folder up to the repository root, listing every agent guide (`CLAUDE.md` / `AGENTS.md`) and every cap or contract file such a guide names, one listing per level; then add the constitution's `## Module Guides` entries whose path prefixes the target, plus any file the task or design already cites. A chain deeper than the *Delegation Thresholds*' read budget goes to a scout. When the lookup finds nothing, say so: `convention files: none found by lookup`.
+- **(c) Source-or-`UNVERIFIED`.** Every infrastructure or third-party fact the brief states — an environment-variable meaning, a message envelope, a response key, a route — cites a source the worker can read (file + section, or a command output) or carries the marker `UNVERIFIED — confirm at source before relying on it`.
+- **(d) Advisory-grade tagging.** Any item the Leader adds beyond the task text is tagged `[advisory-grade]`; the Reviewer audits it as `ADVISORY` only and can never FAIL the task on it. The tag does not license new scope (a): a Leader who needs the scope raises it to the user.
+- **(e) Copied verification fields.** The brief carries the task's `Falsifier`, `Red run`, and `Consumers` fields beside the verification command, never the command alone.
 
 #### 2.3 — Spawn Reviewer
 
@@ -232,7 +228,8 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 - A `Profile: LITE` spec never uses this predicate: every attempt gets a Reviewer, and no task closes with `REVIEW_SKIPPED`.
 - The predicate is defined **here, and only here** — every other surface cites it by name.
 - **Standing option.** The trial of 2.27.0 is closed (*not exercised, no escaped defect*: no task in the AKILI-SPECS repository was ever skipped, so it says nothing about how safe a skip is), and the predicate remains a standing option.
-- A task whose `Review` field says `skip-eligible` but whose report fails any condition receives a normal conformance review; the field is a **claim to be proved**, never a guarantee.
+- A `skip-eligible` value is a **claim to be proved**, never a guarantee: a task whose report fails any condition receives a normal conformance review.
+- **Command-settled fields.** A `Disqualifier` is not a judgment when the task itself writes the command that settles all of it and the result that means it holds: the re-run runs that command and records the result. The Leader never supplies one. A `Disqualifier` without it still fails condition 2, and such a Done criterion still fails condition 4.
 - The Leader does not substitute its own judgment that a task "looks simple" for any condition — a diff's size decides nothing here.
 - When a `skip-eligible` claim is **not earned** (an unproved `checklist` is not one), the mismatch between plan and report is reported at the task's continue gate (Step 5) **even under `pre-approved` mode**.
 
@@ -243,7 +240,7 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 | `full`, `lenses` | Always reviewed |
 | absent on one task, or in the whole file | Always reviewed |
 
-**Overrides — stated immediately beneath the predicate, so no reader meets one without the other.** A conformance Reviewer is spawned, whatever the predicate says, when **any** of these holds, evaluated against **what the task does**, never against how its verification is phrased:
+**Overrides.** A conformance Reviewer is spawned, whatever the predicate says, when **any** of these holds, evaluated against **what the task does**, never against how its verification is phrased:
 
 | # | Override |
 |---|---|
@@ -260,13 +257,14 @@ The Implementer must keep changes minimal and within task scope, follow the desi
 **Pre-review gate.** No Reviewer is spawned before the checks are green. The gate applies *The evidence re-run* (above) and sets its scope and outcomes.
 
 - **Runs on.** Run it on every completion report, rework included. Never on a checkpoint.
-- **Covers.** The re-run covers the task's whole Verification, with the test suites its `Consumers` field names, on every attempt. Manual steps stay part of the re-run, and a failed one fails the gate like any check. Add no check that the task does not name.
+- **Covers.** The re-run covers the task's whole Verification (its commands and manual steps), with the test suites its `Consumers` field names, on every attempt. Manual steps stay part of the re-run, and a failed one fails the gate like any check. Add no check that the task does not name. Run each command once, or as often as the task asks.
+- **Falsifier.** The author's evidence, not part of the re-run: do not repeat it. If the task names one, the report quotes a red seen on the final code; a missing or older red is owed. Except the **skip run**: before a `REVIEW_SKIPPED` close, run it once yourself, restore the tree (same diff as before), and record the red. Not red is a `MISMATCH`; if it cannot run, a Reviewer is owed.
 - **Each automated check.** It is deterministic: a command with a pass/fail result (a scripted browser session with assertions counts). It is reproducible: a non-author can run it from the report. Manual steps alone never count as an automated check.
 - **Green.** When the task has an automated check, and every check and manual step passes with the reported results, the result is `VERIFIED`; *Review intensity* then decides whether a Reviewer is owed.
 
-When the Implementer reports a verification it could not fix, a check or manual step fails, differs from the report, is missing from it or cannot run, the report lacks what the re-run needs, a `Disqualifier` holds, the task has no automated check, a run was spoiled or a Verifier died, read `software-architect/references/execute-exceptions.md`, section *Gate* (its outcome rows and limits). Until its row allows it, spawn no Reviewer. Never repeat a valid red until it passes.
+When the Implementer reports a verification it could not fix, a check or manual step fails, differs from the report, is missing from it or cannot run, the report lacks what the re-run needs or a named falsifier's red, a `Disqualifier` holds, the task has no automated check, a run was spoiled or a Verifier died, read `software-architect/references/execute-exceptions.md`, section *Gate* (its outcome rows and limits). Until its row allows it, spawn no Reviewer. Never repeat a valid red until it passes.
 
-**Checkpoint report.** The report's first line is `STATUS: CHECKPOINT`. The Leader reads three of its fields — *Tree state*, *Remaining*, and *Notes* — and defines none of them again here; the persona owns every field's definition. The status line is what decides which counter a report belongs to: a report with owed items and no status line is a continuation (item 0, below), never a checkpoint.
+**Checkpoint report.** The report's first line is `STATUS: CHECKPOINT`. The Leader reads its *Tree state*, *Remaining*, and *Notes*; the persona defines every field. A report with owed items and no status line is a continuation (item 0, below), never a checkpoint.
 
 When a report starts with `STATUS: CHECKPOINT`, read `software-architect/references/execute-exceptions.md`, section *Checkpoint*. Do not re-run evidence or spawn a Reviewer on it; spawn a fresh Implementer. A task gets at most 2 checkpoints, and a third is a HALT.
 
@@ -276,92 +274,91 @@ When a report starts with `STATUS: CHECKPOINT`, read `software-architect/referen
 
 When the Implementer reports completion, the Leader:
 
-0. **Checks the report for a `Not Done / Assumptions` field first.** If present, the task is not complete regardless of what else the report says: carry that text into `execution.md` verbatim, then act on it by content:
+0. **Checks the report for a `Not Done / Assumptions` field first.** If present, the task is not complete: carry that text into `execution.md` verbatim, then act on it by content:
    - **Names a blocker** → `[~]` and escalate, as today.
    - When it names no blocker, read `software-architect/references/execute-exceptions.md`, section *Continuation*, before acting on it. At most 2 continuations per task; one consumes no attempt.
 
    A task with an outstanding gap never reaches `[x]`, **even on a Reviewer `PASS`** — the Reviewer audits what was written, not what was omitted.
-1. Extracts the **git diff** of changes since the start of the attempt. To save tokens, the Reviewer MUST ONLY be given the diff, not the entire source files, unless absolutely necessary for context.
+1. Extracts the **git diff** of changes since the start of the attempt. The Reviewer is given ONLY the diff, not the entire source files, unless absolutely necessary for context.
 2. Runs the **Pre-review gate** (above) on the report. No Reviewer until the gate is green: a `MISMATCH`, an owed item or a `NOT GREEN` follows its row instead.
 3. Spawns a conformance Reviewer with the following — unless **Review intensity** (above) is met and no override applies, in which case this step is skipped and the task proceeds directly to Step 3:
-   - the persona: **nothing** when spawning the Step 8E wrapper (its body loads `.agents/reviewer.md`); persona content only in the fallback sub-prompt path
-   - the **git diff, delivered by size**: a diff of ≤ 300 lines stays inline — it is ephemeral working state, not a project file. Above 300 lines, the Leader writes the diff it extracted to a file in the session scratchpad, outside the working tree, and the brief names the path with the instruction to `Read` it; the wrapper-restricted Reviewer keeps `Read` (only `Bash` is withheld), so the file resolves. A **non-host** Reviewer keeps the inline diff at any size — the same standing exception Step 2.2 already names for non-host workers
-   - **pointers** to the relevant sections of `requirements.md`, `design.md`, `trd.md`, and `docs/ux-ui/design.md` — the Reviewer keeps `Read`/`Grep`/`Glob` precisely so it can follow them
+   - **the whole brief, in the spawn message**, for each lens Reviewer too: requirement IDs, changed files, verification summary with each falsifier's quoted red as a named check, and the items below. Never a path to a brief file; only the diff may go to a file
+   - **one round:** ask for every issue it can find now, never the first few; for a UI task, copy the *Review* rules of *Proportion*
+   - the persona: **nothing** when spawning the Step 8E wrapper; persona content only when there is no wrapper
+   - the **git diff, delivered by size**: ≤ 300 lines stays inline. Above 300 lines, write it to a file in the session scratchpad, outside the working tree, and name the path with the instruction to `Read` it (a wrapper-restricted Reviewer keeps `Read`). A **non-host** Reviewer gets the inline diff at any size
+   - **pointers** to the relevant sections of `requirements.md`, `design.md`, `trd.md`, and `docs/ux-ui/design.md`, each with its path, heading and current line range. A range says where to start and never limits the audit: the Reviewer keeps `Read`/`Grep`/`Glob` to go further
    - the Implementer's verification evidence (copied — transient worker output, it lives in no file), with the re-run's result beside it
    - **skipped dependencies**: each task this one depends on that closed as `REVIEW_SKIPPED`, named with its files
    - **execute-time spec edits:** when the Leader made any since the previous PASS, read `software-architect/references/execute-exceptions.md`, section *Edits*. Each edited section is a named conformance check in this brief and the next one; an edit that changes an approved requirement's meaning is a Pivot.
 
-**Review lens modes (4R):** the Reviewer audits spec conformance (the gate) plus four advisory lenses — **readability, reliability, resilience, risk** — per `.agents/reviewer.md`. The mode is selected by the task's effort dial; there is no separate configuration:
+**Review lens modes (4R):** the Reviewer audits spec conformance (the gate) plus four advisory lenses — **readability, reliability, resilience, risk** — per `.agents/reviewer.md`. The task's effort dial selects the mode:
 
 | Mode | When | Mechanics |
 |------|------|-----------|
 | **Lens checklist** (default) | Effort `low` / `medium` / `high` | The single Reviewer sweeps all four lenses; non-spec-violation findings return in an `ADVISORY` block. **Spec conformance remains the only PASS/FAIL gate** |
 | **Parallel lens reviewers** | Effort `xhigh` / `max`, or the task touches security, migrations, or data-loss surfaces | Spawn 2–4 lens-scoped Reviewers in parallel (each gets the same diff + one named lens + baseline spec conformance). Any lens may FAIL; the Leader adjudicates whether a lens FAIL is in-scope for the task **before** consuming a rework attempt |
 
-`ADVISORY` findings are recorded in `execution.md` with the task's entry and never trigger rework — the 3-attempt ceiling binds to spec conformance only.
-
-The Reviewer is read-only. Its returned message is a **report contract**: the first line is `STATUS:` — nothing before it — followed by the summary, then the issues list, then `ADVISORY`; the whole message stays under **~600 words**. Issues beyond the ceiling go to a file in the session scratchpad that the Leader reads by path, with the count stated on the summary line (e.g. `ISSUES: 5 — 3 inline, 2 in <path>`); the *Structured Feedback* rule (2.4, below) then relays the report **and** the overflow file verbatim to the next Implementer. The `STATUS:` line reads one of:
+The Reviewer is read-only. Its returned message is a **report contract**: the first line is `STATUS:` — nothing before it — followed by the summary, then the issues list, then `ADVISORY`; the whole message stays under **~600 words**. Issues beyond the ceiling go to a file in the session scratchpad, with the count on the summary line (e.g. `ISSUES: 5 — 3 inline, 2 in <path>`); the Leader reads that file, and *Structured Feedback* (2.4, below) relays it verbatim with the report. The `STATUS:` line reads one of:
 
 - **`STATUS: PASS`** + a 1–2 sentence summary (+ optional `ADVISORY` block with 4R lens findings)
 - **`STATUS: FAIL`** + a structured list of issues, each containing:
   1. **Discovered Issue** — what is incorrect or missing
   2. **Violated Rule** — the specific spec document and section violated
   3. **Remediation Suggestion** — what the Implementer must change
-- **`STATUS: FATAL_FAIL`** — Used ONLY if the Reviewer detects a critical architectural violation, a broken fundamental design token, or a completely unviable approach that cannot be fixed by simple iteration. This triggers an immediate abort of the rework loop (Fail-Fast) to save tokens.
+- **`STATUS: FATAL_FAIL`** — Used ONLY for a critical architectural violation, a broken fundamental design token, or a completely unviable approach that iteration cannot fix. It aborts the rework loop at once (*Fail-Fast*, 2.4).
 
 #### 2.4 — Loop Guardrails
 
-- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task. This prevents infinite loops and token waste. **Accounting rule** (Step 2 preamble, *Runtime-failure fallback*): an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a runtime event recovered per the *Events* ladder never touches this ceiling.
+- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task, counted by the **Accounting rule** (*Runtime-failure fallback*).
 - **Effort Ceiling:** when a rework retry finds the Implementer already at `xhigh` on T2, read `software-architect/references/execute-exceptions.md`, section *Ceiling*. Never use a Reviewer weaker than the Implementer or on the same model.
-- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does. No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it.
-- **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` but never count as FAIL issues, never trigger rework, and never consume attempts. If an advisory finding is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue (or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol).
-- **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it. The rule above stops advisories from *gating*; this one stops them from *growing the spec* — the other direction, and the one that does the real damage. **A task not in the approved `tasks.md` is scope the user never approved**, and it arrives with none of the review the approved tasks got: no requirement backing it, no design decision, no budget line. Advisories are also the *least*-vetted findings in the run, so this path grows scope fastest from the weakest evidence. The only route from advisory to new work is out of this spec: record it, finish what was approved, and let the user decide whether it earns a proposal. When an advisory genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate rather than bypassing both.
-- **Wind Down Before You Run Out:** a rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task — six delegated round trips plus up to 2 more, plus adjudication. **Do not open one you cannot see through.** When context runs low, follow *Winding down* in `.agents/leader.md` (already in your context — that section is canonical): finish or park the task in flight (`[~]` + full attempt history, never silently), spend what remains on `execution.md`, and transfer ownership rather than leaving a supervised delegation outstanding — with the user's explicit ask able to lift that default.
-- **Budget Tripwire:** `design.md` carries a budget from `/akili-specify` Step 2.4 (expected tasks, authored lines, review rounds, with test, prose and copied lines reported on rows of their own). When the totals pass the thresholds below, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted; the stop is for scope explosion, not on every excess, and a smaller overrun is logged and the run continues (*Below the tripwire*). Exceeding a budget is information, not failure; the cost of a mis-sized spec is only recoverable while it is still running. A spec with no recorded budget (written before this existed, or `Lite` depth) simply skips this check. The comparison runs at every task's Step 3 finalize — the Leader writes the running totals (tasks, authored lines, review rounds) into that task's `execution.md` entry — so a stop happens at the gate where the totals cross, never at the closing summary (`changes/routing-keyboard-select`: ~850 LOC against a ~520 tripwire, noticed only in §3). No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. The tripwire is never logged `auto-approved`.
+- **Evidence Re-Run Never Waived:** the non-author re-run (*The evidence re-run*, Step 2.3) runs on every task, in every mode, and a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt. No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it.
+- **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` with the task's entry but never count as FAIL issues, never trigger rework, and never consume attempts. If one is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue, or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol.
+- **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it: **a task not in the approved `tasks.md` is scope the user never approved**. Record it, finish what was approved, and let the user decide whether it earns a proposal. When it genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate.
+- **Wind Down Before You Run Out:** **do not open a rework loop you cannot see through.** When context runs low, follow *Winding down* in `.agents/leader.md`.
+- **Budget Tripwire:** `design.md` carries a budget from `/akili-specify` Step 2.4 (expected tasks, authored lines, review rounds, with test, prose and copied lines reported on rows of their own). The comparison runs at every task's Step 3 finalize: the Leader writes the running totals (tasks, authored lines, review rounds) into that task's `execution.md` entry. When they pass the thresholds below, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted — at that gate and never at the closing summary; the stop is for scope explosion, not on every excess: a smaller overrun is logged and the run continues (*Below the tripwire*). A spec with no recorded budget (written before this existed, or `Lite` depth) simply skips this check. This stop holds under `pre-approved` and under any owner mandate, and its message quotes the mandate sentence of Step 5 *Approval Mode*. The tripwire is never logged `auto-approved`.
   - **Thresholds:** When a total passes its estimate, a tripwire number is recorded, the budget has one undivided line number, the run stops on the budget, or the user approves an amendment, a pivot or a new estimate, read `software-architect/references/execute-exceptions.md`, section *Budget* (*Formula*, *Below the tripwire*, *At a stop*, *Changes*, *Precedence*, *Older budgets*). A task outside the approved `tasks.md` always stops the run. A spec with a `Profile` row is always checked.
-  - **Measure.** Count the added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry, plus every line of the task's new untracked files (`wc -l`): the diff omits them and they are still uncommitted at finalize, so without them a new file counts as 0 at its own task's gate. Files under `docs/specs/` are not counted. Each remaining file goes to the authored, test, prose or copied row of `/akili-specify` Step 2.4; an unclear file counts as authored. The test, prose and copied rows are reported in every entry and never stop the run.
+  - **Measure.** Count the added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry, plus every line of the task's new untracked files (`wc -l`): the diff omits them and they are still uncommitted at finalize. Files under `docs/specs/` are not counted. Each remaining file goes to the authored, test, prose or copied row of `/akili-specify` Step 2.4; an unclear file counts as authored. The test, prose and copied rows are reported in every entry and never stop the run.
   - **Copied or generated files:** When a file was copied or generated, read `software-architect/references/execute-exceptions.md`, section *Budget*. With no recorded source or generator command it counts as authored.
   - **Review round.** One review round is one attempt of one task that received a Reviewer verdict (`PASS`, `FAIL` or `FATAL_FAIL`). Parallel lens reviewers, or a second Reviewer, on the same attempt count as one round. These add no round: a runtime event and the rung that recovered it, a checkpoint, a continuation, the non-author evidence re-run, a `judgment-day` run, a `/akili-test` run, and a `/akili-validate` run.
 - **Fail-Fast (FATAL_FAIL):** If the Reviewer issues a `STATUS: FATAL_FAIL`, immediately HALT the loop, mark the task `[~]`, and trigger the Pivot Protocol. Do not consume remaining rework attempts.
 - **Structured Feedback:** On `FAIL`, pass the full Reviewer report unchanged to the next Implementer spawn. Do not paraphrase.
-- **Escalation on HALT:** After 3 failed attempts, a third checkpoint (the checkpoint cap), or a FATAL_FAIL, mark the task `[~]`, log the full loop history in `execution.md`, and present the audit trail to the user for guidance.
 - **Pivot Detection:** If either the Implementer or the Reviewer surfaces evidence that the spec itself is wrong or unviable (not merely the implementation), stop looping immediately and trigger the Pivot Protocol below — do not consume rework attempts on a broken spec. **A spec tension is the lightest Pivot evidence, not an advisory:** when a Reviewer shows two approved clauses the code cannot both satisfy (a requirement sentence against a design decision, or two requirement clauses), present it at the next gate as a one-line amendment proposal and record the user's answer in the spec document; the amendment carries the stale-task rule of the Pivot Protocol (step 3) in *Pivot*. Never "carry it to the user at closure".
 
 ### Step 3: Finalize on PASS
 
-Only after one of the three closing records — a Reviewer `PASS`; the `REVIEW_WAIVED` record, once the Reviewer ladder is exhausted; or the `REVIEW_SKIPPED` record, once **Review intensity** (Step 2.3) is met and no override applies —:
+Only after one of the three closing records — a Reviewer `PASS`; `REVIEW_WAIVED`, once the Reviewer ladder is exhausted; or `REVIEW_SKIPPED`, once **Review intensity** (Step 2.3) is met and no override applies —:
 
 1. Append a structured entry to `execution.md` (see log format below) covering every attempt in this task's loop.
 2. Update `tasks.md` from `[ ]` (or `[~]`) to `[x]`.
 
 **Write the evidence before the checkbox — this order is load-bearing:** always write `execution.md` first. Answer a hook block by writing the evidence, never by a workaround. When a `[x]` write is blocked, read `software-architect/references/execute-exceptions.md`, section *Order*.
-3. **Git Commit Staging:** Always follow the **AKILI Spec Reference** commit standard. Prefix the commit message with `[SPEC:<spec-path>]` (e.g. `git commit -m "[SPEC:changes/add-remember-me] implement secure cookie storage"`). When writing a PR description for the spec's work, load `cognitive-doc-design` and follow its PR and Review Docs rules: state what to review first, what is intentionally out of scope, and link chained PRs.
-4. **Code Traceability:** Add file-level or block-level comment spec references (`// @akili-spec <spec-path>`) in critical or complex codebase additions to assist future audits.
+3. **Git Commit Staging:** Always prefix the commit message with `[SPEC:<spec-path>]` (e.g. `git commit -m "[SPEC:changes/add-remember-me] implement secure cookie storage"`). When writing a PR description for the spec's work, load `cognitive-doc-design` and follow its PR and Review Docs rules.
+4. **Code Traceability:** Add a file-level or block-level comment (`// @akili-spec <spec-path>`) to critical or complex code additions.
 5. **Constitution Impact Check:** When the task created a new module/package, moved a module boundary, or changed a module's public surface, read `software-architect/references/execute-exceptions.md`, section *Impact*, and append its `## Constitution Impact: <Task ID>` block to `execution.md`.
 
 ### Step 4: HALT on Rework Limit
 
 If 3 attempts fail in a row, a third checkpoint arrives (the checkpoint cap), or a FATAL_FAIL occurs:
 
-On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Never restore a path that no task entry accounts for.
+On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Log the full loop history in `execution.md` and present that audit trail with the question. Never restore a path that no task entry accounts for.
 
 ### Step 5: Continue or Pause
 
-After a task PASSes or HALTs, generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the task result, verification outcome, every checkpoint the task fired, the Reviewer summary, and the next eligible task. Ask whether to continue, pause, or skip the next task.
+After a task PASSes or HALTs, give a short, easy-to-understand summary of the task result, verification outcome, every checkpoint the task fired, the Reviewer summary, and the next eligible task. Unless *Approval Mode* or *LITE spec* below passes this gate, ask whether to continue, pause, or skip the next task.
 
 **LITE spec:** this gate does not apply between its tasks or before the *Close* (*Execute steps*). Every hard stop and a `FAIL` verdict still stop for the user.
 
-**Approval Mode (inherited from the proposal's Document Control):** under `pre-approved`, this continue/pause gate auto-passes after a **PASS** or a `REVIEW_SKIPPED` closure — log `auto-approved (pre-approved mode)` with the task's `execution.md` entry and proceed to the next eligible task. A skip is **routine**, not an exception: the predicate is objective and the skip list was already approved at the tasks gate, so it auto-passes like any other routine progress (DD-6). The mode never carries past an exception: the hard stops of `/akili-propose` Step 1 *Approval Mode* (its closed list) always stop for the user — pre-approval covers routine progress, not the cases whose content nobody could know in advance. An overrun below the tripwire is routine in every mode: the run continues, and this gate's summary shows the totals beside the estimate. A single-answer factual correction follows `/akili-propose` Step 1 *Approval Mode*. A `REVIEW_WAIVED` decision and the Leader-inline ask (Implementer ladder rung 5) are stops for the user too, never auto-passed — both remove or replace the correctness gate, the same class of exception the list above already covers. A `skip-eligible` claim that turns out **not earned** (unlike an unproved `checklist`, which is routine) is a different case again: per Step 2.3, that mismatch is reported at this continue gate even under `pre-approved` — it is not the routine skip this paragraph auto-passes. No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. A tripwire stop is never logged `auto-approved`. With no proposal, read the `Approval Mode` row in `requirements.md`.
+**Approval Mode (inherited from the proposal's Document Control):** under `pre-approved`, this continue/pause gate auto-passes after a **PASS** or a `REVIEW_SKIPPED` closure, which is routine: log `auto-approved (pre-approved mode)` with the task's `execution.md` entry and proceed to the next eligible task. An overrun below the tripwire is routine in every mode: the run continues, and this gate's summary shows the totals beside the estimate. A single-answer factual correction follows `/akili-propose` Step 1 *Approval Mode*. The hard stops of `/akili-propose` Step 1 *Approval Mode* (its closed list) always stop for the user. A `REVIEW_WAIVED` decision and the Leader-inline ask (Implementer ladder rung 5) are stops for the user too, never auto-passed. A `skip-eligible` claim that turns out **not earned** (unlike an unproved `checklist`, which is routine) is not a routine skip: that mismatch is reported at this continue gate even under `pre-approved` (Step 2.3). No mandate widens pre-approval: an owner brief that says "never stop" or "treat every gate as approved" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. A tripwire stop is never logged `auto-approved`. With no proposal, read the `Approval Mode` row in `requirements.md`.
 
 **Unattended Mode (Claude Code + `pre-approved` only):** When the user asks for an unattended run, on any host, Claude Code included, read `software-architect/references/execute-hosts.md`, section *Unattended*. Never use `/goal` under `gated`. Sessions on other hosts run attended.
 
-**Context checkpoint (this gate is the safe boundary inside a spec):** a task just closed and its full state is in `execution.md` + `tasks.md` — between tasks is the one moment mid-spec where the conversation holds nothing irreplaceable. If your context is getting heavy, say so in one line with the honest options: **`/compact` now** (keeps the session, trims history — safe here, destructive mid-loop), or **park and reset** (`/clear`, then `/akili-resume` rebuilds from the audit trail). You cannot run either — recommend at this gate rather than letting the wind-down protocol fire mid-loop later, which is the expensive version of the same decision. This checkpoint fires even under `pre-approved` mode: it costs one line, not a pause.
+**Context checkpoint (this gate is the safe boundary inside a spec):** a task just closed and its full state is in `execution.md` + `tasks.md`. If your context is getting heavy, say so in one line with the honest options: **`/compact` now** (keeps the session, trims history — safe here, destructive mid-loop), or **park and reset** (`/clear`, then `/akili-resume` rebuilds from the audit trail). You cannot run either — recommend at this gate. This checkpoint fires even under `pre-approved` mode: it costs one line, not a pause. After the last task closes, name that reset, then the route's next command: `/akili-test`, or what *LITE Profile* names.
 
 ---
 
 ## Execution Log Format (`execution.md`)
 
-The execution log is created on first run and appended to on subsequent runs. It is the canonical audit trail of the multi-agent loop.
+The execution log is created on first run and appended to on subsequent runs.
 
 Minimum sections:
 
@@ -381,7 +378,7 @@ Each task entry must record:
 - `spawns: <role> <calls> calls, <tokens> tokens, ended <complete | checkpoint | partial | fail | fatal | died>; …` — one item per spawn, written always. The values are the ones the host reports to the Leader when the worker finishes; when the host reports none, the item reads `not reported by host`, carrying the worker's own counts where its report gives them — the Leader never estimates. The line is information only: it gates nothing, fails nothing, and adds no round to the Budget Tripwire. An entry written before this line existed reads as "not recorded". `ended: partial` is a report carrying `Not Done / Assumptions`; `ended: died` is a runtime event
 - any `ADVISORY` (4R lens) findings from the final Reviewer verdict, labeled as advisory
 - requirements covered
-- decisions made — including any execute-time spec edits (file + section + reason), recorded at the moment each edit is made. A factual correction that makes shipped text differ from `requirements.md` or `design.md` is such an edit: correct that document in the same task commit, with the *Correction Closure* sweep (`/akili-specify`) — a log line alone leaves the spec stating the superseded value
+- decisions made. When a spec document was edited during execution, or a factual correction makes shipped text differ from one, read `software-architect/references/execute-exceptions.md`, section *Forward spec edits*, and record the edit at the moment it is made
 - issues encountered — a worker's lookup note, when its report holds one, is one thing this field holds
 - final verification result
 
@@ -391,18 +388,11 @@ A minimal PASS-on-first-attempt entry can be compact; a HALT or rework entry mus
 
 When a waiver is needed, read `software-architect/references/execute-exceptions.md`, section *Waiver*. Write the record before `[x]`, and only with the user's approval.
 
-**`## REVIEW_SKIPPED: <Task ID>`** — written by the Leader, before `[x]`, whenever a task closes because **Review intensity** (Step 2.3) was met and no override applied — a sibling record beside `REVIEW_WAIVED`, never a flag on it:
+**`## REVIEW_SKIPPED: <Task ID>`** — written by the Leader, before `[x]`, whenever a task closes because **Review intensity** (Step 2.3) was met and no override applied — a sibling record beside `REVIEW_WAIVED`, never a flag on it. When a task closes this way, read `software-architect/references/execute-exceptions.md`, section *Skip record*, for the fields it must hold.
 
-| Field | Content |
-|---|---|
-| predicate evidence | the executed falsifier's command and red output; the deterministic-verification basis; the `Consumers` value; the result of each Done criterion |
-| overrides checked | that each override (a)–(g) was evaluated and none applied |
-| evidence re-run | `VERIFIED — verification PASS`, the mode (inline or Verifier), and who performed it |
-| models | the Implementer's model |
+A `REVIEW_SKIPPED` record and a `REVIEW_WAIVED` record are never the same event, and no report, document, or metric presents them as one state: a skip is a gate that was **never owed**; a waiver is a gate that **was owed and lost**. Count them separately.
 
-A `REVIEW_SKIPPED` record and a `REVIEW_WAIVED` record are never the same event, and no report, document, or metric presents them as one state: a skip is a gate the predicate proved was **never owed**; a waiver is a gate that **was owed and lost**. The two stay separately greppable and separately counted — counting "tasks without a Reviewer `PASS`" conflates them and answers no real question.
-
-**A task with none of a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record in `execution.md` is not closable.** Step 2.3 item 0 (a `Not Done / Assumptions` gap blocks `[x]` even on PASS) applies to a skip and a waiver identically. An `execution.md` written before these records existed carries neither block — their absence reads as "no skip or waiver recorded", never as an inferred PASS.
+**A task with none of a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record in `execution.md` is not closable.** A `Not Done / Assumptions` gap (Step 2.3 item 0) blocks `[x]` on a skip and a waiver too. In an `execution.md` written before these records existed, their absence reads as "no skip or waiver recorded", never as an inferred PASS.
 
 ---
 
@@ -410,8 +400,8 @@ A `REVIEW_SKIPPED` record and a `REVIEW_WAIVED` record are never the same event,
 
 - If required AKILI-SPECS files are missing, stop and report what is missing.
 - If `.agents/` is missing, stop and direct the user to run `/akili-constitution`. With a `Profile` row, use the installed templates (*LITE Profile*).
-- If the design is ambiguous, the Leader asks the user before spawning the Implementer — do not pass an ambiguous task into the loop.
-- If verification fails inside the Implementer, the Implementer fixes and re-runs within its persona's bounded self-correction loop; if the bound is reached with the task unfinished, it reports a checkpoint (Step 2.3) instead of looping further, or `STATUS: FATAL_FAIL` if hopelessly stuck. A completion-time report of a verification it could not fix, carrying no `STATUS: CHECKPOINT` line, is an implicit FAIL, and the Leader treats it as such.
+- If the design is ambiguous, the Leader asks the user before spawning the Implementer, in every mode — do not pass an ambiguous task into the loop.
+- If verification fails inside the Implementer, its persona's bounded self-correction loop applies: at the bound it reports a checkpoint (Step 2.3), or `STATUS: FATAL_FAIL` if hopelessly stuck. A completion-time report of a verification it could not fix, with no `STATUS: CHECKPOINT` line, is an implicit FAIL.
 - If a task is blocked, report the blocker and move to the next eligible task only if appropriate.
 - **Pivot Protocol:** If Implementer or Reviewer discoveries reveal that the approved requirements or design are wrong or technically unviable:
   On a pivot or any user-approved spec amendment, read `software-architect/references/execute-exceptions.md`, section *Pivot*. On a pivot, stop and mark the task `[~]`; it consumes no attempt. Resume only after the user approves.

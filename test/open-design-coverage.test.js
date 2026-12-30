@@ -25,6 +25,7 @@ const SETUP = ".claude/skills/open-design/references/setup.md";
 const DESIGN_TOOLS = ".claude/skills/impeccable-bridge/references/design-tools.md";
 const ROUTING = ".claude/skills/impeccable-bridge/references/design-routing.md";
 const PROPOSE = ".claude/commands/akili-propose.md";
+const SPECIFY_MODES = ".claude/skills/software-architect/references/specify-modes.md";
 const PROPOSE_DOC = "docs/commands/akili-propose.md";
 const NEW_FILES = [SKILL, MCP_TOOLS, SETUP, DESIGN_TOOLS, "docs/skills/open-design.md"];
 
@@ -208,7 +209,7 @@ test(`${SPEC} FR-2 / FR-3 / FR-4 the save path has one spelling everywhere`, () 
   for (const [file, tokens] of Object.entries(seen)) {
     for (const token of tokens) assert.match(token, /^(docs\/specs\/(<spec-path>|<spec>|\$SPEC_PATH)\/)?mockup\/opendesign\/(DESIGN\.md)?$/, file);
   }
-  for (const file of [PROPOSE, ".claude/commands/akili-specify.md", ".claude/commands/akili-validate.md", SKILL, DESIGN_TOOLS, PROPOSE_DOC, "docs/commands/akili-specify.md", "docs/commands/akili-validate.md"]) {
+  for (const file of [PROPOSE, SPECIFY_MODES, ".claude/commands/akili-validate.md", SKILL, DESIGN_TOOLS, PROPOSE_DOC, "docs/commands/akili-specify.md", "docs/commands/akili-validate.md"]) {
     assert.ok(seen[file]?.some((x) => x.startsWith("docs/specs/")), `${file} states the full path`);
   }
 });
@@ -384,7 +385,7 @@ test(`${SPEC} NFR-3 the contract suite passes on a CRLF checkout`, (t) => {
   t.after(() => fs.rmSync(copy, { recursive: true, force: true }));
   // What test/open-design.test.js reads; a new input there must be added here.
   const inputs = [
-    ...NEW_FILES, ...walk(".claude/commands"), ...walk(".claude/skills/impeccable-bridge"), ...walk("docs/commands"),
+    ...NEW_FILES, SPECIFY_MODES, ...walk(".claude/commands"), ...walk(".claude/skills/impeccable-bridge"), ...walk("docs/commands"),
     ".claude/skills/akili-panel/hooks/flow.mjs", ".mcp.json.example", "AGENTS.md", "CHANGELOG.md", "docs/cli.md", "docs/flow.md", "docs/overview.md",
     "docs/skills/README.md", "docs/skills/governance.md", "docs/skills/impeccable-bridge.md", "test/open-design.test.js",
   ];
