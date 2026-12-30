@@ -65,7 +65,12 @@ const SECTIONS = {
       Budget: ["- **Budget Tripwire:**", "- **Fail-Fast"],
       Order: ["**Write the evidence before the checkbox", "### Step 4"],
       Impact: ["5. **Constitution Impact Check:**", "### Step 4: HALT"],
-      HALT: ["### Step 4: HALT", "### Step 5"],
+      // bugfix/known-errors-round4 (FR-7c): the record now comes before the
+      // tree-state table, which is read only after the answer.
+      HALT: [
+        ["   - all three Reviewer", "3. Present the blocker"],
+        ["   | Tree state |", "   After any restore"],
+      ],
       Waiver: ["**`## REVIEW_WAIVED", "**`## REVIEW_SKIPPED"],
       "Skip record": ["**`## REVIEW_SKIPPED", "A `REVIEW_SKIPPED` record"],
       Pivot: ["- **Pivot Protocol:**", "---"],

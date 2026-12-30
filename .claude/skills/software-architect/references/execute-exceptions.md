@@ -150,7 +150,16 @@ This also makes the ordering machine-checkable — a gate on `tasks.md` writes c
 
 ## HALT
 
-1. **Rollback, by tree state.** Determine the state of the working tree before restoring anything:
+1. Mark the task `[~]` in `tasks.md`.
+2. Append a final `## HALT: <Task ID>` block to `execution.md`, after reading the tree state from the table in item 4, with the paths a restore would touch. It contains:
+   - all three Reviewer `FAIL` reports
+   - all three Implementer summaries
+   - for a checkpoint-cap HALT: every checkpoint report and whatever FAIL reports exist, in place of the two bullets above
+   - the verification output of the final attempt
+   - the Leader's hypothesis on the root cause (spec ambiguity, missing context, environmental issue, etc.)
+   - the tree-state branch that would apply, its pathspec (if any), and any paths listed "unattributed — not restored"
+3. Present the blocker to the user with a clear question — for example: *"The Reviewer rejected three attempts on the same `design token compliance` finding. The spec at `design.md#tokens` does not list a token for this surface. How would you like to proceed?"* Ask with the task's edits left uncommitted in the tree.
+4. **Rollback, by tree state — only after the answer.** Restore only when the user chooses to stop, going on to another task included, or to start over, never before another attempt that the user grants, a waiver or a Pivot. **Read the tree state again first**, because it may have changed during the question, and ask again when it now holds changes the block does not list. Determine the state of the working tree before restoring anything:
 
    | Tree state | Action | `## HALT` records |
    |---|---|---|
@@ -158,17 +167,8 @@ This also makes the ordering machine-checkable — a gate on `tasks.md` writes c
    | **Holds other PASSed work** — uncommitted changes attributable to earlier PASSed task entries | Restore scoped to the halted task's pathspec: the explicit file paths from its attempt entries' *files changed* lines — `git restore -- <paths>` for tracked files, `git clean -f -- <paths>` for the listed untracked files, **never a directory glob** | the pathspec used |
    | **Holds unattributed changes** — paths no task entry accounts for (another session, the user) | Run the pathspec restore above; the unattributed paths are **never restored** — escalate to the user | the unattributed paths, listed as "unattributed — not restored" |
 
-   After any restore, run `git status --porcelain` and report what remains. **Residual:** a file the Implementer changed and did not report is outside the pathspec — the same hole the log format already has, now visible in the post-restore status.
-2. Mark the task `[~]` in `tasks.md`.
-3. Append a final `## HALT: <Task ID>` block to `execution.md` containing:
-   - all three Reviewer `FAIL` reports
-   - all three Implementer summaries
-   - for a checkpoint-cap HALT: every checkpoint report and whatever FAIL reports exist, in place of the two bullets above
-   - the verification output of the final attempt
-   - the Leader's hypothesis on the root cause (spec ambiguity, missing context, environmental issue, etc.)
-   - the tree-state branch taken, the pathspec used (if any), and any paths listed "unattributed — not restored"
-3. Present the blocker to the user with a clear question — for example: *"The Reviewer rejected three attempts on the same `design token compliance` finding. The spec at `design.md#tokens` does not list a token for this surface. How would you like to proceed?"*
-4. Do **not** advance to the next task automatically after a HALT.
+   After any restore, run `git status --porcelain` and report what remains, and add the restore and its pathspec to the block. **Residual:** a file the Implementer changed and did not report is outside the pathspec — the same hole the log format already has, now visible in the post-restore status.
+5. Do **not** advance to the next task automatically after a HALT. With no answer, or in a new session, the edits stay and the block says so; the next session asks before it restores.
 
 ## Waiver
 

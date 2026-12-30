@@ -55,7 +55,7 @@ If `.agents/` exists, run `akili doctor --agents` before the first spawn (when t
 
 The Leader does not write production code itself unless the rework loop is exhausted and the user has explicitly approved a fallback.
 
-**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem: **spawn failure** (the harness could not start the worker), **provider-limit death** (a quota, rate, or session limit killed the worker mid-task), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — follow `leader.md`'s idle-without-report protocol). These are **not** runtime events, and consume an attempt or stop the loop by their own rules: an Implementer-reported verification failure (implicit FAIL), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*).
+**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem: **spawn failure** (the harness could not start the worker), **provider-limit death** (a quota, rate, or session limit killed the worker mid-task), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — follow `leader.md`'s idle-without-report protocol). These are **not** runtime events, and consume an attempt or stop the loop by their own rules: an Implementer-reported verification failure or a re-run `MISMATCH` (both implicit FAILs), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*).
 
 **Accounting rule:** an attempt is consumed by a Reviewer `FAIL`, an Implementer-reported verification failure or a re-run `MISMATCH` (both implicit FAILs), and by nothing else: no runtime event, checkpoint or continuation touches the attempt counter.
 
@@ -184,7 +184,7 @@ loop:
 Delegate to the Implementer with a **pointer brief, not an anthology**: name paths and sections, and copy only what the list below says to copy. A **non-host** worker (see *Cross-host dispatch*) is the standing exception: it cannot resolve project paths, so it keeps the self-contained brief.
 
 - the persona: **nothing** when spawning the Step 8E wrapper, which loads it; the persona content only when there is no wrapper
-- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. A **non-host** worker gets the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*
+- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. A **non-host** worker gets the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** by the host's count, which is about **45** by your own — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*
 - the active task ID, title, and scope from `tasks.md` (copied)
 - **pointers** to the relevant sections of `requirements.md` and `design.md` — path + section anchor, with the instruction to read the named scenarios **verbatim at the source**
 - **the constitution by reference** — root guides by path (`CLAUDE.md`, `AGENTS.md`); for each of `docs/trd/trd.md` and `docs/ux-ui/design.md`, the path and the sections this task touches, or the word `none` — never an omitted entry. A **non-host** worker gets the text instead: copy the root-guide rules that bind this task and the named sections, settle each entry to named sections or `none` yourself, and add one instruction: if the work touches a reference document the brief gave it nothing from, stop and report. That is a stop, not a fallback, and adds no option the task lacks
@@ -340,7 +340,7 @@ Only after one of the three closing records — a Reviewer `PASS`; `REVIEW_WAIVE
 
 If 3 attempts fail in a row, a third checkpoint arrives (the checkpoint cap), or a FATAL_FAIL occurs:
 
-On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Log the full loop history in `execution.md` and present that audit trail with the question. Never restore a path that no task entry accounts for.
+On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything; restore only after the answer. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Log the full loop history in `execution.md` and present that audit trail with the question. Never restore a path that no task entry accounts for.
 
 ### Step 5: Continue or Pause
 
