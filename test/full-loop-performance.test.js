@@ -257,10 +257,10 @@ test(`${SPEC} 6b: size routing, the pre-deploy gate and the personas carry none 
 });
 
 // The newest section that holds the entry, in document order, so a release cut does not move the test.
-test(`${SPEC} NFR-3: the CHANGELOG entry says no gain has been measured`, () => {
+test(`${SPEC} NFR-3: the CHANGELOG entry claims no separate gain`, () => {
   const title = "- **The full loop repeats less work, with the same protections.**";
   const release = read("CHANGELOG.md").split(/^## /m).find((s) => s.includes(title));
   assert.ok(release, "no CHANGELOG section holds the entry");
   const entry = release.slice(release.indexOf(title)).split(/\n(?=- |#)/)[0];
-  hasAll(entry, ["**No gain has been measured for this change; a benchmark rerun is needed.**"]);
+  hasAll(entry, ["**This change was first measured in run r3, together with `changes/context-loading-policy`, and is part of r5; no separate gain is known.**"]);
 });

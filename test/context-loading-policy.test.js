@@ -279,13 +279,13 @@ test(`${SPEC} NFR-1: the two commands stay under their caps`, () => {
 });
 test(`${SPEC} NFR-1: the policy stays at or under 7,500 bytes`, () => assert.ok(bytes(policyPath) <= 7500));
 
-test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no gain`, () => {
+test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no separate gain`, () => {
   const title = "- **One context loading policy, and Impeccable's two checklists recorded once";
   const release = read("CHANGELOG.md").split(/^## /m).find((s) => s.includes(title));
   assert.ok(release, "no CHANGELOG section holds the entry");
   const entry = release.slice(release.indexOf(title)).split(/\n(?=- |#)/)[0];
   hasAll(entry, [
-    "**No gain has been measured for this change.**",
+    "It was first measured in benchmark run r3, together with the change above, and is part of r5; no separate gain is known.",
     "references/context-loading.md",
     "read once per run",
     "After compaction",

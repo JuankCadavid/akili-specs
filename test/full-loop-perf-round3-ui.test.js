@@ -155,7 +155,7 @@ test(`${SPEC} NFR-3: the execute page names the handoff after the last task`, ()
   );
 });
 
-test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no gain`, () => {
+test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no separate gain`, () => {
   // The newest section that states the spec, so a release cut moves it freely.
   const release = read("CHANGELOG.md").split(/^## /m).find((s) => s.includes("bugfix/full-loop-perf-round3"));
   assert.ok(release, "no CHANGELOG section holds the entry");
@@ -166,7 +166,7 @@ test(`${SPEC} NFR-3: the CHANGELOG entry states the change and claims no gain`, 
   assert.equal(
     lines.slice(start, length === -1 ? lines.length : start + 1 + length).join("\n"),
     [
-      "- **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.",
+      "- **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** Benchmark run r5 measured this change together with `changes/trim-loop-context`, so it shows no separate gain for either.",
       "  - `/akili-validate` under `pre-approved`: ends with statements and the next command, asks no optional question, records a suggested requirement or design change as the WARN's follow-up, and commits locally, never a push. A project rule or the user can forbid the commit. Row 1 stops and checks that need a person still ask.",
       "  - `/akili-archive` under `pre-approved`: decides the optional questions and logs them, accepts a missing `test-report.md` only when the validation report covers every requirement with no open FAIL or BLOCKED result, and commits locally. `kaizen` 2.1 applies this spec's own lesson edits without a menu, on the apply-capable branch only; an edit that cannot be settled, conflicts or would weaken a rule, check, review or approval stays pending. Its hard stops stay.",
       "  - `/akili-constitution`, `/akili-propose`, `/akili-execute` (after the last task) and `/akili-validate` close with a line that names the host's context reset before the next command. It is never a pause. The saving from a cleared session needs you to run that reset.",

@@ -8,7 +8,27 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Performance
 
-- **Each phase of the full loop loads less AKILI rule text (`changes/trim-loop-context`).** The figures are bytes of AKILI rule text, about 11 % of the tokens of benchmark run r4, and no run has measured a gain yet.
+- **Benchmark: in run r5 the full loop used 10.1 % fewer tokens and stopped for a person 60 % less often than in the first run (r1). The time gain is marginal: 1.2 %.** The brief is the same small Todo app in all five runs, 2026-12-27 to 2026-12-29. Each cell is time / tokens.
+
+  | Phase | r1 (baseline) | r2 | r3 | r4 | r5 |
+  |---|---|---|---|---|---|
+  | constitution | 4.1 min / 3.70M | 5.1 min / 2.24M | 5.5 min / 1.48M | 5.4 min / 1.99M | 6.5 min / 2.44M |
+  | specify | 17.0 min / 3.96M | 8.9 min / 4.55M | 10.2 min / 6.70M | 12.1 min / 7.88M | 17.8 min / 7.41M |
+  | execute | 68.1 min / 35.03M | 114.5 min / 57.83M | 99.1 min / 46.26M | 60.8 min / 33.15M | 74.0 min / 33.61M |
+  | validate | 11.4 min / 7.05M | 12.3 min / 7.48M | 29.0 min / 13.34M | 20.4 min / 10.60M | 6.0 min / 3.48M |
+  | archive | 6.7 min / 3.60M | 1.8 min / 1.72M | 1.9 min / 1.44M | 3.4 min / 2.02M | 1.7 min / 1.01M |
+  | **Total** | 107.3 min / 53.34M | 142.7 min / 73.82M | 145.8 min / 69.22M | 102.1 min / 55.63M | 106.0 min / 47.96M |
+  | Human stops | 5 | 4 | 3 | 2 | 2 |
+  | Acceptance checks passed | 14/14 | 14/14 | 14/14 | 14/14 | 14/14 |
+
+  - **Each figure is a single run,** and one run can differ from the next with no change in the methodology. Phases may not add up to the total because of rounding.
+  - **r5 was slower than r4** (106.0 min against 102.1), with fewer tokens (47.96M against 55.63M).
+  - **Not every phase improved.** Against r1, r5 took longer and used more tokens in specify, and took longer in constitution and execute. In r5, `/akili-validate` had no failure to fix, which shortens that phase.
+  - **Rework remains.** In r5, tasks T2, T3 and T4 of 4 still needed a second attempt.
+  - **What r5 measured.** It ran commit `4ca0811`, which holds round 3 of the full-loop fix and the trim of the loaded rule text (the next two entries) together with the earlier changes of this release, and used `/clear` between phases. It gives no separate gain for any one of them.
+  - **Earlier runs are history.** r2 ran commit `dd2ab9f`, r3 `94cc950` and r4 `485be7f`; r1 is the baseline from before these changes.
+
+- **Each phase of the full loop loads less AKILI rule text (`changes/trim-loop-context`).** The figures are bytes of AKILI rule text, about 11 % of the tokens of benchmark run r4, not the tokens of a whole run. Run r5 measured this change together with round 3 of the full-loop fix (the next entry), so it shows no separate gain for either.
 
   | Phase | Bytes before | Bytes after | Change | Estimated tokens before | Estimated tokens after |
   |---|---|---|---|---|---|
@@ -27,7 +47,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - Unchanged: the gates, hard stops, limits, reviewer and evidence rules, the LITE gate, the pre-deploy gate and vendored Impeccable.
   - To get it: run `akili install --force` or `akili update`, then `akili doctor --agents --fix` in each project for the personas. The first two overwrite local edits to installed files.
 
-- **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
+- **The full loop asks fewer closing questions, hands each phase to a cleared session and checks UI work before review (`bugfix/full-loop-perf-round3`).** Benchmark run r5 measured this change together with `changes/trim-loop-context`, so it shows no separate gain for either.
   - `/akili-validate` under `pre-approved`: ends with statements and the next command, asks no optional question, records a suggested requirement or design change as the WARN's follow-up, and commits locally, never a push. A project rule or the user can forbid the commit. Row 1 stops and checks that need a person still ask.
   - `/akili-archive` under `pre-approved`: decides the optional questions and logs them, accepts a missing `test-report.md` only when the validation report covers every requirement with no open FAIL or BLOCKED result, and commits locally. `kaizen` 2.1 applies this spec's own lesson edits without a menu, on the apply-capable branch only; an edit that cannot be settled, conflicts or would weaken a rule, check, review or approval stays pending. Its hard stops stay.
   - `/akili-constitution`, `/akili-propose`, `/akili-execute` (after the last task) and `/akili-validate` close with a line that names the host's context reset before the next command. It is never a pause. The saving from a cleared session needs you to run that reset.
@@ -37,7 +57,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - Unchanged: the hard stops, the review-skip conditions and existing overrides, the evidence re-run, the 3-attempt ceiling, the LITE gate, the pre-deploy gate, the personas, vendored Impeccable, and the branch rule for lesson edits. LITE specs with UI do get the self-check and the second-click rule.
   - To get it: run `akili install --force` or `akili update`. Both overwrite local edits to installed files.
 
-- **The full loop bounds interaction cases, UI checks, review rounds and pre-approved validation (`bugfix/full-loop-perf-round2`).** **No gain has been measured for this change.** A benchmark rerun is needed before claiming one.
+- **The full loop bounds interaction cases, UI checks, review rounds and pre-approved validation (`bugfix/full-loop-perf-round2`).** It was first measured in benchmark run r4, a single run, and is part of r5.
   - `/akili-specify`: UI work (not LITE) gets a closed list of interaction cases with results, focus and a floor for everything outside it. Clauses are limited while they are written, never narrowed after the requirements gate; security, access, privacy, data and accessibility clauses stay whole.
   - `/akili-execute`, UI checks: each core flow and listed case is checked once, with no generated combinations beyond a closed set the spec names.
   - `/akili-execute`, rework and continuation: applied skills are not loaded again, and an earlier task's browser suite is left to the gate, except on attempt 3 or for a finding about it.
@@ -72,7 +92,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
-- **The full loop repeats less work, with the same protections.** The reason is a second benchmark run that was slower than the first: 107.3 → 142.7 min and 53.34M → 73.82M tokens (run 1 → run 2, one run per arm). **No gain has been measured for this change; a benchmark rerun is needed.**
+- **The full loop repeats less work, with the same protections.** The reason (history) is benchmark run r2, which was slower than r1: 107.3 → 142.7 min and 53.34M → 73.82M tokens, one run each. **This change was first measured in run r3, together with `changes/context-loading-policy`, and is part of r5; no separate gain is known.**
   - **`/akili-specify` bundles coupled work.** Setup, entry-point, page-shell and harness work goes in the task of the first slice that needs it, unless a stated reason keeps it apart. A joined task keeps every check and takes the strictest `Review` value.
   - **One falsifier run.** A task names one falsifier per non-trivial invariant, with no list of variants. A suite is asked to pass several times in a row only for a concurrency or flakiness defect, or a measured value whose spread decides the result.
   - **Skip claims are commands.** A `skip-eligible` task writes its Disqualifier and every Done criterion as a command and its result. A `checklist` task does so where a command can settle them.
@@ -83,7 +103,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - **What does not change.** The wording of the five skip conditions and of overrides (a) to (g), the never-waived evidence re-run, the LITE rules (`size-routing.md`), the pre-deploy gate, the personas and the vendored Impeccable files. LITE runs the same execute steps, so the `/akili-execute` changes apply to it too.
   - **Update step.** Run `akili install --force` or `akili update` (both overwrite local edits).
 
-- **One context loading policy, and Impeccable's two checklists recorded once (`changes/context-loading-policy`).** **No gain has been measured for this change.**
+- **One context loading policy, and Impeccable's two checklists recorded once (`changes/context-loading-policy`).** It was first measured in benchmark run r3, together with the change above, and is part of r5; no separate gain is known.
   - **The policy.** `software-architect` → `references/context-loading.md` lists what specify, execute and validate load, when, how much, and which text owns each rule. A methodology reference is read once per run, not once per task, and again when the file changed, another section is needed or its exact words are quoted. After compaction, or in a cleared or resumed session, every section whose trigger already fired is read first. Where the policy and an owner differ, the owner applies.
   - **Three commands point to it.** `/akili-specify`, `/akili-execute` and `/akili-validate` read it at their first step, and continue if it is missing. Some explanatory text in `/akili-specify`, `/akili-execute` and `/akili-validate` was shortened to make room.
   - **The craft and polish record (`impeccable-bridge` 2.4).** `/akili-constitution` Step 4 reads `craft-floor.md` and `polish.md` once and records their checks in `docs/ux-ui/design.md`. In an older project, or when the record is not current, the first UI task of a UI spec writes it, so existing projects get it with their next UI spec. Later UI tasks use it only when *Established system* holds, which needs a root `DESIGN.md`; run `/akili-constitution` to create one.
@@ -97,14 +117,14 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
   - A check that cannot run, or whose `Disqualifier` holds, is `NOT GREEN`: no Reviewer, no attempt used. The Leader first tests that assumption. If the check then runs, its result decides; if not, the task is `[~]` and goes to you.
   - A task with no automated check still gets a Reviewer once its manual steps pass. `/akili-execute` Step 2.3 says when a Reviewer may start, and points to the full outcome table (`execute-exceptions.md`, section *Gate*).
   - To get this, run `akili install --force` or `akili update` (both overwrite local edits). An existing project's design template is not rewritten, and `/akili-specify` applies the rule anyway.
-  - **Benchmark.** The full loop was slower and used more tokens in the rerun, so this is not a performance improvement. Baseline is `arm-full-r1` (2026-12-27, akili-specs 2.53.0 installed in the project, but the v2.52.0 commands in the user folder ran). Execute: 68.1 min (+68.1%) and 35.03M tokens (+65.1%). Full loop: 107.3 min (+33.0%), 53.34M tokens (+38.4%) and 5 human stops (-20.0%). The time and token targets were missed; the stop target was met, with no HALT in execute. The baseline passed 14 of 14 acceptance checks, and so did the rerun. The rerun uses the same brief, models and approval mode, on the version that holds this change. It compares one run with one run, and that version holds other changes too.
+  - **Benchmark history (run r2; the current result is r5, under *Performance*).** In r2 the full loop was slower and used more tokens than the baseline. Baseline is `arm-full-r1` (2026-12-27, akili-specs 2.53.0 installed in the project, but the v2.52.0 commands in the user folder ran). Execute: 68.1 min (+68.1%) and 35.03M tokens (+65.1%). Full loop: 107.3 min (+33.0%), 53.34M tokens (+38.4%) and 5 human stops (-20.0%). The time and token targets were missed; the stop target was met, with no HALT in execute. The baseline passed 14 of 14 acceptance checks, and so did the rerun. The rerun uses the same brief, models and approval mode, on the version that holds this change. It compares one run with one run, and that version holds other changes too.
 - **`/akili-execute` and `/akili-specify` are shorter, and a low-risk task that proves itself can close without a Reviewer (`changes/trim-commands-and-review-intensity`).** What changes for you:
   - **Which tasks may close without a Reviewer.** A `skip-eligible` or `checklist` task closes as `REVIEW_SKIPPED` when the Implementer's report proves it: the falsifier ran and was seen red, every check is deterministic, `Consumers` is `none` or only test files that the evidence re-run ran green and the task did not modify, every Done criterion was confirmed by command, and no override applies. A new internal symbol that only later tasks of the same spec read no longer forces a review, and derived evidence forces one only when a later gate relies on it without re-running it.
   - **What is always reviewed.** A task that adds, changes or removes an API request or response, an emitted event, or a stored format or field, even one nothing reads yet; a `full` or `lenses` task; a task with no `Review` value; and any task another override catches (rules text, rework after a FAIL, a revert, security or data loss, and the rest of the list in Step 2.3). A LITE spec never uses this rule: every attempt gets a Reviewer.
   - **What does not change.** The independent evidence re-run still runs on every task. A skip stays visible: the tasks gate lists `skip-eligible` and `checklist` tasks, the skip record holds each Done criterion's result, and the Reviewer of a later dependent task is told what was skipped.
   - **What moved, and why.** Text that only some runs need, or that a run needs only from a later phase, moved from the two commands into five Reference files under `software-architect/references/`, each read at a stated moment, so a run starts with a smaller prompt. `/akili-execute` went from 73,520 to 58,649 bytes (20% smaller) and `/akili-specify` from 77,862 to 60,317 (23% smaller). With the LITE rules of this same release they are 58,804 and 62,180 bytes; the LITE detail sits in `references/size-routing.md`. Most of the `/akili-specify` text that moved is still read later in a full run: it is loaded later, not saved.
   - **Update step.** An existing install keeps its old copies until you run `akili install --force` or `akili update` (both overwrite local edits). The new commands need the new Reference files, so update the skills too. A `tasks.md` approved before this version listed only its `skip-eligible` tasks at the gate, while its `checklist` tasks can also close without a Reviewer.
-  - **Performance: the full loop did not get cheaper.** The same loop and brief were rerun on 2026-12-27 at commit `dd2ab9f`, and every time and token target was missed.
+  - **Benchmark history (run r2; the current result is r5, under *Performance*).** The same loop and brief were rerun on 2026-12-27 at commit `dd2ab9f`, and in that run every time and token target was missed.
 
     | Metric | Baseline | Target | Measured change |
     |---|---|---|---|
