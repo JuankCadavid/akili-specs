@@ -33,7 +33,10 @@ existing `akili-tasks-gate.sh`, an existing `.codex/hooks.json` entry, or an exi
 `.cursor/hooks.json` entry (the project may have hardened any of them); create only what is
 missing, and flag drift between an existing script and this template without touching it. So an
 existing project keeps its old script. A script without the Grok CLI rules either blocks Grok's
-edits to `tasks.md` or lets them through unchecked, depending on the path key Grok sends; to refresh
+edits to `tasks.md` or lets them through unchecked, depending on the path key Grok sends. A script
+without the path rule lets an unchecked `[x]` through when the path to `tasks.md` is written another
+way (`/./`, `//`, `\`, other letter case, relative to a folder inside the project), and checks only
+the last `tasks.md` of a patch. To refresh
 it, the user deletes the script and runs Step 8F again.
 
 ## Claude Code
