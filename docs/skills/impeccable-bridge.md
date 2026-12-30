@@ -28,6 +28,10 @@ At every design step the bridge records two separate values. The rules, location
 
 Only `missing` selects the fallback (`ui-ux-pro-max` + `frontend-design` + `stitch-design`, gap recorded). An engine that is not ready never does: the skill still leads and the detector rows read `Unevaluated`. There is no STOP.
 
+An engine in the skill's `bin/` folder or at `~/.impeccable/bin/impeccable` counts only when its version equals the skill's `scripts/VERSION`, as in the launcher; with no such file, any version counts. One that does not match is recorded as skipped, and is never deleted or replaced without your yes. `IMPECCABLE_BIN` and `impeccable` on `PATH` count at any version, except a `PATH` entry that is that same home file.
+
+A launcher exit `127` reads `Unevaluated (engine not available)`, never a pass: no engine was found, `IMPECCABLE_BIN` names a file that cannot run or the launcher itself, or the download failed or was refused.
+
 **Nothing downloads the engine, Lighthouse or a browser without your explicit yes**, in every approval mode; the question and its fields are in *Engine consent*. Three commands skip the question and the download when the run is pre-approved: `/akili-validate` records `declined (pre-approved, not asked)`; `/akili-test` and `/akili-audit` record the suite or the detector rows as `Unevaluated`. That record is not an answer, so another step may still ask. Using Impeccable directly, outside an AKILI command, is not gated: see [Using it outside AKILI](impeccable.md#using-it-outside-akili), which also records what upstream documents for its update check and telemetry.
 
 ## Design Source of Truth
