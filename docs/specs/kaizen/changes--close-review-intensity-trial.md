@@ -43,7 +43,7 @@ No new lesson. Both signals repeat a root cause that already has an ID, so each 
 | Target | KZ-002 |
 | Edit | Add source changes/close-review-intensity-trial. Recurrence: an approved proposal counted one `skip-eligible` claim where there were three, because its search matched one written form of the `Review` field and specs use three. Before counting a field, list the forms it takes, and account for every file with no match. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P2
 
@@ -53,4 +53,4 @@ No new lesson. Both signals repeat a root cause that already has an ID, so each 
 | Target | KZ-changes--gate-falsifiability-2 |
 | Edit | Add source changes/close-review-intensity-trial. Recurrence: T1 failed once because FR-2's statement asked for all the data of §4 while its scenario listed only part of it, and the Implementer followed the scenario. When a scenario lists items, make the list equal to the statement or call it a minimum. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

@@ -39,4 +39,4 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, for a design that adds an exception to a rule: search the owning file for every sentence that states the default (ask, offer, menu, never, only), list each hit in the design, and give each one the exception or the reason it needs none. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |

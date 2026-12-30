@@ -54,7 +54,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` task ordering: when a spec carries a pilot run and a fixed coverage list (types, services, endpoints), schedule the pilot's read-only discovery step (inventory only, no pricing or writes) before the tasks that implement the list, and amend the list from what it finds. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -64,7 +64,7 @@
 | Target | `.claude/skills/finops/references/coverage.md` |
 | Edit | Add under the price table: "Adding a type: the first discovery call filters on `usagetype` plus `regionCode` and `productFamily`, never on an assumed attribute value (`databaseEngine`, `deploymentOption`, …); read those values from the response, then write the selector (P-24: Aurora MySQL Standard is listed under `databaseEngine` `Any`)." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -74,7 +74,7 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source `changes/akili-finops` and the note: **recurred (changes/akili-finops: plan ≈ 5,500 LOC, 11,185 authored (2.0×); T1–T3 ran 2.2× plan; three budget raises by JC; tests and verbatim Price List fixtures were the bulk — fixtures excluded from LOC by JC's count rule at T4)**. Severity stays Medium. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -84,4 +84,4 @@
 | Target | `AGENTS.md` (root; `CLAUDE.md` imports it) — *Repository Purpose* |
 | Edit | Stale: "This repository holds the methodology only and has no cloud infrastructure. The hosted AKILI MCP service lives in a separate private repository: do not add MCP server, AWS or deploy code here." → Replacement: "This repository holds the methodology only and has no cloud infrastructure. The hosted AKILI MCP service lives in a separate private repository: do not add MCP server, deploy or infrastructure code here. The one exception is the `finops` skill's scripts, which make read-only, free AWS CLI calls (Price List, CloudFormation reads) through one allowlist in `scripts/lib/aws.cjs`." |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |

@@ -92,6 +92,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **FinOps coverage.** Adding a priced type now starts with a discovery call on `usagetype`, `regionCode` and `productFamily`, never on an assumed attribute value.
 - **The full loop repeats less work, with the same protections.** The reason (history) is benchmark run r2, which was slower than r1: 107.3 → 142.7 min and 53.34M → 73.82M tokens, one run each. **This change was first measured in run r3, together with `changes/context-loading-policy`, and is part of r5; no separate gain is known.**
   - **`/akili-specify` bundles coupled work.** Setup, entry-point, page-shell and harness work goes in the task of the first slice that needs it, unless a stated reason keeps it apart. A joined task keeps every check and takes the strictest `Review` value.
   - **One falsifier run.** A task names one falsifier per non-trivial invariant, with no list of variants. A suite is asked to pass several times in a row only for a concurrency or flakiness defect, or a measured value whose spread decides the result.

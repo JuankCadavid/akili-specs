@@ -60,4 +60,4 @@
 | Target | KZ-changes--subagent-context-budget-2 |
 | Edit | Add source spec `changes/docs-refresh-2-34` and the recurrence note: "recurred (changes/docs-refresh-2-34: an FR-1 font-size floor fixed at requirements for a figure an UNVERIFIED external tool would generate; unreachable at T1, settled by a user amendment) — a cap on a tool-generated artifact belongs in the Premise Ledger as UNVERIFIED, owned by the first task". Raise severity Low → Medium (it stopped the run for a user decision). |
 | Severity | Medium |
-| Status | deferred |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it |

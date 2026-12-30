@@ -48,7 +48,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2, Falsifiability item 7, append: "A rule with several members (a compound condition, a list of protected fields) gets one mutation per member; one mutation that breaks them all proves only the first assertion it meets." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -58,7 +58,7 @@
 | Target | KZ-002 |
 | Edit | Add `changes/model-routing-remote-sync` as a source. Recurrence: T5 shipped four sentences that were false in a tie or without their condition ("the cache is as new or newer", "a newer cache is used", "only replaced by a higher one", a stderr line without `--json`), and its rule walk marked them "yes". Naming the case that would make each sentence false found about ten more. Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -68,4 +68,4 @@
 | Target | KZ-changes--leader-brief-contract-2 |
 | Edit | Add `changes/model-routing-remote-sync` as a source. Recurrence: the T1 brief told the Implementer to drop models without a string id, which the design does not ask for; withdrawn after the first attempt. Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |

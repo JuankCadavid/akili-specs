@@ -45,7 +45,7 @@ No new lesson. Each signal repeats a root cause that already has an ID, so it is
 | Target | KZ-004 |
 | Edit | Add source changes/open-design-alternative. Recurrence: T2 failed because the local-only rule had no outcome when the local tool is not installed, and validation found that the new safeguard step had no outcome when the user refuses. Walk "tool missing" and "user says no" for every new rule. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P2
 
@@ -55,7 +55,7 @@ No new lesson. Each signal repeats a root cause that already has an ID, so it is
 | Target | KZ-changes--gate-falsifiability-2 |
 | Edit | Add source changes/open-design-alternative. Recurrence: T1 failed because five details of the owner's brief were blurred on the way into the skill; the requirement had already condensed them. The Implementer's brief now names the owner's brief as a source to read, not only the requirement. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -65,7 +65,7 @@ No new lesson. Each signal repeats a root cause that already has an ID, so it is
 | Target | KZ-changes--leader-brief-contract-1 |
 | Edit | Add source changes/open-design-alternative. Recurrence: T3 added an exception to an ordered fallback while an older unconditional line of that fallback stayed in the same section. The design's edit-site table lists every line that states the old order, and the exception says "instead of", never "before". |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it |
 
 ### P4
 
@@ -75,4 +75,4 @@ No new lesson. Each signal repeats a root cause that already has an ID, so it is
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source changes/open-design-alternative. Recurrence: 330 test lines estimated, 950 shipped, for one skill, one reference and four command edits. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

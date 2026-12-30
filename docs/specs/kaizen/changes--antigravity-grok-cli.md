@@ -48,7 +48,7 @@
 | Target | `AGENTS.md` |
 | Edit | When a spec runs in this repository, read the command and skill text from this checkout's `.claude/`, not from the installed copy: a slash command loads `~/.claude/`, which can be older than the checkout. |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P2
 
@@ -58,7 +58,7 @@
 | Target | KZ-004 |
 | Edit | Add source changes/antigravity-grok-cli. Recurrence in four tasks: T5 (a linked or dangling skill folder printed `FIXED` while still absent), T6 (drive-relative paths, URL fragments and a missing `cwd` had no outcome), T7 (placeholder, cross-host and declined-update cases had none), T8 (a role skipped by rule was called a gap). List every input state with its outcome before the first attempt. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -68,7 +68,7 @@
 | Target | KZ-changes--archify-diagrams-2 |
 | Edit | Add source changes/antigravity-grok-cli. Recurrence: adding the `grok` member, the design's consumer list missed five surfaces (judgment C-4), and T4 still found six test files that pinned the tool list. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -78,7 +78,7 @@
 | Target | KZ-002 |
 | Edit | Add source changes/antigravity-grok-cli. Recurrence: T9 failed on two false general claims in the docs: a fallback model given as the pick, and "no tool misreads another's install", which a `--commands-only` install disproves. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P5
 
@@ -88,4 +88,4 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source changes/antigravity-grok-cli. Recurrence: about 1,300 test lines estimated, 2,008 at T10. Copied fixtures: about 330 estimated, 968 shipped. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

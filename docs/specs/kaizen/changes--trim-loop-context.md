@@ -43,7 +43,7 @@
 | Target | methodology |
 | Edit | In the `/akili-specify` rules for tasks that edit rules text: for every line moved to a file read on a trigger, record whether the normal path needs it; if yes, it stays or its trigger is the normal path. The Reviewer checks that answer per moved line. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -53,4 +53,4 @@
 | Target | methodology |
 | Edit | In the Premise Ledger rules: a baseline figure used to claim an improvement cites, for each part it counts, the rule or the record that puts it there, on both sides of the comparison. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |

@@ -38,6 +38,7 @@
   - Standardization: → P2
 
 - **Recurrence — KZ-001 (read the pinned source past the section you came for; a claim must state what the source states).** Three first-attempt FAILs in one spec were pin/quotation defects: T4 tenant claim asserted a negative the page is silent on; T5 "names no second flagship" overstated the page; the reopen wave fused two page sentences inside quotation marks. Root cause unchanged from KZ-001 — recorded as `digest-update` (severity → High, this spec added) plus the deferred KZ-001 edit finally proposed for application → P3, P4.
+  - Recurrence, recorded 2026-12-30: `changes/growth-angles` (its P3).
 
 ## Noted, not a lesson
 

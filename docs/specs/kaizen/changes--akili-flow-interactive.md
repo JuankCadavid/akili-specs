@@ -56,7 +56,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2 Falsifiability, rendered-measurement checklist, append: "A rule that positions a drawn overlay (panel, tooltip, label) is run as a read-only probe over every view it applies to, on the real data, before the design gate; the design records the count of views where the rule holds. A rule that fails in any view is a design defect, not an execute-time fix." |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -66,7 +66,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 1.2 guideline (UI over a data graph): "A requirement that every node is reachable by keyboard names the key map in the design, and the design records a reachability walk (BFS from the initial state over the real data) reaching every node, before the tasks gate." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -76,7 +76,7 @@
 | Target | KZ-002 |
 | Edit | Add `changes/akili-flow-interactive` as a source. Recurrence note: "recurred (changes/akili-flow-interactive: T10 attempt 1 failed on three CHANGELOG overstatements — a seed route listed as new, a `docs/flow.md` branch claim, a test count stated before `/akili-test`; validation W-7 found a new route missing from the list, and W-5 found that T11's reword of the Shift+Tab row left the adjacent Tab row false. When a fix rewords one row of a key or behaviour table, quote-check its neighbours)". Severity stays High. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -86,5 +86,5 @@
 | Target | `AGENTS.md` (Repository Purpose) |
 | Edit | Add a bullet: "`assets/flow/` holds the data-driven lifecycle figure: `akili-flow.json` (single source), the renderer, state and `<akili-flow>` element modules (shipped; contract in `docs/flow-embed.md`). `scripts/build-flow.js` regenerates the SVGs and the `docs/flow.md` Mermaid block, and `node scripts/build-flow.js --check` fails on drift; `scripts/render-flow-png.js` is the maintainer PNG step. Neither script is packed." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 

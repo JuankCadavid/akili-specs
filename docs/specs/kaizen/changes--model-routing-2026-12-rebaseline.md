@@ -48,7 +48,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, Premise Ledger, `consumer` trigger, append: "When the change alters packaged data or a format the tool has already written into users' projects, add a row for that deployed state: run the new version over output of the last release and record what a plain re-run does to it." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -58,7 +58,7 @@
 | Target | KZ-002 |
 | Edit | Add `changes/model-routing-2026-12-rebaseline` as a source. Recurrence: T4 claimed "An upgrade never changes your models on its own", false for a host with no retired models; two T7 CHANGELOG clauses overstated the fence fix and what a re-run moves; validation F-2 found "Neon has only `-high` and `-xhigh`", false in `agy models` and copied from design §7. Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -68,7 +68,7 @@
 | Target | KZ-001 |
 | Edit | Add `changes/model-routing-2026-12-rebaseline` as a source. Recurrence: a 64,000 `max_tokens` quote was about compaction summaries, while the same guide gives 128,000 for agentic coding (T4); Fable 5.2's effort was written as `high` citing a page that lists `medium` (validation F-1); the 30-day retention note named one of the two models the retention rule covers (W-3). Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -78,4 +78,4 @@
 | Target | KZ-changes--leader-brief-contract-2 |
 | Edit | Add `changes/model-routing-2026-12-rebaseline` as a source. Recurrence: NFR-1 said `akili routing` makes no network read, although the CLI's own update check runs before most commands in a terminal. This is the same false reading as `changes/grokbot-target` FR-7; it was reworded at T7. Severity unchanged. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
