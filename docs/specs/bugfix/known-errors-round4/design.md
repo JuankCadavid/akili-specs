@@ -85,7 +85,7 @@ Blast-radius triggers: `live-path` (P-1, P-4), `shared-state` (P-2, P-5), `consu
 
 ## 4. Gate (`akili-tasks-gate.sh`) (FR-2)
 
-1. `tool` and `file_path` are read through `field`, so a CRLF `jq` on Windows does not hide a match.
+1. `tool` is read through `field`, and `file_path` loses one trailing CR and no other, so a CRLF `jq` on Windows does not hide a match and a CR inside a name still names its own folder.
 2. `gate_path <path>` prints the path to judge, or nothing when it is out of scope:
    - the raw path matches today's two patterns → the raw path, unchanged;
    - otherwise normalize it with `normalize_path`, using the payload's `cwd`, or `$PWD` when it has none. When that fails, fold the raw text with `fold_path` after turning `\` into `/`;
@@ -160,7 +160,7 @@ Skill-root table: `./.agents/skills` joins the project cell of Antigravity, and 
 - Item 1 says "revert the change or apply the named mutation": it gains "(rules text: item 10)".
 - Item 9 states the default "one falsifier per non-trivial invariant", so its last sentence becomes: "An enumeration-wide falsifier (item 7) still runs on every member, and a rules-text one (item 10) on every obligation."
 - New item 10: "**Rules text** — when a task's tests pin rules text, its `Falsifier` is one inversion or deletion per obligation, all run by one script. Restoring the old text is not a falsifier. A needle holds the condition, the verb and the negation, and is read from the section that owns the rule."
-- *Bundling*, appended: "**Pilot first.** When a spec has a pilot run and a fixed coverage list (types, services, endpoints), the pilot's read-only discovery runs before the tasks that implement the list, and the list is amended from what it finds."
+- *Falsifiability*, appended (*Bundling* is read only when set-up work is joined or split): "**Pilot first.** When a spec has a pilot run and a fixed coverage list (types, services, endpoints), the pilot's read-only discovery runs before the tasks that implement the list, and the list is amended from what it finds."
 - *Bounded interaction*, appended: "**Drawn overlays and graphs.** A rule that positions an overlay (panel, tooltip, label) is probed, read-only, over every view it applies to, on the real data, before the design gate. The design records how many views hold, and one that fails is a design defect. When every node of a data graph must be reachable by keyboard, the design names the key map and records a walk from the first state over the real data that reaches every node."
 
 ### 6.4 `akili-specify.md` Step 2.2, new bullet after *Clause walk*
@@ -169,7 +169,7 @@ Skill-root table: `./.agents/skills` joins the project cell of Antigravity, and 
 
 ### 6.5 HALT (DD-9)
 
-`execute-exceptions.md`, *HALT*, in this order: (1) mark the task `[~]`; (2) append the `## HALT` block with today's fields, the tree state from the table, and the paths a restore would touch; (3) present the blocker and ask, with the task's edits left uncommitted; (4) restore only when the user chooses to stop or to start over, never before another attempt that the user grants, a waiver or a Pivot: **read the tree state again first**, because it may have changed during the question, and ask again when it now holds changes the block does not list. Use today's table, then `git status --porcelain`, and add the restore and its pathspec to the block; (5) do not advance. With no answer, or in a new session, the edits stay and the block says so; the next session asks before it restores. The table, the residual note and the list of fields stay word for word where the order does not touch them. `akili-execute.md` Step 4 already has this order: it gains "after the answer" beside its rule on restoring. `docs/commands/akili-execute.md` *Rollback by tree state* says the same.
+`execute-exceptions.md`, *HALT*, in this order: (1) mark the task `[~]`; (2) append the `## HALT` block with today's fields, the tree state from the table, and the paths a restore would touch; (3) present the blocker and ask, with the task's edits left uncommitted; (4) restore only when the user chooses to stop, going on to another task included, or to start over, never before another attempt that the user grants, a waiver or a Pivot: **read the tree state again first**, because it may have changed during the question, and ask again when it now holds changes the block does not list. Use today's table, then `git status --porcelain`, and add the restore and its pathspec to the block; (5) do not advance. With no answer, or in a new session, the edits stay and the block says so; the next session asks before it restores. The table, the residual note and the list of fields stay word for word where the order does not touch them. `akili-execute.md` Step 4 already has this order: it gains "after the answer" beside its rule on restoring. `docs/commands/akili-execute.md` *Rollback by tree state* says the same.
 
 ### 6.6 Personas and judges
 
@@ -186,7 +186,7 @@ Skill-root table: `./.agents/skills` joins the project cell of Antigravity, and 
 | full-loop-perf-round2 P2 | 6.1 earlier result |
 | full-loop-perf-round3 P1; full-loop-performance-regression P1 | 6.1 exception |
 | full-loop-performance-regression P2 | 6.1 new check |
-| akili-finops P1 | 6.3 *Bundling* |
+| akili-finops P1 | 6.3 *Falsifiability* |
 | akili-flow-interactive P1, P2 | 6.3 *Bounded interaction* (read at Step 1.2, before the design gate) |
 | context-loading-policy P1; trim-loop-context P2 | 6.2 rule (g) |
 | context-loading-policy P2 | 6.6 tester |

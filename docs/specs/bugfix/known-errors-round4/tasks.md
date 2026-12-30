@@ -18,7 +18,7 @@ Fields shared by all tasks: **Disqualifier** a test that passes before the fix, 
 
 ## T1: Hints and broken links in the CLI
 
-- [ ] **Status:** pending · **Size:** M · **Depends on:** none
+- [x] **Status:** done · **Size:** M · **Depends on:** none
 - **Requirements:** FR-1, FR-4, FR-6b (help) · **Design:** 3
 - **Scope:** `bin/akili.js`, `test/known-errors-round4-cli.test.js`
 - **Verification:** own file; `test/install-*.test.js`, `test/antigravity-*.test.js`, `test/retired-skills.test.js`, `test/akili-panel-cli-coverage.test.js`; `git diff --check`
@@ -27,7 +27,7 @@ Fields shared by all tasks: **Disqualifier** a test that passes before the fix, 
 
 ## T2: One path rule in the tasks gate
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done · **Size:** S · **Depends on:** none
 - **Requirements:** FR-2 · **Design:** 4
 - **Scope:** `akili-tasks-gate.sh` and `constitution-hooks.md` in `.claude/skills/software-architect/references/`, `docs/commands/akili-constitution.md`, `test/known-errors-round4-gate.test.js`
 - **Verification:** own file; `test/tasks-gate.test.js`, `test/antigravity-grok-coverage.test.js`, `test/trim-commands-gaps.test.js`; `git diff --check`
@@ -36,7 +36,7 @@ Fields shared by all tasks: **Disqualifier** a test that passes before the fix, 
 
 ## T3: Bridge, CLI page and CHANGELOG
 
-- [ ] **Status:** pending · **Size:** S · **Depends on:** none
+- [x] **Status:** done · **Size:** S · **Depends on:** none
 - **Requirements:** FR-3, FR-6 · **Design:** 5.1, 5.3
 - **Scope:** `.claude/skills/impeccable-bridge/SKILL.md` and its `references/evaluation-gate.md`, `docs/skills/impeccable-bridge.md`, `docs/cli.md`, `CHANGELOG.md` (*Unreleased* → *Fixed* and *Changed*, for the whole spec), the bridge version pin in `test/modern-web-guidance.test.js`, `test/known-errors-round4-docs.test.js`
 - **Verification:** own file; every `test/*.test.js` that names one of the scoped files; `git diff --check`
@@ -45,7 +45,7 @@ Fields shared by all tasks: **Disqualifier** a test that passes before the fix, 
 
 ## T4: The `MISMATCH` list and the pending methodology lessons
 
-- [ ] **Status:** pending · **Size:** M · **Depends on:** none
+- [x] **Status:** done · **Size:** M · **Depends on:** none
 - **Requirements:** FR-5, FR-7a to 7c, NFR-1, NFR-2 · **Design:** 5.2, 6.1 to 6.6
 - **Scope:** `specify-modes.md`, `specify-premise-ledger.md`, `specify-verification.md` and `execute-exceptions.md` (*HALT*) in `.claude/skills/software-architect/references/`; `.claude/commands/akili-specify.md` Step 2.2; the *Runtime-failure fallback* line, the *Spawn budget* line and Step 4 of `.claude/commands/akili-execute.md`, with their ledger reasons in `test/trim-commands.test.js` or `rewrites.json`; `leader.md`, `implementer.md`, `tester.md` in `.claude/templates/`; `.claude/skills/judgment-day/SKILL.md` and its version pin; `docs/commands/akili-execute.md`, `docs/commands/akili-specify.md` (*One run each*); the copies of current sections in `test/fixtures/personas/`; `test/known-errors-round4-lessons.test.js`
 - **Verification:** own file; every `test/*.test.js` that names one of the scoped files, with `persona-digests`, `agents-doctor` and `trim-commands*`; `git diff --check`
