@@ -32,6 +32,7 @@
   - Root cause: the author's assertions matched text that starts after the verb or the "not", and the falsifiers mostly deleted phrases or changed values. Deleting a phrase removes the fragment and goes red; inverting the word before it does not. "The run **continues** when …" and "do **not** always stop" left all 149 tests green. This refines KZ-changes--video-production-hardening-1, whose walk only *removes* phrases.
   - Evidence: test-report.md §5, *Mutations only the new tests catch* (29 of 75).
   - Standardization: → P1 (upstream)
+  - Recurrence, recorded 2026-12-30: `changes/pre-deploy-security-gate` (its P2); severity raised to Medium.
 - **KZ-changes--streamline-gates-reviews-2 — A phrase sweep cannot find two new definitions that disagree.** (Methodology, Medium)
   - Root cause: T2 and T3 each wrote the copied-file rule, with different places to record the source. A sweep looks for old wording, and both texts were new. T3's Reviewer saw the mismatch and filed it as `ADVISORY`, because FR-9 (one definition) belonged to T5; nothing carried it there. T5's Reviewer failed it.
   - Evidence: execution.md — T3 ADVISORY bullet 2; T5 attempt 1 (Reviewer FAIL) and *Decisions made*, process note.

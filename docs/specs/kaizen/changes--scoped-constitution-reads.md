@@ -38,11 +38,14 @@
   - **Evidence.** `validation-report.md` §6.1 (F-1, F-2) and §2, *Why the defect survived*; `execution.md` T1 attempt 2 and attempt 3, ADVISORY blocks; `design.md` §12.
   - **Why it is not a duplicate.** KZ-changes--gate-falsifiability-2 tells the Reviewer to walk each FR statement and table term by term, and it was in every brief. It acts at review. This defect entered at specify time, in a document the review then trusted. The recurrence is recorded separately (P3).
   - **Standardization:** → P1.
+  - Recurrence, recorded 2026-12-30: `changes/seo-analytics` (its P1).
 
 - **KZ-changes--scoped-constitution-reads-2 — The review-round budget for a rules-document spec was set at one round per task plus a shared margin, and that under-runs.** (Methodology, Low)
   - **Root cause.** `design.md` §9 budgeted 6 rounds for 4 tasks: "one per task, plus two rework rounds". The same section noted that "restatement drift cost a round in four of the last five specs", and the number was not raised to match. Every task needed at least one rework round. The tripwire stopped the run four times for a decision whose answer was the same each time.
   - **Evidence.** `design.md` §9; `execution.md`, the three *Budget Tripwire* blocks and §5. Earlier overruns on the same kind of spec: `changes--opus-5-5-rebaseline.md` (7 vs 6), `changes--premise-ledger.md` and `changes--review-intensity-routing.md` (*Noted*).
   - **Standardization:** → P2.
+  - Recurrence, recorded 2026-12-30: `changes/akili-marketing` (its P5).
+  - Recurrence, recorded 2026-12-30: `changes/seo-analytics` (its P4); severity raised to Medium.
 
 ## Noted, not a lesson
 

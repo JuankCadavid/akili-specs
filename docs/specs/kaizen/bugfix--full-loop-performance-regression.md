@@ -48,7 +48,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, for a design that adds an exception to a rule: search the skill, the commands and the docs for every sentence that states the rule with "always", "never", "every" or "first", and put the exception, or a pointer to it, in each one. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -58,7 +58,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, when a design adds a check or gives one to another role: state its set-up, run, outcomes, record and restore steps, and name who sees the diff after it. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -68,4 +68,4 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source bugfix/full-loop-performance-regression. Recurrence: test lines estimated at 200, 460 shipped. |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |

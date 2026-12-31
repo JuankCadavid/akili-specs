@@ -53,7 +53,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` design checklist: "For each obligation placed in a shared reference, name the command step that reads that section and the input the check needs. An obligation no step reads is a design gap." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -63,7 +63,7 @@
 | Target | methodology |
 | Edit | `judgment-day` review criteria: "For each rule that turns a safety check off, describe a dangerous system that shows the same signals. If one exists, the rule needs a positive statement, not a hint." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -73,7 +73,7 @@
 | Target | KZ-changes--persona-upgrade-3 |
 | Edit | Add source `changes/quick-routing-and-lite-profile` and the recurrence note: "the Reviewer found FR-1 in tension with FR-3 and FR-6; the Leader amended three approved requirements without the Pivot stop. JC accepted it later." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it |
 
 ### P4
 
@@ -83,7 +83,7 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source `changes/quick-routing-and-lite-profile` and the recurrence note: "about 917 test lines against 250 estimated in the first part, and 182 against 140 after the reopening." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P5
 
@@ -93,4 +93,4 @@
 | Target | KZ-changes--archify-diagrams-2 |
 | Edit | Add source `changes/quick-routing-and-lite-profile` and the recurrence note: "`Consumers` missed `assets/flow/akili-flow.json`, which quotes command prose; T2 was committed with `test/flow-data.test.js` red because only the listed suites ran." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

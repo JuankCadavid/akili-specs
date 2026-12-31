@@ -74,7 +74,7 @@
 | Target | KZ-changes--codex-install-target-2 |
 | Edit | Recurrence note: "recurred (changes/growth-angles: the T9 dogfood ran the global `~/.claude` 2.37.0 command, which shadowed the scratch project's local install; a hands-on dogfood of a changed command needs an isolated config dir or a version check as its first step)". Promote to the `## Active Lessons` digest if absent. |
 | Severity | Medium |
-| Status | deferred |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it. So the promotion that this item asks for was not made |
 
 ### P4
 

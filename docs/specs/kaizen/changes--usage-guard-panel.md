@@ -68,7 +68,7 @@
 | Target | KZ-002 |
 | Edit | Add `changes/usage-guard-panel` as a source. Recurrence note: "recurred (changes/usage-guard-panel: the CHANGELOG still described two rows after three layout amendments, validation F-1 FAIL; a width figure true only when both windows read 100%, F-3; Premise Ledger rows and the LOC total left stale, F-6)". Severity stays High. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P3
 
@@ -78,7 +78,7 @@
 | Target | KZ-changes--akili-panel-polish-1 |
 | Edit | Add `changes/usage-guard-panel` as a source. Recurrence note: "recurred (changes/usage-guard-panel: the T5 checklist Reviewer failed twice. Items 7 and 8 came from a session an agent ran for the human, and item 2 from a relay's paraphrase. Neither is a verdict until the human's own words accept it. After a pivot, every re-checked item needs a fresh verbatim verdict; ask for each by number in the same pause)". Severity stays Medium. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -88,4 +88,4 @@
 | Target | KZ-changes--persona-upgrade-1 |
 | Edit | Add `changes/usage-guard-panel` as a source. Recurrence note: "recurred with current personas (changes/usage-guard-panel: `doctor --agents --fix` clean, fallback sub-prompts. Implementer spawns still ran to 69, 62 and 130 host-counted calls against the 60-call bound, and the 130 sent no checkpoint report. A current persona does not enforce the bound; the Leader's host count is the only reliable signal)". Severity stays Medium. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

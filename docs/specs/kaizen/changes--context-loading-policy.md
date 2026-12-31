@@ -48,7 +48,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, for a design that claims to save context, time or cost: give the saving and the added cost per session and per role, name every reader that loads the new text, and state the break-even point. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -58,7 +58,7 @@
 | Target | methodology |
 | Edit | `.claude/templates/tester.md`: a test for a pointer (link, owner, section name) also asserts that the target contains the rule it is cited for. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -68,4 +68,4 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source changes/context-loading-policy. Recurrence: test lines estimated at 300, 554 shipped. |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |

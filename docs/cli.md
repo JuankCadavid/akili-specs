@@ -249,7 +249,7 @@ Every command closes with a clear end-of-run summary:
 | `--grokbot-resources-target <path>` | multiple tools | Override the Grok Bot resources root independently of the workflows root |
 | `--local`, `-l` | install, update, doctor | Target the current project directory (e.g., `./.claude`, or `./.agents/skills` + `./.codex/akili` for Codex, or `./.agents/skills` + `./.cursor/akili` for Cursor, or `./.agents/skills` + `./.grok/akili` for Grok CLI, or `./.gemini` + `./.agents/skills` for Antigravity, or `./.grokbot/workflows` + `./.grokbot/akili` for Grok Bot) instead of the global home directory |
 | `--force` | install | Overwrite existing files. `update` always overwrites, with or without it |
-| `--dry-run` | install, update | Show planned writes without writing files |
+| `--dry-run` | install, update | Show planned writes without writing files. With `update`, the package is not updated: the command a real run would use is printed, the file preview comes from the running version (the new one may differ) and the startup version check is skipped. Detection still runs `npm list` / `pnpm list` |
 | `--commands-only` | install, update, doctor | Only install or check commands (on Codex, Cursor, Grok CLI, and Grok Bot, the 15 command skills — no `commands/` directory is ever written for any of them, in any mode) |
 | `--skills-only` | install, update, doctor | Only install or check skills |
 | `--fix` | doctor | Automatically repair and copy missing files |

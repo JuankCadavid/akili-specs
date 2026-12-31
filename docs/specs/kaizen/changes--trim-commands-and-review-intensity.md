@@ -53,7 +53,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2, for a task that moves text: list every phrase left behind or in another file that points at the moved text by name, position or number ("below", "that table", "step 3", an italic block name), and check that a reader reaches the target from there. A phrase that is unchanged is not evidence that it resolves. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -63,7 +63,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, when a rule that forces a check is narrowed: walk each item of the old rule against added, changed, removed and "no reader yet", and write the new rule's answer for each. An item whose answer changes is named to the user at the gate. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -73,7 +73,7 @@
 | Target | KZ-004 |
 | Edit | Add source changes/trim-commands-and-review-intensity. Recurrence: T1's read triggers were single moments, so a spec resumed at a later phase reached none of them, and the missing-file rule overrode three existing fallbacks. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -83,7 +83,7 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source changes/trim-commands-and-review-intensity. Recurrence: test lines estimated at 300, 729 shipped in two new files. |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P5
 
@@ -93,4 +93,4 @@
 | Target | KZ-002 |
 | Edit | Add source changes/trim-commands-and-review-intensity. Recurrence: the Leader wrote "the move did not create them" about six citations after searching for the words only; three were broken. The T5 Reviewer caught it. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
