@@ -8,6 +8,18 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Performance
 
+- **Performance release: in the full loop, benchmark run r5 used 10.1 % fewer tokens and stopped for a person 60 % less often than the 2026-12-27 baseline (r1); the time gain is marginal, 1.2 %.** In its own mode, the new LITE profile (run LITE r2) took 66.7 % less time and 74.1 % fewer tokens than the baseline full loop, with no stop. Every figure is a single run of the same small Todo app.
+
+  | Run | Time | Tokens | Human stops | Acceptance |
+  |---|---:|---:|---:|---:|
+  | r1, baseline full loop (2026-12-27) | 107.3 min | 53.34M | 5 | 14/14 |
+  | r5, full loop of this release | 106.0 min (−1.2 %) | 47.96M (−10.1 %) | 2 (−60 %) | 14/14 |
+  | LITE r2, LITE mode (a separate path, not the full loop) | 35.7 min (−66.7 %) | 13.83M (−74.1 %) | 0 (−100 %) | 14/14 |
+
+  - The targets set for this release were at least 75 % less time and tokens and 80 % fewer stops. The full loop meets none of them. LITE meets the stops target and misses the time and token targets.
+  - r5 measured commit 4ca0811, which holds the full-loop changes of this release together; it gives no separate gain for any one of them. The details are in the next entries.
+  - The known-error fixes of bugfix/known-errors-round4 (under *Changed* and *Fixed*) are corrections, not performance changes, and were not measured for speed or tokens.
+
 - **Benchmark: in run r5 the full loop used 10.1 % fewer tokens and stopped for a person 60 % less often than in the first run (r1). The time gain is marginal: 1.2 %.** The brief is the same small Todo app in all five runs, 2026-12-27 to 2026-12-29. Each cell is time / tokens.
 
   | Phase | r1 (baseline) | r2 | r3 | r4 | r5 |
@@ -192,6 +204,10 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 - **The Impeccable bridge says what the launcher does (`impeccable-bridge` 2.7).** An engine in the skill's `bin/` folder or at `~/.impeccable/bin/impeccable` counts only at the pinned version, and a skipped one is never deleted without your yes. Exit `127` names its possible causes, the consented download ignores an `IMPECCABLE_BIN` that did not answer, and the skill-root table lists Grok CLI and Antigravity's `./.agents/skills`. An older engine in `~/.impeccable/bin` no longer counts, so the consent question for the pinned engine can appear; `IMPECCABLE_BIN` keeps yours.
 - **`docs/cli.md` and the CLI help describe `update` as it is.** It always replaces installed files, and `--force` changes nothing for it.
 - **A re-run `MISMATCH` is listed with what uses an attempt** in the runtime-failure fallback of `/akili-execute`.
+
+### Contributors
+
+- No external contributions in this release. All pull requests merged since v2.53.0 (#200 to #212) were opened by the maintainer, and none of them, and no issue, has a comment or review from another contributor. Thanks to everyone following the repository.
 
 ## [2.53.0] - 2026-12-26
 
