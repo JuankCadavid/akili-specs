@@ -35,6 +35,7 @@
   - Evidence: execution.md — T1 attempt 1 (Reviewer FAIL issue 1; Issues row "an in-file coherence defect no task grep targets"), T3 Leader pre-review return item 1 and Issues row, T2 Leader pre-review return item 3, T3 item 3.
   - Related, not a recurrence: KZ-changes--kaizen-loop-closure-2 (the restatement-elsewhere sibling).
   - Standardization: → P1
+  - Recurrence, recorded 2026-12-30: `changes/open-design-alternative` (its P3).
 
 - **KZ-changes--leader-brief-contract-2 — A task's `Falsifier` and verification counts asserted pre-change readings nobody had run, and an expected-outcome column was written before the rule that would produce it.** (Methodology, Medium)
   - Root cause: at `/akili-specify` the task author wrote "the pre-change file: grep 5 hits 'matching PASS evidence' alone" (the file held two hits), "`grep -n "narrow"` — 1 hit" (the file already held two), and a Case 2 outcome `→ retry-after-N` that no literal walk reaches (rung 2's one retry is spent when the third event arrives). A `Falsifier` that names a present-tense reading is a factual claim about the tree, and it was composed from intent rather than executed. Cost: two execute-time amendments to `tasks.md`, each needing Leader adjudication and a named Reviewer check for two tasks; and the unexecuted expected outcome pulled the T6 worker to a PASS the text did not support — the immediate trigger of the closure FAIL.

@@ -25,7 +25,7 @@ Use **one** route per machine, not both. A duplicate load is not detected.
 
 **Trust.** A plugin under a project's `.claude/skills/` loads only after you trust that project. The `~/.claude/skills` copy was observed loading in an already-trusted workspace; its behaviour in an untrusted one is unobserved. In the AKILI-SPECS repository itself the dogfood copy loads too, so do not add a second route there.
 
-**Other tools.** `akili install --tool <opencode|antigravity|codex|cursor|grokbot>` does not copy it. If an older installer left a copy in one of their skills folders, `akili doctor` reports `LEAKED akili-panel`, and `akili install` or `akili doctor --fix` removes it. An invalid Grok Bot ownership record blocks that removal.
+**Other tools.** `akili install --tool <opencode|antigravity|codex|cursor|grok|grokbot>` does not copy it. If an older installer left a copy in one of their skills folders, `akili doctor` reports `LEAKED akili-panel`, and `akili install` or `akili doctor --fix` removes it. An invalid Grok Bot ownership record blocks that removal.
 
 ## What the pane shows
 

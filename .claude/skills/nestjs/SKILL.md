@@ -5,7 +5,7 @@ license: MIT
 compatibility: Written for NestJS 12 (@nestjs/core 12.x) on Node.js 20+.
 metadata:
   author: Kamil Mysliwiec (NestJS)
-  source: https://github.com/nestjs/agent-skills (68e1d54, v0.1.1)
+  source: https://github.com/nestjs/agent-skills (bbcc011, v0.1.4)
   adapted-by: Juan Carlos Cadavid — jcadavid.com
   adapted-for: AKILI-SPECS (vendored verbatim; see UPSTREAM.md)
   binding: stack

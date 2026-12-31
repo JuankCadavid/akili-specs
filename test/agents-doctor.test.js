@@ -829,7 +829,12 @@ function withoutMarkerLines(text) {
 
 test("migratePersona: v2.29.0-template-verbatim.md — 5 sections exact, 1 (context-alignment) by heading, 0 not located", () => {
   const original = loadFixture("v2.29.0-template-verbatim.md");
-  const result = migratePersona(original, template, {}, "v2.30.0");
+  // The packaged template has been reworded since v2.29.0, so the shipped
+  // legacy digests carry the exact match. context-alignment is left out of
+  // the table to keep the heading + opening-sentence path covered.
+  const packaged = JSON.parse(fs.readFileSync(path.join(path.dirname(TEMPLATE_PATH), "digests.json"), "utf8"));
+  const { "context-alignment": _omitted, ...legacy } = packaged.legacy.implementer;
+  const result = migratePersona(original, template, { legacy }, "v2.30.0");
 
   assert.equal(result.rows.length, 6, "expected one row per implementer.md template section");
   const byId = Object.fromEntries(result.rows.map((r) => [r.id, r]));
@@ -837,7 +842,7 @@ test("migratePersona: v2.29.0-template-verbatim.md — 5 sections exact, 1 (cont
   assert.equal(byId["context-alignment"].detail, "heading", "context-alignment gained a bullet since v2.29.0, so only heading+opening-sentence locates it");
   for (const id of ["scope-discipline", "craft", "verification", "reporting", "shared-file-discipline"]) {
     assert.equal(byId[id].action, "fenced", `${id}: expected fenced`);
-    assert.equal(byId[id].detail, "exact", `${id}: expected exact match (unchanged since v2.29.0)`);
+    assert.equal(byId[id].detail, "exact", `${id}: expected exact match with the v2.29.0 digest`);
   }
   assert.equal(result.rows.filter((r) => r.action === "not located").length, 0);
 

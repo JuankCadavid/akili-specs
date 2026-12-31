@@ -1,0 +1,22 @@
+# Wrote this folder with the CLI of tag v2.53.0. Run from the repository root:
+#   sh test/fixtures/routing-2.53/claude-antigravity/command.txt
+# model-routing.json is the project's .agents/model-routing.json, and a folder
+# named _x is the project's .x (.agents/ is gitignored).
+set -e
+out=test/fixtures/routing-2.53/claude-antigravity
+old=$(mktemp -d); run=$(mktemp -d); mkdir "$run/home" "$run/project"
+git archive v2.53.0 | tar -x -C "$old"
+printf '%s\n' '# Agent Guidance' '' 'This repository packages a sample project.' '' '## Model Routing' '' 'To be configured.' '' '## Verification' '' 'Run the tests before every commit.' > "$run/project/AGENTS.md"
+HOME="$run/home" USERPROFILE="$run/home" GROK_HOME="$run/home/.grok" CODEX_HOME="$run/home/.codex" \
+CURSOR_CONFIG_DIR="$run/home/.cursor" AKILI_OFFLINE=1 node "$old/bin/akili.js" routing --project "$run/project" \
+  --hosts claude,antigravity \
+  --models claude=opus,sonnet \
+  --models antigravity=gemini-4-neon-high,gemini-4-neon-xhigh,gemini-helium-high,gemini-helium-medium,gemini-helium-low,gemini-helium-xhigh,gemini-4-hydrogen-high,gemini-4-hydrogen-medium,gemini-4-hydrogen-low,gemini-4-hydrogen-xhigh,gemini-4-carbon-high,claude-sonnet-5-5-high \
+  --cli claude=claude --cli antigravity=agy \
+  --wrappers yes --adopt --yes
+cp "$run/project/AGENTS.md" "$out/AGENTS.md"
+cp "$run/project/.agents/model-routing.json" "$out/model-routing.json"
+rm "$run/project/.agents/model-routing.json"
+( cd "$run/project" && find . -type f -path './.*' ) | while read -r f; do
+  to="$out/_${f#./.}"; mkdir -p "$(dirname "$to")"; cp "$run/project/$f" "$to"
+done

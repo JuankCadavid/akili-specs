@@ -17,7 +17,7 @@ Populates a project's shared OpenSEO context: site scope, goals, positioning, co
 |---|---|
 | Source | [every-app/open-seo](https://github.com/every-app/open-seo), plugin `openseo`, folder `skills/seo-project-setup` |
 | License | MIT, Copyright (c) 2026 Ben Senescu |
-| Pin | `90ec204eea64ac7ee6347f01ddd50f3c8edbd246` (plugin v1.0.38); the pin moves by hand, through a new AKILI spec |
+| Pin | `326d05619022b6d31d6cf99f086730af4c6767bc` (plugin v1.0.41); the pin moves by hand, through a new AKILI spec |
 | Category | *Adapted third-party with provenance*, see [governance](governance.md) |
 
 AKILI-SPECS is not affiliated with, endorsed by or sponsored by OpenSEO, every-app or Ben Senescu.

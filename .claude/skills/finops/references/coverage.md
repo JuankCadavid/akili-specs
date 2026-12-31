@@ -82,6 +82,8 @@ Each priced driver fetches `get-products` with the filters shown, in the resourc
 | `bedrock.tokens:input-tokens` | `AmazonBedrockFoundationModels` | `model` (`priceListModel`), `feature` On-demand Inference, `inferenceType` Input tokens | Two naming families, per scope: `...InputTokenCount_Global-Units` or `...input_tokens_global_standard-Units` (global); `...InputTokenCount-Units` or `...input_tokens_standard-Units` (regional) |
 | `bedrock.tokens:output-tokens` | `AmazonBedrockFoundationModels` | as above with `inferenceType` Output tokens | The same families with `Output` / `output` |
 
+Adding a type: the first discovery call filters on `usagetype` plus `regionCode` and `productFamily`, never on an assumed attribute value (`databaseEngine`, `deploymentOption`, …); read those values from the response, then write the selector (P-24: Aurora MySQL Standard is listed under `databaseEngine` `Any`).
+
 ## Not estimated in Phase 1
 
 | Item | Why |

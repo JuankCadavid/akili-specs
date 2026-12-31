@@ -18,13 +18,14 @@ const REGISTRY_PATH = path.join(ROOT, ".claude", "templates", "model-registry.js
 const SECTION_PATH = path.join(ROOT, ".claude", "templates", "model-routing.section.md");
 
 const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
-// Header text prefix -> host key, in the doc's column order (columns 2-6).
+// Header text prefix -> host key, in the doc's column order (columns 2-7).
 const HOST_COLUMNS = [
   ["Claude Code", "claude"],
   ["OpenCode", "opencode"],
   ["Antigravity", "antigravity"],
   ["Codex", "codex"],
   ["Cursor", "cursor"],
+  ["Grok CLI", "grok"],
 ];
 // §5.1 cell grammar: the capitalized family words.
 const FAMILY_WORDS = ["Astra", "Sol", "Terra", "Luna"];
@@ -127,13 +128,13 @@ test("registry: every backticked id and family word in a host cell exists in tha
   }
 });
 
-test("registry: the cell grammar reads a family token in every Codex cell, and a family token or an id in every Cursor cell (disqualifier guard)", () => {
-  for (const host of ["codex", "cursor"]) {
+test("registry: the cell grammar reads a family token in every Codex cell, and a family token or an id in every Cursor and Grok CLI cell (disqualifier guard)", () => {
+  for (const host of ["codex", "cursor", "grok"]) {
     for (const tier of TIERS) {
       const cell = table.rows[tier].cells[table.columns[host]];
       const { families, ids } = parseCell(cell);
-      const tokens = host === "cursor" ? families.concat(ids) : families;
-      assert.ok(tokens.length >= 1, `${host} ${tier}: no ${host === "cursor" ? "family token or id" : "family token"} parsed from "${cell}"`);
+      const tokens = host === "codex" ? families : families.concat(ids);
+      assert.ok(tokens.length >= 1, `${host} ${tier}: no ${host === "codex" ? "family token" : "family token or id"} parsed from "${cell}"`);
     }
   }
 });

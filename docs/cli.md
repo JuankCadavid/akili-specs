@@ -1,6 +1,6 @@
 # CLI Reference
 
-The `akili` CLI installs the AKILI command prompts, skills, and helper resources into Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok Bot, or multiple tools.
+The `akili` CLI installs the AKILI command prompts, skills, and helper resources into Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI, Grok Bot, or multiple tools.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ Two layers: the **CLI** (installing/updating the package) and the **methodology*
 | Node.js ≥ 18 | CLI | `akili install/update/doctor` cannot run (`engines` enforced) |
 | `npm` or `pnpm` | CLI | No install/update path; the CLI probes both to detect how it was installed |
 | Git | Methodology | Commits per task, worktree concurrency, HALT rollback, the tasks.md evidence gate, and `/akili-archive` all assume a git repo — the methodology is not designed for untracked folders |
-| A host tool: Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, and/or Grok Bot | Methodology | Commands and skills are markdown loaded by the host; without one there is nothing to execute them |
+| A host tool: Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI, and/or Grok Bot | Methodology | Commands and skills are markdown loaded by the host; without one there is nothing to execute them |
 
 **Recommended (degrades gracefully):**
 
@@ -68,11 +68,12 @@ Ctrl-C at either question exits with code 130; nothing is installed.
 With no input (stdin at end-of-input), `init` also exits 130; nothing is installed.
 
 The tool prompt lists `1) Claude Code`, `2) OpenCode`, `3) Google Antigravity`, `4) OpenAI Codex CLI`,
-`5) Cursor`, `6) Both (Claude Code + OpenCode)`, and `7) All five` (the five desktop tools; `init` does not offer Grok Bot — run `akili install --tool grokbot` on the box, see [Grok Bot](#grok-bot---tool-grokbot)). Inputs `5` and `6` changed
+`5) Cursor`, `6) Both (Claude Code + OpenCode)`, `7) All six` and `8) Grok CLI` (`7` is the six desktop tools; `init` does not offer Grok Bot — run `akili install --tool grokbot` on the box, see [Grok Bot](#grok-bot---tool-grokbot)). Inputs `5` and `6` changed
 meaning from v2.31.0 — `5` used to mean Both and `6` used to mean All four; Both is now `6` and
-All (now five hosts) is `7`. Choosing local for Codex maps to `./.agents/skills` (commands and
+All (now six tools) is `7`. Inputs `1` to `6` kept that meaning when Grok CLI arrived as `8`. Choosing local for Codex maps to `./.agents/skills` (commands and
 skills) plus `./.codex/akili` (resources); choosing local for Cursor maps to `./.agents/skills`
-(commands and skills) plus `./.cursor/akili` (resources).
+(commands and skills) plus `./.cursor/akili` (resources); choosing local for Grok CLI maps to `./.agents/skills` plus
+`./.grok/akili`; choosing local for Antigravity adds `./.agents/skills` to `./.gemini`.
 
 ### Manual Installation
 
@@ -84,26 +85,28 @@ npx akili-specs install --tool opencode
 npx akili-specs install --tool antigravity
 npx akili-specs install --tool codex
 npx akili-specs install --tool cursor
+npx akili-specs install --tool grok
 npx akili-specs install --tool grokbot   # on the Grok Bot box only; see Grok Bot below
 npx akili-specs install --tool both
 npx akili-specs install --tool all
 ```
 
 When `--tool` is omitted, `install`, `update`, and `doctor` **auto-detect already-installed
-targets** on disk (`~/.claude`, `~/.config/opencode`, `~/.gemini`, and — for Codex and Cursor — a
+targets** on disk (`~/.claude`, `~/.config/opencode`, `~/.gemini`, and — for Codex, Cursor and Grok CLI — a
 non-empty `akili` resources directory under `$CODEX_HOME` (default `~/.codex`) / `$CURSOR_CONFIG_DIR`
-(default `~/.cursor`), or, for Codex only, an `akili-<cmd>/SKILL.md` command skill under
+(default `~/.cursor`) / `$GROK_HOME` (default `~/.grok`), or, for Codex only, an `akili-<cmd>/SKILL.md` command skill under
 `~/.agents/skills`) and act on all of them — so a bare `akili update` refreshes every installed
 tool, not just Claude. Grok Bot is detected by a non-empty `akili` resources directory at its
 resolved resources root only (see [Grok Bot](#grok-bot---tool-grokbot)); a workflows folder alone never counts. A populated `~/.agents/skills` alone is **not** evidence of either a Codex or
-a Cursor install: that root is shared with other tools honoring the Agent Skills standard, so the
-two tenants are evidenced by two different signals that together keep detection symmetric overall
-— neither tool misreads the other's install (design DD-2). **Cursor detects by its own resources root
-only** — a command skill in the shared root never counts for Cursor. **Codex** detects by its own
+a Cursor or Grok CLI install: that root is shared with other tools honoring the Agent Skills standard, so
+the tenants are evidenced by different signals — among installs that wrote resources, no tool misreads another's. **Cursor and Grok CLI detect by their own resources root
+only** — a command skill in the shared root never counts for them. **Codex** detects by its own
 resources root, **or** by a command skill in the shared root, but only while no sibling tenant
-resolving to the same shared root already has a populated resources directory — so a Cursor-only
-machine is never misread as a Codex install, though a Codex `--skills-only` install sitting beside
-populated Cursor resources is not auto-detected this way (`--tool codex` still works explicitly). A
+writing to the same shared root has files of its own (resources; for a local Antigravity also its command
+folders) — so a Cursor-only or Grok-CLI-only install that wrote resources is not misread as a Codex install, though a Codex
+`--skills-only` install sitting beside such a sibling is not auto-detected this way (`--tool codex` still
+works explicitly). A `--commands-only` Cursor or Grok CLI install writes no resources, so it is **auto-detected
+as Codex** and a bare `update` acts on Codex; pass `--tool cursor` or `--tool grok`. A
 first-time run with nothing installed defaults to Claude. An explicit `--tool <name>` always wins:
 
 ```bash
@@ -127,7 +130,7 @@ akili install --tool both --local
 
 ### Confirm Commands Are Available
 
-In your tool of choice, confirm AKILI commands are available (as slash commands, workflows, or — on Codex — skills invoked with `$`, e.g. `$akili-constitution`; on Cursor, skills invoked with `/`, e.g. `/akili-constitution` — `Last verified: 2026-10-01`, <https://cursor.com/docs/context/skills>: "Skills can also be manually invoked by typing / in Agent chat"):
+In your tool of choice, confirm AKILI commands are available (as slash commands, workflows, or — on Codex — skills invoked with `$`, e.g. `$akili-constitution`; on Antigravity and Grok CLI, skills typed `/akili-<name>` (see what was observed for [Antigravity](#invocation-and-reload) and [Grok CLI](#grok-cli---tool-grok)); on Cursor, skills invoked with `/`, e.g. `/akili-constitution` — `Last verified: 2026-10-01`, <https://cursor.com/docs/context/skills>: "Skills can also be manually invoked by typing / in Agent chat"):
 
 ```text
 /akili-constitution
@@ -214,7 +217,7 @@ cp -R .claude/skills/* ~/.config/opencode/skills/
 Every command closes with a clear end-of-run summary:
 
 - **`install`** — an **Install Summary** with per-tool `installed | overwritten | skipped` counts (a skip count reads `skipped N (identical I, differs D)`; each skip line reads `skip existing <path> (identical)` or `(differs: <names>)`; plus legacy cleanup), target paths, totals for multi-tool installs, a dry-run banner when `--dry-run` is used, and contextual next steps (when D > 0 a hint naming `akili update` or `akili install --force` with the same `--tool`, `--local` and `--target` flags; when D = 0 "already match"; OpenCode restart; `akili doctor` verification). A non-`--local` run whose printed roots lie under the home directory also prints a `Home: <dir>` line. Legacy cleanup removes artifacts from older versions on every run: `sdd-*` command files, the `sdd-jc` resources directory, and skill directories that were removed from the package (e.g. the 8 `gsap-*` skills replaced by `gsap-animation`); `akili doctor` reports still-present legacy skills as `STALE` and `--fix` deletes them. A retired skill that a newer package replaced prints `deleted retired skill <dir> (replaced by <replacement>)` on install and update, and `STALE <name> (retired, replaced by <replacement> — run with --fix or akili update to remove)` then `REMOVED <name> (retired, replaced by <replacement>)` on `doctor` / `--fix`. An entry that `npx @nestjs/skills` installed (it carries a `.nestjs-skills` marker) prints `skip foreign <path> (installed by npx @nestjs/skills)` and is never overwritten or deleted.
-- **`doctor`** — a **Doctor Summary** with a per-tool `HEALTHY | REPAIRED | INCOMPLETE` status, `ok | missing | fixed` counts, and repair suggestions (`--fix` or `akili update`). `DIFFERS` marks a present entry whose content differs from the package: a warning, shown as `differs N` in the row only when N > 0, with a hint naming `akili update`. It never changes the exit code or status, and `--fix` never overwrites it. On a tool without an ownership record (every tool except Grok Bot), an `impeccable/` without `UPSTREAM.md` is not compared. The `akili-panel` plugin row appears for Claude only, as `OK`, `DIFFERS`, `MISSING` (`--fix` restores it) or `BLOCKED` (the folder holds a `SKILL.md`); on every other tool a copy of it reads `LEAKED`, and `install` or `--fix` removes it (an invalid Grok Bot ownership record blocks the removal).
+- **`doctor`** — a **Doctor Summary** with a per-tool `HEALTHY | REPAIRED | INCOMPLETE` status, `ok | missing | fixed` counts, and repair suggestions (`--fix` or `akili update`). `DIFFERS` marks a present entry whose content differs from the package: a warning, shown as `differs N` in the row only when N > 0, with a hint naming `akili update`. It never changes the exit code or status, and `--fix` never overwrites it. With `--local`, the suggested `doctor` commands carry `--local`. `doctor --fix` replaces a dangling skill, command or plugin folder link with the packaged folder. On a tool without an ownership record (every tool except Grok Bot), an `impeccable/` without `UPSTREAM.md` is not compared. The `akili-panel` plugin row appears for Claude only, as `OK`, `DIFFERS`, `MISSING` (`--fix` restores it) or `BLOCKED` (the folder holds a `SKILL.md`); on every other tool a copy of it reads `LEAKED`, and `install` or `--fix` removes it (an invalid Grok Bot ownership record blocks the removal).
 - **`update`** — an **Update Summary** with the version change (`before → after`), install type, and the verification command, after the changelog of what changed.
 - **`list`** — the commands, skills, a `Plugins:` block (Claude Code plugin entries such as `akili-panel`, which are not skills), and resources, then a totals line: commands, skills, plugins, resources, and the package version.
 
@@ -228,10 +231,11 @@ Every command closes with a clear end-of-run summary:
 | `--tool antigravity` | install, update, doctor | Target Google Antigravity config |
 | `--tool codex` | install, update, doctor | Target OpenAI Codex CLI config |
 | `--tool cursor` | install, update, doctor | Target Cursor config |
+| `--tool grok` | install, update, doctor | Target the Grok CLI (see [Grok CLI](#grok-cli---tool-grok)) |
 | `--tool both` | install, update, doctor | Target Claude and OpenCode |
 | `--tool grokbot` | install, update, doctor | Target Grok Bot (run on the box; see [Grok Bot](#grok-bot---tool-grokbot)) |
-| `--tool all` | install, update, doctor | Target Claude, OpenCode, Antigravity, Codex, and Cursor — the five desktop tools; **never** Grok Bot |
-| `--target <path>` | single-tool install/update/doctor | Override the selected tool target directory. For `--tool codex` or `--tool cursor` this selects a **single-root sandbox layout** — resources at `<path>/akili` and skills at `<path>/skills`, both under the one path — instead of the split default (`~/.codex/akili` + `~/.agents/skills`, or `~/.cursor/akili` + `~/.agents/skills`). For `--tool grokbot` it selects `<path>/workflows` (commands and skills) and `<path>/akili` (resources). **Unverified:** whether Codex still reads `~/.codex/skills` as a legacy root (so `--target ~/.codex` would also produce a working legacy-style install) — the pinned skills page (`Last verified: 2026-09-16`, <https://learn.chatgpt.com/docs/build-skills>) documents only the `~/.agents/skills` Agent Skills root and does not state a legacy `~/.codex/skills` location; confirmed or retracted by the Codex install spec's live-validation task |
+| `--tool all` | install, update, doctor | Target Claude, OpenCode, Antigravity, Codex, Cursor, and Grok CLI — the six desktop tools; **never** Grok Bot |
+| `--target <path>` | single-tool install/update/doctor | Override the selected tool target directory. For `--tool codex`, `cursor` or `grok` this selects a **single-root sandbox layout** — resources at `<path>/akili` and skills at `<path>/skills`, both under the one path — instead of the split default (`~/.codex/akili`, `~/.cursor/akili` or `~/.grok/akili`, plus `~/.agents/skills`). For `--tool grokbot` it selects `<path>/workflows` (commands and skills) and `<path>/akili` (resources). **Unverified:** whether Codex still reads `~/.codex/skills` as a legacy root (so `--target ~/.codex` would also produce a working legacy-style install) — the pinned skills page (`Last verified: 2026-09-16`, <https://learn.chatgpt.com/docs/build-skills>) documents only the `~/.agents/skills` Agent Skills root and does not state a legacy `~/.codex/skills` location; confirmed or retracted by the Codex install spec's live-validation task |
 | `--claude-target <path>` | multiple tools | Override Claude target directory |
 | `--opencode-target <path>` | multiple tools | Override OpenCode target directory |
 | `--antigravity-target <path>` | multiple tools | Override Antigravity target directory |
@@ -239,15 +243,17 @@ Every command closes with a clear end-of-run summary:
 | `--codex-skills-target <path>` | multiple tools | Override the Codex skills root independently of `--codex-target` |
 | `--cursor-target <path>` | multiple tools | Override the Cursor config home (resources land at `<path>/akili`); does not move the skills root |
 | `--cursor-skills-target <path>` | multiple tools | Override the Cursor skills root independently of `--cursor-target` |
+| `--grok-target <path>` | multiple tools | Override the Grok CLI home (resources land at `<path>/akili`). Default: `$GROK_HOME` if set and not blank, else `~/.grok` |
+| `--grok-skills-target <path>` | multiple tools | Override the Grok CLI skills root. Default: `~/.agents/skills` |
 | `--grokbot-target <path>` | multiple tools | Override the Grok Bot workflows root (commands and skills); resources follow at `<path>/../akili` unless overridden. Default: `$AKILI_GROKBOT_TARGET`, else `/home/box/agent-data/workflows` |
 | `--grokbot-resources-target <path>` | multiple tools | Override the Grok Bot resources root independently of the workflows root |
-| `--local`, `-l` | install, update, doctor | Target the current project directory (e.g., `./.claude`, or `./.agents/skills` + `./.codex/akili` for Codex, or `./.agents/skills` + `./.cursor/akili` for Cursor, or `./.grokbot/workflows` + `./.grokbot/akili` for Grok Bot) instead of the global home directory |
-| `--force` | install, update | Overwrite existing files |
-| `--dry-run` | install, update | Show planned writes without writing files |
-| `--commands-only` | install, update, doctor | Only install or check commands (on Codex, Cursor, and Grok Bot, the 15 command skills — no `commands/` directory is ever written for any of them, in any mode) |
+| `--local`, `-l` | install, update, doctor | Target the current project directory (e.g., `./.claude`, or `./.agents/skills` + `./.codex/akili` for Codex, or `./.agents/skills` + `./.cursor/akili` for Cursor, or `./.agents/skills` + `./.grok/akili` for Grok CLI, or `./.gemini` + `./.agents/skills` for Antigravity, or `./.grokbot/workflows` + `./.grokbot/akili` for Grok Bot) instead of the global home directory |
+| `--force` | install | Overwrite existing files. `update` always overwrites, with or without it |
+| `--dry-run` | install, update | Show planned writes without writing files. With `update`, the package is not updated: the command a real run would use is printed, the file preview comes from the running version (the new one may differ) and the startup version check is skipped. Detection still runs `npm list` / `pnpm list` |
+| `--commands-only` | install, update, doctor | Only install or check commands (on Codex, Cursor, Grok CLI, and Grok Bot, the 15 command skills — no `commands/` directory is ever written for any of them, in any mode) |
 | `--skills-only` | install, update, doctor | Only install or check skills |
 | `--fix` | doctor | Automatically repair and copy missing files |
-| `--hosts <a,b>` | routing | Hosts to configure: `claude`, `opencode`, `antigravity`, `codex`, `cursor` |
+| `--hosts <a,b>` | routing | Hosts to configure: `claude`, `opencode`, `antigravity`, `codex`, `cursor`, `grok` |
 | `--models <host>=<id>[@T<n>[+T<m>]],...` | routing | Models for one host, replacing its whole recorded roster (repeatable; last per host wins) |
 | `--cli <host>=<binary>` | routing | Confirmed CLI invocation for a host (repeatable) |
 | `--wrappers yes\|no` | routing | Write native agent wrappers (Step 8E); `--yes` without it means `yes` |
@@ -272,12 +278,13 @@ Every command closes with a clear end-of-run summary:
 |---|---|
 | Claude | You use Claude Code slash commands and Claude skills. Only this target also receives the `akili-panel` plugin ([page](plugins/akili-panel.md)) |
 | OpenCode | You use OpenCode commands and skills |
-| Antigravity | You use Google Antigravity global workflows and skills |
+| Antigravity | You use Google Antigravity (CLI, App or IDE); see [Antigravity](#antigravity---tool-antigravity) |
 | Codex | You use OpenAI Codex CLI and its Agent Skills |
 | Cursor | You use Cursor (IDE agent) and its Agent Skills |
+| Grok CLI | You use the `grok` command; see [Grok CLI](#grok-cli---tool-grok) |
 | Both | You switch between Claude Code and OpenCode |
 | Grok Bot | You run the AKILI CLI on the Grok Bot box (see [Grok Bot](#grok-bot---tool-grokbot)) |
-| All | You use Claude, OpenCode, Google Antigravity, Codex, and Cursor — the five desktop-tool paths, **not** Grok Bot, which you select explicitly with `--tool grokbot` |
+| All | You use Claude, OpenCode, Google Antigravity, Codex, Cursor, and Grok CLI — the six desktop-tool paths, **not** Grok Bot, which you select explicitly with `--tool grokbot` |
 
 Default targets:
 
@@ -287,6 +294,7 @@ OpenCode:    ~/.config/opencode
 Antigravity: ~/.gemini
 Codex:       $CODEX_HOME if set, else ~/.codex (resources) + ~/.agents/skills (commands and skills)
 Cursor:      $CURSOR_CONFIG_DIR if set, else ~/.cursor (resources) + ~/.agents/skills (commands and skills)
+Grok CLI:    $GROK_HOME if set, else ~/.grok (resources) + ~/.agents/skills (commands and skills)
 Grok Bot:    $AKILI_GROKBOT_TARGET if set, else /home/box/agent-data/workflows (commands and skills) + <parent of that>/akili (resources) — on the box; see Grok Bot below
 ```
 
@@ -315,12 +323,14 @@ OpenCode loads global command markdown files from `~/.config/opencode/commands/`
 Antigravity install layout:
 
 ```text
-~/.gemini/antigravity/global_workflows/  (custom commands mapped as global workflows)
-~/.gemini/config/skills/                 (skills mapped as global skills)
+~/.gemini/config/skills/                 (commands as skills, and skills: what Antigravity reads)
+~/.gemini/antigravity/global_workflows/  (commands, legacy workflow folder)
 ~/.gemini/config/akili/scripts/         (scripts mapped as config resources)
 ~/.gemini/config/akili/templates/       (multi-agent harness templates: leader, implementer, reviewer, tester)
 ~/.gemini/config/akili/.mcp.json.example
 ```
+
+The other folders the install writes are listed under [Antigravity](#antigravity---tool-antigravity).
 
 Codex install layout (global; `--local` maps both roots under `./`):
 
@@ -346,23 +356,35 @@ $CURSOR_CONFIG_DIR/akili/ (or ~/.cursor/akili/)  (resources root)
   .mcp.json.example
 ```
 
-Codex and Cursor are the only targets whose skills live in a root shared with other tools, outside their own config home (Grok Bot has no config home; its two roots are below): each
+Grok CLI install layout (global; `--local` maps both roots under `./`):
+
+```text
+~/.agents/skills/                 (the same shared Agent Skills root)
+  akili-archive/SKILL.md … akili-validate/SKILL.md   (the 15 commands, installed as skills)
+  tdd/SKILL.md, kaizen/SKILL.md, …                    (the packaged skills, as for Codex)
+$GROK_HOME/akili/ (or ~/.grok/akili/)  (resources root)
+  scripts/
+  templates/                      (leader, implementer, reviewer, tester personas)
+  .mcp.json.example
+```
+
+Codex, Cursor and Grok CLI are the targets whose skills live only in a root shared with other tools, outside their own config home (a `--local` Antigravity install also writes there; Grok Bot has no config home, and its two roots are below): each
 tool's skills root (`~/.agents/skills`, or `./.agents/skills` under `--local` — shared between
-them) and its own resources root (`~/.codex/akili` or `~/.cursor/akili`, or the `--local`
-equivalents) move independently via `--codex-skills-target`/`--codex-target` and
-`--cursor-skills-target`/`--cursor-target`. Project-level artifacts written later by
+them) and its own resources root (`~/.codex/akili`, `~/.cursor/akili` or `~/.grok/akili`, or the `--local`
+equivalents) move independently via `--codex-skills-target`/`--codex-target`,
+`--cursor-skills-target`/`--cursor-target` and `--grok-skills-target`/`--grok-target`. Project-level artifacts written later by
 `/akili-constitution` (`.codex/agents/akili-*.toml`, `.codex/hooks.json`, `.cursor/agents/akili-*.md`,
-`.cursor/hooks.json`) are not part of the CLI install and are documented in the
+`.cursor/hooks.json`, `.grok/agents/akili-*.md`) are not part of the CLI install and are documented in the
 [Command Reference](commands/akili-constitution.md).
 
-Restart Claude Code, OpenCode, Google Antigravity, Codex, Cursor, or Grok Bot (or open a new chat) after
+Restart Claude Code, OpenCode, Google Antigravity, Codex, Cursor, Grok CLI, or Grok Bot (or open a new chat) after
 install/update so running sessions load new commands and skills.
 
-## Shared and compatibility skill roots (Codex, Cursor, Claude Code)
+## Shared and compatibility skill roots (Codex, Cursor, Grok CLI, Claude Code)
 
-Codex and Cursor write their 15 command skills and 46 packaged skills into one shared root,
+Codex, Cursor and Grok CLI write their 15 command skills and 46 packaged skills into one shared root,
 `~/.agents/skills` (or `./.agents/skills` under `--local`) — `--tool all` writes it once; a second
-install from either tool sees it already populated and skips. Because both tenants write into the
+install from any of them sees it already populated and skips. Because these tenants write into the
 same root, detecting *which* of them is installed cannot key on that root alone — see design DD-2
 (summarized above, under *Manual Installation*): Cursor is evidenced only by its own resources
 root; Codex is evidenced by its own resources root, or by the shared root's command skills when no
@@ -374,6 +396,84 @@ installed to both `~/.claude/skills` and `~/.agents/skills` show up twice in Cur
 observed live 2026-10-01 (Cursor CLI, cursor-agent 2026.09.28–2026.10.01): a skill present in both roots is
 listed **once**, from `~/.claude/skills` (one observation, this host — read as: the compatibility
 root wins); the IDE picker was not observed.
+
+## Antigravity (`--tool antigravity`)
+
+**Commands are skills, typed `/akili-<name>`** (see [what was observed](#invocation-and-reload)). `--tool antigravity` keeps writing every folder earlier releases wrote and removes or moves none of their files.
+
+```bash
+akili install --tool antigravity           # ~/.gemini
+akili install --tool antigravity --local   # ./.gemini and ./.agents/skills
+akili doctor --tool antigravity            # add --local for a project install
+```
+
+### Invocation and reload
+
+| Claim | Basis |
+|---|---|
+| The CLI expands `/akili-<name>` to a call of the `akili-<name>` skill | Observed 2026-12-26, agy 1.6.4, with `agy -p "/akili-resume …"` |
+| A full command run; typing it in the App or the IDE | Vendor documentation (<https://antigravity.google/docs/skills>); not run by AKILI |
+| `/skills reload` refreshes a running session | Vendor documentation (<https://antigravity.google/docs/cli-reference>); not run by AKILI |
+
+### Paths per surface
+
+| Surface | Global install | Project (`--local`) install | Observed by AKILI |
+|---|---|---|---|
+| CLI (`agy`) | `~/.gemini/config/skills` | `./.agents/skills` | Yes, agy 1.6.4: in a workspace it listed skills from `.agents/skills`, not from `.gemini/config/skills` or `.gemini/skills` |
+| App | `~/.gemini/config/skills` | `UNVERIFIED` | No. The global path is from <https://antigravity.google/docs/skills> |
+| IDE | `~/.gemini/config/skills` | `UNVERIFIED` | No. The global path is from the same page |
+| Workspace agents (Step 8E wrappers, not installed by the CLI) | — | `.agents/agents/akili-<role>/agent.md` | Written by `akili routing` |
+
+| Folder, under `~/.gemini` or `./.gemini` | Holds | Status |
+|---|---|---|
+| `config/skills` | Commands as skills, and skills | The folder doctor judges (global, or a custom target) |
+| `config/akili` | Scripts, persona templates, `.mcp.json.example` | Resources |
+| `antigravity/global_workflows` | Commands | Legacy workflow folder, still written. Whether the IDE still reads it is `UNVERIFIED` |
+| `antigravity-cli/global_workflows`, `antigravity-cli/workflows` | Commands | Legacy workflow folders, still written |
+| `skills`, `antigravity-cli/skills` | Commands as skills, and skills | Still written |
+
+With `--local` and no custom target, `./.agents/skills` is written too. It is shared with other tools: it does not by itself make a later run detect Antigravity, retired-skill cleanup and the stale scan skip it, and a local Antigravity install does not make Codex, Cursor or Grok CLI detected. With `--target` or `--antigravity-target`, nothing is written outside the given folder, with or without `--local`.
+
+### What doctor checks
+
+A command or skill counts as installed only when it is in the discovery root: `~/.gemini/config/skills`, `./.agents/skills` for `--local`, or `<target>/config/skills` for a custom target. A workflow file alone reports `MISSING` and doctor exits 1. `--fix` writes the entry to every location that lacks it and never changes a file that exists. A missing legacy workflow folder is not an error.
+
+An untouched global install from v2.53.0 reports nothing `MISSING`. Two setups now do, and `--fix` repairs them:
+
+| Setup | Repair |
+|---|---|
+| A `--local` install made by v2.53.0 or earlier | `akili doctor --tool antigravity --local --fix` |
+| A global install whose `config/skills` copies were deleted | `akili doctor --tool antigravity --fix` |
+
+Type `--local` yourself: doctor's own repair hint omits it, and without it the fix writes to `~/.gemini`.
+
+## Grok CLI (`--tool grok`)
+
+`grok` is the Grok CLI. It is not Grok Bot and not the `cursor` host:
+
+| Name | Product | Commands and skills | Resources | Routing wrappers | In `--tool all` | `init` |
+|---|---|---|---|---|---|---|
+| `grok` | Grok CLI (the `grok` command) | `~/.agents/skills` | `$GROK_HOME/akili`, else `~/.grok/akili` | `.grok/agents/` | yes | `8` |
+| `grokbot` | Grok Bot (run on its box; see [Grok Bot](#grok-bot---tool-grokbot)) | `/home/box/agent-data/workflows` | `/home/box/agent-data/akili` | none | no | no |
+| `cursor` | Cursor apps (the product's docs and CLI are now Grok Build; the key stays `cursor`) | `~/.agents/skills` | `$CURSOR_CONFIG_DIR/akili`, else `~/.cursor/akili` | `.cursor/agents/` (not read by the `grok` CLI) | yes | `5` |
+
+```bash
+akili install --tool grok
+akili doctor --tool grok
+akili routing --hosts grok    # .grok/agents/akili-<role>.md, in the current project
+```
+
+- **Roots:** `--grok-target` sets the Grok home, else a non-blank `$GROK_HOME`, else `~/.grok`. `--grok-skills-target` sets the skills root. `--target <path>` selects `<path>/akili` and `<path>/skills`. `--local` uses `./.grok/akili` and `./.agents/skills`, and ignores `$GROK_HOME`. Grok loads project skills from `./.agents/skills` only in a trusted folder (`grok inspect --json`, grok 2.0.25).
+- **What is written:** resources under `<grok home>/akili` and nothing else there, no hook or config file.
+- **Reviewer warning:** the Grok Reviewer can reach MCP tools through `CallDynamicTool` (grok 2.0.31), external MCP servers included, so it is not a fully read-only sandbox. Run reviews with no write-capable connectors or MCP servers active; see [model routing](model-routing.md).
+- **Doctor:** checks commands, skills and resources, supports `--fix`, and shows an environment row for the `grok` binary. A missing binary does not change the exit code.
+- **Invocation:** `grok inspect` lists the installed skills from `~/.agents/skills`. Typing `/akili-<name>` follows grok's skills guide and is `UNVERIFIED` by AKILI.
+
+### Hooks in Grok
+
+- **AKILI installs no hook for Grok CLI.** The opt-in gate of `/akili-constitution` Step 8F is the `.claude/settings.json` entry, which grok also runs, in a trusted folder only (`/hooks-trust`). No `.cursor/hooks.json` is written for it. See [Guardrail Hook Scaffolding](commands/akili-constitution.md#guardrail-hook-scaffolding-step-8f-opt-in).
+- **Load errors for Cursor hooks:** grok also scans Cursor's hook files and can show load errors for entries in `~/.cursor/hooks.json`. AKILI writes none of those entries.
+- **Your switch:** grok's hooks guide gives `[compat.cursor] hooks = false` in `~/.grok/config.toml` to stop that scan (`UNVERIFIED` by AKILI). AKILI never edits that file.
 
 ## Grok Bot (`--tool grokbot`)
 
@@ -431,14 +531,14 @@ If `grokbot-owned.json` exists but is not valid, AKILI folders read as foreign, 
 
 ## Safety Rules
 
-- Existing files are skipped by default. Each skipped existing entry (foreign entries excepted) is classified identical or differs; `--local` is the per-checkout route, including for each git worktree.
-- Use `--force` to overwrite old installed files.
+- With `install`, existing files are skipped by default. Each skipped existing entry (foreign entries excepted) is classified identical or differs; `--local` is the per-checkout route, including for each git worktree.
+- Use `install --force` to overwrite old installed files.
 - Use `--dry-run` before changing custom targets.
-- `update` is intentionally the same safe copy behavior as `install` unless `--force` is provided.
+- `update` always replaces installed files with the packaged ones, so local edits to them are lost. It leaves alone what `install --force` alone can take over: foreign Grok Bot entries and a vendored skill that is not AKILI's copy.
 
 ## Examples
 
-Preview an install of the five desktop tools (`all`, without Grok Bot):
+Preview an install of the six desktop tools (`all`, without Grok Bot):
 
 ```bash
 akili install --tool all --dry-run
@@ -471,27 +571,27 @@ akili install --tool both --claude-target ./.claude --opencode-target ./.opencod
 Update Claude:
 
 ```bash
-npx akili-specs update --tool claude --force
+akili update --tool claude
 ```
 
 Update OpenCode:
 
 ```bash
-npx akili-specs update --tool opencode --force
+akili update --tool opencode
 ```
 
 Update both:
 
 ```bash
-npx akili-specs update --tool both --force
+akili update --tool both
 ```
 
-Use `--force` when you want packaged files to replace older installed files. Without `--force`, existing files are skipped and classified identical or differs; use `--local` to install per checkout, including per git worktree.
+With `install`, use `--force` when you want packaged files to replace older installed files. Without `--force`, `install` skips existing files and classifies them identical or differs; use `--local` to install per checkout, including per git worktree. `npx akili-specs update` only prints how to install: a package runner has no persistent installation to update.
 
 Update Antigravity skills only:
 
 ```bash
-akili update --tool antigravity --skills-only --force
+akili update --tool antigravity --skills-only
 ```
 
 Check all installs:
@@ -516,7 +616,7 @@ The CLI installs helper resources under the target `akili/` directory:
 | `templates/tester.md` | Default Tester persona for the `/akili-test` Leader → Tester(s) harness — copied into project `.agents/` by `/akili-constitution` |
 | `.mcp.json.example` | Example MCP config: `gsc` (Google Search Console), the AWS cost servers `aws-pricing` and `billing-cost-management`, and the `akili-methodology` endpoint |
 
-## Doctor: Environment Row and Legacy Copies (Codex, Cursor)
+## Doctor: Environment Row and Legacy Copies (Codex, Cursor, Grok CLI)
 
 `akili doctor` prints an *Environment (recommended, not required)* section — CodeGraph, GitHub CLI,
 `playwright-cli`, and so on — that never fails the health check. When Codex is a resolved tool, this
@@ -534,6 +634,10 @@ too generic to probe reliably — and the row's install hint names both the macO
 Windows install commands. Cursor's CLI is also invoked as `agent`, a documented alias of
 `cursor-agent` (`Last verified: 2026-10-01` — <https://cursor.com/docs/cli/overview>). A missing or
 broken binary reports NOT FOUND and does not flip the exit code or count toward `missing`.
+
+When Grok CLI is a resolved tool, the section gains a `grok` row with the same semantics. Its hint names
+grok's two install commands (`curl -fsSL https://x.ai/cli/install.sh | bash`; PowerShell
+`irm https://x.ai/cli/install.ps1 | iex`).
 
 ## Routing (`akili routing`)
 
@@ -733,7 +837,8 @@ without anyone editing by hand:
 - **After running v2.50.0 or earlier on a newer answers file.** That version refuses the fence but
   rewrites the file without the digest. The next run of this version still recognizes the fence if it
   was last written in the same month; otherwise its `Updated:` line differs, and it needs `--force`.
-- **After the Step 8C inline fallback**, which writes the fence but no answers file, the first
+- **After the Step 8C inline fallback** (`software-architect` → `references/constitution-routing.md`,
+  *Fallback*), which writes the fence but no answers file, the first
   `akili routing` run reads the fence as unknown provenance and needs `--force` — unless the
   hand-written body already equals the new render, which is `unchanged`.
 
@@ -769,17 +874,34 @@ dispatched cross-host (`--t3-cross-host`) gets three wrappers and no Reviewer.
 
 | Host | Files | Reviewer restriction | Effort | Shape pin |
 |---|---|---|---|---|
-| Claude Code | `.claude/agents/akili-<role>.md` | `tools: Read, Grep, Glob` | none | Step 8E, Claude Code bullet (no vendor URL) |
-| OpenCode | `.opencode/agent/akili-<role>.md` (`--opencode-agent-dir` overrides) | none — reported `read-only by instruction` on every run that writes it | none | Step 8E, OpenCode bullet (no vendor URL) |
-| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper: `model: pro` for a Helium pick, `model: flash` for a Hydrogen pick, at the effort the host fixes; a Neon, Carbon or Claude pick writes no wrapper, its role is skipped and reported | Step 8E, Antigravity bullet (no vendor URL) |
+| Claude Code | `.claude/agents/akili-<role>.md` | `tools: Read, Grep, Glob` | none | `constitution-routing.md`, *Per tool* → *Claude Code* (no vendor URL) |
+| OpenCode | `.opencode/agent/akili-<role>.md` (`--opencode-agent-dir` overrides) | none — reported `read-only by instruction` on every run that writes it | none | `constitution-routing.md`, *Per tool* → *OpenCode* (no vendor URL) |
+| Antigravity | `.agents/agents/akili-<role>/agent.md` | `tools:` only from confirmed names (`--antigravity-tools`); else omitted and reported | none in the wrapper: `model:` is a tier value (see [Antigravity wrappers](#antigravity-wrappers)), at the effort the host fixes | `constitution-routing.md`, *Per tool* → *Google Antigravity* (no vendor URL) |
 | Codex | `.codex/agents/akili-<role>.toml` | `sandbox_mode = "read-only"`, which the vendor page no longer honors in an agent file (read 2026-12-23): read-only by instruction | `model_reasoning_effort` | <https://learn.chatgpt.com/docs/agent-configuration/subagents>, `Last verified: 2026-09-16` |
+| Grok CLI | `.grok/agents/akili-<role>.md` | `tools: read_file, grep, list_dir`, Reviewer only (enforcement `UNVERIFIED`) | none | <https://docs.x.ai/build/overview>, `Last verified: 2026-12-26` |
 | Cursor | `.cursor/agents/akili-<role>.md` | `readonly: true` | `[effort=<rung>]` bracket, only for a confirmed rung | <https://cursor.com/docs/context/subagents>, `Last verified: 2026-10-01` |
 
+#### Antigravity wrappers
+
+| Role | `model:` value |
+|---|---|
+| Leader | `inherit`, for every T1 pick. It follows the session, so start the session on the T1 model |
+| Implementer, Tester | The tier value of the T2 pick: `pro` (Helium) or `flash` (Hydrogen). A Neon, Carbon, Claude or unknown pick has none, so the role is skipped and reported |
+| Reviewer | The T3 pick's tier value; when it has none, the first value in your roster that differs from the Implementer's (T3 candidates first), reported with that model's id. When no model gives one, no Reviewer is written and the report says which family to add |
+
+- A Reviewer never takes the Implementer's value or `inherit`. A host whose T2 and T3 picks cannot differ is skipped as a whole.
+- One report line per role names the wrapper value and the registry table's pick when they differ.
+- With the packaged roster: Leader `inherit`, Implementer and Tester `pro`, Reviewer `flash`. Which model each value runs is `UNVERIFIED` on agy 1.6.4.
+- Existing wrapper files are kept without `--force`; only missing ones are written.
+
+- **Grok CLI:** `model:` is the registry's Grok CLI id. A `[subagents.models]` pin wins over it, and grok's guide says that with *Subagent model inheritance* on and only xAI models in the picker, "subagents then always inherit the parent's model". `UNVERIFIED`: that grok runs a subagent on the wrapper's model, that such a pin wins, and that grok enforces `tools:`.
+- **Team upgrade:** an answers file that selects `grok` is refused by v2.53.0 and earlier ("unknown host"), so upgrade the whole team together. To go back to an older CLI, remove `grok` from the answers file first.
+
 - **OpenCode, v1 limit:** only the agent-directory form is written. The `opencode.json` `agent`
-  block stays manual (the Step 8E fallback), and no Reviewer restriction is written — its shape is
+  block stays manual (`constitution-routing.md`, *Per tool* → *OpenCode*), and no Reviewer restriction is written — its shape is
   unconfirmed.
 - **Cursor (now Grok Build):** the `grok` CLI does not read `.cursor/agents/`, so there neither the model
-  nor `readonly` applies (see [Enforced routing](model-routing.md#enforced-routing-tool-native-agent-bindings)).
+  nor `readonly` applies; select the `grok` host to bind the roles there (see [Enforced routing](model-routing.md#enforced-routing-tool-native-agent-bindings)).
 - **Cursor effort bracket:** written only when the roster entry's confirmed effort rungs contain the
   role's rung (Leader and Reviewer `high`, the others `medium`); otherwise the bracket is omitted and
   the summary says `effort bracket omitted — rung unconfirmed`.
@@ -925,14 +1047,14 @@ the third has nothing to do.
 
 ## CI & Verification
 
-`scripts/ci/install-layout-regression.js` runs on every CI matrix leg (ubuntu/macos/windows × Node 18/22) after the symlink-defense probe. It installs the **published** `akili-specs@2.23.2` into an isolated sandbox with `npm install --prefix <tmp>` and invokes that sandbox's own extracted `bin/akili.js` directly (not `npx` — on a cold runner `npx akili-specs@<version>` resolves by *bin name*, and the package's bin is named `akili`, not `akili-specs`, which fails outright with `sh: akili: not found`; the isolated prefix also can never silently resolve to a pre-existing global install the way `npx` can), alongside the working tree's `bin/akili.js`, into separate temp targets for each of `claude`, `opencode`, and `antigravity`, then compares the sorted relative file list and per-file SHA-256 of the two trees — the regression gate for the Codex registry generalization (`TOOL_REGISTRY` per-type roots + `commandsAsSkills`/`sharedSkillsRoot` flags). Any path present on only one side fails the job. A path present on both sides with a differing hash is tolerated **only** when the working tree's copy is byte-identical to its own current `.claude`/repo source file (a canonical-file edit this or another spec made, e.g. adding Codex paragraphs to a command) — printed as `EXPECTED-DIFF <tool> <path>` — and the tool then reports `LAYOUT-IDENTICAL <tool> (<n> expected source diffs)`; a byte-for-byte match with zero diffs reports `IDENTICAL <tool>`. Any other content difference (the install doesn't even match its own source) is an installer bug, not a canonical edit, and fails the job naming the path. To guard against a false pass (both sides silently resolving to the same local install), it also reads the resolved version from the sandbox's own installed `package.json` and fails loudly if it is not exactly `2.23.2`. It then runs the shared-root detection fixture in-process, extended from two states to **four** by the Cursor install target (symmetric per design DD-2): a scratch home with a foreign-only `~/.agents/skills` must not auto-detect Codex **or** Cursor (S1); adding one `akili-<cmd>/SKILL.md` must detect Codex only (S2); adding Cursor's own resources root instead must detect Cursor only, with Codex suppressed (S3); having both present must detect both (S4) — printing `FIXTURE OK: four-state detection holds` or a named false-positive/false-negative failure per state. The step **skips** (prints `SKIP: registry unreachable (<reason>)` and exits 0) only when the npm registry is unreachable — a real install failure (bad arguments, a broken package) still fails the job.
+`scripts/ci/install-layout-regression.js` runs on every CI leg (ubuntu/windows × Node 18/22; macOS × Node 22, which skips pull requests) after the symlink-defense probe. It installs the **published** `akili-specs@2.23.2` into an isolated sandbox with `npm install --prefix <tmp>` and invokes that sandbox's own extracted `bin/akili.js` directly (not `npx` — on a cold runner `npx akili-specs@<version>` resolves by *bin name*, and the package's bin is named `akili`, not `akili-specs`, which fails outright with `sh: akili: not found`; the isolated prefix also can never silently resolve to a pre-existing global install the way `npx` can), alongside the working tree's `bin/akili.js`, into separate temp targets for each of `claude`, `opencode`, and `antigravity`, then compares the sorted relative file list and per-file SHA-256 of the two trees — the regression gate for the Codex registry generalization (`TOOL_REGISTRY` per-type roots + `commandsAsSkills`/`sharedSkillsRoot` flags). Any path present on only one side fails the job. A path present on both sides with a differing hash is tolerated **only** when the working tree's copy is byte-identical to its own current `.claude`/repo source file (a canonical-file edit this or another spec made, e.g. adding Codex paragraphs to a command) — printed as `EXPECTED-DIFF <tool> <path>` — and the tool then reports `LAYOUT-IDENTICAL <tool> (<n> expected source diffs)`; a byte-for-byte match with zero diffs reports `IDENTICAL <tool>`. Any other content difference (the install doesn't even match its own source) is an installer bug, not a canonical edit, and fails the job naming the path. To guard against a false pass (both sides silently resolving to the same local install), it also reads the resolved version from the sandbox's own installed `package.json` and fails loudly if it is not exactly `2.23.2`. It then runs the shared-root detection fixture in-process, extended from two states to **four** by the Cursor install target (symmetric per design DD-2): a scratch home with a foreign-only `~/.agents/skills` must not auto-detect Codex **or** Cursor (S1); adding one `akili-<cmd>/SKILL.md` must detect Codex only (S2); adding Cursor's own resources root instead must detect Cursor only, with Codex suppressed (S3); having both present must detect both (S4) — printing `FIXTURE OK: four-state detection holds` or a named false-positive/false-negative failure per state. The step **skips** (prints `SKIP: registry unreachable (<reason>)` and exits 0) only when the npm registry is unreachable — a real install failure (bad arguments, a broken package) still fails the job.
 
 ## Troubleshooting
 
 If commands do not appear in your AI tool:
 
-- Run `akili doctor --tool <claude|opencode|antigravity|codex|cursor|grokbot|both|all>`.
-- Restart Claude Code, OpenCode, Google Antigravity, Codex, Cursor, or Grok Bot (or open a new chat).
+- Run `akili doctor --tool <claude|opencode|antigravity|codex|cursor|grok|grokbot|both|all>`.
+- Restart Claude Code, OpenCode, Google Antigravity, Codex, Cursor, Grok CLI, or Grok Bot (or open a new chat).
 - Confirm the target directory is the one your tool reads.
 - Re-run with `--force` if older files should be replaced.
 

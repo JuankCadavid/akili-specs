@@ -46,4 +46,4 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, Premise Ledger citation rule (f), append: "A row about a value the other side negotiates or echoes (a protocol version, a locale, a format) quotes the value sent, and is run with at least one other value and one invalid value." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |

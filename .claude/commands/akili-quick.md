@@ -49,9 +49,9 @@ Before making any edit, confirm the change qualifies as trivial. A change is eli
 
 If the change fails **any** gate criterion, do **not** fast-track it. Stop and recommend the right entry point:
 
-- Small but with logic, or a real bugfix → `/akili-specify <spec-path>` in **Lite** depth.
-- A **bug** (something is broken, not just a cosmetic edit) whose fix touches logic or behavior → `/akili-propose <name>` so the root cause is diagnosed first (Bug Track), then `/akili-specify` (Lite) in Bug Mode with a mandatory regression test. A purely cosmetic bug (e.g. a visible typo) may stay in `/akili-quick` when it passes every gate criterion, including *Not a video composition*.
-- Non-trivial, risky, cross-cutting, or uncertain scope → `/akili-propose <change-name>` first.
+- Small but with logic, or any other failed criterion → name the next route from the route table in `software-architect/references/size-routing.md` (read it by path, without activating the skill): LITE, `/akili-specify <spec-path>`, when the LITE gate passes, else `/akili-propose <change-name>`. If it cannot be read, say so and name `/akili-propose <change-name>`. The bullets below add to that table.
+- A **bug** (something is broken, not just a cosmetic edit) whose fix touches logic or behavior → `/akili-propose <name>` so the root cause is diagnosed first (Bug Track), then `/akili-specify` in Bug Mode with a mandatory regression test: LITE only when the route table's LITE gate passes, else the Standard flow. A purely cosmetic bug (e.g. a visible typo) may stay in `/akili-quick` when it passes every gate criterion, including *Not a video composition*.
+- Risky, cross-cutting, or uncertain scope that fails the LITE gate → `/akili-propose <change-name>` first.
 - Introduces a **new** design token or visual pattern not in `docs/ux-ui/design.md` → route through `/akili-propose` (Visual Reference) or `/akili-specify` so the token is designed, not improvised.
 - Fails *Not a video composition* (edits a HyperFrames composition, or a file that renders to the video deliverable) → `/akili-propose <change-name>`; a video edit needs render evidence that `/akili-quick` cannot produce, so it is never fast-tracked.
 

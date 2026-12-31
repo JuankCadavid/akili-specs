@@ -92,10 +92,19 @@ Do not create `requirements.md`, `design.md`, or `tasks.md` in this command unle
 | Type | Signals | Route |
 |---|---|---|
 | **Trivial** | Cosmetic/copy-only, one-line, a color/text/label tweak using existing tokens | Recommend `/akili-quick <name>` instead of a full proposal. Stop here unless the user still wants a proposal. Exception: `Deliverable: video` (below) continues as a Lite proposal. |
-| **Feature / Change** | An intent ("I want X", "add/support/enable Y") | Continue with the standard proposal flow below. |
+| **Feature / Change** | An intent ("I want X", "add/support/enable Y") | Route by size (below); the proposal flow applies unless the route is LITE. |
 | **Bug** | A symptom ("X is broken/failing/wrong", "regression", "error", "used to work") | Continue with the proposal flow, but follow the **Bug Track** (diagnosis-first) described below. |
 
 The proposal `frontmatter`/header should record the detected type as `Type: Bug | Change | Trivial` in Document Control so `/akili-specify` and `/akili-execute` inherit it. For bugs, prefer the `bugfix/<name>` spec path taxonomy.
+
+**Route by size:** read `software-architect` → `references/size-routing.md` by path, without activating the skill, and take the first matching row of its *Routes* table.
+
+| Case | Action |
+|---|---|
+| LITE route, not a bug | Write no proposal, so the proposal steps, checklist and report below do not apply. End by naming `/akili-specify <spec-path>` (LITE). Under a `pre-approved` mandate that covers the cycle, continue into it |
+| Bug | Always diagnose it first (*Bug Track* below), whatever its size |
+| The user names a heavier route | Use it, and record it in the `Route` row of Document Control with the user's words |
+| `size-routing.md` cannot be read | Say so and use the Standard flow |
 
 **Deliverable (recorded beside `Type`, orthogonal to it):** `Deliverable: software | video`. `Type` is the risk track; `Deliverable` is the kind of artifact the spec produces, so a video can be a Bug, a Change, or Trivial.
 
@@ -120,7 +129,7 @@ The proposal `frontmatter`/header should record the detected type as `Type: Bug 
 - Load the `systematic-debugging` skill.
 - Capture the **observed symptom**, concrete **reproduction steps**, and the **confirmed root cause** (not a guess) before recommending any fix.
 - Record the **Blast Radius**: four checks — **Already fixed?**, **Live path?**, **Siblings on the same state**, **Downstream consumers** — each written into the Bug Diagnosis section of that name with its citation as run and its result. The four are recorded together, but they do not all run at this point in the list. **Already fixed?** runs **first**, before any root-cause work: it is the cheapest check and the only one that can make the whole spec unnecessary. **Live path?** runs as part of confirming the root cause above — a cause sitting on code the reproduction never reaches is not a confirmed cause. The two enumerations run after that, and they feed scope rather than the diagnosis. Two results stop the work: a history hit that already fixes the symptom → report it to the user and stop, no spec (a ticket a teammate closed on another branch — `bugfix--innovation-dev-p25-save-500`); the code to patch sitting off the live path → the root cause is **not** confirmed and the diagnosis reopens.
-- Recommend a **fix strategy** and route it by size: a genuinely cosmetic one-liner → `/akili-quick` (never with `Deliverable: video`); anything with logic, data, or a behavior change → `/akili-specify` (Lite) in Bug Mode, which requires a regression test.
+- Recommend a **fix strategy** and route it by size: a genuinely cosmetic one-liner → `/akili-quick` (never with `Deliverable: video`); anything with logic, data, or a behavior change → `/akili-specify` in Bug Mode, which requires a regression test: LITE only when the LITE gate of the route table (*Route by size*) passes, else the Standard flow.
 - These go in the proposal's **Bug Diagnosis** section (Step 2), which replaces the Requirement Delta Preview for bugs.
 
 ### Step 1.1: Clarify Intent, Sources & Scope Chunking
@@ -180,7 +189,7 @@ Ask focused questions only when the proposal would otherwise depend on unstable 
 
 Create a concise proposal following `cognitive-doc-design` (lead with the answer, progressive disclosure, tables over prose) with this structure:
 
-1. Document Control (include `Type: Bug | Change | Trivial`, `Stack (detected)` from Step 0 (one line per stack, `<stack> (<manifest path>) → <skills | no packaged skill>`, or `none detected`) and `Deliverable: software | video`; for `Deliverable: video` also `Delivery: render | deferred`, default `render`, where `deferred` means `/akili-validate` does the final look on the draft render and does not run the delivery render; a chunk produced by Scope Chunking also gains `Parent Spec: <parent-spec-path>`, pointing at the family manifest)
+1. Document Control (include `Type: Bug | Change | Trivial`, `Stack (detected)` from Step 0 (one line per stack, `<stack> (<manifest path>) → <skills | no packaged skill>`, or `none detected`) and `Deliverable: software | video`; `Route`, only when the user chose a route heavier than the table gives (the route and the user's words); for `Deliverable: video` also `Delivery: render | deferred`, default `render`, where `deferred` means `/akili-validate` does the final look on the draft render and does not run the delivery render; a chunk produced by Scope Chunking also gains `Parent Spec: <parent-spec-path>`, pointing at the family manifest)
 2. Intent
 3. Problem / Current Behavior
 4. Proposed Outcome
@@ -245,7 +254,7 @@ Four checks, each recorded with its result and either its citation as run or `UN
 - What else the same root cause affects; data integrity or security implications.
 
 ### Fix Strategy
-- The smallest safe correction, and the route: `/akili-quick` only if the fix is genuinely cosmetic with no logic and the deliverable is not `video`; otherwise `/akili-specify` (Lite) in Bug Mode, which requires a regression test (red before the fix, green after).
+- The smallest safe correction, and the route: `/akili-quick` only if the fix is genuinely cosmetic with no logic and the deliverable is not `video`; otherwise `/akili-specify` in Bug Mode, which requires a regression test (red before the fix, green after): LITE only when the LITE gate of the route table (`size-routing.md`) passes, else the Standard flow.
 ```
 
 If the root cause cannot be confirmed yet, say so explicitly and keep the proposal open for further investigation rather than proposing a speculative fix.
@@ -305,8 +314,8 @@ End the proposal with the exact next command, matched to the detected type:
 /akili-specify $SPEC_PATH
 ```
 
-- **Change track:** `/akili-specify $SPEC_PATH` (standard depth for the work).
-- **Bug track:** `/akili-specify $SPEC_PATH` in **Bug Mode** — specify converts the confirmed root cause into a fix plan and a mandatory regression test. If the diagnosis showed the fix is genuinely cosmetic with no logic (and the deliverable is not `video`), recommend `/akili-quick <name>` instead.
+- **Change track:** `/akili-specify $SPEC_PATH`, LITE or Standard as the route table (*Route by size*) says.
+- **Bug track:** `/akili-specify $SPEC_PATH` in **Bug Mode** — specify converts the confirmed root cause into a fix plan and a mandatory regression test, LITE only when the route table's LITE gate passes, else the Standard flow. If the diagnosis showed the fix is genuinely cosmetic with no logic (and the deliverable is not `video`), recommend `/akili-quick <name>` instead.
 - **Trivial track:** the request should not have reached a full proposal — recommend `/akili-quick <name>`. Exception: with `Deliverable: video`, the Lite proposal is the deliverable of this command; end it with `/akili-specify $SPEC_PATH`.
 - **`Deliverable: video` (any type):** the next command is still `/akili-specify $SPEC_PATH`, and the note beside it says Video Mode applies there (alongside Bug Mode for a Bug). Never `/akili-quick`, even for a cosmetic fix.
 
@@ -340,6 +349,8 @@ Generate a short, easy-to-understand summary (summary facil de entender de lo qu
 5. visual reference status (Figma, generated mockup with its path, or none)
 6. main risks or open questions
 7. next command to run after approval (matched to the type; for `Deliverable: video`, state that Video Mode applies in `/akili-specify`)
+
+**Context checkpoint:** once this phase is approved (under `pre-approved`, at once) and every decision given in chat is written to its file, the next command needs nothing from this session, and a session that keeps this phase's context pays for it again on every call. Name the host's context reset before the next command: in Claude Code, `/clear`, then the command. On another host, name its equivalent only if confirmed. It is one line, never a pause: when the same session was asked to run the next phase too, go on.
 
 Ask whether to approve the proposal, revise it, or stop.
 

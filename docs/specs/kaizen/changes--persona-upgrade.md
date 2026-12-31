@@ -48,6 +48,7 @@
   - **Root cause.** T3's Reviewers named two tensions (design §5.1 majority-EOL vs FR-4 "any byte"; untracked `.agents/` vs FR-4 "git-tracked") and the Leader "carried them to the user … to close at T10"; T10 found a third (FR-10 bullet 1 vs DD-11) and recorded it as an open item. No command step owns a carried tension: the Pivot Protocol reads as "spec wrong or unviable", so a tension between two true-enough clauses fell between Pivot and advisory. All three reached `/akili-validate`; two became FAILs, closed by amendments A10/A11 that would have cost one line at a T3 gate.
   - **Evidence.** `execution.md` — T3 attempt 1 RISK/RELIABILITY advisories, *Leader adjudication*, T3 closing record *Advisories*; *Spec tensions carried, not absorbed*; T10 attempt 2 Reviewer issue 2. `validation-report.md` §6 FR-4 rows, §11 R1/R10.
   - **Standardization:** → P3.
+  - Recurrence, recorded 2026-12-30: `changes/quick-routing-and-lite-profile` (its P3).
 
 - **KZ-002 recurred** (T10: `EXIT: 0` claimed for a command that exits 1; three CHANGELOG clauses overstated the shipped text; FR-10 misquoted) → P4 (digest-update, severity raised to High on the fifth recurrence).
 - **KZ-changes--leader-brief-contract-2 recurred** (T1d: "all seven `###` subsections" — six exist; never counted) → P5 (digest-update).

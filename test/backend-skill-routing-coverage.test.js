@@ -280,7 +280,7 @@ test("@akili-spec changes/go-backend-routing/backend-skill-routing NFR-1 A-4: th
 test("@akili-spec changes/go-backend-routing/backend-skill-routing NFR-6: the installer ships the matrix byte-identical to every skills root", (t) => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "akili-backend-routing-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex"), CURSOR_CONFIG_DIR: path.join(home, ".cursor"), AKILI_GROKBOT_TARGET: path.join(home, "grok", "workflows") };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex"), CURSOR_CONFIG_DIR: path.join(home, ".cursor"), GROK_HOME: path.join(home, ".grok"), AKILI_GROKBOT_TARGET: path.join(home, "grok", "workflows") };
   for (const tool of ["all", "grokbot"]) {
     const r = spawnSync(process.execPath, [path.join(ROOT, "bin", "akili.js"), "install", "--tool", tool, "--skills-only"], { env, encoding: "utf8" });
     assert.equal(r.status, 0, `install --tool ${tool}: ${r.stderr}`);

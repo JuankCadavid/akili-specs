@@ -1,0 +1,156 @@
+{
+  "authorAuditor": {
+    "antigravity": "ok",
+    "claude": "ok"
+  },
+  "cli": {
+    "antigravity": "agy",
+    "claude": "claude"
+  },
+  "decisions": {
+    "antigravity": {
+      "restriction": "omitted: names unconfirmed"
+    },
+    "claude": {
+      "restriction": "applied"
+    }
+  },
+  "generatedBy": "2.53.0",
+  "hosts": [
+    "claude",
+    "antigravity"
+  ],
+  "mapping": {
+    "antigravity": {
+      "T1": {
+        "fallback": "gemini-4-carbon-high",
+        "note": "",
+        "primary": "gemini-4-neon-high"
+      },
+      "T2": {
+        "fallback": "gemini-4-hydrogen-medium",
+        "note": "",
+        "primary": "gemini-helium-medium"
+      },
+      "T3": {
+        "fallback": "claude-sonnet-5-5-high",
+        "note": "",
+        "primary": "gemini-4-neon-high"
+      },
+      "T4": {
+        "fallback": "gemini-4-hydrogen-high",
+        "note": "",
+        "primary": "gemini-helium-high"
+      },
+      "T5": {
+        "fallback": "gemini-4-hydrogen-low",
+        "note": "",
+        "primary": "gemini-helium-low"
+      },
+      "T6": {
+        "fallback": "gemini-helium-high",
+        "note": "`<CONFIRM ID>` vision",
+        "primary": "gemini-4-neon-high"
+      }
+    },
+    "claude": {
+      "T1": {
+        "fallback": "sonnet",
+        "note": "*(alias — always latest)*",
+        "primary": "opus"
+      },
+      "T2": {
+        "fallback": "—",
+        "note": "",
+        "primary": "sonnet"
+      },
+      "T3": {
+        "fallback": "sonnet",
+        "note": "*(must differ from T2)*",
+        "primary": "opus"
+      },
+      "T4": {
+        "fallback": "opus",
+        "note": "(long context)",
+        "primary": "sonnet"
+      },
+      "T5": {
+        "fallback": "—",
+        "note": "",
+        "primary": "sonnet"
+      },
+      "T6": {
+        "fallback": "opus",
+        "note": "(vision)",
+        "primary": "sonnet"
+      }
+    }
+  },
+  "roster": {
+    "antigravity": [
+      {
+        "id": "gemini-4-neon-high",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-neon-xhigh",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-helium-high",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-helium-medium",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-helium-low",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-helium-xhigh",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-hydrogen-high",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-hydrogen-medium",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-hydrogen-low",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-hydrogen-xhigh",
+        "source": "packaged"
+      },
+      {
+        "id": "gemini-4-carbon-high",
+        "source": "packaged"
+      },
+      {
+        "id": "claude-sonnet-5-5-high",
+        "source": "packaged"
+      }
+    ],
+    "claude": [
+      {
+        "id": "opus",
+        "source": "packaged"
+      },
+      {
+        "id": "sonnet",
+        "source": "packaged"
+      }
+    ]
+  },
+  "sectionDigest": "sha256:256707a19ff816242733a678ebbbe246cbce0d025ab132b8e433db7aaeb4c0eb",
+  "unselectedHosts": "keep-previous-else-packaged",
+  "updatedAt": "2026-12-26",
+  "version": 1,
+  "wrappers": "yes"
+}

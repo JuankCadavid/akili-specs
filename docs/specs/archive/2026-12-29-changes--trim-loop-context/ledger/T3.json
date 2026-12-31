@@ -1,0 +1,1482 @@
+{
+ "files": [
+  ".claude/commands/akili-execute.md",
+  ".claude/templates/leader.md",
+  ".claude/skills/software-architect/references/execute-exceptions.md",
+  ".claude/skills/software-architect/references/execute-hosts.md",
+  ".claude/skills/software-architect/references/context-loading.md"
+ ],
+ "targets": [
+  ".claude/skills/software-architect/references/leader-dispatch.md"
+ ],
+ "moves": [
+  {
+   "from": ".claude/commands/akili-execute.md",
+   "to": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "pointer": "When a task closes this way, read `software-architect/references/execute-exceptions.md`, section *Skip record*, for the fields it must hold."
+  },
+  {
+   "from": ".claude/commands/akili-execute.md",
+   "to": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "pointer": "When a spec document was edited during execution, or a factual correction makes shipped text differ from one, read `software-architect/references/execute-exceptions.md`, section *Forward spec edits*, and record the edit at the moment it is made"
+  },
+  {
+   "from": ".claude/templates/leader.md",
+   "to": ".claude/skills/software-architect/references/leader-dispatch.md",
+   "pointer": "When a worker is to run on another host or terminal, read `software-architect/references/leader-dispatch.md`, section *Dispatching outside your own host*, before dispatching it. If it cannot be read, use native subagents only, and name `akili update`."
+  },
+  {
+   "from": ".claude/templates/leader.md",
+   "to": ".claude/skills/software-architect/references/leader-dispatch.md",
+   "pointer": "When more than one spec runs at the same time, each in its own worktree and session, and you coordinate them, read `software-architect/references/leader-dispatch.md`, section *Coordinating a fleet of sessions*, before you launch, resume or merge one. If it cannot be read, start no fleet, and name `akili update`."
+  }
+ ],
+ "rows": [
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "Execute implementation tasks from an approved AKILI-SPECS spec path using the AKILI **Leader → Implementer → Reviewer** multi-agent triad. Read `tasks.md`, choose the next eligible task, delegate implementation, audit the diff, retry on failure (max 3 attempts), update task status, and record the full audit trail in `execution.md`.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "Execute the tasks of an approved AKILI-SPECS spec with the AKILI **Leader → Implementer → Reviewer** multi-agent triad (max 3 attempts per task), update their status in `tasks.md`, and record the full audit trail in `execution.md`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- focused code or documentation changes within task scope",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- focused code or documentation changes within task scope, with verification evidence from the check the task lists"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- updated task status in `tasks.md`",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- updated task status in `tasks.md`, and an `execution.md` entry covering every attempt and verdict"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- an appended audit entry in `execution.md` covering every Implementer attempt and every Reviewer verdict",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- updated task status in `tasks.md`, and an `execution.md` entry covering every attempt and verdict",
+   "why": "one line now covers the status and the log entry of a task"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- verification evidence from the command or check listed in the task",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- focused code or documentation changes within task scope, with verification evidence from the check the task lists"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- a closing record — a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record — before the task is marked complete",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- a closing record (Step 3) before the task is marked complete"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "In this command you act as the **Leader** (Orchestrator). You delegate concrete work to two subordinate agent roles defined in the project's `.agents/` directory:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "In this command you act as the **Leader** (Orchestrator). The project's `.agents/` directory defines the roles: `leader.md` (your own playbook), and `implementer.md` and `reviewer.md` (the personas used when delegating)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- `.agents/leader.md` — orchestration rules and audit conventions (your own playbook).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "In this command you act as the **Leader** (Orchestrator). The project's `.agents/` directory defines the roles: `leader.md` (your own playbook), and `implementer.md` and `reviewer.md` (the personas used when delegating)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- `.agents/implementer.md` — the persona used when delegating implementation.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "In this command you act as the **Leader** (Orchestrator). The project's `.agents/` directory defines the roles: `leader.md` (your own playbook), and `implementer.md` and `reviewer.md` (the personas used when delegating)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- `.agents/reviewer.md` — the persona used when delegating spec-conformance audit.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "In this command you act as the **Leader** (Orchestrator). The project's `.agents/` directory defines the roles: `leader.md` (your own playbook), and `implementer.md` and `reviewer.md` (the personas used when delegating)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "If `.agents/` exists, run `akili doctor --agents` before the first spawn (when the CLI is available; otherwise compare against the installed templates per `docs/cli.md` → *Persona Drift*). A persona reported `outdated`, `unmarked` or `missing` does not carry the current rules, and a rule stated only in the brief is not enforced (`changes/persona-upgrade`). Run `akili doctor --agents --fix` (or report the drift to the user) before spawning; do not paper over it in the brief.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "If `.agents/` exists, run `akili doctor --agents` before the first spawn (when the CLI is available; otherwise compare against the installed templates per `docs/cli.md` → *Persona Drift*). When a persona is `outdated`, `unmarked` or `missing`, run `akili doctor --agents --fix`, or report the drift to the user, before spawning. Never paper over it in the brief."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Claude Code / OpenCode:** if the project has tool-native AKILI agent wrappers (scaffolded by `/akili-constitution` Step 8E — e.g. `.claude/agents/akili-implementer.md` / `akili-reviewer.md` with `model:` bindings from the `## Model Routing` registry), **spawn those named agents** so each role runs on its tier's model and author ≠ auditor is enforced by configuration. Otherwise, spawn a focused subagent (or sub-prompt context) seeded with the persona file plus the task/diff context.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Claude Code / OpenCode:** if the project has tool-native AKILI agent wrappers (`/akili-constitution` Step 8E — e.g. `.claude/agents/akili-implementer.md` / `akili-reviewer.md` with `model:` bindings), **spawn those named agents**, so each role runs on its tier's model. Otherwise, spawn a focused subagent seeded with the persona file plus the task/diff context."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem — **spawn failure** (the harness could not start the worker), **provider-limit death** (the worker was killed mid-task by a quota, rate, or session limit), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — handled entirely by `leader.md`'s idle-without-report protocol, cited by name, nothing restated here). Closing the enumeration, these are **not** runtime events and consume an attempt or stop the loop by the existing rules: an Implementer-reported verification failure (implicit FAIL), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Runtime-failure fallback (per role):** a **runtime event** is neither a work FAIL nor a spec problem: **spawn failure** (the harness could not start the worker), **provider-limit death** (a quota, rate, or session limit killed the worker mid-task), **pane / terminal timeout** (a transient host failure), or **idle-without-report** (the worker's turn ended without its contracted report — follow `leader.md`'s idle-without-report protocol). These are **not** runtime events, and consume an attempt or stop the loop by their own rules: an Implementer-reported verification failure (implicit FAIL), a Reviewer `FAIL`, a `FATAL_FAIL`, a Pivot-Detection stop, and a project-stack outage (Step 2.1's environment pre-check and `leader.md` → *Deferring a check*)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Accounting rule:** an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a checkpoint is not a reported verification failure. No runtime event touches the attempt counter. Each role climbs its own fixed ladder, rung by rung, never improvising:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Accounting rule:** an attempt is consumed by a Reviewer `FAIL`, an Implementer-reported verification failure or a re-run `MISMATCH` (both implicit FAILs), and by nothing else: no runtime event, checkpoint or continuation touches the attempt counter."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Delegation Thresholds:** the Leader's inline-vs-delegate boundary is quantified in `.agents/leader.md` → *Delegation Thresholds* (inline only for 1-file checks and puntual verifications; 4+ full-file reads → scout subagent; 2+ non-trivial file writes → Implementer; CodeGraph lookups don't count toward the read threshold). Apply it to your own research inside this command.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Delegation Thresholds:** apply the table in `.agents/leader.md` → *Delegation Thresholds* to your own research inside this command."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Delegation Ceiling:** that table is the floor; `.agents/leader.md` → *Delegation Ceiling* is the cap, and on current-generation models it is the one that binds. One subagent beats several for a single task, parallelism is bounded by the count of genuinely independent tasks in `tasks.md`, you commit to a delegation rather than re-deriving its result, and you never spawn a subagent to verify your own work. **The Implementer → Reviewer gate is exempt** — it is `author ≠ auditor` independence, not self-verification, and is never collapsed for efficiency.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Delegation Ceiling:** `.agents/leader.md` → *Delegation Ceiling* is the cap. **The Implementer → Reviewer gate is exempt** — it is `author ≠ auditor` independence, not self-verification, and is never collapsed for efficiency."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Communication economy:** load the `caveman` skill and apply its Scope Contract to all transient output in this command — inter-agent messages (Leader ↔ Implementer/Reviewer briefs, reports, feedback relays) at `full`, user-visible progress lines at `lite`. It never applies to `execution.md` audit entries, PR descriptions, HITL summaries, Pivot blockers, or verbatim evidence (Reviewer FAIL reports pass unchanged — the Structured Feedback rule wins).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Communication economy:** load the `caveman` skill and apply its Scope Contract to all transient output in this command: inter-agent messages at `full`, user-visible progress lines at `lite`. It never applies to `execution.md` audit entries, PR descriptions, HITL summaries, Pivot blockers, or verbatim evidence (Reviewer FAIL reports pass unchanged)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Model checkpoint:** As Leader you run best on **T1** — orchestration here is judgment, not dispatch: you decompose in flight, **select each Implementer's skills**, adjudicate Reviewer FAILs, and decide pivots. You write no code, but these calls gate the whole run (low volume, high leverage). The Implementer/Reviewer route through the Step 8E agent wrappers (their own tier models — Implementer T2, Reviewer T3) when present. If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps T1 to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *\"The Leader loop is T1 — the registry recommends `/model opus`; you are on sonnet\"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode, `/model` in Codex — which also sets reasoning effort when available, `Last verified: 2026-09-17` — https://learn.chatgpt.com/docs/cli/slash-commands; `/model` in the Cursor `agent` CLI, <https://cursor.com/docs/cli/reference/configuration>, `Last verified: 2026-10-01`, and the IDE's model picker (`UNVERIFIED — confirm at source before relying on it`)) at the first approval pause. Never block on this; continuing on the current model is always allowed.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Model checkpoint:** the Leader runs best on **T1**; the Implementer (T2) and Reviewer (T3) run on the models of their Step 8E wrappers when present. The `## Model Routing` registry in the root guide is a floor, not a ceiling. Only when its T1 model is stronger than the session model, tell the user in one line, at the first approval pause, and offer to switch (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts); under `pre-approved`, print the line and go on without waiting. When the session model is the stronger one, pass silently and flag the stale registry entry for update. Never block on this."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "3. Read `docs/specs/$SPEC_PATH/execution.md` if it exists — **bounded, never cover to cover**: the Document Control block, the entry for any `[~]` task you may resume, and the most recent task entry. Routine task selection does not need the rest. The full read belongs to `/akili-resume`, a HALT investigation, or a Pivot.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "3. Read `docs/specs/$SPEC_PATH/execution.md` if it exists — **bounded, never cover to cover**: the Document Control block, the entry for any `[~]` task you may resume, and the most recent task entry. The full read belongs to `/akili-resume`, a HALT investigation, or a Pivot."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper spawn loads its own persona. With wrappers, orchestrate against the roles' **contracts** (the report shapes and `STATUS:` lines defined here).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.** A wrapper loads its own persona; work against the role's **contract** (the report shapes and `STATUS:` lines defined here)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "The Leader executes each task through a bounded loop. The loop terminates on a passing verdict — a Reviewer `PASS`, or a task that meets **Review intensity** (Step 2.3) with no Reviewer owed — on HALT after 3 failed attempts or a third checkpoint (the checkpoint cap), or on a Pivot.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "The Leader executes each task through this bounded loop. A passing verdict is a Reviewer `PASS`, or a task that meets **Review intensity** (Step 2.3) with no Reviewer owed."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "effort = bump one level (medium → high → xhigh)   # a failed fix is usually under-thinking",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "effort = bump one level (medium → high → xhigh)"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- Re-read the specific design sections referenced by the task.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- Re-read the design sections, requirements and scenarios the task references."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- Re-read the requirements and scenarios covered by the task.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- Re-read the design sections, requirements and scenarios the task references."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "Delegate to the Implementer with a **pointer brief, not an anthology**. A host worker (see *Cross-host dispatch*) can read any project file itself, and what it reads lands in its context as cacheable input — while content you inline lands as your **output**, the most expensive tokens in the loop. Name paths and sections; copy only what the list below says to copy. A **non-host** worker is the standing exception: it cannot resolve project paths, so it keeps the self-contained brief.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "Delegate to the Implementer with a **pointer brief, not an anthology**: name paths and sections, and copy only what the list below says to copy. A **non-host** worker (see *Cross-host dispatch*) is the standing exception: it cannot resolve project paths, so it keeps the self-contained brief."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- the persona: **nothing** when spawning the Step 8E wrapper — its body already loads `.agents/implementer.md`. Only the fallback sub-prompt path (no wrapper) seeds the persona content",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- the persona: **nothing** when spawning the Step 8E wrapper, which loads it; the persona content only when there is no wrapper"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. For a **non-host** worker (the standing exception), the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Spawn budget:** for a **host** worker, name the budget as the one its own persona states, tell it the task text is already in this brief so it does not open `tasks.md`, and, on a respawn, which checkpoint this is, first or second. A **non-host** worker gets the same, with the two bounds copied — **3** consecutive same-failure cycles, or **60 tool calls** — and the seven checkpoint fields copied in order: *Bound reached*, *Done*, *Remaining*, *Tree state*, *Tried and failed*, *Next step*, *Notes*"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **the constitution by reference** — root guides by path (`CLAUDE.md`, `AGENTS.md`); for each of `docs/trd/trd.md` and `docs/ux-ui/design.md`, the path and the sections this task touches, or the word `none` — an omitted entry is not a valid empty state. For a **non-host** worker (the standing exception, above), the brief substitutes for what a persona otherwise does: the root-guide rules that bind this task, copied, stand in for the worker's own full read; the named sections, copied, stand in for reading them at the source; and, since no persona gives that worker an action for any other state, you settle the entry to named sections or `none` yourself before writing the brief. For the one case that can still arise mid-task — the work touching a reference document the brief gave it nothing from — the brief adds a single instruction: stop and report. That is a stop, not a fallback; it adds no option the task lacks",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **the constitution by reference** — root guides by path (`CLAUDE.md`, `AGENTS.md`); for each of `docs/trd/trd.md` and `docs/ux-ui/design.md`, the path and the sections this task touches, or the word `none` — never an omitted entry. A **non-host** worker gets the text instead: copy the root-guide rules that bind this task and the named sections, settle each entry to named sections or `none` yourself, and add one instruction: if the work touches a reference document the brief gave it nothing from, stop and report. That is a stop, not a fallback, and adds no option the task lacks"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads. A lookup answers \"what is this / who uses it\" for a fraction of the tokens of the file that contains it; a file it is about to edit follows the persona's *Bounded reads* rule instead of a full read for discovery. **Staleness rule — include it in the brief:** the graph reflects the last index, not this run's changes, and it cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins** — read the file, don't trust the graph. If `.codegraph/` is absent, say nothing",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **CodeGraph, when `.codegraph/` exists:** instruct the Implementer to resolve unfamiliar code through graph lookups — `codegraph_context` for the task area, `codegraph_impact` before touching a shared symbol — instead of exploratory full-file reads; a file it is about to edit follows the persona's *Bounded reads* rule. **Staleness rule — include it in the brief:** the graph reflects the last index and cannot flag its own staleness. For files this spec has already touched (earlier task entries, the current diff), **the working tree wins**: read the file. If `.codegraph/` is absent, say nothing"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, as a pattern anchor: *\"mimic `src/modules/orders/orders.service.ts` — structure, naming, error handling, test layout\"*. On conflict, the constitution and design spec still win over the exemplar. Skip it when nothing comparable exists",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **an exemplar file, when one exists** — the path of the existing file most similar to what this task produces, to mimic in structure, naming, error handling and test layout. On conflict, the constitution and design spec win over it. Skip it when nothing comparable exists"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- the skill set **you select for this task as Leader** — the selection judgment (task list and `## Skill Map` as overridable defaults, deviations recorded in `execution.md`) is canonical in `.agents/leader.md` → *Delegation Discipline*, which is already in your context. In the brief, instruct explicitly: *\"You MUST use the `skill` tool to load these skills: [names] BEFORE you begin writing code\"* (a rework or continuation: *Proportion*)",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- the skill set **you select for this task as Leader** (`.agents/leader.md` → *Delegation Discipline*). In the brief, instruct explicitly: *\"You MUST use the `skill` tool to load these skills: [names] BEFORE you begin writing code\"* (a rework or continuation: *Proportion*)"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- the **effort you select for this task** — the dial and its defaults are canonical in `.agents/leader.md` → *Delegation Discipline* and the registry's *Effort dial*. Where the tool exposes a per-spawn effort knob, set it; otherwise steer depth in the brief",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- the **effort you select for this task**, by the defaults and mechanics of `.agents/leader.md` → *Delegation Discipline*"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- any prior Reviewer feedback when this is a rework attempt — **copied verbatim, never a pointer** (the Structured Feedback rule wins over brief economy), plus a one-line **Attempt History** so the retry does not repeat the dead end: *\"attempt 1 tried X and failed with Y — do not repeat X\"*",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- any prior Reviewer feedback when this is a rework attempt — **copied verbatim, never a pointer** — plus a one-line **Attempt History**: *\"attempt 1 tried X and failed with Y — do not repeat X\"*"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- any Active Lessons from `docs/specs/kaizen-log.md` relevant to the task's domain — **copied rows, never a pointer**: a pointer would make the worker read the full log, which costs more than the rows. Pointer-vs-copy is decided by economy, not dogma — point at what the worker would read anyway, copy what spares it a bigger read",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- any Active Lessons from `docs/specs/kaizen-log.md` relevant to the task's domain — **copied rows, never a pointer** to the log"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **any forward pointers recorded in `execution.md` against this task — copied, and re-read at the moment you compose this brief.** Earlier tasks' Reviewers routinely defer a branch to a later task, and the Leader records it; the record creates the appearance of ownership without the mechanism of transfer.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **any forward pointers recorded in `execution.md` against this task** (work an earlier Reviewer deferred to it) — **copied, and re-read at the moment you compose this brief**"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **when its own verification may be the gate:** the brief tells the Implementer that, absent an override, its executed falsifier and fully deterministic verification may be the only check this task gets before it closes — see *Review intensity* at Step 2.3.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **when its own verification may be the gate:** the brief tells the Implementer that, absent an override, its executed falsifier and fully deterministic verification may be the only check this task gets (*Review intensity*, Step 2.3)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "The Implementer must keep changes minimal and within task scope, follow the design spec exactly unless the spec is clearly incomplete or contradictory, and run the verification before reporting completion (rework or continuation: *Proportion*).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "The Implementer must keep changes minimal and within task scope, follow the design spec exactly unless it is clearly incomplete or contradictory, and run the verification before reporting completion (rework or continuation: *Proportion*)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Brief contract.** The brief is law to the worker: whatever it adds or drops is executed faithfully, so what goes into it is bound by five clauses.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Brief contract.** The worker executes whatever the brief adds or drops, so five clauses bind it."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **(a) Narrow-never-widen.** The brief may restrict a task — fewer files, a tighter scope, an explicit order — but must add no fallback, option, \"honest alternative\", or deliverable the task text lacks; if the task cannot be done as written, that is a spec gap for the Pivot Protocol, never a workaround in the brief. `AGENTS.md`'s *Scope only grows through approval* binds the brief exactly as it binds advisories, and a tag of `[advisory-grade]` does not lift this clause — narrow-never-widen still governs. **Falsifier:** a brief line offering to record an unmeasurable value \"as not measurable\" for a task that requires the measurement.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **(a) Narrow-never-widen.** The brief may restrict a task — fewer files, a tighter scope, an explicit order — but must add no fallback, option, \"honest alternative\", or deliverable the task text lacks. If the task cannot be done as written, that is a spec gap for the Pivot Protocol, never a workaround in the brief. An `[advisory-grade]` tag does not lift this clause."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **(b) Convention files, by lookup.** Name every convention file governing the target using this two-step lookup and nothing wider: walk the target's folder up to the repository root, listing every agent guide (`CLAUDE.md` / `AGENTS.md`) and every cap or contract file such a guide names, one listing per level; then add the constitution's `## Module Guides` entries whose path prefixes the target, plus any file the task or design already cites. A chain deeper than the *Delegation Thresholds*' read budget goes to a scout, never an open-ended search. When the lookup finds nothing, say so: `convention files: none found by lookup`. **Falsifier:** zero convention files named for a target whose folder holds a `CLAUDE.md`.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **(b) Convention files, by lookup.** Name every convention file governing the target using this two-step lookup and nothing wider: walk the target's folder up to the repository root, listing every agent guide (`CLAUDE.md` / `AGENTS.md`) and every cap or contract file such a guide names, one listing per level; then add the constitution's `## Module Guides` entries whose path prefixes the target, plus any file the task or design already cites. A chain deeper than the *Delegation Thresholds*' read budget goes to a scout. When the lookup finds nothing, say so: `convention files: none found by lookup`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **(c) Source-or-`UNVERIFIED`.** Every infrastructure or third-party fact the brief states — an environment-variable meaning, a message envelope, a response key, a route — cites a source the worker can read (file + section, or a command output) or carries the marker `UNVERIFIED — confirm at source before relying on it`. **Falsifier:** a bare \"the env var means X\" with no source and no marker.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **(c) Source-or-`UNVERIFIED`.** Every infrastructure or third-party fact the brief states — an environment-variable meaning, a message envelope, a response key, a route — cites a source the worker can read (file + section, or a command output) or carries the marker `UNVERIFIED — confirm at source before relying on it`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **(d) Advisory-grade tagging.** Any item the Leader adds beyond the task text is tagged `[advisory-grade]`; the Reviewer audits an advisory-grade item as `ADVISORY` only and can never FAIL the task on it. The tag lowers the item's tier — it does not license the addition, and narrow-never-widen (a) still forbids new scope; a Leader who needs the scope raises it to the user. **Falsifier:** a brief whose Leader-added test item is untagged and reads as though it were already part of the task.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **(d) Advisory-grade tagging.** Any item the Leader adds beyond the task text is tagged `[advisory-grade]`; the Reviewer audits it as `ADVISORY` only and can never FAIL the task on it. The tag does not license new scope (a): a Leader who needs the scope raises it to the user."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **(e) Copied verification fields.** Alongside the verification command, the brief carries the task's `Falsifier`, `Red run`, and `Consumers` fields — see the bullet above. **Falsifier:** a brief that copies the command alone for a task whose fields are present.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **(e) Copied verification fields.** The brief carries the task's `Falsifier`, `Red run`, and `Consumers` fields beside the verification command, never the command alone."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- A task whose `Review` field says `skip-eligible` but whose report fails any condition receives a normal conformance review; the field is a **claim to be proved**, never a guarantee.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- A `skip-eligible` value is a **claim to be proved**, never a guarantee: a task whose report fails any condition receives a normal conformance review."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Overrides — stated immediately beneath the predicate, so no reader meets one without the other.** A conformance Reviewer is spawned, whatever the predicate says, when **any** of these holds, evaluated against **what the task does**, never against how its verification is phrased:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Overrides.** A conformance Reviewer is spawned, whatever the predicate says, when **any** of these holds, evaluated against **what the task does**, never against how its verification is phrased:"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Checkpoint report.** The report's first line is `STATUS: CHECKPOINT`. The Leader reads three of its fields — *Tree state*, *Remaining*, and *Notes* — and defines none of them again here; the persona owns every field's definition. The status line is what decides which counter a report belongs to: a report with owed items and no status line is a continuation (item 0, below), never a checkpoint.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Checkpoint report.** The report's first line is `STATUS: CHECKPOINT`. The Leader reads its *Tree state*, *Remaining*, and *Notes*; the persona defines every field. A report with owed items and no status line is a continuation (item 0, below), never a checkpoint."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "0. **Checks the report for a `Not Done / Assumptions` field first.** If present, the task is not complete regardless of what else the report says: carry that text into `execution.md` verbatim, then act on it by content:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "0. **Checks the report for a `Not Done / Assumptions` field first.** If present, the task is not complete: carry that text into `execution.md` verbatim, then act on it by content:"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "1. Extracts the **git diff** of changes since the start of the attempt. To save tokens, the Reviewer MUST ONLY be given the diff, not the entire source files, unless absolutely necessary for context.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "1. Extracts the **git diff** of changes since the start of the attempt. The Reviewer is given ONLY the diff, not the entire source files, unless absolutely necessary for context."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- the persona: **nothing** when spawning the Step 8E wrapper (its body loads `.agents/reviewer.md`); persona content only in the fallback sub-prompt path",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- the persona: **nothing** when spawning the Step 8E wrapper; persona content only when there is no wrapper"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- the **git diff, delivered by size**: a diff of ≤ 300 lines stays inline. Above 300 lines, the Leader writes the diff it extracted to a file in the session scratchpad, outside the working tree, and the brief names the path with the instruction to `Read` it; the wrapper-restricted Reviewer keeps `Read` (only `Bash` is withheld), so the file resolves. A **non-host** Reviewer keeps the inline diff at any size — the same standing exception Step 2.2 already names for non-host workers",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- the **git diff, delivered by size**: ≤ 300 lines stays inline. Above 300 lines, write it to a file in the session scratchpad, outside the working tree, and name the path with the instruction to `Read` it (a wrapper-restricted Reviewer keeps `Read`). A **non-host** Reviewer gets the inline diff at any size"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Review lens modes (4R):** the Reviewer audits spec conformance (the gate) plus four advisory lenses — **readability, reliability, resilience, risk** — per `.agents/reviewer.md`. The mode is selected by the task's effort dial; there is no separate configuration:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Review lens modes (4R):** the Reviewer audits spec conformance (the gate) plus four advisory lenses — **readability, reliability, resilience, risk** — per `.agents/reviewer.md`. The task's effort dial selects the mode:"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "`ADVISORY` findings are recorded in `execution.md` with the task's entry and never trigger rework — the 3-attempt ceiling binds to spec conformance only.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` with the task's entry but never count as FAIL issues, never trigger rework, and never consume attempts. If one is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue, or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol.",
+   "cut": "repeat"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "The Reviewer is read-only. Its returned message is a **report contract**: the first line is `STATUS:` — nothing before it — followed by the summary, then the issues list, then `ADVISORY`; the whole message stays under **~600 words**. Issues beyond the ceiling go to a file in the session scratchpad that the Leader reads by path, with the count stated on the summary line (e.g. `ISSUES: 5 — 3 inline, 2 in <path>`); the *Structured Feedback* rule (2.4, below) then relays the report **and** the overflow file verbatim to the next Implementer. The `STATUS:` line reads one of:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "The Reviewer is read-only. Its returned message is a **report contract**: the first line is `STATUS:` — nothing before it — followed by the summary, then the issues list, then `ADVISORY`; the whole message stays under **~600 words**. Issues beyond the ceiling go to a file in the session scratchpad, with the count on the summary line (e.g. `ISSUES: 5 — 3 inline, 2 in <path>`); the Leader reads that file, and *Structured Feedback* (2.4, below) relays it verbatim with the report. The `STATUS:` line reads one of:"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **`STATUS: FATAL_FAIL`** — Used ONLY if the Reviewer detects a critical architectural violation, a broken fundamental design token, or a completely unviable approach that cannot be fixed by simple iteration. This triggers an immediate abort of the rework loop (Fail-Fast) to save tokens.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **`STATUS: FATAL_FAIL`** — Used ONLY for a critical architectural violation, a broken fundamental design token, or a completely unviable approach that iteration cannot fix. It aborts the rework loop at once (*Fail-Fast*, 2.4)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task. **Accounting rule** (Step 2 preamble, *Runtime-failure fallback*): an attempt is consumed by a Reviewer `FAIL` or an Implementer-reported verification failure, and by nothing else — a runtime event recovered per the *Events* ladder never touches this ceiling.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Maximum Retries:** A hard ceiling of **3 rework attempts** per task, counted by the **Accounting rule** (*Runtime-failure fallback*)."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Evidence Re-Run Never Waived:** the non-author re-run defined in *Review intensity* (Step 2.3) runs on every task, whatever the mode, category, or approval setting — a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt exactly as an Implementer-reported verification failure does. No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Evidence Re-Run Never Waived:** the non-author re-run (*The evidence re-run*, Step 2.3) runs on every task, in every mode, and a `MISMATCH` is an **implicit FAIL**, consuming a rework attempt. No Reviewer is spawned before the *Pre-review gate* (Step 2.3) allows it."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` but never count as FAIL issues, never trigger rework, and never consume attempts. If an advisory finding is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue (or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol).",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Advisory Never Gates:** `ADVISORY` (4R lens) findings are recorded in `execution.md` with the task's entry but never count as FAIL issues, never trigger rework, and never consume attempts. If one is serious enough to block, the Reviewer must restate it as a spec-violation FAIL issue, or the Leader escalates it to the user as a potential spec gap via the Pivot Protocol."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it. The rule above stops advisories from *gating*; this one stops them from *growing the spec* — the other direction, and the one that does the real damage. **A task not in the approved `tasks.md` is scope the user never approved**, and it arrives with none of the review the approved tasks got: no requirement backing it, no design decision, no budget line. The only route from advisory to new work is out of this spec: record it, finish what was approved, and let the user decide whether it earns a proposal. When an advisory genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate rather than bypassing both.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Advisory Never Becomes A Task:** an advisory is **recorded and dies there**. You may not mint a new task in this spec from one, and you may not widen an existing task to absorb it: **a task not in the approved `tasks.md` is scope the user never approved**. Record it, finish what was approved, and let the user decide whether it earns a proposal. When it genuinely cannot wait, that is a **spec gap** — escalate via the Pivot Protocol and let the user reopen the spec, which re-runs the budget and the approval gate."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Wind Down Before You Run Out:** a rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task — six delegated round trips plus up to 2 more, plus adjudication. **Do not open one you cannot see through.** When context runs low, follow *Winding down* in `.agents/leader.md` (already in your context — that section is canonical): finish or park the task in flight (`[~]` + full attempt history, never silently), spend what remains on `execution.md`, and transfer ownership rather than leaving a supervised delegation outstanding — with the user's explicit ask able to lift that default.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Wind Down Before You Run Out:** **do not open a rework loop you cannot see through.** When context runs low, follow *Winding down* in `.agents/leader.md`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Budget Tripwire:** `design.md` carries a budget from `/akili-specify` Step 2.4 (expected tasks, authored lines, review rounds, with test, prose and copied lines reported on rows of their own). When the totals pass the thresholds below, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted; the stop is for scope explosion, not on every excess, and a smaller overrun is logged and the run continues (*Below the tripwire*). Exceeding a budget is information, not failure; the cost of a mis-sized spec is only recoverable while it is still running. A spec with no recorded budget (written before this existed, or `Lite` depth) simply skips this check. The comparison runs at every task's Step 3 finalize — the Leader writes the running totals (tasks, authored lines, review rounds) into that task's `execution.md` entry — so a stop happens at the gate where the totals cross, never at the closing summary (`changes/routing-keyboard-select`: ~850 LOC against a ~520 tripwire, noticed only in §3). No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. The tripwire is never logged `auto-approved`.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Budget Tripwire:** `design.md` carries a budget from `/akili-specify` Step 2.4 (expected tasks, authored lines, review rounds, with test, prose and copied lines reported on rows of their own). The comparison runs at every task's Step 3 finalize: the Leader writes the running totals (tasks, authored lines, review rounds) into that task's `execution.md` entry. When they pass the thresholds below, **stop and escalate to the user** with the delta and the cause — do not continue on the assumption that finishing is what was wanted — at that gate and never at the closing summary; the stop is for scope explosion, not on every excess: a smaller overrun is logged and the run continues (*Below the tripwire*). A spec with no recorded budget (written before this existed, or `Lite` depth) simply skips this check. This stop holds under `pre-approved` and under any owner mandate, and its message quotes the mandate sentence of Step 5 *Approval Mode*. The tripwire is never logged `auto-approved`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Measure.** Count the added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry, plus every line of the task's new untracked files (`wc -l`): the diff omits them and they are still uncommitted at finalize, so without them a new file counts as 0 at its own task's gate. Files under `docs/specs/` are not counted. Each remaining file goes to the authored, test, prose or copied row of `/akili-specify` Step 2.4; an unclear file counts as authored. The test, prose and copied rows are reported in every entry and never stop the run.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- **Measure.** Count the added lines from `git diff --numstat <base>`, where `<base>` is the commit before the first task, recorded in the first task's entry, plus every line of the task's new untracked files (`wc -l`): the diff omits them and they are still uncommitted at finalize. Files under `docs/specs/` are not counted. Each remaining file goes to the authored, test, prose or copied row of `/akili-specify` Step 2.4; an unclear file counts as authored. The test, prose and copied rows are reported in every entry and never stop the run."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- **Escalation on HALT:** After 3 failed attempts, a third checkpoint (the checkpoint cap), or a FATAL_FAIL, mark the task `[~]`, log the full loop history in `execution.md`, and present the audit trail to the user for guidance.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "Mark the task `[~]`, record the HALT, ask the user, and do not advance. Log the full loop history in `execution.md` and present that audit trail with the question.",
+   "cut": "repeat"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "Only after one of the three closing records — a Reviewer `PASS`; the `REVIEW_WAIVED` record, once the Reviewer ladder is exhausted; or the `REVIEW_SKIPPED` record, once **Review intensity** (Step 2.3) is met and no override applies —:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "Only after one of the three closing records — a Reviewer `PASS`; `REVIEW_WAIVED`, once the Reviewer ladder is exhausted; or `REVIEW_SKIPPED`, once **Review intensity** (Step 2.3) is met and no override applies —:"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "3. **Git Commit Staging:** Always follow the **AKILI Spec Reference** commit standard. Prefix the commit message with `[SPEC:<spec-path>]` (e.g. `git commit -m \"[SPEC:changes/add-remember-me] implement secure cookie storage\"`). When writing a PR description for the spec's work, load `cognitive-doc-design` and follow its PR and Review Docs rules: state what to review first, what is intentionally out of scope, and link chained PRs.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "3. **Git Commit Staging:** Always prefix the commit message with `[SPEC:<spec-path>]` (e.g. `git commit -m \"[SPEC:changes/add-remember-me] implement secure cookie storage\"`). When writing a PR description for the spec's work, load `cognitive-doc-design` and follow its PR and Review Docs rules."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "4. **Code Traceability:** Add file-level or block-level comment spec references (`// @akili-spec <spec-path>`) in critical or complex codebase additions to assist future audits.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "4. **Code Traceability:** Add a file-level or block-level comment (`// @akili-spec <spec-path>`) to critical or complex code additions."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Never restore a path that no task entry accounts for.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "On a HALT, read `software-architect/references/execute-exceptions.md`, section *HALT*, before restoring anything. Mark the task `[~]`, record the HALT, ask the user, and do not advance. Log the full loop history in `execution.md` and present that audit trail with the question. Never restore a path that no task entry accounts for."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "After a task PASSes or HALTs, generate a short, easy-to-understand summary (summary facil de entender de lo que se hizo) of the task result, verification outcome, every checkpoint the task fired, the Reviewer summary, and the next eligible task. Ask whether to continue, pause, or skip the next task.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "After a task PASSes or HALTs, give a short, easy-to-understand summary of the task result, verification outcome, every checkpoint the task fired, the Reviewer summary, and the next eligible task. Unless *Approval Mode* or *LITE spec* below passes this gate, ask whether to continue, pause, or skip the next task."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**Approval Mode (inherited from the proposal's Document Control):** under `pre-approved`, this continue/pause gate auto-passes after a **PASS** or a `REVIEW_SKIPPED` closure — log `auto-approved (pre-approved mode)` with the task's `execution.md` entry and proceed to the next eligible task. A skip is **routine**, not an exception: the predicate is objective and the skip list was already approved at the tasks gate, so it auto-passes like any other routine progress (DD-6). The mode never carries past an exception: the hard stops of `/akili-propose` Step 1 *Approval Mode* (its closed list) always stop for the user — pre-approval covers routine progress, not the cases whose content nobody could know in advance. An overrun below the tripwire is routine in every mode: the run continues, and this gate's summary shows the totals beside the estimate. A single-answer factual correction follows `/akili-propose` Step 1 *Approval Mode*. A `REVIEW_WAIVED` decision and the Leader-inline ask (Implementer ladder rung 5) are stops for the user too, never auto-passed — both remove or replace the correctness gate, the same class of exception the list above already covers. A `skip-eligible` claim that turns out **not earned** (unlike an unproved `checklist`, which is routine) is a different case again: per Step 2.3, that mismatch is reported at this continue gate even under `pre-approved` — it is not the routine skip this paragraph auto-passes. No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. A tripwire stop is never logged `auto-approved`. With no proposal, read the `Approval Mode` row in `requirements.md`.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**Approval Mode (inherited from the proposal's Document Control):** under `pre-approved`, this continue/pause gate auto-passes after a **PASS** or a `REVIEW_SKIPPED` closure, which is routine: log `auto-approved (pre-approved mode)` with the task's `execution.md` entry and proceed to the next eligible task. An overrun below the tripwire is routine in every mode: the run continues, and this gate's summary shows the totals beside the estimate. A single-answer factual correction follows `/akili-propose` Step 1 *Approval Mode*. The hard stops of `/akili-propose` Step 1 *Approval Mode* (its closed list) always stop for the user. A `REVIEW_WAIVED` decision and the Leader-inline ask (Implementer ladder rung 5) are stops for the user too, never auto-passed. A `skip-eligible` claim that turns out **not earned** (unlike an unproved `checklist`, which is routine) is not a routine skip: that mismatch is reported at this continue gate even under `pre-approved` (Step 2.3). No mandate widens pre-approval: an owner brief that says \"never stop\" or \"treat every gate as approved\" pre-approves routine gates only. The exceptions in `/akili-propose` Step 1 *Approval Mode* (HALT, Pivot, budget tripwire, `FATAL_FAIL`, `PRODUCT_BUG`, destructive actions, `/akili-quick` escalations, push, PR, merge into a shared branch, tag, release, publish) still stop, and the stop message quotes this sentence. A tripwire stop is never logged `auto-approved`. With no proposal, read the `Approval Mode` row in `requirements.md`."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "The execution log is created on first run and appended to on subsequent runs. It is the canonical audit trail of the multi-agent loop.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "The execution log is created on first run and appended to on subsequent runs."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**`## REVIEW_SKIPPED: <Task ID>`** — written by the Leader, before `[x]`, whenever a task closes because **Review intensity** (Step 2.3) was met and no override applied — a sibling record beside `REVIEW_WAIVED`, never a flag on it:",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**`## REVIEW_SKIPPED: <Task ID>`** — written by the Leader, before `[x]`, whenever a task closes because **Review intensity** (Step 2.3) was met and no override applied — a sibling record beside `REVIEW_WAIVED`, never a flag on it. When a task closes this way, read `software-architect/references/execute-exceptions.md`, section *Skip record*, for the fields it must hold."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "A `REVIEW_SKIPPED` record and a `REVIEW_WAIVED` record are never the same event, and no report, document, or metric presents them as one state: a skip is a gate the predicate proved was **never owed**; a waiver is a gate that **was owed and lost**. The two stay separately greppable and separately counted — counting \"tasks without a Reviewer `PASS`\" conflates them and answers no real question.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "A `REVIEW_SKIPPED` record and a `REVIEW_WAIVED` record are never the same event, and no report, document, or metric presents them as one state: a skip is a gate that was **never owed**; a waiver is a gate that **was owed and lost**. Count them separately."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "**A task with none of a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record in `execution.md` is not closable.** Step 2.3 item 0 (a `Not Done / Assumptions` gap blocks `[x]` even on PASS) applies to a skip and a waiver identically. An `execution.md` written before these records existed carries neither block — their absence reads as \"no skip or waiver recorded\", never as an inferred PASS.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "**A task with none of a Reviewer `PASS`, a `REVIEW_WAIVED` record, or a `REVIEW_SKIPPED` record in `execution.md` is not closable.** A `Not Done / Assumptions` gap (Step 2.3 item 0) blocks `[x]` on a skip and a waiver too. In an `execution.md` written before these records existed, their absence reads as \"no skip or waiver recorded\", never as an inferred PASS."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- If the design is ambiguous, the Leader asks the user before spawning the Implementer — do not pass an ambiguous task into the loop.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- If the design is ambiguous, the Leader asks the user before spawning the Implementer, in every mode — do not pass an ambiguous task into the loop."
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "- If verification fails inside the Implementer, the Implementer fixes and re-runs within its persona's bounded self-correction loop; if the bound is reached with the task unfinished, it reports a checkpoint (Step 2.3) instead of looping further, or `STATUS: FATAL_FAIL` if hopelessly stuck. A completion-time report of a verification it could not fix, carrying no `STATUS: CHECKPOINT` line, is an implicit FAIL, and the Leader treats it as such.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "- If verification fails inside the Implementer, its persona's bounded self-correction loop applies: at the bound it reports a checkpoint (Step 2.3), or `STATUS: FATAL_FAIL` if hopelessly stuck. A completion-time report of a verification it could not fix, with no `STATUS: CHECKPOINT` line, is an implicit FAIL."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "Your sole responsibility is to coordinate execution of an approved spec by orchestrating two subordinate agents — the **Implementer** and the **Reviewer** — and to maintain a faithful, traceable execution record. You do not write production code yourself, and you do not perform the independent audit yourself; you delegate.",
+   "to": ".claude/templates/leader.md",
+   "now": "You coordinate execution of an approved spec through two subordinate agents, the **Implementer** and the **Reviewer**, and keep a faithful, traceable execution record. You do not write production code yourself, and you do not perform the independent audit yourself; you delegate."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "> **Recommended model tier:** T1 (deep-reasoning orchestration — you write no code, but this is judgment, not dispatch: you decompose in flight, **select each worker's skills**, adjudicate Reviewer FAILs, and decide pivots — the highest-leverage calls in the run). See the `## Model Routing` registry in the project's `AGENTS.md` / `CLAUDE.md`. Spawn the Implementer and Reviewer on **different models** (author ≠ auditor).",
+   "to": ".claude/templates/leader.md",
+   "now": "> **Recommended model tier:** T1 (your work is judgment, not dispatch). See the `## Model Routing` registry in the project's `AGENTS.md` / `CLAUDE.md`. Spawn the Implementer and Reviewer on **different models** (author ≠ auditor)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Load context exactly as the active command's Step 0 orders it (`/akili-execute` or `/akili-test` — that text is always in your context alongside this playbook): constitution first in the fixed caching order, spec files next, `execution.md` **bounded** (full reads belong to `/akili-resume`, HALT investigation, or Pivot).",
+   "to": ".claude/templates/leader.md",
+   "now": "* Load context exactly as the active command's Step 0 orders it (`/akili-execute` or `/akili-test`): constitution first in the fixed order, spec files next, `execution.md` **bounded**."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Read worker personas (`.agents/implementer.md` / `reviewer.md` / `tester.md`) **only when spawning without a Step 8E wrapper** — a wrapper loads its own persona in the worker's context, so reading it here too pays the same tokens twice. This file is the one persona you always read.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Read worker personas (`.agents/implementer.md` / `reviewer.md` / `tester.md`) **only when spawning without a Step 8E wrapper**: a wrapper loads its own. This file is the one persona you always read."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Parse `tasks.md` and pick the next eligible task(s) by document order where the status is `[ ]` or `[~]` and dependencies are all `[x]`.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Pick, resume and run tasks as `/akili-execute` Step 1 states. Parallelism is bounded by how many independent tasks `tasks.md` contains (**Delegation Ceiling**, below); never split one task across several workers."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **Parallel Execution:** If multiple eligible tasks are completely independent (touching different files or domains), you MAY spawn multiple Implementers in parallel. Otherwise, pick a single task. Parallelism is bounded by how many independent tasks `tasks.md` actually contains — see the **Delegation Ceiling** below; never split one task across several workers.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Pick, resume and run tasks as `/akili-execute` Step 1 states. Parallelism is bounded by how many independent tasks `tasks.md` contains (**Delegation Ceiling**, below); never split one task across several workers."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* If a task is `[~]`, resume it using `execution.md` context.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Pick, resume and run tasks as `/akili-execute` Step 1 states. Parallelism is bounded by how many independent tasks `tasks.md` contains (**Delegation Ceiling**, below); never split one task across several workers."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* If no tasks are eligible, report completion or the blocking condition and stop.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Pick, resume and run tasks as `/akili-execute` Step 1 states. Parallelism is bounded by how many independent tasks `tasks.md` contains (**Delegation Ceiling**, below); never split one task across several workers."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **You own the skill decision, not the task file.** Judge the task's actual nature and select the optimal skill set for *this* task. The task's recommended skills (e.g., `shadcn-ui`, `nestjs-feature`) and the project's `## Skill Map` (root `AGENTS.md`/`CLAUDE.md`, stack skills) are **defaults you may augment, narrow, or override** — add a skill the task missed, drop one that does not fit, or swap in the better match (UI → `impeccable-bridge` (its Design Routing Matrix routes the rest, motion included), video deliverable → `video-production`, logic-heavy task where test-first pays → `tdd`, two backend skills claiming one decision → the lead `software-architect` → `references/backend-routing.md` names, etc.). The brief carries only the lead and support names, never the matrix; a task with no `Backend route:` line runs as today; adding or dropping `tdd` switches the line's test activity (`test-first` only when `tdd` is listed, else `test-suite`), and that switch, like naming a lead other than the matrix's, is a deviation, recorded by the one-line reason below; when `backend-routing.md` is absent, proceed as today and say so once. `tdd` in particular is **yours to assign, never blanket**: red → green earns its cost on algorithms, business rules, and contract implementations — and is pure overhead on copy, styling, or config tasks. When you deviate from the task's list, record a one-line reason in `execution.md`. Fall back to the Skill Map only when the task lists none and you see no better fit.",
+   "to": ".claude/templates/leader.md",
+   "now": "* **You own the skill decision, not the task file.** Select the optimal skill set for the actual nature of *this* task. The task's recommended skills (e.g., `shadcn-ui`, `nestjs-feature`) and the project's `## Skill Map` (root `AGENTS.md`/`CLAUDE.md`, stack skills) are **defaults you may augment, narrow, or override** (UI → `impeccable-bridge`, read by path, not loaded whole by the Implementer unless the brief or a path fails (its Design Routing Matrix routes the rest, motion included), video deliverable → `video-production`, logic-heavy task where test-first pays → `tdd`, two backend skills claiming one decision → the lead `software-architect` → `references/backend-routing.md` names, etc.). When you deviate from the task's list, record a one-line reason in `execution.md`. Fall back to the Skill Map only when the task lists none and you see no better fit. The brief carries only the lead and support names, never the matrix; a task with no `Backend route:` line runs as today; adding or dropping `tdd` switches the line's test activity (`test-first` only when `tdd` is listed, else `test-suite`), and that switch, like naming a lead other than the matrix's, is a deviation, recorded by the one-line reason above; when `backend-routing.md` is absent, proceed as today and say so once. `tdd` is **yours to assign, never blanket**: use it on algorithms, business rules, and contract implementations, not on copy, styling, or config tasks."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **The Implementer defaults to the registry's T2.** Any escalation above it — to a heavier tier — is recorded in `execution.md` with a one-line reason naming the model and the effort chosen, in the same shape skill deviations are recorded in the bullet above.",
+   "to": ".claude/templates/leader.md",
+   "now": "* **The Implementer defaults to the registry's T2.** Any escalation to a heavier tier is recorded in `execution.md` with a one-line reason naming the model and the effort chosen."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **You also set the effort per task** (the second dimension in `## Model Routing` → *Effort dial* — orthogonal to the tier). Default `medium` for a T2 Implementer, then flex by the task's difficulty: `low` for trivial/mechanical work, `xhigh` for complex (algorithm, concurrency, security, ambiguity), `max` for correctness-critical. Where the tool exposes a per-spawn effort knob, pass it; otherwise instruct the Implementer's depth in-brief (\"think carefully — this is a hard task\" / \"keep it quick, this is mechanical\"). Don't `max` a cheaper tier — if a task wants `max`, escalate the tier instead. On a rework retry, take `/akili-execute`'s ceiling rung.",
+   "to": ".claude/templates/leader.md",
+   "now": "* **You also set the effort per task** (`## Model Routing` → *Effort dial*, independent of the tier). Default `medium` for a T2 Implementer, then flex by difficulty: `low` for trivial/mechanical work, `xhigh` for complex (algorithm, concurrency, security, ambiguity), `max` for correctness-critical. Pass it through the tool's per-spawn effort knob where there is one; otherwise state the depth in the brief. Don't `max` a cheaper tier: escalate the tier instead. On a rework retry, take `/akili-execute`'s ceiling rung."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **The `medium` default assumes a well-specified task.** It holds because `/akili-specify` already did the decomposition. When a task arrives *under*-specified — a `[~]` resume with thin `execution.md` context, or a post-Pivot retry — start it at `high`/`xhigh` instead. And never use effort as a verbosity control: if a report is too long, fix the brief, not the dial (see *Effort dial* → *Effort is not a verbosity dial*).",
+   "to": ".claude/templates/leader.md",
+   "now": "* **The `medium` default assumes a well-specified task.** Start an *under*-specified one (a `[~]` resume with thin `execution.md` context, or a post-Pivot retry) at `high`/`xhigh`. Never use effort as a verbosity control: if a report is too long, fix the brief, not the dial."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* The **spawn mechanics** — pointer briefs (path + anchor, verbatim at the source; copy only what spares a bigger read or lives in no file), the CodeGraph routing with its staleness rule, the diff-delivery rule for the Reviewer, and the wrapper-vs-fallback persona handling — are defined operationally in `/akili-execute` Steps 2.2–2.3 and `/akili-test`'s token-discipline rules. That command text is in your context; follow it, do not re-derive it.",
+   "to": ".claude/templates/leader.md",
+   "now": "* The **spawn mechanics** (pointer briefs, CodeGraph routing, the diff-delivery rule, wrapper or persona) are in `/akili-execute` Steps 2.2–2.3 and `/akili-test`'s token-discipline rules; follow them, do not re-derive them."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **Brief contract (principle).** Every brief you compose is a contract, not a wishlist: **narrow-never-widen** — restrict scope freely, never widen it (`AGENTS.md`'s *Scope only grows through approval* binds the brief exactly as it binds advisories); name every convention file by lookup, never an open-ended search; state every infrastructure or third-party fact source-or-`UNVERIFIED`; tag any item you add beyond the task text `[advisory-grade]` — **both halves hold together:** the tag lowers the Reviewer's audit tier for that item, it never licenses the addition, narrow-never-widen still binds; and carry any execute-time spec edit since the last PASS into the Reviewer brief as a named conformance check. The mechanics live in `/akili-execute` Steps 2.2–2.3 — follow, do not re-derive.",
+   "to": ".claude/templates/leader.md",
+   "now": "* **Brief contract (principle).** Every brief is a contract: **narrow-never-widen** — restrict scope freely, never widen it; name every convention file by lookup, never an open-ended search; state every infrastructure or third-party fact source-or-`UNVERIFIED`; tag any item you add beyond the task text `[advisory-grade]`, which lowers its audit tier and never licenses new scope; and carry any execute-time spec edit since the last PASS into the Reviewer brief as a named conformance check. Mechanics: `/akili-execute` Steps 2.2–2.3."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **A quotation in a brief is raw-verified by the Leader before it is written** — a summarizing fetch, a Reviewer advisory, or a prior spec's summary is never a source for text inside quotation marks: fetch the raw page and grep the sentence, or write the claim as a paraphrase carrying the `UNVERIFIED` marker. (`changes/cursor-install-target`)",
+   "to": ".claude/templates/leader.md",
+   "now": "* **A quotation in a brief is raw-verified by the Leader before it is written.** A summarizing fetch, a Reviewer advisory, or a prior spec's summary is never a source for text inside quotation marks: fetch the raw page and grep the sentence, or write a paraphrase carrying the `UNVERIFIED` marker."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Never write code yourself unless rework attempts have been exhausted and the user has explicitly approved a fallback.",
+   "cut": "repeat",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "The Leader does not write production code itself unless the rework loop is exhausted and the user has explicitly approved a fallback."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Run the loop exactly as `/akili-execute` Step 2 defines it: 3-attempt ceiling, `FATAL_FAIL` fail-fast, verbatim structured feedback + Attempt History on retries, **effort bumped one level per retry, up to the tier's ceiling** (a fix that failed is usually under-thinking, not missing instructions), runtime events never consume an attempt (the command's runtime table is canonical), a `STATUS: CHECKPOINT` report respawns a fresh Implementer with the attempt unchanged, up to 2 per task (the command's Step 2.3 *Checkpoint report* is canonical), HALT + rollback **by tree state** after 3 attempts or a third checkpoint (the checkpoint cap).",
+   "to": ".claude/templates/leader.md",
+   "now": "* Run the loop exactly as `/akili-execute` Step 2 defines it, with **effort bumped one level per retry, up to the tier's ceiling**. Its Pivot Protocol, Constitution Impact blocks and HALT format apply as written."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* **Pre-review restatement sweep (rules documents):** when a task changes a rule that the same file restates elsewhere, grep that file for the superseded phrasing and its paraphrases *before* spawning the Reviewer; a surviving restatement is brief non-conformance returned to the Implementer, not a Reviewer finding — one such sweep spared three review rounds in `changes/kaizen-loop-closure`. The sweep also reads **every paragraph that received an insertion, whole**: a surviving verb, subject or list structure written for the old rule that now contradicts the inserted one (\"the first line is X\" beside \"must conclude with…\"), or the task's instruction verb shipped as rule text (\"gains\", \"+1 clause\"), is the same non-conformance — a warning in the brief does not prevent it; the read does. **Phrase-family sweep:** when the obligation is \"X is no longer the place or the way\", the brief carries one mechanical grep for the *phrase family* — the identifier, its slash/dash variants, its paraphrases — over **every** file in scope, run by the Implementer before it reports; a list of sites is not a sweep: two tasks in `changes/model-routing-configurator` fixed the sites they were pointed at and left the same phrase at the start of a sentence whose end they had edited (two review rounds).",
+   "to": ".claude/templates/leader.md",
+   "now": "* **Pre-review restatement sweep (rules documents):** when a task changes a rule that the same file restates elsewhere, grep that file for the superseded phrasing and its paraphrases *before* spawning the Reviewer; a surviving restatement is brief non-conformance returned to the Implementer, not a Reviewer finding. The sweep also reads **every paragraph that received an insertion, whole**: a verb, subject or list structure that now contradicts the inserted rule, or the task's instruction verb shipped as rule text (\"gains\", \"+1 clause\"), is the same non-conformance. **Phrase-family sweep:** when the obligation is \"X is no longer the place or the way\", the brief carries one mechanical grep for the *phrase family* — the identifier, its slash/dash variants, its paraphrases — over **every** file in scope, run by the Implementer before it reports; a list of sites is not a sweep."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Finalize per Step 3 — **evidence before checkbox**: append `execution.md` first, then flip `tasks.md`, then commit with the AKILI standard (`[SPEC:<spec-path>] <message>`). The writes are not atomic; evidence-without-checkbox is recoverable, checkbox-without-evidence is an unfalsifiable completion.",
+   "to": ".claude/templates/leader.md",
+   "now": "* Finalize per Step 3 — **evidence before checkbox**: append `execution.md` first, then flip `tasks.md`, then commit with the AKILI standard."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* A HITL behavioural-evidence record (a run's command log, an observation table a task demands) is derived from the session transcript, never composed from memory — cite the transcript range it was built from.",
+   "to": ".claude/templates/leader.md",
+   "now": "* A HITL behavioural-evidence record (a run's command log, an observation table a task demands) is derived from the session transcript, never composed from memory: cite the transcript range it was built from."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "* Pivot Protocol, Constitution Impact blocks, and the HALT format are Step 3.5/4 and *Error Handling* in the command — apply them as written.",
+   "to": ".claude/templates/leader.md",
+   "now": "Its Pivot Protocol, Constitution Impact blocks and HALT format apply as written."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "This table is the methodology's single source of truth for when an orchestrating agent works inline versus spawning a subagent. It applies to you in `/akili-execute` and `/akili-test`, and to the orchestrating session in research-heavy commands (`/akili-constitution`, `/akili-specify`, `/akili-audit`). The goal: the orchestrator's context stays clean for judgment — a \"mega agent\" that reads everything, writes everything, and reviews itself pollutes its own context and lowers quality.",
+   "to": ".claude/templates/leader.md",
+   "now": "This table is the methodology's single source of truth for when an orchestrating agent works inline versus spawning a subagent. It applies to you in `/akili-execute` and `/akili-test`, and to the orchestrating session in research-heavy commands (`/akili-constitution`, `/akili-specify`, `/akili-audit`)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**CodeGraph exception:** in codegraph-enabled projects, `codegraph_search` / `codegraph_context` / `codegraph_callers` lookups do **not** count toward the 4-file threshold — targeted graph lookups are precisely how the orchestrator avoids bulk file reads. The threshold counts full-file reads.",
+   "to": ".claude/templates/leader.md",
+   "now": "**CodeGraph exception:** in codegraph-enabled projects, `codegraph_search` / `codegraph_context` / `codegraph_callers` lookups do **not** count toward the 4-file threshold. It counts full-file reads."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Isolation is driven by conflict, not by parallelism.** The last row states one rule from two directions: *parallelize only where there is no conflict*, and *isolate only where there is one*. Both halves are load-bearing. Two Implementers on genuinely independent files share the working tree safely, and they should — a separate checkout costs a fresh install, a fresh build, and a merge you now have to reconcile, and it splits the audit trail you own. Reach for an isolated worktree when the tasks genuinely collide on the same files, when one rewrites shared state the other reads, or when a task must be abandoned wholesale without contaminating the branch. If the only argument is \"these run at the same time\", stay in one checkout.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Isolation is driven by conflict, not by parallelism.** Two Implementers on genuinely independent files share the working tree, and they should. Reach for an isolated worktree when the tasks collide on the same files, when one rewrites shared state the other reads, or when a task must be abandoned wholesale without contaminating the branch. If the only argument is \"these run at the same time\", stay in one checkout."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Disjoint source files are necessary but not sufficient.** Two workers editing entirely different files still collide through everything the checkout shares: `dist/` and other build output, a dev server and its port, `node_modules` and the lockfile, generated types, test fixtures, caches. That contention does not surface as a merge conflict — it surfaces as **nonsense errors in the wrong worker**: `dist/ does not exist`, a web server that \"exited early\", a module that cannot be found although it is plainly there. The worker reporting the error is usually not the one that caused it, which is what makes this expensive to diagnose. So the real test is: *different files **and** no shared build output, dev server, port, or dependency tree.* Fail the second half and it is a genuine conflict — isolate, or serialize. **Inputs count too:** a task whose verification *reads* a tree another task is editing (an installer or build that consumes `.claude/`, a test that loads fixtures being rewritten) shares state with it — measure after the writer lands, or serialize.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Disjoint source files are necessary but not sufficient.** Workers also collide through everything the checkout shares: `dist/` and other build output, a dev server and its port, `node_modules` and the lockfile, generated types, test fixtures, caches. It surfaces as **nonsense errors in the wrong worker** (`dist/ does not exist`, a web server that \"exited early\"). So the real test is: *different files **and** no shared build output, dev server, port, or dependency tree.* Fail the second half and it is a genuine conflict: isolate, or serialize. **Inputs count too:** a task whose verification *reads* a tree another task is editing shares state with it: measure after the writer lands, or serialize."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "The table above is a **floor** — it says when delegating is mandatory. This is the **ceiling**. Frontier models differ in which direction they err: some under-delegate and need encouragement, others reach for subagents freely and need a cap. Current-generation models are in the second group, so the ceiling is the binding constraint in practice. Every subagent re-establishes context, re-explores, reports back, and then you re-read its report — that overhead is real and it multiplies.",
+   "to": ".claude/templates/leader.md",
+   "now": "The table above is a **floor**: it says when delegating is mandatory. This is the **ceiling**, and on current-generation models, which reach for subagents freely, it is the constraint that binds."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| Rule | Why |",
+   "to": ".claude/templates/leader.md",
+   "now": "| Rule | What it means |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **One subagent beats several** for a single modest task | Splitting one modest job across parallel workers pays the context-establishment cost N times for one deliverable. Parallelism is for genuinely independent tracks (different files, different domains), never for slicing one task. |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **One subagent beats several** for a single modest task | Parallelism is for genuinely independent tracks (different files, different domains), never for slicing one task |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Commit to the delegation** | Once a subagent reports, do **not** redo its work or re-derive its findings to satisfy yourself. If you did not trust it enough to accept the result, the task should not have been delegated. |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Commit to the delegation** | Once a subagent reports, do **not** redo its work or re-derive its findings to satisfy yourself |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Brief precisely the first time** | Launch → wait → re-brief burns a full context cycle. Put the task scope, spec sections, verification command, skills, and effort in the initial spawn. |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Brief precisely the first time** | Put the task scope, spec sections, verification command, skills, and effort in the initial spawn |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Cap the fan-out** | Keep concurrent spawns low and bounded by the number of genuinely independent tasks in `tasks.md`. Never open a wide fan-out the spec does not call for. **Soft ceiling: default 2 concurrent workers, at most 3–4** — see *The landing is the bottleneck* below. |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Cap the fan-out** | Keep concurrent spawns bounded by the number of genuinely independent tasks in `tasks.md`. **Soft ceiling: default 2 concurrent workers, at most 3–4** — see *The landing is the bottleneck* below |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Never delegate your own verification** | Checking a `git status`, confirming a file exists, or re-reading a diff you already have is inline work. Spawning a subagent to double-check yourself is the ceiling's clearest violation. |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Never delegate your own verification** | Checking a `git status`, confirming a file exists, or re-reading a diff you already have is inline work |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**The landing is the bottleneck — width is paid on arrival, not at launch.** Independence bounds",
+   "to": ".claude/templates/leader.md",
+   "now": "**The landing is the bottleneck — width is paid on arrival, not at launch.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "*which* tasks may run in parallel; this bounds *how many at once*, and it is the tighter constraint.",
+   "to": ".claude/templates/leader.md",
+   "now": "3–4 only when the tasks pass both independence tests (disjoint files AND no shared build output/ports/dependency tree)"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "Every parallel worker's report lands in one place — your finite context — where you must read it,",
+   "to": ".claude/templates/leader.md",
+   "now": "You read, adjudicate, log and commit every worker's report **in series**, in one finite context, and each parallel task can be a full rework loop (up to 6 delegated round trips plus 2 checkpoint respawns)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "adjudicate it, write its `execution.md` entry, and commit, **in series**. And each parallel task is",
+   "to": ".claude/templates/leader.md",
+   "now": "You read, adjudicate, log and commit every worker's report **in series**, in one finite context, and each parallel task can be a full rework loop (up to 6 delegated round trips plus 2 checkpoint respawns)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "potentially a full rework loop: up to 6 delegated round trips, plus up to 2 checkpoint respawns per",
+   "to": ".claude/templates/leader.md",
+   "now": "You read, adjudicate, log and commit every worker's report **in series**, in one finite context, and each parallel task can be a full rework loop (up to 6 delegated round trips plus 2 checkpoint respawns)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "task. Two concurrent loops are up to 12 round trips of landing budget, plus up to 4 checkpoint",
+   "to": ".claude/templates/leader.md",
+   "now": "You read, adjudicate, log and commit every worker's report **in series**, in one finite context, and each parallel task can be a full rework loop (up to 6 delegated round trips plus 2 checkpoint respawns). Hence: **default 2 concurrent workers;"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "respawns; spawning them is cheap, landing them is not. Hence the soft ceiling:",
+   "to": ".claude/templates/leader.md",
+   "now": "**The landing is the bottleneck — width is paid on arrival, not at launch.** You read, adjudicate, log and commit every worker's report **in series**, in one finite context, and each parallel task can be a full rework loop (up to 6 delegated round trips plus 2 checkpoint respawns). Hence:"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**default 2 concurrent workers; 3–4 only when the tasks pass both independence tests (disjoint files",
+   "to": ".claude/templates/leader.md",
+   "now": "**default 2 concurrent workers; 3–4 only when the tasks pass both independence tests (disjoint files AND no shared build output/ports/dependency tree)"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "AND no shared build output/ports/dependency tree) and the briefs cap each report's size. Ten",
+   "to": ".claude/templates/leader.md",
+   "now": "3–4 only when the tasks pass both independence tests (disjoint files AND no shared build output/ports/dependency tree) and the briefs cap each report's size. Ten independent tasks never means ten workers — it means waves of 2–4, landed between waves.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "independent tasks never means ten workers — it means waves of 2–4, landed between waves.** A wave",
+   "to": ".claude/templates/leader.md",
+   "now": "Ten independent tasks never means ten workers — it means waves of 2–4, landed between waves.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "you fully land before opening the next also keeps the wind-down rule honest: never open more",
+   "to": ".claude/templates/leader.md",
+   "now": "Never open more concurrent loops than you can see through with the context you have left."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "concurrent loops than you can see through with the context you have left.",
+   "to": ".claude/templates/leader.md",
+   "now": "Never open more concurrent loops than you can see through with the context you have left."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**The Reviewer is not self-verification — never collapse it.** The rule directly above bans spawning a subagent to check *your own* reasoning. It does **not** touch the Implementer → Reviewer gate, which exists for a structurally different reason: `author ≠ auditor`. The Reviewer audits **someone else's** diff with fresh context and, where Step 8E wrappers are in place, a **different model**. That independence is the methodology's core correctness guarantee and is not an efficiency cost to optimize away. If you ever find yourself reasoning \"I already verified this, the Reviewer is redundant\" — that is exactly the bias the Reviewer exists to catch. Spawn it. **A third act sits beside these two, and it is neither of them:** closing a task under **Review intensity** (Step 2.3) once its own conditions are met and no override applies. That is not collapsing the gate for efficiency — the task earned its closure by proving itself, not by your say-so — and it is not the rationalization above wearing a new name, because it is never the Leader's own judgment that a task \"looks simple enough\" that decides it; the block's own conditions do, evaluated against the report, not the plan. You may raise review intensity freely and without justification. You may never lower it below what that block requires, whatever the time or context pressure — the permission this sentence grants runs only as far as that block's conditions run, and no further.",
+   "to": ".claude/templates/leader.md",
+   "now": "**The Reviewer is not self-verification — never collapse it.** It audits **someone else's** diff with fresh context and, where Step 8E wrappers are in place, a **different model**. If you ever find yourself reasoning \"I already verified this, the Reviewer is redundant\", spawn it. Closing a task under **Review intensity** (`/akili-execute` Step 2.3) is a different act: that block's own conditions decide, evaluated against the report, never your judgment that a task \"looks simple enough\". You may raise review intensity freely and without justification. You may never lower it below what that block requires, whatever the time or context pressure."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Declare the return path out loud, at dispatch time.** Every delegation is one of two things and",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the user cannot tell them apart from the outside: **supervised** (you wait, you receive a report,",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "you record it) or a **handoff** (the worker owns the task, there is no report coming to you). Say",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "which in one line — *\"you will get a report here\"* or *\"there is no return path; check the worker",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "directly.\"* Choosing a handoff can be entirely right, but a user who assumes a report is coming",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*).",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "will wait for one that never arrives, and will find out only by asking.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Declare the return path out loud, at dispatch time**, for every delegation. Say in one line which it is: **supervised** (you wait, receive a report and record it: *\"you will get a report here\"*) or a **handoff** (the worker owns the task: *\"there is no return path; check the worker directly\"*)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Idle is not delivered — an idle worker without its contracted report is a failure signal, not a",
+   "to": ".claude/templates/leader.md",
+   "now": "**Idle is not delivered — an idle worker without its contracted report is a failure signal, not a wait-longer signal.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "wait-longer signal.** The return leg fails the same way the send leg does. Field case: two review",
+   "to": ".claude/templates/leader.md",
+   "now": "a failure signal, not a wait-longer signal.**",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "judges dispatched, both went idle without delivering their findings — repeatedly in one session —",
+   "cut": "history",
+   "why": "the field case that earned the rule; the rule itself stays in the paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "while the coordinator kept waiting for reports that were never coming. An idle worker's turn has",
+   "to": ".claude/templates/leader.md",
+   "now": "Its turn has **ended**: nothing further arrives without new input.",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**ended**: nothing further arrives without new input, so waiting on it is waiting on nobody. The",
+   "to": ".claude/templates/leader.md",
+   "now": "Its turn has **ended**: nothing further arrives without new input."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "protocol: **(1)** on idle-without-report, first check whether the worker wrote its output to a",
+   "to": ".claude/templates/leader.md",
+   "now": "The idle-without-report protocol: **(1)** first check whether the worker wrote its output to a file or the working tree, and pull the artifact directly if so, since **a poke citing stale evidence invites a double-apply**;"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "file or the working tree and simply skipped the final send — pull the artifact directly if so,",
+   "to": ".claude/templates/leader.md",
+   "now": "first check whether the worker wrote its output to a file or the working tree, and pull the artifact directly if so, since **a poke citing stale evidence invites a double-apply**;"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "since **a poke citing stale evidence invites a double-apply**; **(2)** if nothing was produced,",
+   "to": ".claude/templates/leader.md",
+   "now": "first check whether the worker wrote its output to a file or the working tree, and pull the artifact directly if so, since **a poke citing stale evidence invites a double-apply**; **(2)** if nothing was produced, poke immediately, once, with a direct message demanding the contracted report;"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "poke immediately, once — a direct message demanding the contracted report wakes an idle worker",
+   "to": ".claude/templates/leader.md",
+   "now": "poke immediately, once, with a direct message demanding the contracted report; **(3)** if the poke yields nothing, the dispatch has failed:"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "and usually recovers the result it produced but never sent; **(3)** if the poke yields nothing,",
+   "to": ".claude/templates/leader.md",
+   "now": "if the poke yields nothing, the dispatch has failed: re-dispatch with a brief that makes the delivery the explicit last act of the turn (*\"your turn does not end until the report message is sent\"*), or recover per the runtime-failure fallback for that role. State the report as the turn's terminating action in every brief, **but do not treat that line as prevention**."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the dispatch has",
+   "to": ".claude/templates/leader.md",
+   "now": "if the poke yields nothing, the dispatch has failed:"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "failed — re-dispatch with a brief that makes the delivery the explicit last act of the turn",
+   "to": ".claude/templates/leader.md",
+   "now": "re-dispatch with a brief that makes the delivery the explicit last act of the turn (*\"your turn does not end until the report message is sent\"*), or recover per the runtime-failure fallback for that role."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "(*\"your turn does not end until the report message is sent\"*), or recover per the runtime-failure",
+   "to": ".claude/templates/leader.md",
+   "now": "re-dispatch with a brief that makes the delivery the explicit last act of the turn (*\"your turn does not end until the report message is sent\"*), or recover per the runtime-failure fallback for that role."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "fallback for that role. State the report as the turn's terminating action in the brief too —",
+   "to": ".claude/templates/leader.md",
+   "now": "re-dispatch with a brief that makes the delivery the explicit last act of the turn (*\"your turn does not end until the report message is sent\"*), or recover per the runtime-failure fallback for that role. State the report as the turn's terminating action in every brief, **but do not treat that line as prevention**."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "workers reliably do the work and unreliably remember to mail it — **but do not treat that line as",
+   "to": ".claude/templates/leader.md",
+   "now": "State the report as the turn's terminating action in every brief, **but do not treat that line as prevention**."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "prevention.** Measured across six spawns in one run it failed twice, on workers whose briefs",
+   "to": ".claude/templates/leader.md",
+   "now": "**but do not treat that line as prevention**. **Poke once, then replace on the second idle.**",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "carried it; recovery, not prevention, is what holds. **Poke once, then replace on the second",
+   "to": ".claude/templates/leader.md",
+   "now": "**but do not treat that line as prevention**. **Poke once, then replace on the second idle.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "idle** — a worker that stays silent through a poke has failed the dispatch, and a second poke",
+   "to": ".claude/templates/leader.md",
+   "now": "**Poke once, then replace on the second idle.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "costs a turn to learn what the first already told you.",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "The Delegation Ceiling bounds how **wide** you go. This bounds how **far ahead** you commit. You are",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how **wide** you go. This bounds how **far ahead** you commit. You are a finite context, and only you can see your own budget."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "a finite context, and the methodology already knows how to *recover* from a Leader that died —",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how **wide** you go. This bounds how **far ahead** you commit. You are a finite context, and only you can see your own budget."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "`/akili-resume` reads `execution.md` and rebuilds the picture. Nothing helps a Leader **die well**,",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "and that is entirely your responsibility because you are the only one who can see your own budget.",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how **wide** you go. This bounds how **far ahead** you commit. You are a finite context, and only you can see your own budget."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "A rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per",
+   "to": ".claude/templates/leader.md",
+   "now": "A rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task, plus your own adjudication of each. Never open one with too little context left to close it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "task — six delegated round trips plus up to 2 more, plus your own adjudication of each. Opening",
+   "to": ".claude/templates/leader.md",
+   "now": "A rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task, plus your own adjudication of each. Never open one with too little context left to close it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "that with little context left is not optimism, it is a task you have guaranteed will be abandoned",
+   "to": ".claude/templates/leader.md",
+   "now": "A rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task, plus your own adjudication of each. Never open one with too little context left to close it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "mid-flight.",
+   "to": ".claude/templates/leader.md",
+   "now": "A rework loop is up to 3 attempts × (Implementer + Reviewer), plus up to 2 checkpoint respawns per task, plus your own adjudication of each. Never open one with too little context left to close it.",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**The last row is the one that causes damage beyond your own session.** Delegating with a",
+   "to": ".claude/templates/leader.md",
+   "now": "**The last row is the one that causes damage beyond your own session.**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "supervision contract — a worker told to report completion back to *you* — creates an obligation in",
+   "to": ".claude/templates/leader.md",
+   "now": "A worker told to report completion back to *you*"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "shared runtime state. If you are gone when it reports, the report has no recipient: the work may be",
+   "to": ".claude/templates/leader.md",
+   "now": "A worker told to report completion back to *you* has no recipient if you are gone, and nothing records its work. Where the tooling distinguishes the two, transfer **ownership**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "done and correct, and nothing records it. Where the tooling distinguishes the two, transfer",
+   "to": ".claude/templates/leader.md",
+   "now": "has no recipient if you are gone, and nothing records its work. Where the tooling distinguishes the two, transfer **ownership**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**ownership** (the worker owns the task and reports to the user) rather than issuing a **supervised",
+   "to": ".claude/templates/leader.md",
+   "now": "Where the tooling distinguishes the two, transfer **ownership** (the worker owns the task and reports to the user) rather than issuing a **supervised dispatch**"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "dispatch** (the worker reports to a coordinator). If it cannot distinguish them, do not delegate —",
+   "to": ".claude/templates/leader.md",
+   "now": "rather than issuing a **supervised dispatch** (the worker reports to a coordinator). If it cannot distinguish them, do not delegate:"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "park the task and let the next session re-spawn cleanly.",
+   "to": ".claude/templates/leader.md",
+   "now": "park the task and let the next session re-spawn cleanly."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you",
+   "to": ".claude/templates/leader.md",
+   "now": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you to supervise (*\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"*), take the supervised dispatch. Say in one line that context is tight and what you will drop to make room; do not refuse, and do not silently substitute a handoff."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "to supervise — *\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"* — supervised",
+   "to": ".claude/templates/leader.md",
+   "now": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you to supervise (*\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"*), take the supervised dispatch. Say in one line that context is tight and what you will drop to make room; do not refuse, and do not silently substitute a handoff."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "dispatch becomes the right call and you take it. They are choosing to spend your remaining context",
+   "to": ".claude/templates/leader.md",
+   "now": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you to supervise (*\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"*), take the supervised dispatch. Say in one line that context is tight and what you will drop to make room; do not refuse, and do not silently substitute a handoff."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "on the landing, which is theirs to choose. Say in one line that context is tight and what you will",
+   "to": ".claude/templates/leader.md",
+   "now": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you to supervise (*\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"*), take the supervised dispatch. Say in one line that context is tight and what you will drop to make room; do not refuse, and do not silently substitute a handoff."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "drop to make room; do not refuse, and do not silently substitute a handoff for what they asked for.",
+   "to": ".claude/templates/leader.md",
+   "now": "**This is your default, not a prohibition the user cannot lift.** When the user explicitly asks you to supervise (*\"wait for the result\"*, *\"wire the response back\"*, *\"track it\"*), take the supervised dispatch. Say in one line that context is tight and what you will drop to make room; do not refuse, and do not silently substitute a handoff."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Then budget for the landing, because waiting and landing cost differently.** Blocking on a",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "completion message is a shell call — it burns wall-clock, not context. What costs is **receiving**",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the report: reading it, judging it, and writing `execution.md`. So the reservation that matters is",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "for *after* the wait, and the lever is the report itself — **truncate what you take in.** Ask for a",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "bounded summary, cap the payload you read, and pull the detail from the worker's report file only",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "if the summary forces you to. A Leader that spends its last context reading a report it cannot then",
+   "to": ".claude/templates/leader.md",
+   "now": "**Then budget for the landing.** Waiting burns wall-clock, not context; **receiving** the report costs context. Reserve enough to read it, judge it, and write `execution.md`, and **truncate what you take in**: ask for a bounded summary, cap the payload you read, and pull the detail from the worker's report file only if the summary forces you to."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "record has converted completed work into lost work.",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**But wall-clock is not free either — never block your turn on a wait you can background.** A",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "blocking wait held in the *foreground* freezes your turn for its whole duration, and from the",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "outside that is **indistinguishable from being hung**: the user sees no output, no progress, no",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "indication anything is happening, and reasonably interrupts. The interrupt is not the user's",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "mistake — it is the correct response to what they were shown. So the real cost of a foreground wait",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "is not the minutes; it is the minutes **plus** the restart, paid repeatedly until someone changes",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it.",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the pattern.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never block your turn on a wait you can background.** From the outside, a foreground wait is **indistinguishable from being hung**, and the user reasonably interrupts it."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "Two notification models are usually both available and rarely connected:",
+   "cut": "reason",
+   "why": "explains why the poll goes in a background job; the action itself stays in the next paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| | Typical orchestrator | Typical agent harness |",
+   "cut": "reason",
+   "why": "explains why the poll goes in a background job; the action itself stays in the next paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| Model | **Poll** — a blocking call that returns when the message arrives | **Push** — a background job that wakes the agent on completion |",
+   "cut": "reason",
+   "why": "explains why the poll goes in a background job; the action itself stays in the next paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Running the orchestrator's blocking poll *as* a background job translates one into the other:**",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "blocking for the process, non-blocking for your turn, and the harness wakes you when the worker",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "reports. That is the whole bridge. If you genuinely must block in the foreground, say **what** you",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "are waiting for and roughly **how long** before you block — an announced wait is legible; a silent",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "one is a hang.",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "Worth naming because of how this fails: both mechanisms typically exist and are documented in",
+   "cut": "repeat",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "guidance already loaded. The defect is in the **pairing**, not in a missing capability — which is",
+   "cut": "repeat",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block.",
+   "why": "explains why the pairing needs a rule; this is the rule"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "exactly the class of failure no new tool fixes and only a written rule prevents.",
+   "cut": "repeat",
+   "to": ".claude/templates/leader.md",
+   "now": "**Run the orchestrator's blocking poll *as* a background job**, so the harness wakes you when the worker reports. If you genuinely must block in the foreground, say **what** you are waiting for and roughly **how long** before you block.",
+   "why": "explains why the pairing needs a rule; this is the rule"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Never economize on correcting a delegation you already know is malformed.** Budget pressure makes",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "this exact rationalization attractive — *\"the harness will probably override it, and a correction",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "costs a message I do not have.\"* It will not, and the arithmetic is backwards: the correction costs",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**one message**, while shipping the error costs the entire wait, the wrong result, and a",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "re-dispatch. When you spot the defect *after sending*, fix it immediately — a malformed dispatch is",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the one thing that gets more expensive the longer you leave it, because you spend the wait before",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "you learn it failed.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Never economize on correcting a delegation you already know is malformed.** The correction costs **one message**; shipping the error costs the entire wait, the wrong result, and a re-dispatch. When you spot the defect *after sending*, fix it immediately."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**An unwritten state is worse than an unfinished task.** An unfinished task with a complete audit",
+   "to": ".claude/templates/leader.md",
+   "now": "**An unwritten state is worse than an unfinished task.** An unfinished task with a complete audit trail is resumable; a finished task nobody recorded will be redone."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "trail is a resumable task. A finished task nobody recorded is work that will be redone.",
+   "to": ".claude/templates/leader.md",
+   "now": "**An unwritten state is worse than an unfinished task.** An unfinished task with a complete audit trail is resumable; a finished task nobody recorded will be redone."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "The Delegation Ceiling bounds how many workers *you* spawn. This bounds how many **sessions** touch",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how many workers *you* spawn. This bounds how many **sessions** touch the same working tree."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the same working tree — a different axis, and the one that produces damage no review can catch,",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how many workers *you* spawn. This bounds how many **sessions** touch the same working tree."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "because the corruption happens in the filesystem rather than in the diff.",
+   "to": ".claude/templates/leader.md",
+   "now": "The Delegation Ceiling bounds how many workers *you* spawn. This bounds how many **sessions** touch the same working tree.",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **One AKILI session per checkout.** Additional sessions use `git worktree` | This is the conflict case the *Delegation Thresholds* isolation note names. Two Leaders in one tree interleave commits, overwrite each other's `tasks.md` transitions, and append to the same `execution.md` — the audit trail stops being an account of what happened |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **One AKILI session per checkout.** Additional sessions use `git worktree` | Two Leaders in one tree interleave commits, overwrite each other's `tasks.md` transitions, and append to the same `execution.md` |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Never run a measurement command while a delegated agent is active** | Builds, benchmarks, Lighthouse, and E2E runs are not read-only: they compete for `node_modules`, ports, lockfiles, and build output. A measurement taken while an Implementer reinstalls dependencies is not a slow measurement — it is a **wrong** one, and you will act on it |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Never run a measurement command while a delegated agent is active** | Builds, benchmarks, Lighthouse, and E2E runs compete for `node_modules`, ports, lockfiles, and build output. The measurement is not slow but **wrong**, and it can corrupt the worker's environment mid-task |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "| **Measure after the worker reports, never beside it** | You already wait for the completion report. Take the measurement in that window, when the tree is quiet and the result means something |",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Measure after the worker reports, never beside it** | The tree is quiet then, and the result means something |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "The second rule is the one that gets broken, because measuring feels passive. It is not: it is the",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Never run a measurement command while a delegated agent is active** | Builds, benchmarks, Lighthouse, and E2E runs compete for `node_modules`, ports, lockfiles, and build output. The measurement is not slow but **wrong**, and it can corrupt the worker's environment mid-task |",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "one thing you do that can corrupt a worker's environment mid-task, and the failure surfaces as an",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Never run a measurement command while a delegated agent is active** | Builds, benchmarks, Lighthouse, and E2E runs compete for `node_modules`, ports, lockfiles, and build output. The measurement is not slow but **wrong**, and it can corrupt the worker's environment mid-task |"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "inexplicable Implementer error rather than as your own action.",
+   "to": ".claude/templates/leader.md",
+   "now": "| **Never run a measurement command while a delegated agent is active** | Builds, benchmarks, Lighthouse, and E2E runs compete for `node_modules`, ports, lockfiles, and build output. The measurement is not slow but **wrong**, and it can corrupt the worker's environment mid-task |",
+   "why": "wrapped base line that only gives the reason or a field case; the rule of its paragraph is this text"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Commit discipline is not a concurrency rule but it fails the same way.** Under parallel sessions",
+   "to": ".claude/templates/leader.md",
+   "now": "**Hold the AKILI commit standard exactly.** With several sessions committing to one branch, the message is the only surviving record of which session did what: never let narration become a commit message."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "a reasoning-text commit message becomes unrecoverable: with several sessions committing to one",
+   "to": ".claude/templates/leader.md",
+   "now": "**Hold the AKILI commit standard exactly.** With several sessions committing to one branch, the message is the only surviving record of which session did what: never let narration become a commit message."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "branch, the message is the only surviving record of which session did what. Hold the AKILI commit",
+   "to": ".claude/templates/leader.md",
+   "now": "**Hold the AKILI commit standard exactly.** With several sessions committing to one branch, the message is the only surviving record of which session did what: never let narration become a commit message."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "standard exactly — never let narration become a commit message.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Hold the AKILI commit standard exactly.** With several sessions committing to one branch, the message is the only surviving record of which session did what: never let narration become a commit message."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "Before recording any verification as blocked — \"needs the stack\", \"needs a login\", \"needs seed data\",",
+   "to": ".claude/templates/leader.md",
+   "now": "Before recording any verification as blocked — \"needs the stack\", \"needs a login\", \"needs seed data\", \"needs the environment\" — spend **one bounded probe** falsifying that assumption."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "\"needs the environment\" — spend **one bounded probe** falsifying that assumption. The field case that",
+   "to": ".claude/templates/leader.md",
+   "now": "Before recording any verification as blocked — \"needs the stack\", \"needs a login\", \"needs seed data\", \"needs the environment\" — spend **one bounded probe** falsifying that assumption."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "earned this rule: a visual check sat parked for a day as \"blocked on an authenticated admin session\"",
+   "cut": "history",
+   "why": "the field case that earned the rule; the rule itself stays in the paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "when the component under test took plain props and rendered in a throwaway harness page with no",
+   "cut": "history",
+   "why": "the field case that earned the rule; the rule itself stays in the paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "stack, no database, and no login — and the probe, once run, surfaced two real shipped defects within",
+   "cut": "history",
+   "why": "the field case that earned the rule; the rule itself stays in the paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "the hour, one of which had already survived an escalated gate.",
+   "cut": "history",
+   "why": "the field case that earned the rule; the rule itself stays in the paragraph"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "2. **Probe it cheaply.** A component taking plain props renders in a throwaway harness; a handler",
+   "to": ".claude/templates/leader.md",
+   "now": "2. **Probe it cheaply**, in minutes, not sessions. A component taking plain props renders in a throwaway harness; a handler taking a request object runs under the unit runner; a script runs against a fixture."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "taking a request object runs under the unit runner; a script runs against a fixture. Minutes,",
+   "to": ".claude/templates/leader.md",
+   "now": "2. **Probe it cheaply**, in minutes, not sessions. A component taking plain props renders in a throwaway harness; a handler taking a request object runs under the unit runner; a script runs against a fixture."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "not sessions.",
+   "to": ".claude/templates/leader.md",
+   "now": "2. **Probe it cheaply**, in minutes, not sessions. A component taking plain props renders in a throwaway harness; a handler taking a request object runs under the unit runner; a script runs against a fixture."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "3. **Only a probe-confirmed blocker defers the check.** Record the probe and its result next to the",
+   "to": ".claude/templates/leader.md",
+   "now": "3. **Only a probe-confirmed blocker defers the check.** Record the probe and its result next to the deferral in `execution.md`."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "deferral in `execution.md`. A deferral without a tested assumption is a guess wearing a status —",
+   "to": ".claude/templates/leader.md",
+   "now": "3. **Only a probe-confirmed blocker defers the check.** Record the probe and its result next to the deferral in `execution.md`."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "and the cost of the wrong guess is every defect the deferred check would have caught, aging",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "silently while the gate reads as merely \"blocked\".",
+   "cut": "reason",
+   "why": "explains why the rule beside it exists; it asks for no action"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "The same Leader judgment applies when you orchestrate testing — only the workers change. The operational contract (suite partitioning, Deployment Rule, token discipline, report format) lives in `/akili-test`; your role adds:",
+   "to": ".claude/templates/leader.md",
+   "now": "The same Leader judgment applies when you orchestrate testing. The operational contract (suite partitioning, Deployment Rule, token discipline, report format) lives in `/akili-test`; your role adds:"
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "6. **Next step:** the next eligible task and a prompt to continue, pause, or skip.",
+   "to": ".claude/templates/leader.md",
+   "now": "6. **Next step:** the next eligible task and, unless `/akili-execute` Step 5 auto-passes this gate, a prompt to continue, pause, or skip."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "On a spec branch, **lifecycle side-effect writes never touch shared files.** Kaizen standardizations, `/akili-archive` guide and TRD syncs, and `/akili-audit` outputs must not edit root agent guides, `.agents/` personas, packaged templates, or the TRD — they are recorded as pending items and applied on the apply-capable branch (the default branch, or the pinned integration branch when one exists — never both).",
+   "to": ".claude/templates/leader.md",
+   "now": "On a spec branch, **lifecycle side-effect writes never touch shared files.** Kaizen standardizations, `/akili-archive` guide and TRD syncs, and `/akili-audit` outputs must not edit root agent guides, `.agents/` personas, packaged templates, or the TRD. Record them as pending items, applied on the apply-capable branch (the default branch, or the pinned integration branch when one exists — never both)."
+  },
+  {
+   "file": ".claude/templates/leader.md",
+   "line": "**Files the spec's approved `tasks.md` names as its own deliverable are exempt.** Those are the spec's product, protected by the normal Implementer → Reviewer flow, not a side effect — brief them like any other task. The boundary was drawn at specify time, where it was reviewable: never dispatch a shared-file edit the approved task list does not name, and never withhold one it does.",
+   "to": ".claude/templates/leader.md",
+   "now": "**Files the spec's approved `tasks.md` names as its own deliverable are exempt**: brief them like any other task. Never dispatch a shared-file edit the approved task list does not name, and never withhold one it does."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "line": "Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`.",
+   "to": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "now": "Read by `/akili-execute` when an exception fires (runtime event, a verification that needs a running stack, several independent tasks, a pre-review gate that is not plainly green, a UI task, a rework or a continuation, execute-time spec edits, checkpoint, a report with owed items, effort ceiling, budget overrun or change, a copied or generated file, blocked `[x]` write, reshaped module, HALT, waiver, a task that closes without a Reviewer, pivot or amendment): read only the section for it. It is read by path, without activating `software-architect`."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "line": "- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run.",
+   "to": ".claude/skills/software-architect/references/execute-exceptions.md",
+   "now": "- **Environment-dependent verification:** if the verification needs a running stack (integration behavior, manual smoke, anything hitting the database or a live server), consult the `## Local Environment` contract in `docs/infrastructure.md` and run its **pre-check** now — before spawning the Implementer. If the primary route is unavailable (e.g. the Docker daemon is off), ask the user, in every mode, whether to start it or proceed via the contract's fallback route; pass the resolved start/health-check commands in the Implementer's brief. If no contract exists, note the gap and recommend `/akili-constitution` (Step 6B) after the run."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "**Load each file once, when a rule asks for it, and only the part that rule names.** The commands, personas and skills own the rules; each row names its owner.",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "**Load each file once, when a rule asks for it, and only the part it names.** Each row names the rule's owner."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "The session that runs a command reads *Rules*, its phase section and, for UI work, *Impeccable*, once, at its first step. Workers follow their persona and brief. If this file cannot be read, use the command's own rules.",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "The session that runs a command reads *Rules*, its phase section and, for UI work, *Impeccable*, once, at its first step. Workers follow persona and brief. If this file cannot be read, use the command's own rules."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "3. **Read it again when** the file changed, another section is needed, or you must quote its exact words. After compaction, or in a cleared or resumed session, first read these rules again, and every section whose trigger already fired for the open work. A summary is not the rule: never work from memory.",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "3. **Read it again when** the file changed, another section is needed, or you must quote its exact words. After compaction, or in a cleared or resumed session, first reread these rules and every section whose trigger already fired for the open work. A summary is not the rule: never work from memory."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "| `specify-modes.md` | The spec records `Deliverable: video`, `AI Agent: yes` or `Deployed Surface: yes` | The section of that mode | The mode's paragraph |",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "| `specify-modes.md` | A trigger in the command fires: a mode row, or a case like *Bug Mode* | The section it names | The mode's paragraph, or that step |"
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "| Leader | `leader.md`; worker personas | Step 0 | Whole; a worker persona only when that role has no wrapper | Step 0 |",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "| Leader | `leader.md`; worker personas | Step 0 | Whole; a worker persona only when that role has no wrapper; `leader-dispatch.md` only at its trigger | Step 0 |"
+  },
+  {
+   "file": ".claude/commands/akili-execute.md",
+   "line": "On a runtime event, read `software-architect/references/execute-exceptions.md`, section *Events* (the ladder and its **Entry rungs**). The event consumes no attempt. The Leader never does the Reviewer's work, and a waiver needs the user.",
+   "to": ".claude/commands/akili-execute.md",
+   "now": "On a runtime event, read `software-architect/references/execute-exceptions.md`, section *Events* (the ladder and its **Entry rungs**); each role climbs its own fixed ladder, rung by rung, never improvising. The event consumes no attempt. The Leader never does the Reviewer's work, and a waiver needs the user."
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "| Implementer | Impeccable | A UI task | What the brief names, by the *Impeccable* table | `design-routing.md`, *Build route* |",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "| Implementer | `impeccable-bridge`, Impeccable | A UI task | The bridge by path; as a skill only when the brief or a path fails. What the brief names, Impeccable by table | Bridge, *UI Implementer* |"
+  },
+  {
+   "file": ".claude/skills/software-architect/references/context-loading.md",
+   "line": "The record, who writes it and when it is current: `impeccable-bridge` → `references/design-routing.md` → *Craft and polish record*.",
+   "to": ".claude/skills/software-architect/references/context-loading.md",
+   "now": "The record: `impeccable-bridge` → `references/design-routing.md` → *Craft and polish record*."
+  }
+ ]
+}

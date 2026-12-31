@@ -4,18 +4,18 @@ Thank you for your interest in improving AKILI-SPECS. This project packages a sp
 
 ## Ground Rules
 
-- **All changes go through a pull request.** `master` and `dev` are protected: PR-only, the six `CLI on <os> / Node <18|22>` checks green and the branch up to date, enforced for admins too. Branch from `dev` and open your PR into `dev` (from a fork, or from a branch for collaborators).
+- **All changes go through a pull request.** `master` and `dev` are protected: PR-only, the four `CLI on <ubuntu|windows>-latest / Node <18|22>` checks green and the branch up to date, enforced for admins too. Branch from `dev` and open your PR into `dev` (from a fork, or from a branch for collaborators).
 - **One focused change per PR.** Small, reviewable PRs are merged faster than large mixed ones.
 - **Every user-facing change updates `CHANGELOG.md`** under the `## [Unreleased]` section. This includes methodology changes (commands, skills, templates), installer behavior, and documentation that users rely on.
 - **Releases are maintainer-only.** Do not bump `version` in `package.json` or add release sections to the changelog — the maintainer runs the release process (`npm run release:*`) after merging.
 
 ## Why Everything Lives Under `.claude/`
 
-Despite the name, `.claude/` is **not Claude-only configuration** — it is the canonical source for all six install targets (Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, and Grok Bot). The installer (`bin/akili.js`) maps its `commands/`, `skills/`, and `templates/` into each tool's own config layout. It must live at that literal path because this repository dogfoods its own methodology: Claude Code sessions working on this repo load the `/akili-*` commands and skills directly from it. So when your change should reach OpenCode, Antigravity, Codex, Cursor, or Grok Bot users, you still edit `.claude/` — there is no per-tool copy to keep in sync. See `.claude/README.md` for the full mapping.
+Despite the name, `.claude/` is **not Claude-only configuration** — it is the canonical source for all seven install targets (Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI, and Grok Bot). The installer (`bin/akili.js`) maps its `commands/`, `skills/`, and `templates/` into each tool's own config layout. It must live at that literal path because this repository dogfoods its own methodology: Claude Code sessions working on this repo load the `/akili-*` commands and skills directly from it. So when your change should reach OpenCode, Antigravity, Codex, Cursor, Grok CLI, or Grok Bot users, you still edit `.claude/` — there is no per-tool copy to keep in sync. See `.claude/README.md` for the full mapping.
 
 ## Repository Structure
 
-> **Note for contributors:** `.claude/` is the canonical source for **all six install targets** (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok Bot) — not Claude-only config. The installer maps it into each tool's layout; it lives at that path because this repo dogfoods its own methodology in Claude Code sessions. See `.claude/README.md`.
+> **Note for contributors:** `.claude/` is the canonical source for **all seven install targets** (Claude Code, OpenCode, Antigravity, Codex, Cursor, Grok CLI, Grok Bot) — not Claude-only config. The installer maps it into each tool's layout; it lives at that path because this repo dogfoods its own methodology in Claude Code sessions. See `.claude/README.md`.
 
 - `.claude/commands/` — custom AKILI-SPECS command prompts
 - `.claude/skills/` — required and preferred skills used by the methodology

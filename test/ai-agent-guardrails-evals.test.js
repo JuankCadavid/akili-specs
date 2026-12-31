@@ -83,9 +83,17 @@ function has(line, needle, why) {
 const YES = "`AI Agent: yes`";
 
 const AGENT_MODE = "### AI Agent Mode";
-const specifyMode = () => section(specifyText(), AGENT_MODE);
+// Items 2-6 of the mode moved to a Reference the command reads at its trigger.
+const SPECIFY_MODES = path.join(ROOT, ".claude", "skills", "software-architect", "references", "specify-modes.md");
+const specifyMode = () => [section(specifyText(), AGENT_MODE), section(read(SPECIFY_MODES), "## AI Agent Mode")].join("\n");
 
 // ---------------------------------------------------------------------------
+// The no-Skill-Map fallback list lives in the Reference that Step 2.1 points at.
+const specifyFallbackText = () => {
+  has(section(specifyText(), "#### Step 2.1 — Explore"), "When the project has no Skill Map, read `software-architect/references/specify-modes.md`, section *Stack Skills*", "Step 2.1 pointer");
+  return section(read(SPECIFY_MODES), "## Stack Skills");
+};
+
 // FR-4 — /akili-specify detects, records and enforces
 // ---------------------------------------------------------------------------
 
@@ -194,7 +202,7 @@ test("FR-4 enforcement: the Verification Checklist row requires the agent artifa
 });
 
 test("NestJS official skills FR-8: specify Step 2.1 fallback list holds nestjs-feature and no nestjs-expert", () => {
-  const lines = section(specifyText(), "#### Step 2.1 — Explore").split("\n");
+  const lines = specifyFallbackText().split("\n");
   const at = lines.findIndex((l) => l.includes("otherwise pick from:"));
   assert.ok(at >= 0, "expected the 'otherwise pick from:' lead-in in Step 2.1");
   const list = [];
@@ -220,7 +228,7 @@ test("NestJS official skills FR-8: constitution Step 5 and Step 8D name the same
 });
 
 test("FR-4 / DD-9: specify Step 2.1 fallback stack-skill list does not name ai-agent-development", () => {
-  const sec = section(specifyText(), "#### Step 2.1 — Explore");
+  const sec = specifyFallbackText();
   const idx = sec.split("\n").findIndex((l) => l.trim() === "- `nestjs-feature`");
   assert.ok(idx >= 0, "expected the fallback list in Step 2.1");
   const list = [];

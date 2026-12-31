@@ -107,6 +107,8 @@ Eight anytime commands run outside this loop, at any time: `/akili-resume`, `/ak
 
 Run `/akili-constitution` first in a new repository, after a major product pivot, or when the baseline docs are missing. For an established repository with a good baseline, start at `/akili-propose <change-name>` or `/akili-specify <spec-path>`.
 
+Small changes and small apps that pass the LITE gate take a path with fewer phases: see [LITE Profile](#lite-profile-for-small-changes). A logic bug starts in `/akili-propose`.
+
 **Brand-new project? Don't re-propose the seed prompt.** After the seed drives `/akili-constitution`, the PRD *is* that intent — already reviewed. The next step is `/akili-propose <first-milestone>`, which reads the PRD and decomposes the v1 scope into bounded, ordered chunks (or `/akili-specify` directly when v1 is one bounded piece). See [Day 1 on a Brand-New Project](#day-1-on-a-brand-new-project-from-seed-prompt-to-first-spec).
 
 Use `/akili-propose` when the change needs review before full specification. For very small, obvious work, you may start directly with `/akili-specify <spec-path>`.
@@ -184,7 +186,8 @@ AI:  Creates or updates:
 You: /akili-execute changes/add-remember-me
 AI:  Runs the Leader → Implementer → Reviewer harness on the next approved task
      ✓ Implementer writes code and runs verification, within a bounded self-correction loop
-     ✓ Reviewer audits the diff and emits STATUS: PASS or STATUS: FAIL — skipped when Review intensity (Step 2.3) is met and no override applies, closing the task REVIEW_SKIPPED instead
+     ✓ Leader re-runs the verification (pre-review gate); no Reviewer until the gate allows it
+     ✓ Reviewer audits the diff and emits STATUS: PASS or STATUS: FAIL — skipped when Review intensity (Step 2.3) is met and no override applies, closing the task REVIEW_SKIPPED instead, after one run of the falsifier
      ✓ Up to 3 rework attempts on FAIL, then HALT for human guidance
      ✓ updates tasks.md
      ✓ appends execution.md with full PASS/FAIL audit trail
@@ -221,7 +224,45 @@ AI:  ✓ checks the triviality gate (cosmetic/copy-only, no behavior/data/API/au
      ✓ commits with [SPEC:quick/login-button-color]
 ```
 
-If the change fails the gate (it has logic, touches data/API/auth, needs a new design token, or is bigger than a tweak), `/akili-quick` stops and escalates to `/akili-specify` (Lite) or `/akili-propose`. This keeps spec-to-code traceability intact while sparing small changes the full flow.
+If the change fails the gate (it has logic, touches data/API/auth, needs a new design token, or is bigger than a tweak), `/akili-quick` stops and names the next route: [LITE](#lite-profile-for-small-changes) when the LITE gate passes, else `/akili-propose`. This keeps spec-to-code traceability intact while sparing small changes the full flow.
+
+## LITE Profile for Small Changes
+
+A change that is too big for `/akili-quick` but small and self-contained takes the **LITE profile** by default, when it passes the LITE gate. The route order, the gate and its limits are defined only in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md).
+
+```text
+/akili-specify <spec-path>     no proposal (a logic bug starts in /akili-propose); you approve once
+/akili-execute <spec-path>     builds and reviews
+/akili-archive <spec-path>     after PASS or WARN; a FAIL stops the run
+```
+
+| Part | In LITE |
+|---|---|
+| Runs | `requirements.md`, `design.md` and `tasks.md` in one pass, with few tasks; one Implementer and one Reviewer on a different model; the non-author evidence re-run; the project's whole test suite and checks at the end |
+| Does not run | A proposal (a bug keeps its diagnosis), the three phase gates, `judgment-day`, scouts and design agents, parallel lens reviewers, a separate Tester |
+| Reports | Unless a criterion is waived or the spec escalated, `/akili-execute` writes `test-report.md` and `validation-report.md`, and `/akili-test` and `/akili-validate` do not run, except after a waived last review of a live change |
+| Approval | One, over the three files. A bug also has its diagnosis approval in `/akili-propose` first |
+| Project setup | Neither `/akili-constitution` nor `.agents/` is required |
+| Escalates | A criterion that is not waived stops holding, or the task cap is exceeded: before approval it moves to the Standard flow; during execution it stops through the [Pivot Protocol](#3-the-pivot-protocol), except growth in size alone, which the budget tripwire decides |
+
+**LITE checks are lighter than the full loop.** There is no separate Tester and no `judgment-day`: the Implementer writes the tests and the Reviewer checks the evidence behind each scenario.
+
+Ask for the full loop by name and you get it. If you keep LITE although a criterion fails, the waiver is recorded, neither report is written, and `/akili-test` and `/akili-validate` are owed.
+
+### Live Software
+
+**LITE also covers small changes to software that is already live.** These take the full loop instead: a first launch, a new server entry point, a new source of untrusted input, or a change to the app's protections or deploy setup. So does a live app that lacks a required control.
+
+The 15 security and monitoring controls of the [Pre-Deploy Gate](#12-pre-deploy-gate) stay mandatory:
+
+* The independent Reviewer judges them inside `/akili-execute`, and nothing opens to production until `CLEARED`.
+* LITE never deploys to production.
+* With a waived criterion, `/akili-test` and `/akili-validate` judge them instead. A waived last review of a live change fails the verdict and leaves both commands owed.
+* If the last review was waived and the "not deployed" label (`Deployed Surface: no`) is wrong or unproved, the run fails and the spec cannot close or be archived. It is never a warning, and nobody can accept it away.
+
+**Where the software runs.** When neither the request nor the repository shows it, a `pre-approved` run treats it as deployed, takes the full loop and does not stop to ask. A normal run asks one question. This also holds for Standard specs. It covers only where the software runs: when it is unclear whether the software is an AI agent, every run stops and asks, `pre-approved` included.
+
+A localhost setting in existing code proves nothing about an app being local; the rules that do are in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md).
 
 ## Handling Bugs
 
@@ -242,9 +283,10 @@ AI:  runs in Bug Mode — frames requirements around the corrected behavior and 
 Routing by size:
 
 - **Cosmetic bug** (e.g. a visible typo, wrong static label) → `/akili-quick`.
-- **Bug with logic/behavior** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute` → `/akili-test` → `/akili-validate`.
+- **Bug with logic/behavior that passes the LITE gate** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute`, on the [LITE profile](#lite-profile-for-small-changes).
+- **Any other bug** → `/akili-propose` (diagnose) → `/akili-specify` Bug Mode (fix + regression test) → `/akili-execute` → `/akili-test` → `/akili-validate`.
 
-The regression test is the non-negotiable evidence that the bug is actually fixed and stays fixed. `/akili-validate` then carries any unresolved `PRODUCT_BUG` from the test evidence through as a FAIL.
+The regression test is the non-negotiable evidence that the bug is actually fixed and stays fixed. In the Standard flow, `/akili-validate` then carries any unresolved `PRODUCT_BUG` from the test evidence through as a FAIL.
 
 ## Project Modes
 
@@ -256,7 +298,7 @@ The regression test is the non-negotiable evidence that the bug is actually fixe
 | Legacy (Discovery Setup) | Real code, package manifests, routes, tests exist; AKILI-SPECS baseline missing or skeletal | Inspect repository reality — code, docs, architecture, tests, package manifests, and routes (CodeGraph preferred) — before drafting baseline docs; synthesize baseline from evidence | Copy defaults then customize with detected stack, design tokens, lint and test commands |
 | Active AKILI-SPECS (Safe Update) | AKILI-SPECS baseline and possibly customized `.agents/` already in place | Upgrade weak sections, fill missing files, preserve custom rules | Replace each owned section per its drift state (`akili doctor --agents --fix`, see [CLI Reference](cli.md)); never append, and custom-edited sections and the project block are never touched |
 
-For all three modes, `/akili-constitution` creates or enhances root `CLAUDE.md` and root `AGENTS.md` so Claude Code, OpenCode, Google Antigravity, Codex, and Cursor receive the same project guidance.
+For all three modes, `/akili-constitution` creates or enhances root `CLAUDE.md` and root `AGENTS.md` so Claude Code, OpenCode, Google Antigravity, Codex, Cursor, and Grok CLI receive the same project guidance.
 
 For Legacy and Active-AKILI-SPECS modes, CodeGraph is preferred when `.codegraph/` exists: agents should use it for semantic code exploration, symbol lookup, callers/callees, and impact checks. If CodeGraph is missing but the CLI is available, the agent should ask before running `codegraph init -i`. If CodeGraph is unavailable or declined, normal file and content searches are used. If the `codegraph` CLI itself is not installed, the agent says so once — with the install command (`npm install -g @colbymchenry/codegraph`) — and continues. Either way the methodology proceeds with normal `Glob`, `Grep`, and file reads at the **same scan scope**: a missing graph lowers the confidence the reports record, it never shrinks the analysis.
 
@@ -273,8 +315,8 @@ For Legacy and Active-AKILI-SPECS modes, CodeGraph is preferred when `.codegraph
 | `docs/specs/<spec-path>/design.md` | `/akili-specify` | Implementation approach and trade-offs |
 | `docs/specs/<spec-path>/tasks.md` | `/akili-specify` | Small executable tasks with verification |
 | `docs/specs/<spec-path>/execution.md` | `/akili-execute` | Task execution history and evidence |
-| `docs/specs/<spec-path>/test-report.md` | `/akili-test` | Requirement-to-test matrix and coverage gaps |
-| `docs/specs/<spec-path>/validation-report.md` | `/akili-validate` | Final conformance audit |
+| `docs/specs/<spec-path>/test-report.md` | `/akili-test` (LITE close: `/akili-execute`) | Requirement-to-test matrix and coverage gaps |
+| `docs/specs/<spec-path>/validation-report.md` | `/akili-validate` (LITE close: `/akili-execute`) | Final conformance audit |
 | `docs/specs/audits/drift-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-audit` | One report per audit run: conformance auditing of documentation vs. codebase reality. Readers take the most recent `drift-*.md` by `Date of Audit` header, falling back to legacy `docs/specs/drift-report.md` only when the directory holds no `drift-*.md` file |
 | `docs/specs/audits/modern-web-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-audit modern-web` | One opt-in, report-only scan per run of web UI source for modern-platform replacements: the pin, the path, the gate state, kept and dropped counts, and each kept finding routed to `/akili-quick` or `/akili-propose`. Never a drift source |
 | `docs/specs/audits/security-<YYYY-MM-DD>[-<safe-branch>][-N].md` | `/akili-security` | One redacted index per audit run: counts by verdict and severity, and opaque `S-n` rows for `confirmed` / `needs_validation` records, plus the *LLM assessment* section with `llm-observed` rows. Full findings stay in the run directory (always outside the target); never a drift source |
@@ -302,6 +344,8 @@ AKILI keeps humans in control at each important transition.
 | Validation | No unresolved FAIL findings remain |
 | Archive | Warnings and follow-ups are accepted; Kaizen lessons are recorded and standardizations approved or deferred |
 
+A LITE spec has one approval over Requirements, Design and Tasks, and no separate Proposal step (a bug keeps its diagnosis approval). It has no separate Testing or Validation step, unless a criterion is waived, the spec escalated or the last review of a [live change](#live-software) was waived.
+
 ## Review Points
 
 Before implementation, review:
@@ -327,11 +371,12 @@ Use the lightest documentation that still makes the work clear and verifiable.
 |---|---|---|
 | Quick (`/akili-quick`) | Genuinely trivial cosmetic/copy changes (button color, title text, small paragraph) | No spec docs — a one-line `quick-log.md` entry + `[SPEC:quick/<name>]` commit; escalates if not trivial |
 | Lite | Small bugfixes, copy updates, narrow UI tweaks | Problem, affected requirement, scenario, focused task, verification command |
+| LITE profile (process, not depth) | A change or small app that passes the [LITE gate](../.claude/skills/software-architect/references/size-routing.md) | Three short documents, one approval, few tasks, and, unless a criterion is waived or the spec escalated, the two reports written by `/akili-execute` |
 | Standard | Normal features and enhancements | Requirements, scenarios, design decisions, tasks, tests |
 | Full | Risky, cross-cutting, API, data, auth, migration, or SEO work | Business context, alternatives, data/API contracts, rollout, risks, observability, rollback, explicit traceability |
 | Full plus constitution review | Cross-cutting architecture | Updates to project baseline docs and affected specs |
 
-Lite mode does not skip rigor. It keeps the documents short, but every requirement still needs a testable scenario, every task still needs a done criterion, and validation still needs evidence. `/akili-quick` is the only path that skips the spec documents — gated to genuinely trivial changes, and it auto-escalates anything larger to `/akili-specify` (Lite) or `/akili-propose`.
+Lite depth does not skip rigor. It keeps the documents short, but every requirement still needs a testable scenario, every task still needs a done criterion, and validation still needs evidence. Depth and profile differ: a Lite-depth spec that fails the LITE gate keeps the Standard flow. The [LITE profile](#lite-profile-for-small-changes) does drop phases, so its checks are lighter than the full loop. `/akili-quick` is the only path that skips the spec documents — gated to genuinely trivial changes, and it auto-escalates anything larger to the LITE profile or `/akili-propose`.
 
 ## Spec Folder Shape
 
@@ -344,8 +389,8 @@ docs/specs/<spec-path>/
 ├── design.md
 ├── tasks.md
 ├── execution.md          # created by /akili-execute
-├── test-report.md        # created by /akili-test
-├── validation-report.md  # created by /akili-validate
+├── test-report.md        # created by /akili-test (LITE close: `/akili-execute`)
+├── validation-report.md  # created by /akili-validate (LITE close: `/akili-execute`)
 └── archive-summary.md    # created by /akili-archive before moving
 ```
 
@@ -468,17 +513,35 @@ The agent **cannot** run `/compact` or `/clear` — those are user commands in t
 | Moment | Checkpoint says | Why it is safe |
 |---|---|---|
 | After `/akili-archive` | `/clear`, then fresh session for new work | The cleanest boundary in the methodology — the spec is closed and fully externalized |
+| After `/akili-constitution` approval | `/clear`, then the next command | The baseline docs, guides and `.agents/` are on disk, once every decision given in chat is written there |
+| After `/akili-propose` approval | `/clear`, then the next command (`/akili-specify <spec-path>`) | The proposal is on disk, once every decision given in chat is written there. A line, never a pause |
 | After `/akili-specify` approval | `/clear`, then `/akili-execute <spec-path>` fresh | Execution reloads everything from the spec files; nothing it needs lives only in chat |
 | `/akili-execute` Step 5 (between tasks) | `/compact` (keep session) or park + `/clear` + `/akili-resume` | Task state is fully in `execution.md`/`tasks.md`; between tasks the conversation holds nothing irreplaceable |
+| After the last `/akili-execute` task | `/clear`, then `/akili-test`, or what the LITE rules name | Results are in `execution.md`/`tasks.md`. A line, never a pause |
+| After `/akili-validate` | `/clear`, then the next command (the archive command) | The verdict is on disk, once every decision given in chat is written there. A line, never a pause |
 | Mid-task, context critically low | Not a checkpoint — the Leader's **wind-down protocol** governs: finish or park `[~]` with full history, write the audit trail, stop | Mid-loop is exactly where resetting destroys working state |
 
 Host specifics: Claude Code has `/compact` (trim, keep session) and `/clear` (full reset) plus automatic compaction as a safety net. Other hosts have their own equivalents — per the methodology's own rule, **name them only when confirmed for the user's installed version, never by guessing**.
+
+### Context Loading Policy
+
+**Each file is loaded once, when a rule asks for it, and only the part that rule names.** [`context-loading.md`](../.claude/skills/software-architect/references/context-loading.md) lists what specify, execute (Leader, Implementer, Reviewer) and validate load, when, and how much. `/akili-specify`, `/akili-execute` and `/akili-validate` read their part at their first step.
+
+| Rule | What it means |
+|---|---|
+| Once per run | A run is one command in one session. A methodology reference is not read again for each task. |
+| Read it again | The file changed, another section is needed, or its exact words are quoted. |
+| After compaction | After compaction, or in a cleared or resumed session, every section whose trigger already fired for the open work is read first. A summary is not the rule. |
+| Owners win | The policy is an index. Where it and a command, persona or skill differ, that owner applies. |
+| Checks stay | Reading less never skips a check, gate, review or override. |
+
+If the file is missing, the command continues with its own rules.
 
 ---
 
 ## Multi-Spec Parallel Execution (fleet of sessions)
 
-When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**.
+When one large proposal decomposes into several **independent** specs, they can be attacked in parallel — each spec in its own git worktree and branch, each running a **complete AKILI session** (its own Leader → Implementer → Reviewer loop), coordinated from a principal CLI. This is a different axis than the Leader's task fan-out: the unit of parallelism is a whole spec, and the coordinator is a **dispatcher of specs, not a Leader of tasks**. The coordinator's rules are in `software-architect` → `references/leader-dispatch.md`, *Coordinating a fleet of sessions*; if that file cannot be read, no fleet starts.
 
 ```text
 Principal CLI (coordinator/dispatcher)
@@ -492,7 +555,7 @@ Principal CLI (coordinator/dispatcher)
 
 1. **Spec-level independence, decided at decomposition time, persisted in `family.md`, not at dispatch time.** When the specs originate from a chunked proposal, their `Parallel-safe` and `Depends on` columns in the parent `family.md` manifest (schema: `/akili-constitution` Step 7 general-setup templates) are the source for this precondition — the coordinator reads them, it does not re-derive independence. The underlying test is still the two-part one: disjoint files AND no shared build output/ports/dependency coupling *between the changes*. Specs that touch a shared contract go serial, in dependency order; specs with no manifest (flat specs) still need this judgment made explicitly before dispatch.
 2. **`Approval Mode: pre-approved`** recorded in each spec's Document Control. A background session with interactive gates waits forever for a human who is not watching that terminal. The closed list of hard stops in `/akili-propose` Step 1 *Approval Mode* still stops each child — see the escalation rule below.
-   **Per-host launch:** in Claude Code, start each child with `claude -p "/goal <condition>"`, using the canonical condition from the Unattended Mode block in `/akili-execute` Step 5 rather than a rewritten one — the loop runs to completion in that single invocation ([docs](https://code.claude.com/docs/en/goal.md)). In Google Antigravity, put the spec-completion goal and the same exception contract in the dispatch brief: the agent pursues the mission autonomously and produces artifacts, and completion is verified by you from those artifacts — the platform evaluates no completion condition ([source](https://antigravity.google/blog/introducing-google-antigravity)). For OpenCode there is no verified equivalent, so this guidance makes no claim. For Codex, `/goal` gives Codex a persistent target to track while a larger task runs, and Codex "keeps the goal attached to the active chat while work continues" (<https://learn.chatgpt.com/docs/cli/slash-commands>, `Last verified: 2026-09-17`) — not a condition-evaluated loop that starts another turn — there is no verified equivalent for autonomous multi-turn dispatch; this guidance makes no claim beyond ordinary invocation, where a command installed as a skill is invoked `$akili-<name>` (`Last verified: 2026-09-16` — https://learn.chatgpt.com/docs/build-skills: "type `$` to mention a skill"). For Cursor there is likewise no verified unattended equivalent — its `goal`/`loop`/`autopilot` built-ins are observed to exist (cursor-agent 2026.09.26-dd393fe, 2026-10-01), but no cited source documents one looping on a condition — so this guidance makes no claim beyond ordinary invocation, where a command installed as a skill is invoked `/akili-<name>` (<https://cursor.com/docs/context/skills>, `Last verified: 2026-10-01`: "Skills can also be manually invoked by typing `/` in Agent chat").
+   **Per-host launch:** in Claude Code, start each child with `claude -p "/goal <condition>"`, using the canonical condition from the Unattended Mode block in `/akili-execute` Step 5 rather than a rewritten one — the loop runs to completion in that single invocation ([docs](https://code.claude.com/docs/en/goal.md)). In Google Antigravity, put the spec-completion goal and the same exception contract in the dispatch brief: the agent pursues the mission autonomously and produces artifacts, and completion is verified by you from those artifacts — the platform evaluates no completion condition ([source](https://antigravity.google/blog/introducing-google-antigravity)). For OpenCode there is no verified equivalent, so this guidance makes no claim. For Grok CLI none was checked, so it makes no claim either. For Codex, `/goal` gives Codex a persistent target to track while a larger task runs, and Codex "keeps the goal attached to the active chat while work continues" (<https://learn.chatgpt.com/docs/cli/slash-commands>, `Last verified: 2026-09-17`) — not a condition-evaluated loop that starts another turn — there is no verified equivalent for autonomous multi-turn dispatch; this guidance makes no claim beyond ordinary invocation, where a command installed as a skill is invoked `$akili-<name>` (`Last verified: 2026-09-16` — https://learn.chatgpt.com/docs/build-skills: "type `$` to mention a skill"). For Cursor there is likewise no verified unattended equivalent — its `goal`/`loop`/`autopilot` built-ins are observed to exist (cursor-agent 2026.09.26-dd393fe, 2026-10-01), but no cited source documents one looping on a condition — so this guidance makes no claim beyond ordinary invocation, where a command installed as a skill is invoked `/akili-<name>` (<https://cursor.com/docs/context/skills>, `Last verified: 2026-10-01`: "Skills can also be manually invoked by typing `/` in Agent chat").
 3. **Worktree cost amortized.** Each worktree pays a fresh install/build. A 2-task spec does not earn one; a 10-task spec does.
 4. **A dispatch mechanism with the delivery chain honored** — Orca orchestration when the project's Skill Map lists it (preferred: structured messages, worker_done waits), or terminal-driven sessions (tmux, agent CLIs) as the low-level transport. Same rules either way.
 
@@ -567,7 +630,7 @@ Rather than manually compiling assertion results during `/akili-test`:
 
 `/akili-execute` is implemented as a multi-agent orchestration rather than a single-agent script. The Leader role does not write production code; it delegates implementation and audit to two subordinate roles, then enforces a strict PASS/FAIL gate before the task advances.
 
-**Roles** — all three live in the project's `.agents/` directory, scaffolded by `/akili-constitution`:
+**Roles** — all three live in the project's `.agents/` directory, scaffolded by `/akili-constitution` (for a spec with a `Profile` row, the installed templates are used when `.agents/` is missing):
 
 | Role | File | Responsibilities |
 |---|---|---|
@@ -581,11 +644,14 @@ Rather than manually compiling assertion results during `/akili-test`:
 Leader picks the next task → spawns Implementer with task + persona
 Implementer writes code, runs verification → reports back
 if the Implementer reports STATUS: CHECKPOINT: no Reviewer; Leader respawns a fresh Implementer with the report, at most twice per task; a third checkpoint → HALT
-Leader extracts git diff → spawns Reviewer with diff + persona, unless Review intensity (Step 2.3) is met and no override applies
+Leader re-runs the whole verification (pre-review gate): no Reviewer before the gate allows it; each command once, falsifiers not repeated
+  outcomes FAIL, continuation, NOT GREEN and VERIFIED, their conditions and their order are defined in /akili-execute Step 2.3, Pre-review gate (table: execute-exceptions.md, section Gate)
+  cost: FAIL uses an attempt; a continuation and NOT GREEN use none; NOT GREEN sets the task [~] and goes to the user
+If the gate allows it: Leader extracts git diff → spawns Reviewer with diff + persona and the whole brief in the spawn message, unless Review intensity (Step 2.3) is met and no override applies
 Reviewer returns STATUS: PASS, STATUS: FAIL, or STATUS: FATAL_FAIL
 
-if PASS, or Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran)
-if FAIL and attempts < 3 → respawn Implementer with the Reviewer's structured findings
+if PASS, or the gate allows it and Review intensity is met with no override → append execution.md, then update tasks.md, commit, advance (closes as REVIEW_SKIPPED when no Reviewer ran, after one run of the falsifier)
+if FAIL and attempts < 3 → respawn Implementer with the Reviewer's structured findings (or the re-run's MISMATCH evidence when no Reviewer ran)
 if FATAL_FAIL → abort loop immediately, mark task [~], trigger Pivot Protocol
 if 3 consecutive FAILs → HALT, mark task [~], present audit trail
 ```
@@ -606,7 +672,7 @@ if 3 consecutive FAILs → HALT, mark task [~], present audit trail
 
 **Cross-tool compatibility:**
 
-The `.agents/` directory is pure Markdown + YAML frontmatter and is resolved relative to the active workspace, so the harness runs under Claude Code, OpenCode, Google Antigravity, Codex, and Cursor. Claude Code and OpenCode delegate through the Step 8E wrappers when present — each wrapper loads its own `.agents/<role>.md`, so the Leader neither re-reads nor re-sends persona content — and fall back to sub-prompt contexts seeded with the persona files when no wrappers exist. **Antigravity resolves agents one level deeper** — it discovers them under `.agents/agents/` and invokes them with `invoke_subagent`, which also requires `subagent: true` in the wrapper's frontmatter, so a persona left at the root of `.agents/` is invisible to it. [Step 8E](commands/akili-constitution.md) generates the nested wrappers, which stay thin and point back at the same persona files. **Codex resolves a third tenant** — its repo-scope Agent Skills root is `.agents/skills/`, holding the AKILI commands and packaged skills installed with `akili install --tool codex --local`; Codex scans `.agents/skills` in every directory from the current working directory up to the repository root, plus the user-scope `$HOME/.agents/skills` (`Last verified: 2026-09-16` — https://learn.chatgpt.com/docs/build-skills). **Confirmed live 2026-09-17 (codex-cli 0.154.0):** asked to enumerate every non-`akili-` skill it can see, Codex did not surface `.agents/<role>.md` (or an `akili-<role>` name) as a skill — the tenant is collision-free. **Cursor adds no tenant of its own:** it reads the existing `.agents/skills/` tenant (above) plus `.claude/skills`, `.claude/agents`, and `.codex/agents` through its documented compatibility roots, and its own Step 8E wrappers live under the separate `.cursor/agents/` path (<https://cursor.com/docs/context/skills>, `Last verified: 2026-10-01`: "For compatibility, Cursor also loads skills from Claude and Codex directories").
+The `.agents/` directory is pure Markdown + YAML frontmatter and is resolved relative to the active workspace, so the harness runs under Claude Code, OpenCode, Google Antigravity, Codex, Cursor, and Grok CLI. Claude Code and OpenCode delegate through the Step 8E wrappers when present — each wrapper loads its own `.agents/<role>.md`, so the Leader neither re-reads nor re-sends persona content — and fall back to sub-prompt contexts seeded with the persona files when no wrappers exist. **Antigravity resolves agents one level deeper** — it discovers them under `.agents/agents/` and invokes them with `invoke_subagent`, which also requires `subagent: true` in the wrapper's frontmatter, so a persona left at the root of `.agents/` is invisible to it. [Step 8E](commands/akili-constitution.md) generates the nested wrappers, which stay thin and point back at the same persona files. **Grok CLI** reads its own wrappers from `.grok/agents/` and takes the commands and skills from the `.agents/skills/` tenant or `~/.agents/skills`. **Codex resolves a third tenant** — its repo-scope Agent Skills root is `.agents/skills/`, holding the AKILI commands and packaged skills installed with `akili install --tool codex --local`; Codex scans `.agents/skills` in every directory from the current working directory up to the repository root, plus the user-scope `$HOME/.agents/skills` (`Last verified: 2026-09-16` — https://learn.chatgpt.com/docs/build-skills). **Confirmed live 2026-09-17 (codex-cli 0.154.0):** asked to enumerate every non-`akili-` skill it can see, Codex did not surface `.agents/<role>.md` (or an `akili-<role>` name) as a skill — the tenant is collision-free. **Cursor adds no tenant of its own:** it reads the existing `.agents/skills/` tenant (above) plus `.claude/skills`, `.claude/agents`, and `.codex/agents` through its documented compatibility roots, and its own Step 8E wrappers live under the separate `.cursor/agents/` path (<https://cursor.com/docs/context/skills>, `Last verified: 2026-10-01`: "For compatibility, Cursor also loads skills from Claude and Codex directories").
 
 One repo can hold all four tenants without collision — no file name is shared:
 
@@ -614,7 +680,7 @@ One repo can hold all four tenants without collision — no file name is shared:
 |---|---|---|
 | `.agents/<role>.md` | AKILI personas (all hosts) | `/akili-constitution` Step 7 |
 | `.agents/agents/akili-<role>/agent.md` | Antigravity wrappers | Step 8E (Antigravity) |
-| `.agents/skills/<name>/SKILL.md` | Codex and Cursor repo-scope skills | `akili install --tool codex --local` or `--tool cursor --local` |
+| `.agents/skills/<name>/SKILL.md` | Codex, Cursor, Grok CLI and Antigravity repo-scope skills | `akili install --tool codex\|cursor\|grok\|antigravity --local` |
 | `.agents/model-routing.json` | Model-routing answers (all hosts) — what a later `akili routing` run re-reads | `akili routing` (Step 8C); the inline fallback writes none |
 
 **`/akili-test` — Leader → Tester(s):**
@@ -627,6 +693,8 @@ One repo can hold all four tenants without collision — no file name is shared:
 | Standard/Full with one substantial suite | One Tester |
 | Multiple **independent** suites | One Tester per suite, **in parallel** |
 | Suites sharing files/fixtures | Testers run sequentially |
+
+A LITE spec does not owe `/akili-test`. When a criterion is waived, the spec escalated or the last review of a [live change](#live-software) was waived, `/akili-test` and `/akili-validate` are owed. You may still run it, and it then runs in full.
 
 Each Tester gets only its suite's requirements, scenarios, and test command (never the full spec set), explicitly covers negative constraints and strict validations, runs a bounded 3-attempt self-correction inner loop, and returns `STATUS: PASS`, `STATUS: FAIL`, or `STATUS: PRODUCT_BUG` — keeping a correct test red on a genuine product defect instead of rewriting it to pass. The Leader aggregates the per-suite coverage slices into the `test-report.md` requirement-to-test matrix. Ideally a Tester runs on a different model than the Implementer that wrote the code (author ≠ tester).
 
@@ -648,7 +716,7 @@ T4 Context-Ingest, T5 Fast-Cheap, T6 Multimodal** — map to the phases:
 | `/akili-audit` | T4 + T3 |
 | `/akili-archive` | T5 |
 
-A single editable registry binds each tier to a model **per tool** (Claude Code, OpenCode, Antigravity, Codex, and Cursor),
+A single editable registry binds each tier to a model **per tool** (Claude Code, OpenCode, Antigravity, Codex, Cursor, and Grok CLI),
 using **floating aliases** (`opus`/`sonnet`/`haiku`) wherever they exist so the registry survives
 model generations without edits. `/akili-constitution` (Step 8C) asks the routing questions in chat
 and runs `akili routing`, which writes a fenced `## Model Routing` copy into the project's root
@@ -658,7 +726,7 @@ Routing operates at two levels:
 
 * **Enforced (subagents):** `/akili-constitution` Step 8E can generate tool-native agent wrappers
   (`.claude/agents/akili-{leader,implementer,reviewer,tester}.md` in Claude Code, agent config in
-  OpenCode) that pin each persona to its tier's model. `/akili-execute` and `/akili-test` prefer
+  OpenCode, `.agents/agents/` in Antigravity, `.grok/agents/` in Grok CLI) that pin each persona to its tier's model, where the host accepts a value for it. `/akili-execute` and `/akili-test` prefer
   those named agents — so **author ≠ auditor** (Reviewer model ≠ Implementer model) holds by
   configuration on the fan-out where most tokens are spent.
 * **Guided (main loop):** every command emits a one-line, never-blocking **model checkpoint** in
@@ -709,14 +777,16 @@ parallel branches never contend for the same file.
   templates, design tokens, or `.agents/` personas — small steps, never rewrites. The proposals are always presented for review;
   whether they are *written* is gated on the branch — **no shared file is edited from a spec
   branch, or from the default branch while an `Integration Branch:` pin exists, approved or not**,
-  and on the apply-capable branch every such edit still requires approval.
+  and on the apply-capable branch every such edit still requires approval, which a `pre-approved`
+  mandate gives for that spec's own items.
 * **Record:** write one entry file per spec at `docs/specs/kaizen/<safe-spec-slug>.md`, carrying the
   metrics, the lessons, the sub-threshold `## Noted, not a lesson` signals, and the pending-item
   queue. Two branches archiving in parallel produce two distinct files and zero conflicts.
 
 **Apply phase — the apply-capable branch only** (the pinned integration branch when the
 `Integration Branch:` pin exists, otherwise the default branch — never both). Reached through the
-skill's **Apply Mode** ("apply pending kaizen standardizations"), offered automatically by
+skill's **Apply Mode** ("apply pending kaizen standardizations"; steps in the skill's
+`references/apply-mode.md`), offered automatically by
 `/akili-archive` when it already runs there, and surfaced with its count and highest severity by
 `/akili-resume`. It works the whole backlog through the approval menu, re-verifies each approved
 item before writing it (closing a refuted one as `superseded` instead), applies what was approved,
@@ -770,13 +840,13 @@ Baseline and design documents carry named diagram slots. The packaged `diagram-d
 
 ### 12. Pre-Deploy Gate
 
-A spec that ships or changes a deployed service, API, webhook, web platform or worker, or the configuration that exposes one, records `Deployed Surface: yes` and passes 15 controls before production traffic; any other spec records `no` with a reason. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and `/akili-validate` gives the verdict: production traffic stays closed until it is `CLEARED`. Details: [software-architect](skills/software-architect.md#pre-deploy-gate) (`references/pre-deploy-gate.md`).
+A spec that ships or changes a deployed service, API, webhook, web platform or worker, or the configuration that exposes one, records `Deployed Surface: yes` and passes 15 controls before production traffic; any other spec records `no` with a reason. Each control is `PASS`, `FAIL`, `PENDING` or `N/A`, and production traffic stays closed until the verdict is `CLEARED`. Details: [software-architect](skills/software-architect.md#pre-deploy-gate) (`references/pre-deploy-gate.md`).
 
 * `/akili-constitution` Step 6C records the project's mechanism per area in the *Pre-Deploy Baseline* of `docs/infrastructure.md`.
 * `/akili-specify` records the row and, when `yes`, plans requirements, mechanism and owning task per control, plus the release step in `design.md`.
 * `/akili-execute` verifies the target environment and account before any deploy, whatever the row says, and keeps production traffic closed while the gate is not `CLEARED`.
 * `/akili-test` plans a pre-deploy gate suite with the negative checks that can run locally or in a non-production environment the spec names.
-* `/akili-validate` decides the verdict.
+* `/akili-validate` decides the verdict; for a LITE spec the `/akili-execute` close does, unless `/akili-validate` is owed.
 * `/akili-archive` treats a gate that is FAIL, BLOCKED or absent as not ready and carries `PENDING` checks as follow-ups.
 
 The controls, summarised by area:
@@ -792,8 +862,8 @@ The controls, summarised by area:
 - **User-Facing Summaries:** All major commands (`/akili-propose`, `/akili-specify`, `/akili-execute`, `/akili-validate`, `/akili-test`, `/akili-constitution`) generate a short, digestible summary on the screen before proceeding to the next step, ensuring developers always understand what the agent just did.
 - `/akili-constitution` establishes the project baseline docs (`docs/prd.md`, `docs/ux-ui/design.md`, `docs/trd/trd.md`, `docs/infrastructure.md`) and `docs/specs/general-setup/` templates, and scaffolds the project `.agents/` harness (Leader, Implementer, Reviewer, Tester).
 - `/akili-propose` creates a lightweight proposal before full specification. Evaluates massive instructions for **Scope Chunking** to split work into manageable modules. Integrates with **Figma MCP** and **Jira MCP** to extract visual context, requirements, and user stories.
-- `/akili-specify` must follow those templates when generating module specs. Enforces **Human-in-the-loop (HITL)** approval pauses after Requirements, Design, and Tasks. Promotes rigorous BDD scenarios (`BUT it must NOT`, `AND IT MUST`), allows blind adversarial design reviews via the `judgment-day` skill, outputs a final **Lines of Code (LOC) estimate** to recommend a safe Pull Request strategy, and explicitly injects **Design Impact** rules (from Figma contexts) into UI tasks and components.
-- `/akili-execute` orchestrates a Leader → Implementer → Reviewer rework loop (max 3 retries) to implement tasks from an approved spec path.
+- `/akili-specify` must follow those templates when generating module specs (a LITE spec can run without them). Enforces **Human-in-the-loop (HITL)** approval pauses after Requirements, Design, and Tasks (a LITE spec has one approval over the three). Promotes rigorous BDD scenarios (`BUT it must NOT`, `AND IT MUST`), allows blind adversarial design reviews via the `judgment-day` skill, outputs a final **Lines of Code (LOC) estimate** to recommend a safe Pull Request strategy, and explicitly injects **Design Impact** rules (from Figma contexts) into UI tasks and components.
+- `/akili-execute` orchestrates a Leader → Implementer → Reviewer rework loop (max 3 retries) to implement tasks from an approved spec path. For a LITE spec with no waived criterion it also writes `test-report.md` and `validation-report.md`.
 - `/akili-test` runs a Leader → Tester(s) harness: the Leader partitions testing into suites and delegates each to a Tester subagent (inline for trivial/Lite work; one Tester per independent suite, in parallel, otherwise). It validates requirement-to-test traceability, explicitly checking for negative constraints and strict boundaries.
 - `/akili-validate` audits implementation conformance against the spec (including rigorous boundary validations) and constitutional baseline.
 - `/akili-archive` preserves completed specs under `docs/specs/archive/` after validation, runs the Kaizen retrospective (measure → learn → standardize → record) into one entry file at `docs/specs/kaizen/<safe-spec-slug>.md`, syncs agent guides (child `CLAUDE.md`/`AGENTS.md` + the parent `## Module Guides` index) from the spec's `## Constitution Impact` notes, and recommends a CodeGraph re-index. Off the apply-capable branch (a spec branch, or the default branch while an `Integration Branch:` pin exists) the guide, factual-sweep, and TRD/ADR edits are recorded as pending items instead of written, and applied later on the apply-capable branch.

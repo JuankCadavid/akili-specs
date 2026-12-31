@@ -226,7 +226,13 @@ const allTableSkills = () => new Set([
   ...rows().flatMap(skillsOf),
   ...tableRows(section(table(), "Any-stack row"), "| Skill | Applies when |").map((r) => r[0].replace(/`/g, "")),
 ]);
-const specifyFallback = () => between(CMD("specify"), "Use additional stack skills as needed", "When the design has backend work");
+const specifyModes = () => read(".claude", "skills", "software-architect", "references", "specify-modes.md");
+// Step 2.1 points at the fallback; its text is in the Reference.
+const specifyFallback = () => {
+  const site = between(CMD("specify"), "Use additional stack skills as needed", "When the design has backend work");
+  assert.ok(site.includes("When the project has no Skill Map, read `software-architect/references/specify-modes.md`, section *Stack Skills*"), "Step 2.1 pointer");
+  return between(specifyModes(), "## Stack Skills", "## Reversion Challenge");
+};
 const forbiddenMarkers = () => {
   const f = new Set(["org.springframework.boot", "react-dom", "AWS::Serverless-2016-10-31", "libs.versions.toml", "spring-boot-starter"]);
   for (const r of rows()) for (const m of r[2].matchAll(/`([^`]+)`/g)) {
@@ -281,7 +287,7 @@ test("@akili-spec changes/java-springboot-skill FR-5: Audit applies the table an
 
 test("@akili-spec changes/java-springboot-skill FR-5: specify, propose and audit restate no marker and cite no line number for the table", () => {
   for (const n of ["specify", "propose", "audit"]) {
-    const c = CMD(n);
+    const c = n === "specify" ? CMD(n) + specifyModes() : CMD(n);
     for (const m of forbiddenMarkers()) assert.ok(!c.includes(m), `${n} restates marker: ${m}`);
     assert.ok(!/stack-detection\.md[^\n]{0,40}(line \d+|:\d+)/.test(c), `${n}: no line number after the table path`);
     assert.ok(c.includes("stack-detection.md"), `${n} points at the table`);

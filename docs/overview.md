@@ -4,7 +4,7 @@ The full capability map: every command, every skill, the mechanisms behind them,
 
 ## What AKILI is
 
-AKILI-SPECS is a constitution-first spec-driven methodology, packaged as slash commands and skills for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor and Grok Bot. It keeps product intent, UX direction, technical design, implementation tasks, tests and validation evidence in repository documentation, so humans and agents work from the same durable context instead of rediscovering it every session. It is 100% local methodology files. Each spec runs a propose, specify, execute, test, validate, archive loop; a Kaizen retrospective at archive time turns each spec's evidence into lessons for the next one. See [AKILI Flow](flow.md) for the lifecycle.
+AKILI-SPECS is a constitution-first spec-driven methodology, packaged as slash commands and skills for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI and Grok Bot. It keeps product intent, UX direction, technical design, implementation tasks, tests and validation evidence in repository documentation, so humans and agents work from the same durable context instead of rediscovering it every session. It is 100% local methodology files. Each spec runs a propose, specify, execute, test, validate, archive loop; a Kaizen retrospective at archive time turns each spec's evidence into lessons for the next one. See [AKILI Flow](flow.md) for the lifecycle.
 
 ## Commands
 
@@ -64,7 +64,7 @@ Every packaged skill, in five groups. *Binding* says how a skill loads: `core` i
 | [`angular-developer`](skills/angular-developer.md) | stack | Angular architecture, components, services, signals, forms, routing, testing, CLI |
 | [`frontend-design`](skills/frontend-design.md) | conditional | Distinctive frontend UI and UX implementation: lead for direction and craft only when no Impeccable skill is found (ENV-0); a quick DFII check otherwise; also UI validation and testing support |
 | [`gsap-animation`](skills/gsap-animation.md) | conditional | All GSAP animation work: a router `SKILL.md` plus per-topic references; the animation implementation layer in the routing matrix |
-| [`impeccable`](skills/impeccable.md) | conditional | Paul Bakaus's Impeccable design skill (Apache-2.0), shipped verbatim and hash-locked: the lead for visual direction, craft, critique, audit and polish. AKILI is not affiliated with the Impeccable project |
+| [`impeccable`](skills/impeccable.md) | conditional | Paul Bakaus's Impeccable design skill (Apache-2.0), shipped hash-locked with two declared changes: the lead for visual direction, craft, critique, audit and polish. AKILI is not affiliated with the Impeccable project |
 | [`impeccable-bridge`](skills/impeccable-bridge.md) | conditional | The AKILI layer over `impeccable`: skill source, a consent gate before the engine can download, the detector gate in `/akili-validate`, and `/akili-audit design` reports on existing products; owns the design routing matrix (`references/design-routing.md`); falls back to `ui-ux-pro-max` + `frontend-design` when no Impeccable skill is found |
 | [`open-design`](skills/open-design.md) | conditional | Guide to the OpenDesign MCP server for local-first mockups: availability, generation workflow, saving the output under the spec, privacy and setup. OpenDesign is installed by the user; AKILI is not affiliated with it |
 | [`react-doctor`](skills/react-doctor.md) | stack | React diagnostics after changes |
@@ -129,9 +129,11 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | `akili doctor --agents` | Compares the project's `.agents/` personas to the packaged templates section by section; `--fix` upgrades them | [CLI: Persona Drift](cli.md#persona-drift-doctor---agents) |
 | CodeGraph | A semantic code graph the commands prefer when `.codegraph/` exists; without it they fall back to `Glob` and `Grep` | [CLI: Prerequisites](cli.md#prerequisites) |
 | Bug Track | `/akili-propose` classifies a request as a bug and diagnoses it first; `/akili-specify` then runs in Bug Mode and requires a regression test | [Flow: Handling Bugs](flow.md#handling-bugs) |
-| Triviality gate (`/akili-quick`) | A change that is not cosmetic or copy-only, or is bigger than a tweak, stops and escalates to `/akili-specify` (Lite) or `/akili-propose` | [Flow: Fast-Track](flow.md#fast-track-for-trivial-changes) |
+| Triviality gate (`/akili-quick`) | A change that is not cosmetic or copy-only, or is bigger than a tweak, stops and escalates to the LITE profile or `/akili-propose` | [Flow: Fast-Track](flow.md#fast-track-for-trivial-changes) |
+| Size routing | Each request is routed by size: `/akili-quick`, the LITE profile or the Standard flow | [Size routing reference](../.claude/skills/software-architect/references/size-routing.md) |
+| LITE profile | The default for small changes (to live software too) and small apps that pass its gate: one approval, few tasks, an independent Reviewer and no separate test or validate run, so checks lighter than the full loop. With a waived criterion or a waived last review of a live change, `/akili-test` and `/akili-validate` are owed | [Flow: LITE Profile](flow.md#lite-profile-for-small-changes) |
 | Pivot Protocol | When execution invalidates approved specs, the task is marked blocked `[~]`, the pivot is recorded in `execution.md`, and the user signs off before work resumes | [Flow: The Pivot Protocol](flow.md#3-the-pivot-protocol) |
-| Pre-deploy gate | A spec with `Deployed Surface: yes` passes 15 controls before production traffic; `/akili-validate` answers `CLEARED` or `NOT CLEARED` | [Flow: Pre-Deploy Gate](flow.md#12-pre-deploy-gate) |
+| Pre-deploy gate | A spec with `Deployed Surface: yes` passes 15 controls before production traffic; `/akili-validate`, or the LITE close of `/akili-execute`, answers `CLEARED` or `NOT CLEARED` | [Flow: Pre-Deploy Gate](flow.md#12-pre-deploy-gate) |
 | Fleet execution | Independent specs can run in parallel, each in its own git worktree and branch with a complete AKILI session | [Flow: Multi-Spec Parallel Execution](flow.md#multi-spec-parallel-execution-fleet-of-sessions) |
 | Context Discipline | Commands recommend `/compact` or `/clear` at the right boundary, because everything durable lives in repository files | [Flow: Context Discipline](flow.md#context-discipline-when-to-compact-when-to-clear) |
 | Constitution's 3 project modes | `/akili-constitution` classifies the repo as Brand-new, Legacy or Active AKILI-SPECS and adjusts how it drafts, scans and preserves | [Flow: Project Modes](flow.md#project-modes) |
@@ -140,7 +142,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 
 ## Install targets
 
-`akili init` and `akili install --tool all` cover the five desktop tools. Grok Bot is selected explicitly and is covered by neither.
+`akili init` and `akili install --tool all` cover the six desktop tools. Grok Bot is selected explicitly and is covered by neither.
 
 | Target | Default path | In init | In --tool all | Routing wrappers | doctor |
 |---|---|---|---|---|---|
@@ -149,6 +151,7 @@ The mechanisms behind the commands. Each line says what it does; the link goes t
 | Google Antigravity | `~/.gemini` | yes | yes | yes | yes |
 | OpenAI Codex CLI | `$CODEX_HOME` if set, else `~/.codex` (resources) and `~/.agents/skills` (commands and skills) | yes | yes | yes | yes |
 | Cursor | `$CURSOR_CONFIG_DIR` if set, else `~/.cursor` (resources) and `~/.agents/skills` (commands and skills) | yes | yes | yes | yes |
+| [Grok CLI](cli.md#grok-cli---tool-grok) | `$GROK_HOME` if set, else `~/.grok` (resources) and `~/.agents/skills` (commands and skills); routing wrappers in `.grok/agents/` | yes | yes | yes | yes |
 | [Grok Bot](cli.md#grok-bot---tool-grokbot) | `$AKILI_GROKBOT_TARGET` if set, else `/home/box/agent-data/workflows` (run on the box) | no | no | no | yes |
 
 The full flag list and layouts are in the [CLI Reference](cli.md#install-targets).
@@ -194,14 +197,16 @@ Every command runs without these; each row says what you lose.
 | Model routing | Choosing a model per phase by capability tier instead of by name; see [Model Routing](model-routing.md) |
 | Tier | A capability class of model (T1 Architect, T2 Coder, T3 Auditor, T4 Context-Ingest, T5 Fast-Cheap, T6 Multimodal) |
 | Bug Track | The path where `/akili-propose` diagnoses a bug and confirms its root cause before `/akili-specify` runs in Bug Mode with a required regression test |
-| HITL | Human-in-the-loop: an approval pause where you decide before work continues, for example after Requirements, Design and Tasks in `/akili-specify` |
+| HITL | Human-in-the-loop: an approval pause where you decide before work continues, for example after Requirements, Design and Tasks in `/akili-specify` (a LITE spec has one approval over the three) |
 | Worktree | A separate git checkout on its own branch, used to run a second AKILI session in parallel |
 | CodeGraph | A semantic knowledge graph of the codebase used for symbol lookup, call flow and impact checks |
 | Drift | A difference between what the specifications say and what the codebase does, reported by `/akili-audit` |
 | Pivot Protocol | The rule that execution which invalidates approved specs stops, records the pivot and waits for user sign-off |
 | Apply Mode | The Kaizen mode in which you ask to apply the pending kaizen standardizations; it runs on the apply-capable branch (the pinned integration branch when one exists, otherwise the default branch) |
 | Skill Map | The `## Skill Map` that `/akili-constitution` writes into the project's `AGENTS.md` and `CLAUDE.md`; it is how `stack` skills reach a project |
-| Lite | The short spec depth for small bugfixes, copy updates and narrow UI tweaks: problem, affected requirement, scenario, focused task, verification command |
+| Lite | The short spec depth for small bugfixes, copy updates and narrow UI tweaks: problem, affected requirement, scenario, focused task, verification command. A depth, not the LITE profile |
+| LITE profile | The shorter process for a spec that passes the LITE gate: one approval, no separate Tester or `judgment-day`, so checks lighter than the full loop. Not the LITE architecture tier of `software-architect` |
+| Size routing | The ordered choice between `/akili-quick`, LITE and the Standard flow, defined in [`size-routing.md`](../.claude/skills/software-architect/references/size-routing.md) |
 | Bug Mode | How `/akili-specify` runs for a bug: it frames requirements around the corrected behavior from the confirmed root cause and requires a regression test |
 | Video Mode | How `/akili-specify` runs when the proposal's Document Control says `Deliverable: video`: it loads `video-production` before writing `requirements.md` |
 | Document Control | The part of a proposal or spec where fields such as `Deliverable: video` and `Approval Mode` are recorded |
@@ -222,9 +227,10 @@ Every command runs without these; each row says what you lose.
 | I want to… | Use |
 |---|---|
 | Set up AKILI on a new or existing repository | `/akili-constitution` |
-| Plan and ship a feature | `/akili-propose`, then `/akili-specify`, `/akili-execute`, `/akili-test`, `/akili-validate`, `/akili-archive` |
+| Plan and ship a feature (full loop) | `/akili-propose`, then `/akili-specify`, `/akili-execute`, `/akili-test`, `/akili-validate`, `/akili-archive` |
 | Fix a bug properly | `/akili-propose` (Bug Track), then `/akili-specify` in Bug Mode |
 | Change a button color or a line of copy | `/akili-quick <change-name>` |
+| Make a small change or build a small app that passes the LITE gate | LITE: `/akili-specify <spec-path>`, then `/akili-execute`; a logic bug starts in `/akili-propose` |
 | Pick up after a break | `/akili-resume` |
 | Check whether the code still matches the specs | `/akili-audit` |
 | Audit a repository for security vulnerabilities | `/akili-security` |

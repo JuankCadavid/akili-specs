@@ -57,10 +57,9 @@ Adapted skills (`adapted-by`, body edited) are not in this category; they follow
 
 **Current members:**
 
-- `impeccable` (Paul Bakaus, Apache-2.0, `pbakaus/impeccable`). Its page is [`impeccable.md`](impeccable.md); the AKILI rules around it (skill source, engine gate, detector gate, fallback) live in `impeccable-bridge`, never in the vendored folder.
-- The official NestJS set, six folders pinned together at `@nestjs/skills` v0.1.1 (Kamil Mysliwiec, MIT, `nestjs/agent-skills`): `nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`. Each has its own `UPSTREAM.md` and `docs/skills/<name>.md` page; `nestjs-feature` leads `implement` on NestJS (see `backend-routing.md`).
+- The official NestJS set, six folders pinned together at `@nestjs/skills` v0.1.4 (Kamil Mysliwiec, MIT, `nestjs/agent-skills`): `nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`. Each has its own `UPSTREAM.md` and `docs/skills/<name>.md` page; `nestjs-feature` leads `implement` on NestJS (see `backend-routing.md`).
 
-**Supersession.** Impeccable moved here from *Environment-provided skills*. This supersedes `changes/impeccable-design` NFR-1 (its no-vendoring rule, as applied to Impeccable) and the paragraph that recorded it in this file. Reports and specs written under the earlier rule describe the state at their time and are not rewritten.
+**Supersession.** Impeccable moved here from *Environment-provided skills* (on 2026-12-31 it moved on to *Adapted third-party with provenance* below). This supersedes `changes/impeccable-design` NFR-1 (its no-vendoring rule, as applied to Impeccable) and the paragraph that recorded it in this file. Reports and specs written under the earlier rule describe the state at their time and are not rewritten.
 
 ### Adapted third-party with provenance
 
@@ -73,7 +72,9 @@ The four vendored-verbatim rules apply, except:
 
 `LICENSE`, `NOTICE`, `UPSTREAM.md` and the hash-locked test (rules 3 and 4) are required as for the verbatim category.
 
-**Current members:** the four OpenSEO skills `seo-project-setup`, `openseo-audit` (upstream `seo-audit`, renamed), `seo-report` and `ai-visibility-audit` (Ben Senescu, MIT, `every-app/open-seo`, plugin v1.0.38). Each has its own `docs/skills/<name>.md` page, and the hash lock is `test/openseo-bundle.test.js`. Binding `conditional`, wired at `/akili-seo` Phase 2C.
+**Current members:** the four OpenSEO skills `seo-project-setup`, `openseo-audit` (upstream `seo-audit`, renamed), `seo-report` and `ai-visibility-audit` (Ben Senescu, MIT, `every-app/open-seo`, plugin v1.0.41). Each has its own `docs/skills/<name>.md` page, and the hash lock is `test/openseo-bundle.test.js`. Binding `conditional`, wired at `/akili-seo` Phase 2C.
+
+Also a member: `impeccable` (Paul Bakaus, Apache-2.0, `pbakaus/impeccable`), with the frontmatter block and one text change, `A1`, the AKILI output rule in `reference/live.md`. It keeps its sync script, `scripts/sync-impeccable.js`, which applies `A1`, and its hash lock, `test/impeccable-vendor.test.js`. Its page is [`impeccable.md`](impeccable.md); the other AKILI rules around it (skill source, engine gate, detector gate, fallback) live in `impeccable-bridge`.
 
 ### Current assignment
 
@@ -157,5 +158,6 @@ The same checklist applies in reverse: when a skill loses its integration points
 | Date | Change | Reason |
 |---|---|---|
 | 2026-11-23 | `nestjs-expert` retired, replaced by the six vendored official NestJS skills (`nestjs`, `nestjs-feature`, `nestjs-auth`, `nestjs-data`, `nestjs-testing`, `nestjs-production`) | The upstream NestJS team now ships official skills; one maintained source replaces a community adaptation; spec `changes/nestjs-official-skills` (FR-4) |
+| 2026-12-31 | `impeccable` moved from *Vendored third-party (verbatim)* to *Adapted third-party with provenance* | Live mode output must be bounded as data inside the vendored text, which the verbatim rules forbid; spec `bugfix/impeccable-live-output-as-data` |
 | 2026-10-30 | `impeccable` moved from *Environment-provided skills* to *Vendored third-party (verbatim)* | Design steps need every install to carry the same Impeccable instructions; spec `changes/impeccable-hardening` (FR-14) |
 | 2026-07-20 | `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-react`, `gsap-frameworks`, `gsap-performance`, `gsap-utils` → fused into `gsap-animation` | 8 sibling skills, ~104 KB, zero command wiring; one `conditional` skill with `references/` preserves the content and is actually loaded |

@@ -35,7 +35,7 @@ The host-neutral shape:
 | Host | What to do |
 |---|---|
 | Claude Code | `claude mcp add --transport http openseo https://app.openseo.so/mcp` |
-| OpenCode, Antigravity, Codex, Cursor, Grok Bot | Add the same HTTP server in that host's MCP settings. AKILI documents no per-host syntax, because it has not verified one. |
+| OpenCode, Antigravity, Codex, Cursor, Grok CLI, Grok Bot | Add the same HTTP server in that host's MCP settings. AKILI documents no per-host syntax, because it has not verified one. |
 
 AKILI never writes an MCP config file for you. The first time an OpenSEO tool runs, follow the OAuth prompt to sign in and approve the connection.
 
@@ -75,7 +75,7 @@ OpenSEO's plugin includes twelve skills. AKILI bundles four of them.
 | 11 | `seo-project-setup` | **yes** | `akili install`, as `seo-project-setup` |
 | 12 | `seo-report` | **yes** | `akili install`, as `seo-report` |
 
-The rename: upstream `seo-audit` is renamed `openseo-audit` in AKILI, so it never collides with AKILI's own core `seo-audit` skill. The bundled copies are pinned to upstream commit `90ec204eea64ac7ee6347f01ddd50f3c8edbd246` (plugin v1.0.38).
+The rename: upstream `seo-audit` is renamed `openseo-audit` in AKILI, so it never collides with AKILI's own core `seo-audit` skill. The bundled copies are pinned to upstream commit `326d05619022b6d31d6cf99f086730af4c6767bc` (plugin v1.0.41).
 
 ## Install the other 8
 

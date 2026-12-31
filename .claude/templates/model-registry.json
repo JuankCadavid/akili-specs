@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": 1,
-  "updatedAt": "2026-12-25T00:00:00Z",
+  "revision": 2,
+  "updatedAt": "2026-12-26T00:00:00Z",
   "crossHost": {
     "T6": "antigravity"
   },
@@ -160,6 +160,36 @@
         "T2": ["composer-2.5", "grok-4.7"],
         "T3": ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
         "T4": ["grok-4.7", "claude-sonnet-5-6"],
+        "T5": ["composer-2.5", "gemini-helium"],
+        "T6": ["gemini-helium", "grok-4.7"]
+      },
+      "notes": {
+        "T3": "*(≠ T2; third-party models need Premium or above)*"
+      }
+    },
+    "grok": {
+      "label": "Grok CLI",
+      "cliSuggestion": "grok — commands invoked as `/akili-<name>`",
+      "lastVerified": "2026-12-26",
+      "pin": "https://docs.x.ai/build/overview",
+      "wrapper": {
+        "location": ".grok/agents/akili-<role>.md",
+        "shape": "md-yaml",
+        "restriction": "grok-tools",
+        "effortField": "none"
+      },
+      "models": [
+        { "id": "grok-4.7", "label": "Grok 4.7", "family": "Grok", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "composer-2.5", "label": "Composer 2.5", "family": "Composer", "alias": false, "dated": false, "effortRungs": null },
+        { "id": "claude-opus-5-6", "label": "Claude Opus 5.6", "family": "Claude Opus", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gpt-6.2-sol", "label": "GPT-6.2 Sol", "family": "GPT Sol", "alias": false, "dated": false, "effortRungs": null, "planGated": true },
+        { "id": "gemini-helium", "label": "Gemini Helium", "family": "Gemini Helium", "alias": false, "dated": false, "effortRungs": null, "planGated": true }
+      ],
+      "tierPreference": {
+        "T1": ["grok-4.7", "claude-opus-5-6"],
+        "T2": ["composer-2.5", "grok-4.7"],
+        "T3": ["claude-opus-5-6", "gpt-6.2-sol", "grok-4.7"],
+        "T4": ["grok-4.7", "claude-opus-5-6"],
         "T5": ["composer-2.5", "gemini-helium"],
         "T6": ["gemini-helium", "grok-4.7"]
       },

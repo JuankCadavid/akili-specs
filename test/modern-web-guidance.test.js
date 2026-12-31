@@ -308,8 +308,8 @@ test("bridge entry (FR-2 BUT): the Roles row names references/modern-web.md and 
   assert.match(r, /never loaded directly/);
 });
 
-test("bridge entry (design §3): bridge version is 2.2", () => {
-  assert.match(read(BRIDGE_SKILL), /^  version: "2\.2"$/m);
+test("bridge entry (design §3): bridge version is 2.8", () => {
+  assert.match(read(BRIDGE_SKILL), /^  version: "2\.8"$/m);
 });
 
 // ---- matrix (design §8.2, T4): design-routing.md edits, read from the shipped file ----
@@ -441,7 +441,7 @@ test("governance (FR-2, DD-1): MWG is not admitted to Vendored third-party (verb
   assert.ok(start >= 0 && end > start, "vendored section bounds");
   const vendored = gov.slice(start, end);
   assert.doesNotMatch(vendored, /modern-web-guidance|Modern Web Guidance|MWG/);
-  assert.match(vendored, /\*\*Current members:\*\*[\s\S]*- `impeccable` \(/);
+  assert.match(vendored, /\*\*Current members:\*\*[\s\S]*- The official NestJS set/);
 });
 
 // ---- specify (T6): the /akili-specify pointer bullet (FR-3, FR-7, FR-2 BUT, DD-15) ----
@@ -1066,7 +1066,7 @@ test("cross-cutting (NFR-1): engines.node stays >=18.0.0 and no test spawns npx 
 
 test("cross-cutting (FR-10 THEN): install --tool all --dry-run on a clean HOME plans skills but no MWG skill or directory (SKILL_FILE_EXPECTED in install-cursor.test.js is the file-level control)", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "akili-t14-"));
-  const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex"), CURSOR_CONFIG_DIR: path.join(home, ".cursor") };
+  const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex"), CURSOR_CONFIG_DIR: path.join(home, ".cursor"), GROK_HOME: path.join(home, ".grok") };
   try {
     const r = spawnSync(process.execPath, [path.join(ROOT, "bin", "akili.js"), "install", "--tool", "all", "--dry-run"], { cwd: ROOT, env, encoding: "utf8" });
     const out = (r.stdout || "").replace(/\x1b\[[0-9;]*m/g, "");

@@ -6,8 +6,8 @@
 |---|---|
 | Parent Spec Path | `changes/impeccable-audit-fixes` (slug derived from the free-text argument; it matches the worktree name) |
 | Created | 2026-10-30 |
-| Last Updated | 2026-10-31 (row 2 added, install-stale-skills moved to 3; JC) |
-| Family Status | `open` (both proposals approved by JC, 2026-10-30 16:21) |
+| Last Updated | 2026-12-26 (family closed); before that 2026-10-31 (row 2 added, install-stale-skills moved to 3; JC) |
+| Family Status | `complete` (closed 2026-12-26, approved by JC: every child is archived; both proposals approved by JC, 2026-10-30 16:21) |
 | Source | `~/akili-audits/2026-10-30-akili-web-design-2.40.0.md`, section *Fallos y vacíos de la metodología* (M1–M14), plus the installer item of the brief |
 
 ## Children

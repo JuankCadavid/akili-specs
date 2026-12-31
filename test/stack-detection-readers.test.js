@@ -128,9 +128,16 @@ test(`${P} docs mention the stack context`, () => {
 const P9 = "@akili-spec changes/java-springboot-skill FR-9:";
 const COMMANDS = () => fs.readdirSync(path.join(ROOT, ".claude", "commands")).filter((f) => f.endsWith(".md")).sort();
 
+// The specify site lives in the Reference that Step 2.1 points at when there is no Skill Map.
+const specifyStackSkills = () => {
+  assert.ok(CMD("specify").includes("When the project has no Skill Map, read `software-architect/references/specify-modes.md`, section *Stack Skills*"), "specify Step 2.1 pointer");
+  return read(".claude", "skills", "software-architect", "references", "specify-modes.md").split("\n## Stack Skills\n")[1].split("\n## ")[0];
+};
+
 test(`${P9} every reader site S1-S8 names stack-detection.md`, () => {
   for (const n of ["constitution", "specify", "propose", "audit", "review", "security"]) {
-    assert.ok(CMD(n).includes("stack-detection.md"), `akili-${n} does not name stack-detection.md`);
+    const text = n === "specify" ? specifyStackSkills() : CMD(n);
+    assert.ok(text.includes("stack-detection.md"), `akili-${n} does not name stack-detection.md`);
   }
 });
 
@@ -150,13 +157,14 @@ test(`${P9} no command load-directs java-springboot outside the stack pools`, ()
       if (line.includes("java-springboot")) hits.push({ f, i: i + 1, line });
     });
   }
-  const poolItem = (h) => h.line === "- `java-springboot`" && (h.f === "akili-constitution.md" || h.f === "akili-specify.md");
+  const poolItem = (h) => h.line === "- `java-springboot`" && h.f === "akili-constitution.md";
   const candidates = (h) => h.f === "akili-constitution.md" && /Candidates shipped with AKILI:/.test(h.line);
   const negation = (h) => h.f === "akili-security.md" && /never routes `java-springboot`/.test(h.line);
   for (const h of hits) assert.ok(poolItem(h) || candidates(h) || negation(h), `${h.f}:${h.i} names java-springboot outside the pools`);
-  assert.equal(hits.filter(poolItem).length, 2, "Step 5 list and Specify Step 2.1 list");
+  assert.equal(hits.filter(poolItem).length, 1, "Step 5 list");
+  assert.deepEqual(specifyStackSkills().split("\n").filter((l) => l.includes("java-springboot")), ["- `java-springboot`"], "Specify Step 2.1 list");
   assert.equal(hits.filter(candidates).length, 1, "Step 8D candidates");
-  assert.equal(hits.length, 4, `unexpected java-springboot hits: ${hits.map((h) => h.f + ":" + h.i).join(", ")}`);
+  assert.equal(hits.length, 3, `unexpected java-springboot hits: ${hits.map((h) => h.f + ":" + h.i).join(", ")}`);
 });
 
 test(`${P9} no test file reads this spec's folder under docs/specs/changes/`, () => {

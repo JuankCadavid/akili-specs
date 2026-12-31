@@ -7,6 +7,8 @@
 const { HOST_KEYS } = require("./routing");
 
 const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
+// Hosts an outside registry may omit; the packaged entry then fills them.
+const OPTIONAL_HOSTS = ["grok"];
 const RUNGS = ["low", "medium", "high", "xhigh", "max"];
 const MECHANICS = ["label", "cliSuggestion", "pin", "wrapper"];
 const MODEL_FIELDS = ["id", "label", "family", "alias", "dated", "planGated", "effortRungs", "wrapperModel"];
@@ -118,7 +120,13 @@ function validateRegistry(value) {
   if (!isTimestamp(value.updatedAt)) add("updatedAt", "must be an ISO 8601 UTC timestamp");
   if (!isObject(value.crossHost) || !HOST_KEYS.includes(value.crossHost.T6)) add("crossHost.T6", "must name a known host");
   if (!isObject(value.hosts)) add("hosts", "must be an object");
-  else for (const key of HOST_KEYS) checkHost(value.hosts[key], `hosts.${key}`, add);
+  else {
+    for (const key of HOST_KEYS) {
+      // Absent only: a present `null` is checked, and rejected.
+      if (OPTIONAL_HOSTS.includes(key) && value.hosts[key] === undefined) continue;
+      checkHost(value.hosts[key], `hosts.${key}`, add);
+    }
+  }
   for (const node of walk(value)) {
     if (PLACEHOLDER_RE.test(node.key) || (typeof node.value === "string" && PLACEHOLDER_RE.test(node.value))) {
       add("placeholder", "the document holds an unresolved <CONFIRM marker");
@@ -137,10 +145,15 @@ const pick = (source, fields) =>
   Object.fromEntries(fields.filter((f) => source[f] !== undefined).map((f) => [f, structuredClone(source[f])]));
 
 // Mechanics (file paths, commands) come from `packaged` only; `other` is valid.
+// A host `other` omits (OPTIONAL_HOSTS) is the whole packaged entry.
 function mergeRegistry(packaged, other) {
   const hosts = {};
   for (const key of HOST_KEYS) {
     const data = other.hosts[key];
+    if (data === undefined) {
+      hosts[key] = structuredClone(packaged.hosts[key]);
+      continue;
+    }
     hosts[key] = {
       ...pick(packaged.hosts[key], MECHANICS),
       lastVerified: data.lastVerified,

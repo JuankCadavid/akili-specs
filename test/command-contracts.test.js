@@ -19,6 +19,7 @@ const path = require("path");
 const ROOT = process.env.COMMAND_CONTRACTS_TEST_ROOT || path.join(__dirname, "..");
 const CMD = (name) => path.join(ROOT, ".claude", "commands", `akili-${name}.md`);
 const TEMPLATE = (name) => path.join(ROOT, ".claude", "templates", `${name}.md`);
+const REF = (name) => path.join(ROOT, ".claude", "skills", "software-architect", "references", `${name}.md`);
 const JUDGMENT_DAY = path.join(ROOT, ".claude", "skills", "judgment-day", "SKILL.md");
 
 const read = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
@@ -54,6 +55,12 @@ function line(text, prefix) {
   assert.ok(found, `expected a line starting ${JSON.stringify(prefix)}`);
   return found;
 }
+
+// A specify section plus the block of it that moved to a Reference.
+const withRef = (commandHeading, ref, refHeading) =>
+  [section(read(CMD("specify")), commandHeading), section(read(REF(ref)), refHeading)].join("\n");
+const videoMode = () => withRef("### Video Mode", "specify-modes", "## Video Mode");
+const step32Text = () => withRef("#### Step 3.2", "specify-verification", "## Falsifiability");
 
 const FOUR = ["specify", "execute", "test", "validate"];
 
@@ -107,10 +114,10 @@ test("FR-12 AND: propose bullet quotes the owner's mandate in Document Control",
   assert.match(line(step1, "- No mandate widens"), /Quote the owner's mandate wording in Document Control beside the `Approval Mode` row\./);
 });
 
-test("FR-12 THEN: execute Budget Tripwire bullet carries the identical sentence, tripwire never auto-approved", () => {
+test("FR-12 THEN: execute Budget Tripwire bullet stops under any mandate and quotes the Step 5 sentence, tripwire never auto-approved", () => {
   const guard = section(read(CMD("execute")), "#### 2.4");
   const bullet = line(guard, "- **Budget Tripwire:**");
-  assert.equal(mandateIn(bullet), MANDATE);
+  assert.match(bullet, /This stop holds under `pre-approved` and under any owner mandate, and its message quotes the mandate sentence of Step 5 \*Approval Mode\*\./);
   assert.match(bullet, /The tripwire is never logged `auto-approved`\./);
 });
 
@@ -130,7 +137,7 @@ test("FR-13 BUT: execute loop pseudo-code names the tier ceiling, no bump and no
 });
 
 test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at xhigh, both recorded", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /`xhigh` on T2, because `max` is barred on a cheaper tier/);
   assert.match(bullet, /\*\*escalate with a distinct auditor\*\* when a Reviewer model exists that differs from the T3 pick/);
   assert.match(bullet, /and is at least as strong — the registry's frontier escalation pin when the host has one, or cross-host dispatch:/);
@@ -139,12 +146,12 @@ test("FR-13 THEN: Effort Ceiling bullet escalates with a distinct auditor, T3 at
 });
 
 test("FR-13 BUT: Effort Ceiling rung fires only at the ceiling, not on the default medium start", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /on the default `medium` start attempt 3 runs at `xhigh` and the rung never fires/);
 });
 
 test("FR-13 THEN/BUT/AND: with no distinct Reviewer the rung holds xhigh, never shares a model, ceiling stays 3", () => {
-  const bullet = line(section(read(CMD("execute")), "#### 2.4"), "- **Effort Ceiling:**");
+  const bullet = line(section(read(REF("execute-exceptions")), "## Ceiling"), "- **Effort Ceiling:**");
   assert.match(bullet, /\*\*Otherwise hold:\*\* keep T2 at `xhigh` as a fresh Implementer spawn carrying the full Attempt History/);
   assert.match(bullet, /never letting Implementer and Reviewer share a model/);
   assert.match(bullet, /record `effort ceiling: held xhigh` in the entry/);
@@ -236,7 +243,7 @@ test("FR-6 Recorded downstream: propose Step 2 item 1 records Delivery beside De
 });
 
 test("FR-6 Recorded downstream: specify Video Mode copies the Delivery row beside Deliverable", () => {
-  const mode = section(read(CMD("specify")), "### Video Mode");
+  const mode = videoMode();
   assert.match(line(mode, "- **Copy the `Delivery` row**"), /^- \*\*Copy the `Delivery` row\*\* \(`render \| deferred`\) from the proposal into `requirements\.md` Document Control, beside `Deliverable`, for the same reason: `\/akili-validate` reads it there\. An absent row means `render`\.$/);
 });
 
@@ -266,7 +273,9 @@ test("FR-7 THEN: Outline defines beats, assets, constraints including Delivery",
 test("FR-7 Specify converts: specify Step 1.2 converts the Outline into criteria, no delta to convert", () => {
   const step12 = section(read(CMD("specify")), "#### Step 1.2");
   const para = line(step12, "If the proposal instead carries a **Deliverable Outline**");
-  assert.match(para, /beats become acceptance criterion 6 and the beat table, assets become criterion 9 and the evidence plan, constraints become criteria 1–4 and 10 and the `Delivery` row/);
+  assert.match(para, /convert it as \*Video Mode\* states\./);
+  const rule = line(videoMode(), "- **Convert the Deliverable Outline.**");
+  assert.match(rule, /its beats feed acceptance criterion 6 and the design's beat table, its assets feed criterion 9 and the evidence plan, and its constraints feed criteria 1–4, 10 and the `Delivery` row/);
   assert.match(para, /The Outline replaces the Delta, so there is no delta to convert\./);
 });
 
@@ -283,7 +292,7 @@ test("FR-9 THEN: Step 3.2 field list lets Red run read predicted — greenfield 
 });
 
 test("FR-9 AND IT MUST: Falsifiability item 8 requires the red observed and quoted in execution.md", () => {
-  const item = line(section(read(CMD("specify")), "#### Step 3.2"), "  8. **Executed, not predicted**");
+  const item = line(step32Text(), "  8. **Executed, not predicted**");
   assert.match(item, /\*\*Greenfield exception:\*\* when the falsifier's target does not exist at specify time/);
   assert.match(item, /write `predicted — greenfield artifact \(observed in <task>\)` and name the task that creates the artifact\./);
   assert.match(item, /That task's `Red run` field and Done criteria require the red observed and quoted verbatim in its `execution\.md` entry before the task closes \(`\/akili-execute` enforces it, the Reviewer audits the quoted red\)/);
@@ -291,7 +300,7 @@ test("FR-9 AND IT MUST: Falsifiability item 8 requires the red observed and quot
 });
 
 test("FR-9 BUT: the greenfield exception never applies to an existing target", () => {
-  const item = line(section(read(CMD("specify")), "#### Step 3.2"), "  8. **Executed, not predicted**");
+  const item = line(step32Text(), "  8. **Executed, not predicted**");
   assert.match(item, /It never applies to a falsifier whose target exists at specify time\./);
 });
 
@@ -303,8 +312,7 @@ test("FR-9: Verification Checklist carries the greenfield clause", () => {
 // --- FR-12 video multiplier -------------------------------------------------
 
 test("FR-12 Video multiplier THEN/BUT: Step 2.4 multiplies guard code 2-3x for video, software takes no factor", () => {
-  const step24 = section(read(CMD("specify")), "#### Step 2.4");
-  const para = line(step24, "**Video gate multiplier.**");
+  const para = line(videoMode(), "- **Video gate multiplier.**");
   assert.match(para, /When `Deliverable: video`, estimate guard\/gate code \(check scripts, falsifier harnesses, parity tools\) at 2–3× its first estimate and record the factor beside the number in the budget\./);
   assert.match(para, /A `software` spec takes no factor\./);
 });

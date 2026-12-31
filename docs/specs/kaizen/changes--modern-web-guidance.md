@@ -59,7 +59,7 @@
 | Target | methodology |
 | Edit | `/akili-execute` Step 2.4 budget tripwire: "LOC means lines added on the branch outside `docs/specs/` (`git diff --numstat <spec base> -- . ':!docs/specs'`). Per-task figures are estimates for the running log; the tripwire and the closing total use the branch count." |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-30: the *Budget Tripwire* of `/akili-execute` already counts branch lines (*Measure*: `git diff --numstat <base>`)) |
 
 ### P2
 
@@ -69,7 +69,7 @@
 | Target | `.agents/leader.md` (append, project block) |
 | Edit | "Undo an in-place mutation (falsifier, red-run check) only from a byte backup taken just before it (`cp` then `cmp`), or run it on a scratch copy. Never `git checkout`/`git restore` a path while the tree holds uncommitted task edits." |
 | Severity | Medium |
-| Status | pending |
+| Status | superseded (2026-12-30: `.agents/leader.md` is gitignored; the rule is delivered to every project by bugfix/known-errors-round4 in `.claude/templates/leader.md`) |
 
 ### P3
 
@@ -79,7 +79,7 @@
 | Target | methodology |
 | Edit | `.claude/templates/leader.md` and `implementer.md` (and the Tester for red runs): the same rule as P2 — restore a mutated file only from a byte backup or work on a scratch copy; never `git checkout`/`git restore` a path that holds uncommitted task edits. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P4
 
@@ -89,7 +89,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` design guidance: "When a design adapts an external workflow, quote each step's name and number and state whether it runs before or after implementation; never compress steps into a paraphrase that drops that boundary." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P5
 
@@ -99,6 +99,6 @@
 | Target | KZ-002 |
 | Edit | Add `changes/modern-web-guidance` as a source. Recurrence note: "recurred (changes/modern-web-guidance: test-report.md kept 2109 after the validate remediation added 2 tests; the execution summary kept ~1,391 LOC and 'PR 2 local and unpushed' after the budget raise and the push — refreshed at archive)". Severity stays High. |
 | Severity | High |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 Step 3 (constitution sync) recorded no `guide-sync`, `factual-sweep` or `trd-adr` item. `execution.md` has no `## Constitution Impact` block; the spec created no module. The root-guide sweep found no falsified claim: `AGENTS.md` already lists `modern-web-guidance` under *Design Skills* (shipped by this spec), and its *Drift Auditing* line names no mode count. This repository has no TRD.

@@ -39,6 +39,10 @@ docs/specs/archive/YYYY-MM-DD-<safe-name>/
 
 `<safe-name>` replaces `/` with `--`.
 
+## Pre-approved Runs
+
+With `Approval Mode: pre-approved`, archive decides the routine questions itself and logs each one. It accepts a missing `test-report.md` only when `validation-report.md` gives evidence for every requirement with no open FAIL or BLOCKED result, and on the apply-capable branch it applies this spec's own lesson edits without a menu, except one it cannot verify, one that contradicts another edit, or one that would weaken a rule, check, review or approval. Other specs' pending items are only counted. It commits the archive locally, never pushing, and leaves it uncommitted where commits are forbidden. A missing required document or validation report, an open FAIL, an incomplete required task, the pre-deploy gate, a wrong `no` and a parent with open children still stop it.
+
 ## Archive Summary
 
 Before moving, the command creates or updates:
@@ -51,7 +55,7 @@ The summary captures delivered requirements, files changed, test evidence, valid
 
 The summary's Diagrams item loads `diagram-design` only when the spec has a `diagrams/` folder or slot: it links the spec's views, and any baseline diagram slot the design made stale becomes a follow-up.
 
-**Pre-deploy gate:** when the gate applies (`Deployed Surface: yes`, or an absent or invalid row on a change that classifies as deployed, per `software-architect` → `references/pre-deploy-gate.md`), the gate in `validation-report.md` must be PASS or WARN; a gate that is FAIL, BLOCKED or absent is not ready, even where a missing report was accepted. Each `PENDING` control is listed under the accepted warnings and follow-ups with its check and owner, and the summary says `NOT CLEARED for production traffic`. A later clearance records each result in the control's `test-report.md` row and runs `/akili-validate` on the archived path; a `CLEARED` re-run updates that line.
+**Pre-deploy gate:** when the gate applies (`Deployed Surface: yes`, or an absent or invalid row on a change that classifies as deployed, per `software-architect` → `references/pre-deploy-gate.md`), the gate in `validation-report.md` must be PASS or WARN; a gate that is FAIL, BLOCKED or absent is not ready, even where a missing report was accepted. In a LITE spec whose last review was waived, the command checks a `Deployed Surface: no` itself: a wrong or unproved one blocks the archive, whatever the report says, and no accepted risk opens it. Each `PENDING` control is listed under the accepted warnings and follow-ups with its check and owner, and the summary says `NOT CLEARED for production traffic`. A later clearance records each result in the control's `test-report.md` row and runs `/akili-validate` on the archived path; a `CLEARED` re-run updates that line.
 
 ## Constitution & Graph Sync
 

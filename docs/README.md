@@ -1,6 +1,6 @@
 # AKILI Documentation
 
-AKILI is the documented form of the AKILI-SPECS methodology: a constitution-first, self-improving spec-driven workflow for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, and Grok Bot.
+AKILI is the documented form of the AKILI-SPECS methodology: a constitution-first, self-improving spec-driven workflow for Claude Code, OpenCode, Google Antigravity, OpenAI Codex CLI, Cursor, Grok CLI, and Grok Bot.
 
 Use this documentation when you want the human-facing reference. The installable source prompts and skills remain under `.claude/commands/` and `.claude/skills/`.
 
@@ -9,7 +9,7 @@ Use this documentation when you want the human-facing reference. The installable
 - [Overview](overview.md) - the full capability map: commands, skills by purpose, mechanisms, install targets, optional tools, glossary
 - [Beginner video guide](https://youtu.be/0ygbDuGF5n0) - a step-by-step walkthrough on YouTube, in Spanish (7 min)
 - [Flow](flow.md) - end-to-end methodology lifecycle from constitution to archive
-- [Model Routing](model-routing.md) - capability-tier model selection per AKILI-SPECS phase for Claude Code, OpenCode, Antigravity, Codex, and Cursor
+- [Model Routing](model-routing.md) - capability-tier model selection per AKILI-SPECS phase for Claude Code, OpenCode, Antigravity, Codex, Cursor, and Grok CLI
 - [CLI](cli.md) - `akili` terminal reference for install, update, list, and doctor
 - [Commands](commands/README.md) - slash command reference
 - [Skills](skills/README.md) - packaged skill inventory and usage guidance
@@ -20,6 +20,8 @@ Use this documentation when you want the human-facing reference. The installable
 - [Slack notifications](slack-notifications.md) - webhook setup, rotation, and troubleshooting for release announcements
 
 ## Quick Flow
+
+This is the full loop. Small changes can take the [LITE profile](flow.md#lite-profile-for-small-changes).
 
 ```text
 /akili-constitution
@@ -56,7 +58,7 @@ Diagrams: see [diagram-design](skills/diagram-design.md) and [flow.md](flow.md#1
 |---|---|---|
 | Overview | [overview.md](overview.md) | You want the full capability map: every command, skill, mechanism, install target and glossary term |
 | Flow | [flow.md](flow.md) | You need the lifecycle, artifacts, review gates, and project modes |
-| Model Routing | [model-routing.md](model-routing.md) | You need to choose which model runs each AKILI-SPECS phase across Claude Code, OpenCode, Antigravity, Codex, and Cursor |
+| Model Routing | [model-routing.md](model-routing.md) | You need to choose which model runs each AKILI-SPECS phase across Claude Code, OpenCode, Antigravity, Codex, Cursor, and Grok CLI |
 | CLI | [cli.md](cli.md) | You need install/update/list/doctor options or install paths |
 | Commands | [commands/README.md](commands/README.md) | You need command purpose, inputs, outputs, and sequencing |
 | Skills | [skills/README.md](skills/README.md) | You need to know which packaged skill supports which work |

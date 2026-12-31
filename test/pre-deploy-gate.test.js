@@ -83,7 +83,12 @@ function control(id) {
 }
 
 // The new block of each command: the place an agent reads the rule.
-const specifyMode = () => section(command("specify"), "### Deployed Surface Mode");
+// Items 2-6 of the mode moved to a Reference the command reads at its trigger.
+const specifyMode = () =>
+  [
+    section(command("specify"), "### Deployed Surface Mode"),
+    section(read(path.join(SKILL_DIR, "references", "specify-modes.md")), "## Deployed Surface Mode"),
+  ].join("\n");
 const item = (n) => lineStarting(specifyMode(), `${n}. **`);
 const executeBullet = () =>
   lineStarting(section(command("execute"), "#### 2.1 — Read Scope & Design (Leader)"), "- **Deploy target check");

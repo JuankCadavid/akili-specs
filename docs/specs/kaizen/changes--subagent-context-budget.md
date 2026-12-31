@@ -44,6 +44,7 @@
   - **Root cause.** NFR-1's byte caps (2,500 / 900 / 1,200) were set from the persona sizes before DD-7 and DD-8 were written. Judgment day added rows to both blocks. `design.md` §11 named the risk ("the caps are tight") and Step 2.4 re-sized the budget but not the cap. T1's attempt 1 then met its share by compressing away four obligations (a review round), and T2 was infeasible at 884 bytes against a 1,491-byte draft (a Pivot).
   - **Evidence.** `execution.md` T1 attempt 1 and `## Pivot Record: T2`; `requirements.md` §10 C1; `design.md` §11.
   - **Standardization:** → P2.
+  - Recurrence, recorded 2026-12-30: `changes/docs-refresh-2-34` (its P2); severity raised to Medium.
 
 - **KZ-002 recurred** — seven of T5's eight FAIL findings were CHANGELOG clauses that overstated or misquoted the shipped text; each was caught by quote-checking the clause at HEAD. → P3 (digest-update).
 

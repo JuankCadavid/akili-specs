@@ -529,9 +529,11 @@ function runThreeTargetDiff() {
 // suppressing the Codex command-skill probe (the symmetric DD-2 guard); and a
 // populated Codex resources root on top of that must detect both. Driven via
 // a spawned `node bin/akili.js doctor` (no --tool) with HOME, USERPROFILE
-// (Windows), CODEX_HOME, and CURSOR_CONFIG_DIR pinned to a scratch home, so
-// neither the real ~/.agents nor an inherited $CODEX_HOME/$CURSOR_CONFIG_DIR
-// is ever read.
+// (Windows), CODEX_HOME, CURSOR_CONFIG_DIR and GROK_HOME pinned to a scratch
+// home, so neither the real ~/.agents nor an inherited
+// $CODEX_HOME/$CURSOR_CONFIG_DIR/$GROK_HOME is ever read. A fifth state
+// (changes/antigravity-grok-cli) adds Grok CLI resources: only then is grok
+// detected, never by the shared skills root.
 function runDetectionFixture() {
   const tmpHome = mkTmp("akili-regress-fixture-");
   try {
@@ -555,6 +557,7 @@ function runDetectionFixture() {
       USERPROFILE: tmpHome,
       CODEX_HOME: codexHome,
       CURSOR_CONFIG_DIR: cursorHome,
+      GROK_HOME: path.join(tmpHome, ".grok"),
       AKILI_GROKBOT_TARGET: path.join(tmpHome, ".grokbot-env-unused", "workflows"),
     };
 
@@ -616,10 +619,27 @@ function runDetectionFixture() {
       return;
     }
 
+    // S5 — + <grok-home>/akili/templates/leader.md: grok detected too, and
+    // not before (S1..S4 never carried Grok CLI resources).
+    if (s4Detected.includes("grok")) {
+      fail(`FIXTURE FAIL (S4): grok auto-detected without Grok CLI resources. Auto-detected line: ${s4Detected.join(", ")}`);
+      return;
+    }
+    const grokResourcesDir = path.join(tmpHome, ".grok", "akili", "templates");
+    fs.mkdirSync(grokResourcesDir, { recursive: true });
+    fs.writeFileSync(path.join(grokResourcesDir, "leader.md"), "# leader\n");
+
+    const s5 = spawnAkili(["doctor"], { cwd: REPO_ROOT, env });
+    const s5Detected = autoDetectedList(`${s5.stdout || ""}${s5.stderr || ""}`);
+    if (!s5Detected.includes("grok")) {
+      fail(`FIXTURE FAIL (S5): expected grok detected. Auto-detected line: ${s5Detected.join(", ") || "<none>"}`);
+      return;
+    }
+
     console.log(
-      "FIXTURE OK: four-state detection holds -- foreign-only shared root (neither), " +
+      "FIXTURE OK: five-state detection holds -- foreign-only shared root (neither), " +
         "+akili-execute/SKILL.md (codex only), +cursor resources (cursor only, codex suppressed by DD-2), " +
-        "+codex resources (both)"
+        "+codex resources (both), +grok resources (grok too)"
     );
   } finally {
     rmTmp(tmpHome);

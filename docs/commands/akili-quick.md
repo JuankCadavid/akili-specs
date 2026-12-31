@@ -30,10 +30,10 @@ Do **not** use it for real features, logic changes, bugfixes with behavior impac
 
 Before editing, the command checks all gate criteria. If any fails, it **stops and escalates**:
 
-- Small but with logic, or a real bugfix → `/akili-specify <spec-path>` (Lite).
-- A **bug** whose fix touches logic/behavior → `/akili-propose <name>` (Bug Track: diagnose the root cause first), then `/akili-specify` (Lite) in Bug Mode with a mandatory regression test. A purely cosmetic bug (e.g. a visible typo) may stay in `/akili-quick` when it passes every gate criterion, including *Not a video composition*.
+- Small but with logic, or any other failed criterion → the next route in the [size routing table](../../.claude/skills/software-architect/references/size-routing.md): LITE (`/akili-specify <spec-path>`) when the LITE gate passes, else `/akili-propose <change-name>`.
+- A **bug** whose fix touches logic/behavior → `/akili-propose <name>` (Bug Track: diagnose the root cause first), then `/akili-specify` in Bug Mode with a mandatory regression test: LITE only when the LITE gate passes, else the Standard flow. A purely cosmetic bug (e.g. a visible typo) may stay in `/akili-quick` when it passes every gate criterion, including *Not a video composition*.
 - Fails *Not a video composition* (edits a HyperFrames composition, or a file that renders to the video deliverable) → `/akili-propose <change-name>`; a video edit needs render evidence that `/akili-quick` cannot produce, so it is never fast-tracked.
-- Non-trivial, risky, cross-cutting, or uncertain → `/akili-propose <change-name>`.
+- Risky, cross-cutting, or uncertain scope that fails the LITE gate → `/akili-propose <change-name>`.
 - Needs a new design token/pattern → `/akili-propose` or `/akili-specify` so the token is designed, not improvised.
 
 ## Output

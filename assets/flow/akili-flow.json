@@ -73,9 +73,9 @@
       "doc": "docs/commands/akili-execute.md",
       "interchange": false,
       "details": [
-        {"type":"role","label":"Leader","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/leader.md` — orchestration rules and audit conventions (your own playbook)."}},
-        {"type":"role","label":"Implementer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` — the persona used when delegating implementation."}},
-        {"type":"role","label":"Reviewer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/reviewer.md` — the persona used when delegating spec-conformance audit."}},
+        {"type":"role","label":"Leader","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/leader.md` — always: it is your own playbook."}},
+        {"type":"role","label":"Implementer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.**"}},
+        {"type":"role","label":"Reviewer","evidence":{"source":".claude/commands/akili-execute.md","quote":"- `.agents/implementer.md` and `.agents/reviewer.md` — **only when the project has no Step 8E wrapper for that role.**"}},
         {"type":"gate","label":"3 rework attempts, then HALT","evidence":{"source":".claude/commands/akili-execute.md","quote":"### Step 4: HALT on Rework Limit\n\nIf 3 attempts fail in a row"}},
         {"type":"artifact","label":"execution.md","evidence":{"source":".claude/commands/akili-execute.md","quote":"## Execution Log Format (`execution.md`)"}},
         {"type":"skill","label":"caveman","evidence":{"source":".claude/commands/akili-execute.md","quote":"load the `caveman` skill and apply its Scope Contract to all transient output"}}
@@ -302,13 +302,13 @@
     {"id":"security-propose","from":"security","to":"propose","type":"bug","label":"confirmed finding → Bug Track","evidence":[{"source":".claude/commands/akili-security.md","quote":"/akili-propose bugfix/security-<YYYY-MM-DD>-r<N>-s<n> <pointer>"}]},
     {"id":"review-propose","from":"review","to":"propose","type":"bug","evidence":[{"source":".claude/commands/akili-review.md","quote":"/akili-propose bugfix/review-<pr-<n>|<short-sha>>-<k> <run-dir>#<finding-id>"}]},
     {"id":"review-security","from":"review","to":"security","type":"escalation","evidence":[{"source":".claude/commands/akili-review.md","quote":"the summary recommends `/akili-security <paths> --profile quick`"}]},
-    {"id":"quick-specify","from":"quick","to":"specify","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"- Small but with logic, or a real bugfix → `/akili-specify <spec-path>` in **Lite** depth."}]},
-    {"id":"quick-propose","from":"quick","to":"propose","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"- Non-trivial, risky, cross-cutting, or uncertain scope → `/akili-propose <change-name>` first."}]},
+    {"id":"quick-specify","from":"quick","to":"specify","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"LITE, `/akili-specify <spec-path>`, when the LITE gate passes, else `/akili-propose <change-name>`."}]},
+    {"id":"quick-propose","from":"quick","to":"propose","type":"escalation","evidence":[{"source":".claude/commands/akili-quick.md","quote":"- Risky, cross-cutting, or uncertain scope that fails the LITE gate → `/akili-propose <change-name>` first."}]},
     {"id":"propose-quick","from":"propose","to":"quick","type":"escalation","evidence":[{"source":".claude/commands/akili-propose.md","quote":"Recommend `/akili-quick <name>` instead of a full proposal."}]},
     {"id":"audit-propose","from":"audit","to":"propose","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"anything larger, or a group of related P1/P2 findings → `/akili-propose`, which accepts the report as its requirement source."}]},
     {"id":"audit-quick","from":"audit","to":"quick","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"a small, low-risk fix → `/akili-quick`"}]},
     {"id":"audit-constitution","from":"audit","to":"constitution","type":"remediation","evidence":[{"source":".claude/commands/akili-audit.md","quote":"Run `/akili-constitution` to enhance baseline"}]},
-    {"id":"execute-specify","from":"execute","to":"specify","type":"remediation","label":"Pivot","evidence":[{"source":".claude/commands/akili-execute.md","quote":"Modify the spec's `requirements.md`, `design.md`, and/or `tasks.md` to map out the updated plan"}]},
+    {"id":"execute-specify","from":"execute","to":"specify","type":"remediation","label":"Pivot","evidence":[{"source":".claude/skills/software-architect/references/execute-exceptions.md","quote":"Modify the spec's `requirements.md`, `design.md`, and/or `tasks.md` to map out the updated plan"}]},
     {"id":"resume-track-loop","from":"resume","to":"track:loop","type":"resume","evidence":[{"source":".claude/commands/akili-resume.md","quote":"- EXECUTE → `/akili-execute <spec-path>` (continue next task)"}]},
     {
       "id": "constitution-marketing",
@@ -323,7 +323,7 @@
       ]
     },
     {"id":"ci-review","from":"ci","to":"review","type":"platform","evidence":[{"source":"docs/ci/README.md","quote":"Run `/akili-review` on every pull request and get one summary plus at most 10 inline comments."}]},
-    {"id":"routing-execute","from":"routing","to":"execute","type":"platform","evidence":[{"source":".claude/commands/akili-execute.md","quote":"if the project has tool-native AKILI agent wrappers (scaffolded by `/akili-constitution` Step 8E"}]},
+    {"id":"routing-execute","from":"routing","to":"execute","type":"platform","evidence":[{"source":".claude/commands/akili-execute.md","quote":"if the project has tool-native AKILI agent wrappers (`/akili-constitution` Step 8E"}]},
     {"id":"routing-test","from":"routing","to":"test","type":"platform","evidence":[{"source":".claude/commands/akili-test.md","quote":"if the project has a tool-native `akili-tester` agent wrapper (scaffolded by `/akili-constitution` Step 8E"}]},
     {"id":"panel-track-loop","from":"panel","to":"track:loop","type":"platform","evidence":[{"source":".claude/skills/akili-panel/hooks/flow.mjs","quote":"export const PHASES = Object.freeze(['propose', 'specify', 'execute', 'test', 'validate', 'archive'])"}]}
   ],

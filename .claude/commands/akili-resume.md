@@ -10,7 +10,7 @@ metadata:
 
 Recover context after a session break, accidental close, or when switching between projects. Scans all active specs under `docs/specs/` and presents a dashboard showing where each spec stands.
 
-> **Recommended model tier:** T5 Fast-Cheap. This is a file-scanning and summarization job; a deep reasoning model is not required.
+> **Recommended model tier:** T5 Fast-Cheap; a deep reasoning model is not required.
 
 ## Usage
 
@@ -24,7 +24,7 @@ No arguments required. The command scans `docs/specs/` automatically.
 
 ### Step 0: Scan Active Specs
 
-**Model checkpoint:** This phase runs best on **T5 Fast-Cheap** — file scanning and summarization; reasoning depth is not the bottleneck. If the project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) maps that tier to a model different from the current session model, check the direction first — the registry is a floor, not a ceiling: if the session model is the stronger one (e.g. a newer generation than a stale entry), pass silently and flag the registry entry for update instead of recommending a downgrade. Only when the registry model is stronger for this tier, tell the user in one line — e.g. *"Resume is T5 — the registry recommends `/model haiku`; you are on opus"* — and offer to switch (`/model …` in Claude Code, the model selector in OpenCode). Never block on this; continuing on the current model is always allowed (and switching is rarely worth it for a single scan).
+**Model checkpoint:** This phase runs best on **T5 Fast-Cheap**. The project's `## Model Routing` registry (root `AGENTS.md`/`CLAUDE.md`) is a floor, not a ceiling: if the session model is the stronger one, pass silently and flag the stale registry entry for update. Only when the registry's model for this tier is stronger, tell the user in one line and offer to switch (`/model` in Claude Code, Codex and the Cursor CLI; the model selector on other hosts); when the active spec is `pre-approved`, only the line. Never block on this: continuing on the current model is always allowed.
 
 1. **Read spec family manifests first.** `Glob` for every `family.md` under `docs/specs/` (excluding `archive/`) and read each one found — Document Control + ordered child table (schema defined once in `akili-constitution.md` Step 7 item 4; reference it here, don't restate it). For each manifest-listed child, verify its `Spec Path` folder actually exists; report any mismatch as drift on screen (KZ-002: aggregate claims are grep-falsified, not trusted) rather than reconciling or repairing the manifest or writing a drift report. Skip this item entirely when no `family.md` exists — zero added steps for flat-spec-only projects (NFR-1).
 2. List all directories under `docs/specs/`. **Non-spec carve-outs.** These directories under `docs/specs/` are never a spec and are never read as one: `archive/`, `general-setup/`, `quick/`, `kaizen/`, `audits/`, `reviews/`, plus any family container — a folder whose only spec file is `family.md`. None of them is ever classified as a spec directory, so none of them can reach the incomplete-spec error path in Error Handling. The family container is the one carve-out that still renders: as the spec-family heading in Step 2, never as its own spec entry and never as an `/akili-specify` target.
@@ -68,6 +68,8 @@ Ready to continue? Next eligible task:
   [ ] Task 7: Add remember-me checkbox to login form
 ```
 
+When exactly one spec is active, its `Approval Mode` (the row of `proposal.md`, or of `requirements.md` when there is no proposal) is `pre-approved`, and it has no blocked task, open question, open FAIL or BLOCKED result or hard stop, and the state gives a single next command, end with the next command as a statement instead of a question. When the same request asked to go on, run it. In every other case, ask as shown.
+
 If **multiple specs** are active, present a dashboard:
 
 ```markdown
@@ -108,7 +110,7 @@ If `docs/specs/kaizen-log.md` exists, append a Kaizen footer line to either form
 Kaizen: 3 active lessons (latest: KZ-003 — empty-state tokens before list UI)
 ```
 
-If `docs/specs/kaizen/` holds entry files, append a second footer line for the pending backlog: count every item whose `Status` is `pending` or `deferred` across all entry files — and only those two; explicitly exclude `applied`, `rejected`, `superseded`, and `upstreamed` items from the count (KZ-004) — across the same backlog the `kaizen` skill's Apply Mode collects (a scaffolded `README.md` or `.gitkeep` is not an entry file). Name the highest `Severity` among the counted items, then recommend the exact Apply Mode invocation naming the apply-capable branch by its pinned name — the `Integration Branch:` pin in the constitution summary of the root `AGENTS.md`/`CLAUDE.md` already loaded when it exists, otherwise the `Default Branch:` pin there (the kaizen skill's apply-capable predicate; the pin is already in hand, so this reads it directly — no skill load, no git resolution procedure); when neither pin exists, name it generically as "the default branch" rather than a specific name — the same population the skill's Branch Context fallback resolves for, so no git procedure or skill load is needed here either:
+If `docs/specs/kaizen/` holds entry files, append a second footer line for the pending backlog: count every item whose `Status` is `pending` or `deferred` across all entry files — and only those two; explicitly exclude `applied`, `rejected`, `superseded`, and `upstreamed` items from the count (KZ-004) — across the same backlog the `kaizen` skill's Apply Mode collects (a scaffolded `README.md` or `.gitkeep` is not an entry file). Name the highest `Severity` among the counted items, then recommend the exact Apply Mode invocation naming the apply-capable branch by its pinned name — the `Integration Branch:` pin in the constitution summary of the root `AGENTS.md`/`CLAUDE.md` already loaded when it exists, otherwise the `Default Branch:` pin there (no skill load, no git resolution procedure); when neither pin exists, name it generically as "the default branch" rather than a specific name:
 
 ```markdown
 Kaizen backlog: 3 pending standardizations (1 High) — say "apply pending kaizen standardizations" on `develop` to work them
@@ -144,7 +146,7 @@ If a spec family exists (a `family.md` manifest was read in Step 0), recommend t
 
 ## Output
 
-No files are created or modified. The command outputs a screen summary only.
+The scan and the briefing create or modify no file: they output a screen summary only. A next command run under the `pre-approved` rule of Step 2 writes its own files.
 
 ## When To Run
 

@@ -20,6 +20,8 @@ const path = require("path");
 const ROOT = process.env.AKILI_COVERAGE_ROOT || path.join(__dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 
+// The pin the bundle shipped with; its released CHANGELOG entry keeps it. The
+// current pin is locked in openseo-bundle.test.js.
 const PIN = "90ec204eea64ac7ee6347f01ddd50f3c8edbd246";
 const FOUR = ["seo-project-setup", "openseo-audit", "seo-report", "ai-visibility-audit"];
 const count = (text, re) => (text.match(re) || []).length;

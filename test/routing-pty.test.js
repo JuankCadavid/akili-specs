@@ -5,7 +5,7 @@
 // `akili routing` runs inside /bin/sh on a real pty driven by `expect`
 // (test/fixtures/routing/pty-*.exp); `$?` and `stty -a` are read on that same
 // pty after the CLI exits. Every keyboard case asserts a keyboard-only token
-// (`❯`, `ESC[7A`, the guidance line); every fallback case asserts a comma-only
+// (`❯`, `ESC[8A`, the guidance line); every fallback case asserts a comma-only
 // token (`(comma-separated numbers)`) AND the absence of `❯`.
 // Skips with a printed reason on win32 or when `expect` is not on PATH.
 
@@ -201,10 +201,10 @@ test("pty FR-1 / FR-5: keyboard happy path — hosts 1+5 by keys, in-place redra
     const hostBlock = log.slice(hostAt, rosterAt === -1 ? undefined : rosterAt);
     assert.ok(hostBlock.includes("❯ [x] 5) Cursor"), "the host list must show `❯ [x] 5) Cursor` after space, ↓×4, space");
     assert.ok(hostBlock.includes("  [x] 1) Claude Code"));
-    // 5 options + title + hint = 7 lines rewritten in place on every key —
+    // 6 options + title + hint = 8 lines rewritten in place on every key —
     // counted inside the host block of the RAW transcript only.
     const hostRaw = raw.slice(raw.indexOf("Which hosts do you use?"), raw.indexOf("Claude Code — which models do you have?"));
-    assert.ok(hostRaw.includes("\x1b[7A"), "the host block must redraw in place via ESC[7A");
+    assert.ok(hostRaw.includes("\x1b[8A"), "the host block must redraw in place via ESC[8A");
     assert.ok(hostAt !== -1 && rosterAt > hostAt, "the wizard must reach Claude Code's model question");
     assert.ok(!hostBlock.includes("> "), "no `> ` typed-input line on the keyboard path");
     assert.ok(!log.includes("nothing selected"));
