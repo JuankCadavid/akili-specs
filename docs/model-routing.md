@@ -568,7 +568,9 @@ the picker, "subagents then always inherit the parent's model"; the packaged ros
 vendors' models. `UNVERIFIED`: that grok runs a subagent on the model its wrapper names, that a pin wins
 over it, that grok enforces the `tools:` list, and what grok does with a Claude alias in a
 `.claude/agents/` wrapper it also sees. Check the model a Reviewer run reports, and treat the Reviewer as
-read-only by instruction.
+read-only by instruction. Observed on 2026-12-31 (grok 2.0.31): the Reviewer can reach MCP tools through
+`CallDynamicTool`, external MCP servers included. Its read-only scope covers project files only; it is not a
+fully read-only sandbox. Run reviews with no write-capable connectors or MCP servers active.
 
 **Cursor binds the Reviewer's guarantee through a `readonly` field, but only where the wrapper is
 read.** The `grok` CLI reads `.grok/agents/`, not `.cursor/agents/` (`grok inspect`, grok 2.0.25,
