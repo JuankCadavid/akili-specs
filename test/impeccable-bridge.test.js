@@ -262,3 +262,15 @@ test("@akili-spec bugfix/impeccable-live-output-as-data FR-1 1d: the direct-use 
   assert.match(line, /first-run engine download/);
   assert.match(line, /the output rule above still applies/);
 });
+
+for (const rel of ["docs/model-routing.md", "docs/cli.md", ".claude/skills/software-architect/references/constitution-routing.md"]) {
+  test(`@akili-spec bugfix/impeccable-live-output-as-data FR-3 3a: ${rel} warns about the Grok Reviewer's MCP reach`, () => {
+    const text = read(...rel.split("/")).replace(/\s+/g, " ");
+    const start = text.indexOf("can reach MCP tools through `CallDynamicTool`");
+    assert.notEqual(start, -1, "no Grok Reviewer warning");
+    const warning = text.slice(start, start + 420);
+    assert.match(warning, /external MCP servers included/);
+    assert.match(warning, /not a (fully read-only|full) sandbox/);
+    assert.match(warning, /no write-capable connectors or MCP servers active/);
+  });
+}
