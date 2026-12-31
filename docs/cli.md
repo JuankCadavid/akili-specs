@@ -217,7 +217,7 @@ cp -R .claude/skills/* ~/.config/opencode/skills/
 Every command closes with a clear end-of-run summary:
 
 - **`install`** — an **Install Summary** with per-tool `installed | overwritten | skipped` counts (a skip count reads `skipped N (identical I, differs D)`; each skip line reads `skip existing <path> (identical)` or `(differs: <names>)`; plus legacy cleanup), target paths, totals for multi-tool installs, a dry-run banner when `--dry-run` is used, and contextual next steps (when D > 0 a hint naming `akili update` or `akili install --force` with the same `--tool`, `--local` and `--target` flags; when D = 0 "already match"; OpenCode restart; `akili doctor` verification). A non-`--local` run whose printed roots lie under the home directory also prints a `Home: <dir>` line. Legacy cleanup removes artifacts from older versions on every run: `sdd-*` command files, the `sdd-jc` resources directory, and skill directories that were removed from the package (e.g. the 8 `gsap-*` skills replaced by `gsap-animation`); `akili doctor` reports still-present legacy skills as `STALE` and `--fix` deletes them. A retired skill that a newer package replaced prints `deleted retired skill <dir> (replaced by <replacement>)` on install and update, and `STALE <name> (retired, replaced by <replacement> — run with --fix or akili update to remove)` then `REMOVED <name> (retired, replaced by <replacement>)` on `doctor` / `--fix`. An entry that `npx @nestjs/skills` installed (it carries a `.nestjs-skills` marker) prints `skip foreign <path> (installed by npx @nestjs/skills)` and is never overwritten or deleted.
-- **`doctor`** — a **Doctor Summary** with a per-tool `HEALTHY | REPAIRED | INCOMPLETE` status, `ok | missing | fixed` counts, and repair suggestions (`--fix` or `akili update`). `DIFFERS` marks a present entry whose content differs from the package: a warning, shown as `differs N` in the row only when N > 0, with a hint naming `akili update`. It never changes the exit code or status, and `--fix` never overwrites it. On a tool without an ownership record (every tool except Grok Bot), an `impeccable/` without `UPSTREAM.md` is not compared. The `akili-panel` plugin row appears for Claude only, as `OK`, `DIFFERS`, `MISSING` (`--fix` restores it) or `BLOCKED` (the folder holds a `SKILL.md`); on every other tool a copy of it reads `LEAKED`, and `install` or `--fix` removes it (an invalid Grok Bot ownership record blocks the removal).
+- **`doctor`** — a **Doctor Summary** with a per-tool `HEALTHY | REPAIRED | INCOMPLETE` status, `ok | missing | fixed` counts, and repair suggestions (`--fix` or `akili update`). `DIFFERS` marks a present entry whose content differs from the package: a warning, shown as `differs N` in the row only when N > 0, with a hint naming `akili update`. It never changes the exit code or status, and `--fix` never overwrites it. With `--local`, the suggested `doctor` commands carry `--local`. `doctor --fix` replaces a dangling skill, command or plugin folder link with the packaged folder. On a tool without an ownership record (every tool except Grok Bot), an `impeccable/` without `UPSTREAM.md` is not compared. The `akili-panel` plugin row appears for Claude only, as `OK`, `DIFFERS`, `MISSING` (`--fix` restores it) or `BLOCKED` (the folder holds a `SKILL.md`); on every other tool a copy of it reads `LEAKED`, and `install` or `--fix` removes it (an invalid Grok Bot ownership record blocks the removal).
 - **`update`** — an **Update Summary** with the version change (`before → after`), install type, and the verification command, after the changelog of what changed.
 - **`list`** — the commands, skills, a `Plugins:` block (Claude Code plugin entries such as `akili-panel`, which are not skills), and resources, then a totals line: commands, skills, plugins, resources, and the package version.
 
@@ -248,7 +248,7 @@ Every command closes with a clear end-of-run summary:
 | `--grokbot-target <path>` | multiple tools | Override the Grok Bot workflows root (commands and skills); resources follow at `<path>/../akili` unless overridden. Default: `$AKILI_GROKBOT_TARGET`, else `/home/box/agent-data/workflows` |
 | `--grokbot-resources-target <path>` | multiple tools | Override the Grok Bot resources root independently of the workflows root |
 | `--local`, `-l` | install, update, doctor | Target the current project directory (e.g., `./.claude`, or `./.agents/skills` + `./.codex/akili` for Codex, or `./.agents/skills` + `./.cursor/akili` for Cursor, or `./.agents/skills` + `./.grok/akili` for Grok CLI, or `./.gemini` + `./.agents/skills` for Antigravity, or `./.grokbot/workflows` + `./.grokbot/akili` for Grok Bot) instead of the global home directory |
-| `--force` | install, update | Overwrite existing files |
+| `--force` | install | Overwrite existing files. `update` always overwrites, with or without it |
 | `--dry-run` | install, update | Show planned writes without writing files |
 | `--commands-only` | install, update, doctor | Only install or check commands (on Codex, Cursor, Grok CLI, and Grok Bot, the 15 command skills — no `commands/` directory is ever written for any of them, in any mode) |
 | `--skills-only` | install, update, doctor | Only install or check skills |
@@ -530,10 +530,10 @@ If `grokbot-owned.json` exists but is not valid, AKILI folders read as foreign, 
 
 ## Safety Rules
 
-- Existing files are skipped by default. Each skipped existing entry (foreign entries excepted) is classified identical or differs; `--local` is the per-checkout route, including for each git worktree.
-- Use `--force` to overwrite old installed files.
+- With `install`, existing files are skipped by default. Each skipped existing entry (foreign entries excepted) is classified identical or differs; `--local` is the per-checkout route, including for each git worktree.
+- Use `install --force` to overwrite old installed files.
 - Use `--dry-run` before changing custom targets.
-- `update` is intentionally the same safe copy behavior as `install` unless `--force` is provided.
+- `update` always replaces installed files with the packaged ones, so local edits to them are lost. It leaves alone what `install --force` alone can take over: foreign Grok Bot entries and a vendored skill that is not AKILI's copy.
 
 ## Examples
 
@@ -570,27 +570,27 @@ akili install --tool both --claude-target ./.claude --opencode-target ./.opencod
 Update Claude:
 
 ```bash
-npx akili-specs update --tool claude --force
+akili update --tool claude
 ```
 
 Update OpenCode:
 
 ```bash
-npx akili-specs update --tool opencode --force
+akili update --tool opencode
 ```
 
 Update both:
 
 ```bash
-npx akili-specs update --tool both --force
+akili update --tool both
 ```
 
-Use `--force` when you want packaged files to replace older installed files. Without `--force`, existing files are skipped and classified identical or differs; use `--local` to install per checkout, including per git worktree.
+With `install`, use `--force` when you want packaged files to replace older installed files. Without `--force`, `install` skips existing files and classifies them identical or differs; use `--local` to install per checkout, including per git worktree. `npx akili-specs update` only prints how to install: a package runner has no persistent installation to update.
 
 Update Antigravity skills only:
 
 ```bash
-akili update --tool antigravity --skills-only --force
+akili update --tool antigravity --skills-only
 ```
 
 Check all installs:

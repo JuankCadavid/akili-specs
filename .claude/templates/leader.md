@@ -137,6 +137,8 @@ Before recording any verification as blocked — "needs the stack", "needs a log
 1. **State the assumption the deferral rests on**, in one line: *"this cannot run because X."*
 2. **Probe it cheaply**, in minutes, not sessions. A component taking plain props renders in a throwaway harness; a handler taking a request object runs under the unit runner; a script runs against a fixture.
 3. **Only a probe-confirmed blocker defers the check.** Record the probe and its result next to the deferral in `execution.md`.
+
+**Undo a deliberate mutation** (falsifier, red run) only from a byte copy taken just before it (`cp`, then `cmp`), or mutate a scratch copy; never with `git checkout` or `git restore` on a path that holds uncommitted task edits.
 <!-- /akili:section -->
 
 ---

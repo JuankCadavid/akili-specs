@@ -4,6 +4,8 @@
 # Scaffolded by /akili-constitution Step 8F. PreToolUse hook — Claude Code, Codex,
 # the Grok CLI (through the .claude/settings.json entry), and (imported, or via a
 # native entry) Cursor; the host-data table below names their tools and payload paths.
+# A tasks.md path is read as text: ".", "..", doubled slashes, "\", letter case
+# and a relative path give one answer. Symbolic links are not followed.
 input=$(cat)
 # A Cursor payload carries a top-level "cursor_version"
 # key that Claude Code and Codex payloads never carry. allow() emits
@@ -104,6 +106,22 @@ normalize_path() {
   # (f)
   fold_path "$p"
 }
+# Prints the tasks.md path to judge (Claude Code, Cursor, Codex), or nothing
+# when it is out of scope. A path that matches as written stays as written;
+# only another one is normalized.
+gate_path() {
+  local p="$1" cwd found
+  case "$p" in
+    */docs/specs/*/tasks.md|docs/specs/*/tasks.md) printf '%s' "$p"; return ;;
+    *[Tt][Aa][Ss][Kk][Ss].[Mm][Dd]*) ;;
+    *) return ;;
+  esac
+  cwd=$(printf '%s' "$input" | jq -r '.cwd // empty'); cwd=${cwd%$'\r'}
+  found=$(normalize_path "$p" "${cwd:-$PWD}" "") || found=$(fold_path "$(printf '%s' "$p" | tr '\\' '/')")
+  case "$(printf '%s' "$found" | LC_ALL=C tr '[:upper:]' '[:lower:]')" in
+    */docs/specs/*/tasks.md|docs/specs/*/tasks.md|[a-z]:docs/specs/*/tasks.md) printf '%s' "$found" ;;
+  esac
+}
 if [ -n "$is_grok" ]; then
   # Bytes, not characters: a decoded %XX need not be valid UTF-8.
   export LC_ALL=C
@@ -172,9 +190,10 @@ if [ -n "$is_grok" ]; then
   fi
   allow
 fi
-tool=$(printf '%s' "$input" | jq -r '.tool_name // empty')
+# Only a trailing CR is jq's line ending; one inside a value stays.
+tool=$(printf '%s' "$input" | jq -r '.tool_name // empty'); tool=${tool%$'\r'}
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
-fp=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')
+fp=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty'); fp=${fp%$'\r'}
 if [ "$tool" = "apply_patch" ] && [ -z "$fp" ]; then
   # Codex's apply_patch names no file_path field directly, and it is a
   # MULTI-FILE format: .tool_input.command can carry several
@@ -213,17 +232,38 @@ HEADERS
     echo "BLOCKED (AKILI guardrail): apply_patch payload deletes $fp — unsupported verb for this gate (no new content to check), so the write is denied fail-closed (Codex host-data table, /akili-constitution Step 8F)." >&2
     exit 2
   fi
-  if [ -z "$fp" ]; then
-    # No header in this patch names a tasks.md path at all: genuinely out
-    # of scope, the same as any other non-tasks.md write.
-    allow
+  # That pass judges the last path it matched as written, against every added
+  # line, and it stays. Then each gated file, in any notation, is judged by its
+  # own lines and its own spec's evidence; one denial denies the patch.
+  if [ -n "$fp" ]; then
+    old=""
+    new=$(printf '%s' "$cmd" | grep -E '^\+' || printf '')
+    ( check_evidence ) >/dev/null || exit 2
   fi
+  # Read the headers again: here a CR inside a path stays.
+  headers=$(printf '%s' "$cmd" | sed -nE 's/^\*\*\* (Update|Add|Delete) File: (.*)$/\1 \2/p')
+  n=0
+  while IFS= read -r header_line; do
+    # A CRLF patch through a CRLF jq ends a line in two CRs: strip them all.
+    while [ "$header_line" != "${header_line%$'\r'}" ]; do header_line=${header_line%$'\r'}; done
+    [ -z "$header_line" ] && continue
+    n=$((n + 1))
+    fp=$(gate_path "${header_line#* }")
+    [ -z "$fp" ] && continue
+    if [ "${header_line%% *}" = "Delete" ]; then
+      echo "BLOCKED (AKILI guardrail): apply_patch payload deletes $fp — unsupported verb for this gate (no new content to check), so the write is denied fail-closed (Codex host-data table, /akili-constitution Step 8F)." >&2
+      exit 2
+    fi
+    old=""
+    new=$(printf '%s' "$cmd" | awk -v n="$n" '/^\*\*\* (Update|Add|Delete) File: /{ i++; next } i == n && /^\+/')
+    ( check_evidence ) >/dev/null || exit 2
+  done <<HEADERS
+$headers
+HEADERS
+  allow
 fi
-case "$fp" in
-  */docs/specs/*/tasks.md) ;;
-  docs/specs/*/tasks.md) ;;
-  *) allow ;;
-esac
+fp=$(gate_path "$fp")
+[ -z "$fp" ] && allow
 case "$tool" in
   Edit)
     old=$(printf '%s' "$input" | jq -r '.tool_input.old_string // ""')

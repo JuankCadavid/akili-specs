@@ -359,8 +359,9 @@ if (process.platform === "win32") {
   // before the Grok rules (changes/antigravity-grok-cli FR-10: "decisions for
   // Claude Code, Codex and Cursor payloads must NOT change"). Each row was
   // produced by running that script; "{TMP}" stands for the scratch project.
-  // Rows that look like gaps (dot segments, a `path` key, another letter case)
-  // are recorded on purpose: the Grok rules must not reach these payloads.
+  // The `path` key row looks like a gap and is recorded on purpose: the Grok
+  // rules must not reach these payloads. The dot-segment, doubled-slash and
+  // upper-case rows were gaps too: bugfix/known-errors-round4 FR-2a gates them.
 
   const T = "{TMP}/docs/specs/x/tasks.md";
   const claudeCase = (toolName, toolInput, extra = {}) => ({
@@ -396,9 +397,9 @@ if (process.platform === "win32") {
     ["claude Edit no new [x]", edit(T, "second", "2nd"), null, null],
     ["claude Edit without old/new keys", claudeCase("Edit", { file_path: T }), null, null],
     ["claude Edit relative path", edit("docs/specs/x/tasks.md", "[ ]", "[x]"), noPass("docs/specs/x"), null],
-    ["claude Edit dot segment", edit("{TMP}/docs/./specs/x/tasks.md", "[ ]", "[x]"), null, null],
-    ["claude Edit doubled slash", edit("{TMP}/docs//specs/x/tasks.md", "[ ]", "[x]"), null, null],
-    ["claude Edit upper-case name", edit("{TMP}/docs/specs/x/TASKS.MD", "[ ]", "[x]"), null, null],
+    ["claude Edit dot segment", edit("{TMP}/docs/./specs/x/tasks.md", "[ ]", "[x]"), NO_PASS, null],
+    ["claude Edit doubled slash", edit("{TMP}/docs//specs/x/tasks.md", "[ ]", "[x]"), NO_PASS, null],
+    ["claude Edit upper-case name", edit("{TMP}/docs/specs/x/TASKS.MD", "[ ]", "[x]"), NO_PASS, null],
     [
       "claude path key other than file_path",
       claudeCase("Edit", { path: T, old_string: "[ ]", new_string: "[x]" }),

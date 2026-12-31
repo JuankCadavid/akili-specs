@@ -6,7 +6,7 @@ metadata:
   author: Juan Carlos Cadavid — jcadavid.com
   inspired-by: "Impeccable by Paul Bakaus (Apache-2.0) — https://github.com/pbakaus/impeccable"
   binding: conditional
-  version: "2.6"
+  version: "2.7"
 ---
 
 # Impeccable Bridge — AKILI Layer over Impeccable
@@ -52,8 +52,8 @@ Run these in order. Nothing in steps 1 to 4 may call the launcher except where s
       |---|---|---|
       | Claude Code | `./.claude/skills` | `~/.claude/skills` |
       | OpenCode | `./.config/opencode/skills` | `~/.config/opencode/skills` |
-      | Antigravity | `./.gemini/config/skills`, `./.gemini/skills`, `./.gemini/antigravity-cli/skills` | `~/.gemini/config/skills`, `~/.gemini/skills`, `~/.gemini/antigravity-cli/skills` |
-      | Codex, Cursor | `./.agents/skills` | `~/.agents/skills` |
+      | Antigravity | `./.gemini/config/skills`, `./.gemini/skills`, `./.gemini/antigravity-cli/skills`, `./.agents/skills` | `~/.gemini/config/skills`, `~/.gemini/skills`, `~/.gemini/antigravity-cli/skills` |
+      | Codex, Cursor, Grok CLI | `./.agents/skills` | `~/.agents/skills` |
       | Grok Bot | `./.grokbot/workflows` | `$AKILI_GROKBOT_TARGET`, else `/home/box/agent-data/workflows` |
 
    3. **A plugin-namespaced command** such as `/impeccable:impeccable`.
@@ -62,7 +62,7 @@ Run these in order. Nothing in steps 1 to 4 may call the launcher except where s
 
    **Verify.** For any selected copy, `vendored` or `user-installed`, record `Copy` (the absolute path of the copy it selects), `Home` (what `~` resolved to: the agent process's `HOME`, or `USERPROFILE` on Windows) and `Other copies`: every other `impeccable/SKILL.md` found in the locations above, with its version, or `none`. **Never select another copy.** Hashing applies only to a `vendored` copy (`UPSTREAM.md` present); the table keeps `vendored (<version>)`, and verification extends the recorded value. Hash every file `UPSTREAM.md` lists with any sha256 tool (`shasum -a 256`, `sha256sum`, or `certutil -hashfile <file> SHA256` on Windows). Hash `SKILL.md` with its `metadata:` block removed, from the line `metadata:` up to, **not** including, the closing `---` fence. The strip is byte-exact: it removes only those whole lines and keeps every other byte, a missing final newline included. A tool that adds or removes any other byte does not conform, such as one that appends a final newline (some `awk` forms). Reference command, run from the vendored folder, whose output is compared with `UPSTREAM.md`: `node -e "const l=require('fs').readFileSync(process.argv[1],'latin1').split('\n'),s=l.indexOf('metadata:'),e=l.indexOf('---',s);console.log(require('crypto').createHash('sha256').update(l.slice(0,s).concat(l.slice(e)).join('\n'),'latin1').digest('hex'))" SKILL.md`. A file in the folder that is neither listed nor one of `LICENSE`, `NOTICE`, `UPSTREAM.md` counts as modified. Record `vendored (<version>, verified)` or `vendored (<version>, modified: <n> files: <first 3 names>)`. A `modified` copy still leads; the report states it as an environment finding, never a design finding.
 
-2. **Engine probe (no download).** Call each candidate **directly** with `engine-probe`, in this order, never through the launcher: the launcher can download, and its own probe mode skips locations 3 and 5. A candidate counts only if it prints `impeccable-engine <version>` and exits `0` (on Windows the candidate name carries `.exe`).
+2. **Engine probe (no download).** Call each candidate **directly** with `engine-probe`, in this order, never through the launcher: the launcher can download, and its own probe mode skips locations 3 and 5. A candidate counts only if it prints `impeccable-engine <version>` and exits `0` (on Windows the candidate name carries `.exe`). **Version.** Locations 2 and 3 count only when that version equals the skill's `scripts/VERSION`, as in the launcher; with no such file, any version counts. Record one that does not match as `skipped (<path>, engine <version>)` and go on: never delete or replace it without the user's yes. Locations 1 and 5 count at any version, but a `PATH` entry that is the same file as location 3 follows location 3.
 
    | # | Location |
    |---|---|
@@ -74,9 +74,9 @@ Run these in order. Nothing in steps 1 to 4 may call the launcher except where s
 
    **Exclusion.** When the user excluded `~/.impeccable`, in this session or in a recorded choice, read `references/bridge-exceptions.md`, section *Excluded location*, before this probe: it changes the probe, the consent question and the download call. Never read or launch from an excluded location; if the file cannot be read, record the engine as `unavailable (exclusion rules not readable)`.
 
-3. **Ready.** When a candidate answers, export `IMPECCABLE_BIN=<that candidate>` for **every** launcher call in the phase: the launcher then runs that binary and never reaches its download block. Shell state may not persist between an agent's tool calls, so every launcher call also carries `IMPECCABLE_BIN=<pinned path>` as an inline prefix (*Launcher form*). Record `ready (<location>, engine <version>)`, and note a version different from `scripts/VERSION`.
+3. **Ready.** When a candidate counts, export `IMPECCABLE_BIN=<that candidate>` for **every** launcher call in the phase: the launcher then runs that binary and never reaches its download block. Shell state may not persist between an agent's tool calls, so every launcher call also carries `IMPECCABLE_BIN=<pinned path>` as an inline prefix (*Launcher form*). Record `ready (<location>, engine <version>)`, and note a version different from `scripts/VERSION`.
 
-4. **Consent.** When nothing answers and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*, which also names the steps that skip the question). Yes: run `<launcher> engine-probe` (this call is the download) and record `installed (consented)`, or `unavailable (<first stderr line>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask.
+4. **Consent.** When no candidate counts and the platform is supported (the launcher resolves macOS, Linux or Windows on arm64 or x64), the state is `consent needed`: ask **once per session** (see *Engine consent*, which also names the steps that skip the question). Yes: run `<launcher> engine-probe` (this call is the download), with an `IMPECCABLE_BIN` that did not answer unset for it, and record `installed (consented)`, or `unavailable (<first stderr line that is not a `skipping` notice>)`. On an unsupported platform, record `unavailable (<reason>)` and do not ask.
 
    After the download succeeds, with or without an exclusion, set the pin to `${IMPECCABLE_HOME:-~/.impeccable}/bin/<VERSION>/impeccable` (`impeccable.exe` on Windows) for every later launcher call in the phase, then run `<pin> engine-probe` directly; a pin that does not answer records `unavailable (<first stderr line>)` instead. Record the header fields `IMPECCABLE_BIN: <pinned path>` and `Download home override`; the whole field reads `none` when there is no exclusion.
 
@@ -86,8 +86,8 @@ Run these in order. Nothing in steps 1 to 4 may call the launcher except where s
 
 | Engine state | When | Consequence |
 |---|---|---|
-| `ready (<location>, engine <version>)` | The engine probe answers at one of its locations | Detector gate active, with `IMPECCABLE_BIN` pinned |
-| `consent needed` | The probe found nothing and the platform is supported | Ask once per session (*Engine consent*, with its exceptions); no launcher call until answered |
+| `ready (<location>, engine <version>)` | A candidate of the engine probe counts | Detector gate active, with `IMPECCABLE_BIN` pinned |
+| `consent needed` | No candidate counts and the platform is supported | Ask once per session (*Engine consent*, with its exceptions); no launcher call until answered |
 | `installed (consented)` | The user said yes and the launcher's download succeeded | Detector gate active |
 | `declined` | The user said no, or did not answer, or was not asked (`/akili-validate` under `pre-approved`) | Do not call the launcher. The skill takes its own *Launcher unavailable* path; detector rows read `Unevaluated (engine not installed)` |
 | `unavailable (<reason>)` | Unsupported platform, no network, a checksum refusal, or a failed download | The same as `declined`, with the reason in the row |
@@ -106,7 +106,7 @@ Ask once per session, in one question that names all of:
 | Destination | `~/.impeccable/bin/<version>/` or `IMPECCABLE_HOME`. `IMPECCABLE_HOME` alone does not isolate: without the pin, each launcher reads `~/.impeccable/bin/impeccable[.exe]` first, before `IMPECCABLE_HOME`. |
 | No-download alternatives | `IMPECCABLE_BIN` pointing at an existing engine, e.g. the npm CLI; or a global `impeccable` the user installs themselves |
 
-**Consent is never implied.** Under `Approval Mode: pre-approved`, a download **still stops for the user**. These steps skip the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later; `/akili-test` under `pre-approved` and a pre-approved `/akili-audit` record the suite or the detector rows as `Unevaluated`, with the state. Such a record is not an answer, so another step may still ask. `/akili-execute` asks only before a task that needs the launcher, such as one whose Verification names the detector. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. A later phase in the same session that probes again and still finds nothing records `declined` without asking again, when the user was asked; a new session asks again.
+**Consent is never implied.** Under `Approval Mode: pre-approved`, a download **still stops for the user**. These steps skip the question and the download together: `/akili-validate` under `pre-approved` records `declined (pre-approved, not asked)`, goes on, and says in its report how to run the detector later; `/akili-test` under `pre-approved` and a pre-approved `/akili-audit` record the suite or the detector rows as `Unevaluated`, with the state. Such a record is not an answer, so another step may still ask. `/akili-execute` asks only before a task that needs the launcher, such as one whose Verification names the detector. Nothing downloads or installs the engine, Lighthouse or a browser without an explicit yes, in every approval mode. A later phase in the same session that probes again and still counts no candidate records `declined` without asking again, when the user was asked; a new session asks again.
 
 ### Who does what in each state
 

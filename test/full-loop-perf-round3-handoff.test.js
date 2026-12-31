@@ -82,7 +82,7 @@ test(`${SPEC} 4a: both judges read each document once and re-run all citations i
     "- **Few calls, same review.** Put these rules in both judges' briefs. Read each document once, several per call. Re-run every Premise Ledger citation, all together in one command where the host allows it."
   );
   assert.ok(section(judgment(), RULES).split("Adaptation rules:\n")[1].includes(fewCalls()), "the rule is not an adaptation rule");
-  assert.ok(judgment().includes('  version: "1.10"\n'));
+  assert.ok(judgment().includes('  version: "1.11"\n'));
 });
 
 test(`${SPEC} 4b: a failing or varying citation is repeated once, then reported`, () => {

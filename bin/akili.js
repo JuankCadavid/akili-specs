@@ -149,6 +149,23 @@ const defaultPaths = {
       : "/home/box/agent-data/workflows",
 };
 
+// @akili-spec bugfix/known-errors-round4 -- where `--local` puts each root; read
+// by getArgs and by doctor's notice about a local install it did not check.
+function localPaths(cwd) {
+  return {
+    claude: path.join(cwd, ".claude"),
+    opencode: path.join(cwd, ".config", "opencode"),
+    antigravity: path.join(cwd, ".gemini"),
+    codex: path.join(cwd, ".codex"),
+    codexSkills: path.join(cwd, ".agents", "skills"),
+    cursor: path.join(cwd, ".cursor"),
+    cursorSkills: path.join(cwd, ".agents", "skills"),
+    grok: path.join(cwd, ".grok"),
+    grokSkills: path.join(cwd, ".agents", "skills"),
+    grokbot: path.join(cwd, ".grokbot", "workflows"),
+  };
+}
+
 // Tool Registry defining target directories mapping per tool. Each entry is a
 // function of a `roots` object ({ root } for the three tools whose skills and
 // resources live under one directory; { root, skillsRoot } for Codex, Cursor
@@ -277,7 +294,7 @@ Options:
   --grok-skills-target  Grok CLI Agent Skills root (shared with other tools). Default: ~/.agents/skills
   --grokbot-target      Grok Bot workflows root (skills and commands). Default: $AKILI_GROKBOT_TARGET if set, else /home/box/agent-data/workflows
   --grokbot-resources-target Grok Bot resources root. Default: <parent of the workflows root>/akili
-  --force              Overwrite existing files
+  --force              With install: overwrite existing files (update always does)
   --dry-run            Show what would happen without writing files
   --commands-only      Install or check only commands
   --skills-only        Install or check only skills
@@ -317,7 +334,7 @@ Examples:
   akili install --tool cursor
   akili install --tool grok
   akili install --tool grokbot
-  akili update --tool both --force
+  akili update --tool both
   akili doctor --tool all --fix
   akili doctor --tool codex
   akili doctor --tool cursor
@@ -428,16 +445,7 @@ function getArgs() {
     }
 
     // Resolve paths
-    const baseClaude = values.local ? path.join(process.cwd(), ".claude") : defaultPaths.claude;
-    const baseOpencode = values.local ? path.join(process.cwd(), ".config", "opencode") : defaultPaths.opencode;
-    const baseAntigravity = values.local ? path.join(process.cwd(), ".gemini") : defaultPaths.antigravity;
-    const baseCodex = values.local ? path.join(process.cwd(), ".codex") : defaultPaths.codex;
-    const baseCodexSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.codexSkills;
-    const baseCursor = values.local ? path.join(process.cwd(), ".cursor") : defaultPaths.cursor;
-    const baseCursorSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.cursorSkills;
-    const baseGrok = values.local ? path.join(process.cwd(), ".grok") : defaultPaths.grok;
-    const baseGrokSkills = values.local ? path.join(process.cwd(), ".agents", "skills") : defaultPaths.grokSkills;
-    const baseGrokbot = values.local ? path.join(process.cwd(), ".grokbot", "workflows") : defaultPaths.grokbot;
+    const base = values.local ? localPaths(process.cwd()) : defaultPaths;
 
     // @akili-spec changes/grokbot-target — FR-2 root table: --target with
     // --tool grokbot → <p>/workflows, else an explicit --grokbot-target, else
@@ -446,7 +454,7 @@ function getArgs() {
     const grokbotWorkflows = resolveUserPath(
       values.target && values.tool === "grokbot"
         ? path.join(values.target, "workflows")
-        : (values["grokbot-target"] !== defaultPaths.grokbot ? values["grokbot-target"] : baseGrokbot)
+        : (values["grokbot-target"] !== defaultPaths.grokbot ? values["grokbot-target"] : base.grokbot)
     );
     const grokbotResources = values["grokbot-resources-target"]
       ? resolveUserPath(values["grokbot-resources-target"])
@@ -475,6 +483,11 @@ function getArgs() {
       skillsOnly: values["skills-only"],
       fix: values.fix,
       local: values.local,
+      // @akili-spec bugfix/known-errors-round4 -- a target flag other than Grok
+      // Bot's two, whose commands already carry their roots.
+      customTargets: process.argv.some((a) =>
+        /^--((claude|opencode|antigravity|codex|codex-skills|cursor|cursor-skills|grok|grok-skills)-)?target(=|$)/.test(a)
+      ),
       agents: values.agents,
       section: values.section,
       allowBranch: values["allow-branch"],
@@ -492,38 +505,38 @@ function getArgs() {
       adopt: values.adopt,
       json: values.json,
       project: values.project,
-      claudeTarget: resolveUserPath(resolveToolTarget("claude", values, "claude-target", defaultPaths.claude, baseClaude)),
-      opencodeTarget: resolveUserPath(resolveToolTarget("opencode", values, "opencode-target", defaultPaths.opencode, baseOpencode)),
-      antigravityTarget: resolveUserPath(resolveToolTarget("antigravity", values, "antigravity-target", defaultPaths.antigravity, baseAntigravity)),
+      claudeTarget: resolveUserPath(resolveToolTarget("claude", values, "claude-target", defaultPaths.claude, base.claude)),
+      opencodeTarget: resolveUserPath(resolveToolTarget("opencode", values, "opencode-target", defaultPaths.opencode, base.opencode)),
+      antigravityTarget: resolveUserPath(resolveToolTarget("antigravity", values, "antigravity-target", defaultPaths.antigravity, base.antigravity)),
       // A custom target keeps everything inside it, so it adds no shared root.
       antigravitySharedTarget:
         values.local && !(values.target && values.tool === "antigravity") && values["antigravity-target"] === defaultPaths.antigravity
-          ? path.join(process.cwd(), ".agents", "skills")
+          ? base.codexSkills
           : null,
-      codexTarget: resolveUserPath(resolveToolTarget("codex", values, "codex-target", defaultPaths.codex, baseCodex)),
+      codexTarget: resolveUserPath(resolveToolTarget("codex", values, "codex-target", defaultPaths.codex, base.codex)),
       // --target with --tool codex selects a single-root sandbox layout: resources
       // at <path>/akili (via codexTarget above) and skills at <path>/skills here —
       // see DD-2. Without --target, the two roots resolve independently.
       codexSkillsTarget: resolveUserPath(
         values.target && values.tool === "codex"
           ? path.join(values.target, "skills")
-          : (values["codex-skills-target"] !== defaultPaths.codexSkills ? values["codex-skills-target"] : baseCodexSkills)
+          : (values["codex-skills-target"] !== defaultPaths.codexSkills ? values["codex-skills-target"] : base.codexSkills)
       ),
-      cursorTarget: resolveUserPath(resolveToolTarget("cursor", values, "cursor-target", defaultPaths.cursor, baseCursor)),
+      cursorTarget: resolveUserPath(resolveToolTarget("cursor", values, "cursor-target", defaultPaths.cursor, base.cursor)),
       // --target with --tool cursor selects a single-root sandbox layout: resources
       // at <path>/akili (via cursorTarget above) and skills at <path>/skills here —
       // the Codex rule (:331-337) as a second clause, not a refactor (NFR-6).
       cursorSkillsTarget: resolveUserPath(
         values.target && values.tool === "cursor"
           ? path.join(values.target, "skills")
-          : (values["cursor-skills-target"] !== defaultPaths.cursorSkills ? values["cursor-skills-target"] : baseCursorSkills)
+          : (values["cursor-skills-target"] !== defaultPaths.cursorSkills ? values["cursor-skills-target"] : base.cursorSkills)
       ),
-      grokTarget: resolveUserPath(resolveToolTarget("grok", values, "grok-target", defaultPaths.grok, baseGrok)),
+      grokTarget: resolveUserPath(resolveToolTarget("grok", values, "grok-target", defaultPaths.grok, base.grok)),
       // --target with --tool grok: the Cursor rule.
       grokSkillsTarget: resolveUserPath(
         values.target && values.tool === "grok"
           ? path.join(values.target, "skills")
-          : (values["grok-skills-target"] !== defaultPaths.grokSkills ? values["grok-skills-target"] : baseGrokSkills)
+          : (values["grok-skills-target"] !== defaultPaths.grokSkills ? values["grok-skills-target"] : base.grokSkills)
       ),
       grokbotTarget: grokbotWorkflows,
       grokbotResourcesTarget: grokbotResources,
@@ -707,6 +720,12 @@ function verifyHints(tools) {
   return flag ? [flag] : tools;
 }
 
+// @akili-spec bugfix/known-errors-round4 -- target flags are named in words, never
+// rebuilt. Printed after a block of suggested doctor commands.
+function printTargetFlagNote(hints, args) {
+  if (args.customTargets && hints.some((h) => h !== "grokbot")) console.log("      (add the same target flags as this run)");
+}
+
 // @akili-spec changes/grokbot-target — T4 (FR-7): the root flags that reproduce
 // a grokbot run, each present only when its root differs from what the run
 // would resolve without it (the default workflows root; the `akili` sibling of
@@ -725,9 +744,9 @@ function grokbotCommand(verb, workflows, resources, tail) {
 }
 
 // The text after `akili doctor --tool ` for a verify hint: grokbot carries its
-// root flags when a root is not the default.
+// root flags when a root is not the default; every other value carries --local.
 function doctorHintFor(h, args) {
-  if (h !== "grokbot") return h;
+  if (h !== "grokbot") return args.local ? `${h} --local` : h; // @akili-spec bugfix/known-errors-round4
   return grokbotCommand("doctor", args.grokbotTarget, args.grokbotResourcesTarget).replace(/^akili doctor --tool /, "");
 }
 
@@ -863,6 +882,57 @@ function clearNonDirectoryEntry(entryPath) {
     throw e;
   }
   if (!st.isDirectory()) removeEntryNoFollow(entryPath);
+}
+
+// @akili-spec bugfix/known-errors-round4 -- FR-4: entries that are not folders.
+// A link whose target does not exist. A target that cannot be read (EACCES,
+// EPERM) is a live link, never a dangling one.
+function isDanglingLink(p) {
+  return isSymlink(p) && ["ENOENT", "ENOTDIR", "ELOOP"].includes(statErrorCode(p));
+}
+
+function statErrorCode(p) {
+  try {
+    fs.statSync(p);
+    return null;
+  } catch (e) {
+    return e.code;
+  }
+}
+
+// Something is at the path and it does not lead to a folder.
+function blocksFolder(p) {
+  try {
+    fs.lstatSync(p);
+  } catch (e) {
+    return false;
+  }
+  try {
+    return !fs.statSync(p).isDirectory();
+  } catch (e) {
+    return true;
+  }
+}
+
+// A dangling link at a folder the run writes into, or above it, ends the run:
+// the link is the user's (an unmounted disk) and is never removed. Entry
+// folders are never checked here.
+function assertNoDanglingRoot(paths, args) {
+  const skillDirs = Array.isArray(paths.skills) ? paths.skills : [paths.skills];
+  const roots = [];
+  if (shouldInclude("commands", args)) roots.push(...paths.commands, ...(paths.commandsAsSkills ? skillDirs : []));
+  if (shouldInclude("skills", args)) roots.push(...skillDirs);
+  if (shouldInclude("resources", args)) roots.push(path.join(paths.resources, "scripts"), path.join(paths.resources, "templates"));
+  if (paths.ownershipRecord) roots.push(paths.resources); // the record is written there on partial runs too
+  for (const root of roots) {
+    for (let dir = root; dir !== path.dirname(dir); dir = path.dirname(dir)) {
+      if (isDanglingLink(dir)) {
+        fail(`${dir} is a link to a folder that does not exist (${fs.readlinkSync(dir)}). Restore the target or remove the link, then run again.`);
+      }
+      const code = isSymlink(dir) && statErrorCode(dir);
+      if (code) fail(`${dir} is a link that cannot be read (${code}). Restore access to its target, then run again.`);
+    }
+  }
 }
 
 function isRealDirectory(entryPath) {
@@ -1422,6 +1492,7 @@ function installTool(tool, args) {
   let foreignSkipped = 0;
   let blocked = 0;
 
+  assertNoDanglingRoot(paths, args); // @akili-spec bugfix/known-errors-round4
   console.log(`\n${colors.cyan}${tool.toUpperCase()} target: ${toolTargetLabel(rootPath, roots, paths)}${colors.reset}`);
 
   const cleaned = cleanupLegacyFiles(tool, args);
@@ -1441,7 +1512,7 @@ function installTool(tool, args) {
         `  ${colors.red}warning${colors.reset} ownership record ${ownership.recordPath} is ${ownership.reason}; it is left untouched and nothing is written into ${roots.skillsRoot}.`
       );
       console.log(
-        `  To recover: restore the record; or run ${colors.cyan}akili doctor --tool ${tool}${colors.reset} first to see which same-name entries belong to other authors, then delete the record and run ${colors.cyan}akili install --tool ${tool} --force${colors.reset}, knowing that every AKILI-named entry will be replaced.`
+        `  To recover: restore the record; or run ${colors.cyan}${grokbotCommand("doctor", roots.skillsRoot, paths.resources)}${colors.reset} first to see which same-name entries belong to other authors, then delete the record and run ${colors.cyan}${grokbotCommand("install", roots.skillsRoot, paths.resources, "--force")}${colors.reset}, knowing that every AKILI-named entry will be replaced.`
       );
     }
   }
@@ -1493,6 +1564,16 @@ function installTool(tool, args) {
               }
               if (!args.dryRun) clearNonDirectoryEntry(entryDir);
             }
+          } else if (blocksFolder(entryDir)) {
+            // @akili-spec bugfix/known-errors-round4 -- as for a skill folder:
+            // plain install skips it, --force and update replace it.
+            if (!args.force) {
+              console.log(`  ${colors.yellow}skip existing${colors.reset} ${entryDir} (differs: SKILL.md)`);
+              skipped += 1;
+              differs += 1;
+              continue;
+            }
+            if (!args.dryRun) clearNonDirectoryEntry(entryDir);
           }
           add(copySingleFile(path.join(SOURCE_COMMANDS, cmdFile), path.join(entryDir, "SKILL.md"), args));
           if (policy) policy.finish();
@@ -1760,6 +1841,7 @@ function runUpdate(args) {
   } else {
     console.log(`  Verify: ${updateHints.map((h) => colors.cyan + h + colors.reset).join(" ; ")}`);
   }
+  printTargetFlagNote(updatedTools, args);
 }
 
 function isUnderHome(p) {
@@ -1860,6 +1942,7 @@ function runInstall(args) {
         console.log(`      ${colors.cyan}${h}${colors.reset}`);
       }
     }
+    printTargetFlagNote(tools, args);
     console.log(`  - Optional: ${colors.cyan}akili notifications enable${colors.reset} to hear about new versions at Claude Code session start.`);
   }
 
@@ -1927,6 +2010,7 @@ function doctorTool(tool, args) {
   let foreign = 0;
   let differs = 0;
 
+  if (args.fix) assertNoDanglingRoot(paths, args); // @akili-spec bugfix/known-errors-round4
   console.log(`\n${colors.cyan}Checking ${tool.toUpperCase()}: ${toolTargetLabel(rootPath, roots, paths)}${colors.reset}`);
 
   // @akili-spec changes/grokbot-target — T3 (FR-4, FR-5, DD-7, DD-9): a tool
@@ -1996,15 +2080,30 @@ function doctorTool(tool, args) {
   // discovery root. A dangling link holds no file, so replacing it changes none;
   // FIXED is claimed only when the discovery root then has the entry.
   const dropDanglingLink = (file) => {
-    if (isSymlink(file) && !fs.existsSync(file)) fs.rmSync(file, { force: true });
+    if (isDanglingLink(file)) fs.unlinkSync(file);
+  };
+  const notRepaired = (label, root) => {
+    console.log(`  ${colors.red}MISSING${colors.reset} ${label} (not repaired: something else is at its path in ${root})`);
+    missing += 1;
+  };
+  // @akili-spec bugfix/known-errors-round4 -- FR-4: before anything is copied
+  // into entry `name`, removes a dangling link in each skills root. Returns a
+  // root where something else is still at the entry's path, else null.
+  const clearEntry = (name) => {
+    let blockedRoot = null;
+    for (const dir of skillDirs) {
+      const entry = path.join(dir, name);
+      dropDanglingLink(entry);
+      if (blocksFolder(entry)) blockedRoot = dir;
+    }
+    return blockedRoot;
   };
   const reportRepair = (label, name) => {
     if (hasInstalledSkill([paths.discoveryRoot], name)) {
       console.log(`  ${colors.cyan}FIXED${colors.reset} ${label}`);
       fixed += 1;
     } else {
-      console.log(`  ${colors.red}MISSING${colors.reset} ${label} (not repaired: something else is at its path in ${paths.discoveryRoot})`);
-      missing += 1;
+      notRepaired(label, paths.discoveryRoot);
     }
   };
 
@@ -2037,15 +2136,18 @@ function doctorTool(tool, args) {
           )
         );
       } else {
+        const blockedRoot = args.fix && paths.commandsAsSkills ? clearEntry(cmdEntry) : null;
         if (args.fix && paths.discoveryRoot) {
           // every location that lacks it, never over an existing entry
           for (const target of locations) {
             dropDanglingLink(target);
             const dir = path.dirname(target);
-            if (fs.existsSync(target) || (fs.existsSync(dir) && !fs.statSync(dir).isDirectory())) continue;
+            if (fs.existsSync(target) || blocksFolder(dir)) continue;
             copySingleFile(path.join(SOURCE_COMMANDS, command), target, { force: false, dryRun: false });
           }
           reportRepair(command, cmdEntry);
+        } else if (blockedRoot) {
+          notRepaired(command, blockedRoot);
         } else if (args.fix) {
           // No paths.commands[0] access when the tool has no raw commands dir
           // (Codex: `commands: []`) — that indexed access on an empty array is
@@ -2099,7 +2201,10 @@ function doctorTool(tool, args) {
         });
         reportPresent(skill, () => mergeLocations(located), notCompared ? " (not AKILI's copy; not compared)" : "");
       } else {
-        if (args.fix) {
+        const blockedRoot = args.fix ? clearEntry(skill) : null;
+        if (blockedRoot && !paths.discoveryRoot) {
+          notRepaired(skill, blockedRoot);
+        } else if (args.fix) {
           for (const targetSkills of skillDirs) {
             const from = path.join(SOURCE_SKILLS, skill);
             const to = path.join(targetSkills, skill);
@@ -2142,10 +2247,21 @@ function doctorTool(tool, args) {
           console.log(`  ${colors.red}BLOCKED${colors.reset} ${plugin} (the folder holds a SKILL.md, so it is not the plugin; nothing is written)`);
           foreign += 1;
         } else if (args.fix) {
+          const blockedRoot = clearEntry(plugin); // @akili-spec bugfix/known-errors-round4
+          if (blockedRoot) {
+            notRepaired(plugin, blockedRoot);
+            continue;
+          }
           // --fix writes the files that are absent and never one that is present
           for (const targetSkills of skillDirs) copyPluginAbsentSync(path.join(SOURCE_SKILLS, plugin), path.join(targetSkills, plugin), "");
-          console.log(`  ${colors.cyan}FIXED${colors.reset} ${plugin}`);
-          fixed += 1;
+          // FIXED only when the check above would now find it: something inside
+          // the folder can keep the manifest out.
+          if (skillDirs.some((dir) => fs.existsSync(path.join(dir, plugin, ".claude-plugin", "plugin.json")))) {
+            console.log(`  ${colors.cyan}FIXED${colors.reset} ${plugin}`);
+            fixed += 1;
+          } else {
+            notRepaired(plugin, skillDirs[0]);
+          }
         } else {
           console.log(`  ${colors.red}MISSING${colors.reset} ${plugin}`);
           missing += 1;
@@ -2771,6 +2887,56 @@ function runAgentsDoctor(args) {
   }
 }
 
+// @akili-spec bugfix/known-errors-round4 -- FR-1d: a run without --local and
+// target flags says when this folder holds a local install it did not check.
+// Grok Bot's box has one install.
+function reportUncheckedLocalInstall(missingTools, checkedTools, args) {
+  if (args.local || args.customTargets) return;
+  const local = localPaths(process.cwd());
+  const localArgs = {
+    claudeTarget: local.claude,
+    opencodeTarget: local.opencode,
+    antigravityTarget: local.antigravity,
+    antigravitySharedTarget: local.codexSkills,
+    codexTarget: local.codex,
+    codexSkillsTarget: local.codexSkills,
+    cursorTarget: local.cursor,
+    cursorSkillsTarget: local.cursorSkills,
+    grokTarget: local.grok,
+    grokSkillsTarget: local.grokSkills,
+    grokbotTarget: local.grokbot,
+    grokbotResourcesTarget: path.join(path.dirname(local.grokbot), "akili"),
+  };
+  const real = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch (e) {
+      return path.resolve(p);
+    }
+  };
+  const checkedSkills = new Set(
+    checkedTools.flatMap((tool) => [].concat(getToolRegistryInfo(tool, args).paths.skills)).map(real)
+  );
+  const found = missingTools.filter((tool) => {
+    if (tool === "grokbot") return false;
+    const here = getToolRegistryInfo(tool, localArgs);
+    const there = getToolRegistryInfo(tool, args).roots;
+    if (["root", "skillsRoot"].every((k) => !here.roots[k] || real(here.roots[k]) === real(there[k]))) return false;
+    // the only evidence is a shared skills folder that this run already checked
+    if (
+      here.paths.sharedSkillsRoot &&
+      !fs.existsSync(here.paths.resources) &&
+      here.paths.skills.every((dir) => checkedSkills.has(real(dir)))
+    ) {
+      return false;
+    }
+    return isToolInstalled(tool, localArgs);
+  });
+  if (!found.length) return;
+  const commands = verifyHints(found).map((h) => `${colors.cyan}akili doctor --tool ${h} --local${colors.reset}`);
+  console.log(`  - A project-local install was found in this folder and was not checked: ${found.join(", ")}. Check it with ${commands.join(" ; ")}.`);
+}
+
 function runDoctor(args) {
   const results = [];
 
@@ -2830,8 +2996,20 @@ function runDoctor(args) {
   if (missingTotal + foreignTotal > 0) {
     console.log(`\n${colors.cyan}Next steps:${colors.reset}`);
     if (missingTotal > 0) {
-      console.log(`  - Run ${colors.cyan}akili doctor --tool ${args.tool} --fix${colors.reset} to auto-repair the ${missingTotal} missing file(s).`);
-      console.log(`  - Or run ${colors.cyan}akili update${colors.reset} to refresh the package and reinstall everything.`);
+      // @akili-spec bugfix/known-errors-round4 -- FR-1: the hint names the
+      // tools that have missing entries and the install that was checked.
+      const missingTools = results.filter((r) => r.missing > 0).map((r) => r.tool);
+      const repairs = verifyHints(missingTools).map((h) => `${colors.cyan}akili doctor --tool ${doctorHintFor(h, args)} --fix${colors.reset}`);
+      if (repairs.length === 1) {
+        console.log(`  - Run ${repairs[0]} to auto-repair the ${missingTotal} missing file(s).`);
+      } else {
+        console.log(`  - Run these to auto-repair the ${missingTotal} missing file(s):`);
+        for (const repair of repairs) console.log(`      ${repair}`);
+      }
+      printTargetFlagNote(missingTools, args);
+      const sameFlags = args.local || args.customTargets ? " (with the same --tool, --local and --target flags as this run)" : "";
+      console.log(`  - Or run ${colors.cyan}akili update${colors.reset}${sameFlags} to refresh the package and reinstall everything.`);
+      reportUncheckedLocalInstall(missingTools, tools, args);
     }
     // Hints come from the resolved tool and its roots, never from args.tool
     // (which is `claude` on an auto-detected run).

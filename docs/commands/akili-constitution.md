@@ -112,7 +112,7 @@ Step 8F offers a `PreToolUse` hook that blocks flipping a `docs/specs/*/tasks.md
 
 **On the Grok CLI,** the step writes the `.claude/settings.json` entry and the script, and no `.cursor/hooks.json`: grok runs the project's Claude `PreToolUse` hooks, in a trusted folder only (`/hooks-trust`). It is **not yet observed live**. An edit to `tasks.md` through grok's optional `hashline_edit` tool is always denied, and so is any call whose path or text the script cannot read. On Windows, grok may run a bare `bash` command in WSL or not at all; grok's setting `GROK_SHELL=bash` runs it under Git Bash. The hook on Grok for Windows is `UNVERIFIED`. See [Hooks in Grok](../cli.md#hooks-in-grok) for the Cursor hook load errors.
 
-**Refreshing an old script.** Step 8F never overwrites an existing `akili-tasks-gate.sh`, and a script written before this version either blocks Grok's edits to `tasks.md` or lets them through unchecked. Delete the script and run Step 8F again.
+**Refreshing an old script.** Step 8F never overwrites an existing `akili-tasks-gate.sh`, and a script written before this version either blocks Grok's edits to `tasks.md` or lets them through unchecked. An older script also lets an unchecked `[x]` through on Claude Code, Cursor and Codex when the path to `tasks.md` is written another way (`/./`, `//`, `\`, other letter case, relative to a folder inside the project), and checks only the last `tasks.md` of a patch. Delete the script and run Step 8F again.
 
 **For Codex projects only:** Step 9 also checks that the combined `AGENTS.md` (constitution summary + `## Model Routing` + `## Skill Map`) stays under Codex's project-doc read limit, naming `project_doc_max_bytes` in `config.toml` as the key to raise if it doesn't.
 

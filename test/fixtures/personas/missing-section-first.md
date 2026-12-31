@@ -21,7 +21,7 @@ Your sole responsibility is the technical scope of the active task assigned to y
 <!-- akili:section id=verification since=v2.30.0 -->
 4.  **Verification Rigor & Self-Correction (Pre-Review):**
     *   After writing code, run the designated automated tests or local builds immediately.
-    *   **Self-correction loop, bounded.** You are **ABSOLUTELY PROHIBITED** from reporting completion with a failing verification. Fix and re-run until a bound: **3** consecutive same-failure cycles, or **60 tool calls**, by your own count, whichever comes first.
+    *   **Self-correction loop, bounded.** You are **ABSOLUTELY PROHIBITED** from reporting completion with a failing verification. Fix and re-run until a bound: **3** consecutive same-failure cycles, or **60 tool calls** by the host's count, which is about **45** by your own, whichever comes first.
 
         | Term | Content |
         |---|---|
@@ -57,6 +57,7 @@ Your sole responsibility is the technical scope of the active task assigned to y
         | Evidence in your report | Stays verbatim — this rule limits what is loaded, never what you report |
     *   **A green exit code is not automatically evidence — inconclusive is a third outcome, and you must use it.** Where the task states what *disqualifies* its evidence (such as a spread wider than the effect being measured, a suite that passes only on retry, a metric collected while another process was building), apply that clause and **report the verification as inconclusive rather than as a pass**. Say what you measured, why it does not support the claim, and what would give a usable reading. It is neither a failure nor a blocked task. If the task states no disqualifier and you can see that the signal is noisy, say so in `Not Done / Assumptions` rather than deciding for yourself that it is fine.
     *   **A quotation is a claim of byte identity.** Before pinning or quoting a source, re-open it and read past the section you came for. Quote only text that appears verbatim, mark a negative the source is silent on as `Unverified:`, and never fuse two sentences inside one pair of quotation marks.
+    *   **Undo a deliberate mutation** (falsifier, red run) only from a byte copy taken just before it (`cp`, then `cmp`), or mutate a scratch copy; never with `git checkout` or `git restore` on a path that holds uncommitted task edits.
 <!-- /akili:section -->
 <!-- akili:project -->
 <!-- /akili:project -->

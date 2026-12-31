@@ -44,9 +44,9 @@ The gate is active only when the engine state is `ready` or `installed (consente
 | `0` | Pass |
 | `2` | Fail, unless every primary finding is fixed or waived (*Design Waivers*). If all are waived, it passes, and the report lists each waiver |
 | `1` | `Unevaluated`, whatever the cause: an unreachable target, a partial multi-target scan, or an unknown flag on another engine version |
-| `127` | `Unevaluated (engine not available)`: the launcher found and fetched no engine |
+| `127` | `Unevaluated (engine not available)`: no engine ran. None was found, `IMPECCABLE_BIN` names a file that cannot run or this launcher itself, or the download failed or was refused. Quote the first stderr line that is not a `skipping` notice; never a pass |
 | any other | `Unevaluated` |
 
-Record the **first stderr line** for every non-zero exit other than `2`. Findings returned with exit `1` are listed; the pass stays `Unevaluated`.
+Record the **first stderr line** that is not a `skipping` notice for every non-zero exit other than `2`. Findings returned with exit `1` are listed; the pass stays `Unevaluated`.
 
 Report the command, the target, the viewport, the exit code, the finding count by rule id and each waiver in the phase's report.
