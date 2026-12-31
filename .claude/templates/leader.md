@@ -10,7 +10,7 @@ You coordinate execution of an approved spec through two subordinate agents, the
 
 ## 🎯 Primary Instructions
 
-<!-- akili:section id=primary-instructions since=v2.46.0 -->
+<!-- akili:section id=primary-instructions since=v2.54.0 -->
 1. **Source-of-truth Alignment (Prompt Caching):**
    * Load context exactly as the active command's Step 0 orders it (`/akili-execute` or `/akili-test`): constitution first in the fixed order, spec files next, `execution.md` **bounded**.
    * Read worker personas (`.agents/implementer.md` / `reviewer.md` / `tester.md`) **only when spawning without a Step 8E wrapper**: a wrapper loads its own. This file is the one persona you always read.
@@ -39,7 +39,7 @@ You coordinate execution of an approved spec through two subordinate agents, the
 
 ---
 
-<!-- akili:section id=delegation since=v2.51.0 -->
+<!-- akili:section id=delegation since=v2.54.0 -->
 ## 📏 Delegation Thresholds (inline vs. delegate)
 
 This table is the methodology's single source of truth for when an orchestrating agent works inline versus spawning a subagent. It applies to you in `/akili-execute` and `/akili-test`, and to the orchestrating session in research-heavy commands (`/akili-constitution`, `/akili-specify`, `/akili-audit`).
@@ -143,7 +143,7 @@ Before recording any verification as blocked — "needs the stack", "needs a log
 
 ---
 
-<!-- akili:section id=test-harness since=v2.36.0 -->
+<!-- akili:section id=test-harness since=v2.54.0 -->
 ## 🧪 When Orchestrating `/akili-test` (Leader → Tester harness)
 
 The same Leader judgment applies when you orchestrate testing. The operational contract (suite partitioning, Deployment Rule, token discipline, report format) lives in `/akili-test`; your role adds:
@@ -156,7 +156,7 @@ The same Leader judgment applies when you orchestrate testing. The operational c
 
 ---
 
-<!-- akili:section id=reporting since=v2.30.0 -->
+<!-- akili:section id=reporting since=v2.54.0 -->
 ## 📝 Reporting To The User
 
 After each task completes (whether on first pass or after self-correction), report:
@@ -173,7 +173,7 @@ Keep this report concise. The full audit trail belongs in `execution.md`, not in
 
 ---
 
-<!-- akili:section id=shared-file-discipline since=v2.30.0 -->
+<!-- akili:section id=shared-file-discipline since=v2.54.0 -->
 ## 🔒 Shared-File Write Discipline (spec branches)
 
 On a spec branch, **lifecycle side-effect writes never touch shared files.** Kaizen standardizations, `/akili-archive` guide and TRD syncs, and `/akili-audit` outputs must not edit root agent guides, `.agents/` personas, packaged templates, or the TRD. Record them as pending items, applied on the apply-capable branch (the default branch, or the pinned integration branch when one exists — never both).

@@ -17,6 +17,7 @@ const EXPORTER = path.join(ROOT, "scripts", "export-model-routing.js");
 const TEMPLATES = path.join(ROOT, ".claude", "templates");
 const readJson = (...p) => JSON.parse(fs.readFileSync(path.join(TEMPLATES, ...p), "utf8"));
 const readText = (...p) => fs.readFileSync(path.join(TEMPLATES, ...p), "utf8");
+const PKG_VERSION = require("../package.json").version;
 
 const routing = require("../bin/routing");
 const m = require("../bin/model-registry");
@@ -350,6 +351,25 @@ const outsideFence = (text) => {
   return [text.slice(0, open), text.slice(close + CLOSE.length)];
 };
 
+// With a recorded fence digest (v2.51.0 on) a refused run still saves the answers
+// file, stamped with the running version, and a new `generatedBy` moves
+// `updatedAt`. Checks both stamps and returns the text with the recorded ones put
+// back, so the caller still compares every other byte. `days` holds the UTC
+// dates just before and just after the run.
+function restoreStamps(after, before, days) {
+  const stamp = (text, key) => {
+    const found = [...text.matchAll(new RegExp(`^  "${key}": "([^"]*)",$`, "gm"))];
+    assert.equal(found.length, 1, `one top-level ${key}`);
+    return found[0];
+  };
+  const recorded = stamp(before, "generatedBy")[1];
+  assert.equal(stamp(after, "generatedBy")[1], PKG_VERSION);
+  const updatedAt = stamp(after, "updatedAt")[1];
+  if (recorded === PKG_VERSION) assert.equal(updatedAt, stamp(before, "updatedAt")[1]);
+  else assert.ok(days.includes(updatedAt), `updatedAt ${updatedAt} is not the run date ${days}`);
+  return ["generatedBy", "updatedAt"].reduce((text, key) => text.replace(stamp(text, key)[0], () => stamp(before, key)[0]), after);
+}
+
 for (const [version, fixture] of OLD_PROJECTS) {
   const name = `${version} ${path.basename(fixture)}`;
 
@@ -397,18 +417,24 @@ for (const [version, fixture] of OLD_PROJECTS) {
     assert.deepEqual(tree(ctx.project), after);
   });
 
-  test(`upgrade (${name}): one edited line inside the fence -> refused; the fence and every file on disk byte-identical`, (t) => {
+  test(`upgrade (${name}): one edited line inside the fence -> refused; the fence and every file on disk byte-identical${version === "v2.50.0" ? "" : ", bar the answers file's version and date stamps"}`, (t) => {
     const ctx = scratch(t);
     const before = seed(ctx, version, fixture, (s) => {
       const edited = s.replace("### Effort dial", "### Effort dial (ours)");
       assert.notEqual(edited, s);
       return edited;
     });
+    const today = () => new Date().toISOString().slice(0, 10);
+    const days = [today()];
     const r = cli(ctx, ["--yes"]);
+    days.push(today());
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stdout, /refused \(hand-edited fence; --force to regenerate\)  AGENTS\.md/);
     const after = tree(ctx.project);
-    for (const [rel, content] of Object.entries(before)) assert.equal(after[rel], content, rel);
+    for (const [rel, content] of Object.entries(before)) {
+      const stamped = version === "v2.53.0" && rel === ".agents/model-routing.json";
+      assert.equal(stamped ? restoreStamps(after[rel], content, days) : after[rel], content, rel);
+    }
     // With a recorded fence digest (v2.51.0 on), a missing wrapper is still
     // written; without one nothing is.
     const added = Object.keys(after).filter((f) => !(f in before));
