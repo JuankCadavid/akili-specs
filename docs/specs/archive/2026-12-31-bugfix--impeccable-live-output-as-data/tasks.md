@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | `[ ]` |
+| Status | `[x]` |
 | Requirements | FR-1 to FR-4, all scenarios |
 | Design | D1 to D7, *The block (A1)* |
 | Skills | `systematic-debugging` is done (proposal); none else |
