@@ -2,7 +2,7 @@
 
 One task. Gate over the three documents: auto-approved (pre-approved mode), 2026-12-31.
 
-## [ ] T1: Preview an update without running it
+## [x] T1: Preview an update without running it
 
 | Field | Value |
 |---|---|
@@ -45,7 +45,7 @@ One task. Gate over the three documents: auto-approved (pre-approved mode), 2026
 
 **Done criteria**
 
-- [ ] The new tests failed on the behavior before the fix, with the red quoted, and pass after it
-- [ ] Both falsifiers ran on the final code, with each red quoted
-- [ ] Every scenario has a passing test
-- [ ] The verification commands pass
+- [x] The new tests failed on the behavior before the fix, with the red quoted, and pass after it
+- [x] Both falsifiers ran on the final code, with each red quoted
+- [x] Every scenario has a passing test
+- [x] The verification commands pass
