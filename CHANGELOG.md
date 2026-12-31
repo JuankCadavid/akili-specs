@@ -6,6 +6,12 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
+### Notes
+
+- No unreleased changes yet.
+
+## [2.54.0] - 2026-12-31
+
 ### Performance
 
 - **Performance release: in the full loop, benchmark run r5 used 10.1 % fewer tokens and stopped for a person 60 % less often than the 2026-12-27 baseline (r1); the time gain is marginal, 1.2 %.** In its own mode, the new LITE profile (run LITE r2) took 66.7 % less time and 74.1 % fewer tokens than the baseline full loop, with no stop. Every figure is a single run of the same small Todo app.
@@ -208,7 +214,6 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 ### Contributors
 
 - No external contributions in this release. All pull requests merged since v2.53.0 (#200 to #212) were opened by the maintainer, and none of them, and no issue, has a comment or review from another contributor. Thanks to everyone following the repository.
-
 ## [2.53.0] - 2026-12-26
 
 ### Added
