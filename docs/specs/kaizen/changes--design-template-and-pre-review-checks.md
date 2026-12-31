@@ -53,7 +53,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2: when a docs page must mention an outcome table whose rows are ordered, the task has the page point to the table and state only what each outcome costs; it never restates the conditions in prose. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -63,7 +63,7 @@
 | Target | methodology |
 | Edit | `/akili-execute` Step 4: write the `## HALT` block and ask the user first, with the task's edits left uncommitted; run the restore only when the answer is to stop or start over, never before "one more attempt" or a waiver. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -73,7 +73,7 @@
 | Target | KZ-004 |
 | Edit | Add source changes/design-template-and-pre-review-checks. Recurrence in an ordered table: the loop tested its branches in another order than the table (T2), and "lacks a result" caught reports that said a check could not run, found only at validation (W-1, T6). Walk each input, combinations included, over every place that states the order. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -83,4 +83,4 @@
 | Target | KZ-changes--gate-falsifiability-2 |
 | Edit | Add source changes/design-template-and-pre-review-checks. Recurrence: requirement clauses missing from the design in both judgment rounds (JD-2, R2-1), before any code. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

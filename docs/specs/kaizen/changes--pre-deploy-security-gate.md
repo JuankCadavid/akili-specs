@@ -46,7 +46,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, *Clause walk*, append: "A state that waits (pending, blocked, not cleared) also names its exit: who acts, where the result is recorded, and which later step reads it. Walk one item from entry to exit." |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -56,7 +56,7 @@
 | Target | KZ-changes--streamline-gates-reviews-1 |
 | Edit | Add `changes/pre-deploy-security-gate` as a source. Recurrence: in T1 attempt 1, 21 of 23 Reviewer mutations stayed green, among them "need not verify a signature" and "continues on a mismatch". Pinning the 15 control rows as exact rows closed the class. Severity raised from Low to Medium. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it |
 
 ### P3
 
@@ -66,7 +66,7 @@
 | Target | KZ-004 |
 | Edit | Add `changes/pre-deploy-security-gate` as a source. Recurrence: an unlisted control state fell through to `CLEARED` (J-7), and a missing reference with an absent row had no outcome (T1 Reviewer issue 3). Severity unchanged. |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -76,4 +76,4 @@
 | Target | `AGENTS.md` → *Development Rules* |
 | Edit | "**Pre-Deploy Gate:** every spec records `Deployed Surface: yes` or `no — <reason>`; a deployed change passes the 15 controls of `software-architect` → `references/pre-deploy-gate.md` before production traffic. Commands point to that file and never copy the controls." |
 | Severity | Low |
-| Status | pending |
+| Status | applied (2026-12-30) |

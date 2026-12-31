@@ -103,4 +103,4 @@
 | Target | KZ-changes--scoped-constitution-reads-2 |
 | Edit | Add `changes/akili-marketing` as a source spec with the recurrence note "recurred (changes/akili-marketing: 20 rounds for 12 tasks hit the cap at T10 exactly; the HITL observation task needed a user-authorized 21st round — budget a HITL observation task's round explicitly)" |
 | Severity | Medium |
-| Status | deferred |
+| Status | applied (2026-12-30) — to the lesson's own entry only; not promoted to the digest: the 10 current rows were kept over it |

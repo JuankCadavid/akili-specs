@@ -69,7 +69,7 @@
 | Target | `.claude/templates/implementer.md` — item 4 *Verification Rigor*, append one line after the bound table |
 | Edit | "Your own call count under-reads the host's (observed 62–119 host-counted calls on spawns that self-reported under the bound, personas current — `changes/cursor-install-target`): treat **45** by your count as the checkpoint point so the host-counted bound still holds." |
 | Severity | Medium |
-| Status | deferred |
+| Status | superseded (2026-12-30: delivered by bugfix/known-errors-round4 in `.claude/templates/implementer.md`: the call bound names both counts) |
 
 > Apply pass 2026-10-02: approved and written, then **reverted** — `test/agents-doctor.test.js` compares `test/fixtures/personas/*` (incl. `verbatim-marked.md`, a byte copy of the implementer template) against the current implementer template, so the edit turned six tests red. Applying it needs the persona fixtures regenerated in the same change — a task for `/akili-propose`/`/akili-quick`, not an archive-time edit. Stays deferred; the re-verify probe (anchor present) did not see this blast radius.
 

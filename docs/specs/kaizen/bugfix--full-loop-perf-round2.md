@@ -52,7 +52,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 3.2, for a task whose tests pin rules text: the `Falsifier` is one inversion or deletion per obligation, run in one script. "Restore the old text" alone is not a falsifier. A needle holds the condition, the verb and the negation, and is read from the section that owns the rule. |
 | Severity | High |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P2
 
@@ -62,7 +62,7 @@
 | Target | methodology |
 | Edit | `/akili-specify` Step 2.2, for a rule that reads something an earlier attempt produced: walk it at attempts 1, 2 and 3, and name who writes the value it reads. |
 | Severity | Medium |
-| Status | pending |
+| Status | upstreamed (2026-12-30, docs/specs/kaizen/upstream-2026-12-30.md); delivered by bugfix/known-errors-round4 |
 
 ### P3
 
@@ -72,4 +72,4 @@
 | Target | AGENTS.md |
 | Edit | In *Verification*: "A spec that edits a line already in `INTENDED_REWRITES` adds its own reason to that entry, and lists every rewritten line of files outside the two trimmed commands in `execution.md`; the test cannot see either." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |

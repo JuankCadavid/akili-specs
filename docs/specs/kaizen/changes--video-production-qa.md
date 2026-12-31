@@ -79,7 +79,7 @@
 | Target | KZ-changes--gate-falsifiability-2 |
 | Edit | Add source `changes/video-production-qa` and the recurrence note: "T3 lock file 'under version control' (design cell had shortened it to 'keep'), T4 three FR-12 Attribution statements, and T7 DD-8 9:16 values were dropped or shortened, each caught by the task Reviewer at a cost of one rework round." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P4
 
@@ -89,7 +89,7 @@
 | Target | KZ-002 |
 | Edit | Add source `changes/video-production-qa` and the recurrence note: "T11 doc page claimed every tool-specific command carries the marker, and the CHANGELOG called a reported figure 'observed'; one rework round." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
 
 ### P5
 
@@ -99,4 +99,4 @@
 | Target | KZ-bugfix--init-ctrlc-abort-2 |
 | Edit | Add source `changes/video-production-qa` and the recurrence note: "text-contract clause tests ran ~13 lines each against ~8 budgeted (715 vs ~476 test LOC); fired the budget tripwire after T4." |
 | Severity | Medium |
-| Status | pending |
+| Status | applied (2026-12-30) |
