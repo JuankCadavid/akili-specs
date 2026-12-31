@@ -308,8 +308,8 @@ test("bridge entry (FR-2 BUT): the Roles row names references/modern-web.md and 
   assert.match(r, /never loaded directly/);
 });
 
-test("bridge entry (design §3): bridge version is 2.7", () => {
-  assert.match(read(BRIDGE_SKILL), /^  version: "2\.7"$/m);
+test("bridge entry (design §3): bridge version is 2.8", () => {
+  assert.match(read(BRIDGE_SKILL), /^  version: "2\.8"$/m);
 });
 
 // ---- matrix (design §8.2, T4): design-routing.md edits, read from the shipped file ----
@@ -441,7 +441,7 @@ test("governance (FR-2, DD-1): MWG is not admitted to Vendored third-party (verb
   assert.ok(start >= 0 && end > start, "vendored section bounds");
   const vendored = gov.slice(start, end);
   assert.doesNotMatch(vendored, /modern-web-guidance|Modern Web Guidance|MWG/);
-  assert.match(vendored, /\*\*Current members:\*\*[\s\S]*- `impeccable` \(/);
+  assert.match(vendored, /\*\*Current members:\*\*[\s\S]*- The official NestJS set/);
 });
 
 // ---- specify (T6): the /akili-specify pointer bullet (FR-3, FR-7, FR-2 BUT, DD-15) ----

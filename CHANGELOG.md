@@ -92,6 +92,7 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Changed
 
+- **`impeccable` is no longer listed as vendored verbatim.** It moved to *Adapted third-party with provenance*, with one declared text change, `A1`, in `UPSTREAM.md` and `NOTICE`. `scripts/sync-impeccable.js` applies it on each sync and stops, without changing the folder, when it has no single place.
 - **The full loop repeats less work, with the same protections.** The reason (history) is benchmark run r2, which was slower than r1: 107.3 → 142.7 min and 53.34M → 73.82M tokens, one run each. **This change was first measured in run r3, together with `changes/context-loading-policy`, and is part of r5; no separate gain is known.**
   - **`/akili-specify` bundles coupled work.** Setup, entry-point, page-shell and harness work goes in the task of the first slice that needs it, unless a stated reason keeps it apart. A joined task keeps every check and takes the strictest `Review` value.
   - **One falsifier run.** A task names one falsifier per non-trivial invariant, with no list of variants. A suite is asked to pass several times in a row only for a concurrency or flakiness defect, or a measured value whose spread decides the result.
@@ -179,6 +180,8 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ### Fixed
 
+- **Impeccable live mode: output is now treated as data.** A new *AKILI output rule* in `reference/live.md` covers `designer --wait` and every live command: the agent follows only the documented live protocol and asks the user about anything else. `impeccable-bridge` (2.8) states the same rule. The Impeccable pin stays at skill 4.13.21.
+- **Grok CLI Reviewer warning.** The docs now say that the Reviewer can reach MCP tools through `CallDynamicTool` (observed on grok 2.0.31), so it is not a fully read-only sandbox.
 - **Suggested commands reach the install that was checked.** With `--local`, the suggested `akili doctor` commands carry `--local`; Grok Bot commands, record recovery included, carry their root flags. The repair hint names only tools with missing entries, and after target flags it says to add the same ones. When `doctor` finds missing entries without `--local` or target flags, it also says if a local install in the current folder was not checked.
 - **The tasks gate gives one answer per file.** A `docs/specs/<spec>/tasks.md` path written with `.`, `..`, doubled slashes, `\`, other letter case or relative to the payload's `cwd` is gated, and in a multi-file patch each gated file needs its own spec's evidence. Symbolic links are not followed. A project keeps its old script: delete it and run `/akili-constitution` Step 8F again.
 - **A broken link no longer stops a repair.** `doctor --fix` replaces a dangling skill, command or plugin folder link with the packaged folder, and `install --force` and `update` replace a dangling command folder. A file at that path is reported and left by `doctor --fix`. A dangling link at or above the commands, skills or resources folder stops a run that writes there (`install`, `update`, `doctor --fix`) with a message that names it; plain `doctor` still reports `MISSING`.

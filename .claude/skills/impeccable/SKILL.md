@@ -9,7 +9,7 @@ metadata:
   author: Paul Bakaus
   source: https://github.com/pbakaus/impeccable (2160106, .claude build)
   adapted-by: Juan Carlos Cadavid — jcadavid.com
-  adapted-for: AKILI-SPECS (vendored verbatim; see UPSTREAM.md)
+  adapted-for: AKILI-SPECS (metadata block and text change A1; see UPSTREAM.md)
   binding: conditional
 ---
 

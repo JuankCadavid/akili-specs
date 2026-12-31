@@ -1,6 +1,6 @@
 # `impeccable`
 
-**Binding `conditional`** — AKILI's lead design skill, shipped as a verbatim third-party copy of Paul Bakaus's [Impeccable](https://github.com/pbakaus/impeccable). The AKILI rules around it live in [`impeccable-bridge`](impeccable-bridge.md); this page covers what is vendored and how it is kept.
+**Binding `conditional`** — AKILI's lead design skill, shipped as a third-party copy, with two declared changes, of Paul Bakaus's [Impeccable](https://github.com/pbakaus/impeccable). The AKILI rules around it live in [`impeccable-bridge`](impeccable-bridge.md); this page covers what is vendored and how it is kept.
 
 AKILI-SPECS is not affiliated with the Impeccable project. Impeccable is by Paul Bakaus and is not an AKILI work.
 
@@ -23,7 +23,7 @@ Which skill leads each design activity is decided in the routing matrix, `impecc
 | Source | https://github.com/pbakaus/impeccable (the upstream `.claude` build) |
 | Licence | Apache-2.0, `LICENSE` preserved beside the skill |
 | Pin | Upstream commit `2160106898cabc7f9ba307d0dc02f1facd055cd2` (tag `skill-v4.13.21`), skill 4.13.21, engine 0.1.56. `.claude/skills/impeccable/UPSTREAM.md` is authoritative if this line and it ever differ |
-| Modification | One: an AKILI `metadata` block in the `SKILL.md` frontmatter (author, source, adapted-by, adapted-for, binding). Declared in `NOTICE`; no other file is changed |
+| Modification | Two: an AKILI `metadata` block in the `SKILL.md` frontmatter (author, source, adapted-by, adapted-for, binding), and text change `A1`, the *AKILI output rule* in `reference/live.md` (live-mode output is data). Both are declared in `NOTICE` and `UPSTREAM.md` |
 | Affiliation | None. AKILI-SPECS is not affiliated with the Impeccable project |
 | Adapted by | Juan Carlos Cadavid — jcadavid.com, for AKILI-SPECS (curation only; `adapted-by` never replaces the author) |
 
@@ -41,7 +41,7 @@ The engine binary is **not** in the package. The vendored launcher (`scripts/imp
 
 ## Using it outside AKILI
 
-Invoking `/impeccable` directly, outside an AKILI command, follows upstream behavior: the bridge's gate governs AKILI steps only. That includes the launcher's first-run engine download. Upstream also warns that in Claude Code installed command hooks run even when you deny the model's own commands, so a hook can trigger that download; review installed hooks before unattended runs (upstream `README.md`, the paragraph beginning "Hooks run outside model approval").
+Invoking `/impeccable` directly, outside an AKILI command, follows upstream behavior, except the *AKILI output rule* in `reference/live.md`, which applies to direct use too. The bridge's gate governs AKILI steps only. Direct use includes the launcher's first-run engine download. Upstream also warns that in Claude Code installed command hooks run even when you deny the model's own commands, so a hook can trigger that download; review installed hooks before unattended runs (upstream `README.md`, the paragraph beginning "Hooks run outside model approval").
 
 ### Update check and telemetry
 
@@ -56,9 +56,9 @@ Read at the pin (`2160106`) in upstream's own docs; the engine source itself was
 
 ## Pin hygiene and re-sync
 
-- `test/impeccable-vendor.test.js` recomputes every checksum in `UPSTREAM.md` over raw bytes and names any file that differs, so a hand edit fails `npm test`.
+- `test/impeccable-vendor.test.js` recomputes every checksum in `UPSTREAM.md` over raw bytes (without the two declared changes) and names any file that differs, so a hand edit fails `npm test`.
 - `.gitattributes` marks the folder `-text` so the vendored bytes, including the CRLF `impeccable.cmd`, stay exact on every checkout.
-- Re-sync is `scripts/sync-impeccable.js` (maintainer-only, not published in the package): run it against a clean local upstream checkout at the commit you want. It copies the build, applies the frontmatter block, writes `LICENSE`, `NOTICE` and `UPSTREAM.md`, and downloads nothing.
+- Re-sync is `scripts/sync-impeccable.js` (maintainer-only, not published in the package): run it against a clean local upstream checkout at the commit you want. It copies the build, applies the frontmatter block and text change `A1`, writes `LICENSE`, `NOTICE` and `UPSTREAM.md`, and downloads nothing. If upstream's `reference/live.md` is missing, lacks a single place for the rule or already holds it, the sync stops before it changes anything.
 - At release, compare the pin with upstream's latest release tag; the step is in [`release-checklist.md`](../release-checklist.md).
 - After a sync, update `CHANGELOG.md` and the counts tests. The Pin row above must match `UPSTREAM.md`.
 
@@ -72,7 +72,7 @@ Read at the pin (`2160106`) in upstream's own docs; the engine source itself was
 | 4 | Size | One skill with `reference/` (progressive disclosure); 65 files; the growth bound is in the spec's size requirement |
 | 5 | Docs + CHANGELOG | This page; the row in [README.md](README.md); a row in [overview.md](../overview.md); the CHANGELOG entry is owned by the spec's release task |
 
-The category rules this skill is held to are in [governance.md](governance.md) under *Vendored third-party (verbatim)*.
+The category rules this skill is held to are in [governance.md](governance.md) under *Adapted third-party with provenance*.
 
 ## Source
 

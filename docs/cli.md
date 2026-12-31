@@ -465,6 +465,7 @@ akili routing --hosts grok    # .grok/agents/akili-<role>.md, in the current pro
 
 - **Roots:** `--grok-target` sets the Grok home, else a non-blank `$GROK_HOME`, else `~/.grok`. `--grok-skills-target` sets the skills root. `--target <path>` selects `<path>/akili` and `<path>/skills`. `--local` uses `./.grok/akili` and `./.agents/skills`, and ignores `$GROK_HOME`. Grok loads project skills from `./.agents/skills` only in a trusted folder (`grok inspect --json`, grok 2.0.25).
 - **What is written:** resources under `<grok home>/akili` and nothing else there, no hook or config file.
+- **Reviewer warning:** the Grok Reviewer can reach MCP tools through `CallDynamicTool` (grok 2.0.31), so it is not a fully read-only sandbox; see [model routing](model-routing.md).
 - **Doctor:** checks commands, skills and resources, supports `--fix`, and shows an environment row for the `grok` binary. A missing binary does not change the exit code.
 - **Invocation:** `grok inspect` lists the installed skills from `~/.agents/skills`. Typing `/akili-<name>` follows grok's skills guide and is `UNVERIFIED` by AKILI.
 
