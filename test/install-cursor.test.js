@@ -41,15 +41,12 @@
 //
 // Deviation note (routine judgment call -- FR-1 four-state detection test):
 // the FR-1 Auto-detection scenario names `akili update` as its example
-// command. `akili update` does NOT honor --dry-run before its package-
-// manager update step (confirmed live during implementation: with a global
-// akili-specs install present, `update --dry-run` ran a REAL
-// `npm install -g akili-specs@latest`), and it short-circuits before ever
-// reaching resolveTools()/the auto-detected banner whenever the install type
-// resolves to "npx" -- the case in any scratch sandbox with no akili-specs
-// installed anywhere. So it can never safely or deterministically exercise
-// detection in an automated test. `doctor` (no --tool) calls the identical
-// resolveTools()/isToolInstalled() path and prints the identical
+// command. `akili update` short-circuits before ever reaching
+// resolveTools()/the auto-detected banner whenever the install type resolves to
+// "npx" -- the case in any scratch sandbox with no akili-specs installed
+// anywhere -- so it cannot exercise detection here without stub package
+// managers (test/update-dry-run.test.js uses them). `doctor` (no --tool) calls
+// the identical resolveTools()/isToolInstalled() path and prints the identical
 // "Auto-detected installed target(s):" banner with zero side effects --
 // the same substitution scripts/ci/install-layout-regression.js's own
 // detection fixture already makes. Used here instead.
