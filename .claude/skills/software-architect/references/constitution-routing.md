@@ -442,5 +442,6 @@ directories").
   `[subagents.models]` pin wins over that model, that grok enforces the `tools` list, and what grok does with
   a Claude alias from a `.claude/agents/` wrapper it also sees. So tell the user to check the model a
   Reviewer run reports and to treat the Reviewer as read-only by instruction. Tell the user too that the
-  Reviewer can reach MCP tools through `CallDynamicTool` (grok 2.0.31): its read-only scope covers project
-  files only, not a full sandbox.
+  Reviewer can reach MCP tools through `CallDynamicTool` (grok 2.0.31), external MCP servers
+  included: its read-only scope covers project files only, not a full sandbox. Recommend running reviews with
+  no write-capable connectors or MCP servers active.
