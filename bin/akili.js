@@ -1792,8 +1792,6 @@ function runUpdate(args) {
   // Capture the version before updating so we can show what changed afterward.
   const versionBefore = currentVersion;
 
-  console.log(`\n${colors.yellow}Updating package via ${install.pm}...${colors.reset}`);
-
   const updateArgs =
     install.pm === "pnpm"
       ? install.type === "global"
@@ -1802,6 +1800,22 @@ function runUpdate(args) {
       : install.type === "global"
         ? ["install", "-g", "akili-specs@latest"]
         : ["install", "akili-specs@latest"];
+
+  // @akili-spec bugfix/update-dry-run — a preview never reaches the package call.
+  if (args.dryRun) {
+    const command = `${install.pm} ${updateArgs.join(" ")}`;
+    console.log(`\n${colors.yellow}Dry run: the package was not updated.${colors.reset} A real run would run: ${command}`);
+    console.log(`The file preview below comes from the running version (v${currentVersion}); the new version may differ.`);
+    args.force = true;
+    runInstall(args);
+    console.log(`\n${colors.cyan}${"─".repeat(56)}${colors.reset}`);
+    console.log(`${colors.cyan}Update Summary${colors.reset} ${colors.yellow}(dry run)${colors.reset}`);
+    console.log(`  Package: not updated (would run: ${command})`);
+    console.log(`  Files: none written; preview for ${args.resolvedTools.join(", ")}`);
+    return;
+  }
+
+  console.log(`\n${colors.yellow}Updating package via ${install.pm}...${colors.reset}`);
 
   try {
     execCliSync(install.pm, updateArgs, { stdio: "inherit" });
@@ -3716,7 +3730,10 @@ async function main() {
   // @akili-spec changes/model-routing-remote-sync — FR-6: offline routing makes no request at all.
   const offlineRouting = args.command === "routing" && isOffline(args.offline, process.env);
 
-  if (!routingJson && !offlineRouting) await checkForUpdates();
+  // @akili-spec bugfix/update-dry-run — a preview makes no request and writes no cache.
+  const updatePreview = args.command === "update" && args.dryRun;
+
+  if (!routingJson && !offlineRouting && !updatePreview) await checkForUpdates();
 
   if (args.command !== "help" && args.command !== "list" && args.command !== "init" && !routingJson) {
     printBanner();
