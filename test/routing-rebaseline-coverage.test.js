@@ -129,8 +129,8 @@ test("FR-10 / FR-11: the CLI prints each `stale?` line once; the printed move co
   const r = cli(ctx, ["routing", "--yes"]);
   assert.equal(r.status, 0, r.stderr);
   const lines = r.stdout.split(/\r?\n/);
-  for (const id of ["gpt-5.6-sol", "gemini-4-argon-high", "opencode-go/mimo-v2.5"]) {
-    assert.equal(lines.filter((l) => l === `stale? ${id} not in packaged roster (2026-12-23)`).length, 1, `${id}\n${r.stdout}`);
+  for (const [id, date] of [["gpt-5.6-sol", "2026-12-23"], ["gemini-4-argon-high", "2026-12-23"], ["opencode-go/mimo-v2.5", "2027-01-01"]]) {
+    assert.equal(lines.filter((l) => l === `stale? ${id} not in packaged roster (${date})`).length, 1, `${id}\n${r.stdout}`);
   }
   if (process.platform === "win32") return t.diagnostic("shell paste skipped on Windows: the printed quoting is POSIX");
   const command = (r.stdout.match(/^Codex: held — .* move with: (akili routing .* --yes) \(add --force/m) || [])[1];

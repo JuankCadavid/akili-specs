@@ -400,7 +400,7 @@ test("FR-2: legacy and hand-edited -> exit 1, tree byte-identical, report; undoi
 // T2 — FR-11 through the real CLI. Packaged ids typed from requirements FR-3
 // and design §5.2.
 const PACKAGED = {
-  opencode: "glm-5.3 deepseek-v4-pro deepseek-v4.1-flash glm-5.3-flash mimo-v2.6-flash hy4-flash qwen3.8-flash kimi-k3.1-pro".split(" ").map((id) => `opencode-go/${id}`),
+  opencode: "glm-5.4 glm-5.3 deepseek-v4-pro deepseek-v4.1-flash glm-5.3-flash mimo-v2.6-flash hy4-flash qwen3.8-flash kimi-k3.1-pro".split(" ").map((id) => `opencode-go/${id}`),
   antigravity: ("gemini-4-neon-high gemini-4-neon-xhigh gemini-helium-high gemini-helium-medium gemini-helium-low gemini-helium-xhigh "
     + "gemini-4-hydrogen-high gemini-4-hydrogen-medium gemini-4-hydrogen-low gemini-4-hydrogen-xhigh gemini-4-carbon-high claude-sonnet-5-5-high").split(" "),
   codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"],
@@ -438,7 +438,7 @@ for (const reason of ["eval parity, kept = yes"].concat(process.platform === "wi
       assert.match(again.stdout, /^no changes$/m);
       assert.deepEqual(tree(ctx.project), before);
 
-      const expected = { OpenCode: ["opencode", "opencode-go/glm-5.3"], Antigravity: ["antigravity", "gemini-4-neon-high"], Codex: ["codex", "mine-2025-05-14"] };
+      const expected = { OpenCode: ["opencode", "opencode-go/glm-5.4"], Antigravity: ["antigravity", "gemini-4-neon-high"], Codex: ["codex", "mine-2025-05-14"] };
       for (const [l, [h, t1]] of Object.entries(expected)) {
         const command = moveLine(r.stdout, l);
         assert.ok(command, `${l}: no command in\n${r.stdout}`);

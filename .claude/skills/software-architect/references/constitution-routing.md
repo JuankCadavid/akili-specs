@@ -209,10 +209,10 @@ project guides so the project does not depend on the package's `docs/` after ins
   the `agent` block of `opencode.json`, matching the user's OpenCode version; `akili routing` writes
   only the directory form, so the `opencode.json` form is always written by hand) with `model:` set
   to the registry's OpenCode slugs, from the mapping: leader T1 (orchestration judgment), reviewer
-  T3, implementer T2, tester T2 (e.g. leader and reviewer `opencode-go/glm-5.3`, implementer
+  T3, implementer T2, tester T2 (e.g. leader and reviewer `opencode-go/glm-5.4`, implementer
   `opencode-go/deepseek-v4.1-flash` on the packaged roster). **Leader and Reviewer share the T1/T3
   model** — that is not a break of `author ≠ auditor`, which is enforced between Implementer
-  (`deepseek-v4.1-flash`) and Reviewer (`glm-5.3`), the two roles the guarantee actually
+  (`deepseek-v4.1-flash`) and Reviewer (`glm-5.4`), the two roles the guarantee actually
   governs. Prefer a Tester on a **different model than the Implementer** (author ≠ tester — e.g.
   `opencode-go/glm-5.3-flash`); where the mapping gives both the T2 pick, note it per rule 1.
 

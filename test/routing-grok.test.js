@@ -76,8 +76,8 @@ function cli(ctx, args) {
 test("packaged registry: holds all six hosts, grok last", () => {
   assert.deepEqual(Object.keys(PACKAGED.hosts), [...ORIGINAL, "grok"]);
   assert.deepEqual(routing.HOST_KEYS, [...ORIGINAL, "grok"]);
-  assert.equal(PACKAGED.revision, 2);
-  assert.equal(PACKAGED.updatedAt, "2026-12-26T00:00:00Z");
+  assert.equal(PACKAGED.revision, 3);
+  assert.equal(PACKAGED.updatedAt, "2027-01-01T00:00:00Z");
 });
 
 test("packaged registry: the grok entry is design §5.1", () => {

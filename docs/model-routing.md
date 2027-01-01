@@ -103,7 +103,7 @@ This is the single editable source of truth. Phases reference **tiers**; only th
 models. When the packaged defaults change, edit this table together with
 `.claude/templates/model-registry.json` (the roster `akili routing` reads — a drift test fails when
 the two disagree); a project changes its own models by re-running `akili routing`, or by removing
-the fence and editing its table by hand. *Registry updated: 2026-12.*
+the fence and editing its table by hand. *Registry updated: 2027-01.*
 
 Any change to the packaged registry also needs a new `revision` and `updatedAt` in that file: a test
 (`test/model-registry.test.js`) fails on a content change until the values it pins are updated. Unless
@@ -127,9 +127,9 @@ below.
 
 | Tier | Claude Code | OpenCode Go (monthly allowance on Go) | Antigravity (family · effort ID) | Codex | Cursor (model ID) | Grok CLI (model ID) | Fallback |
 |---|---|---|---|---|---|---|---|
-| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `grok-4.7` | `grok-4.7` | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `gemini-4-carbon-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-opus-5-6` (Cursor) · `claude-opus-5-6` (Grok CLI) |
+| **T1 Architect** | `opus` *(alias — always latest)* | `opencode-go/glm-5.4` ($15/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `grok-4.7` | `grok-4.7` | `sonnet` (Claude Code) · `opencode-go/glm-5.3` (OpenCode) · `gemini-4-carbon-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-opus-5-6` (Cursor) · `claude-opus-5-6` (Grok CLI) |
 | **T2 Coder** | `sonnet` | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (Medium) — `gemini-helium-medium` | Luna | `composer-2.5` | `composer-2.5` | `haiku` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-4-hydrogen-medium` (Antigravity) · `gpt-6.1-terra` (Codex) · `grok-4.7` (Cursor) · `grok-4.7` (Grok CLI) |
-| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/glm-5.3` ($200/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `sonnet` (Claude Code) · `opencode-go/deepseek-v4-pro` (OpenCode) · `claude-sonnet-5-5-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `gpt-6.2-sol` (Cursor) · `gpt-6.2-sol` (Grok CLI) |
+| **T3 Auditor** *(≠ T2)* | `opus` *(must differ from T2)* | `opencode-go/glm-5.4` ($15/mo) | Gemini Neon (High) — `gemini-4-neon-high` | Sol; Astra where the plan allows | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `claude-opus-5-6` *(≠ T2; third-party models need Premium or above)* | `sonnet` (Claude Code) · `opencode-go/glm-5.3` (OpenCode) · `claude-sonnet-5-5-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `gpt-6.2-sol` (Cursor) · `gpt-6.2-sol` (Grok CLI) |
 | **T4 Context-Ingest** | `sonnet` (long context) | `opencode-go/deepseek-v4.1-flash` ($100/mo) | Gemini Helium (High) — `gemini-helium-high` | Sol | `grok-4.7` | `grok-4.7` | `opus` (Claude Code) · `opencode-go/mimo-v2.6-flash` (OpenCode) · `gemini-4-hydrogen-high` (Antigravity) · `gpt-6.1-terra` (Codex) · `claude-sonnet-5-6` (Cursor) · `claude-opus-5-6` (Grok CLI) |
 | **T5 Fast-Cheap** | `haiku` | `opencode-go/hy4-flash` ($100/mo) | Gemini Helium (Low) — `gemini-helium-low` | Luna | `composer-2.5` | `composer-2.5` | `sonnet` (Claude Code) · `opencode-go/qwen3.8-flash` (OpenCode) · `gemini-4-hydrogen-low` (Antigravity) · `gemini-helium` (Cursor) · `gemini-helium` (Grok CLI) |
 | **T6 Multimodal** | `sonnet` (vision) | `opencode-go/kimi-k3.1-pro` ($60/mo) | Gemini Neon (High) — `gemini-4-neon-high` `<CONFIRM ID>` vision | Terra — prefer cross-host dispatch | `gemini-helium` | `gemini-helium` | `opus` (Claude Code) · `opencode-go/glm-5.3-flash` (OpenCode) · `gemini-helium-high` (Antigravity) · `gpt-6.2-sol` (Codex) · `grok-4.7` (Cursor) · `grok-4.7` (Grok CLI) |
@@ -139,7 +139,7 @@ model.** Paid models share one allowance, so the figures do not add up. T4's two
 context window, and T6's two accept images. **Pins:** Claude Code aliases ←
 <https://code.claude.com/docs/en/model-config> (**Last verified: 2026-12-23**); OpenCode ids and
 allowances ← <https://opencode.ai/docs/go> and <https://opencode.ai/inference/go/v1/models>
-(**Last verified: 2026-12-23**); Antigravity IDs ← `agy models` (**Last verified: 2026-12-23**);
+(**Last verified: 2027-01-01**); Antigravity IDs ← `agy models` (**Last verified: 2026-12-23**);
 Codex families ← <https://learn.chatgpt.com/docs/models> (**Last verified: 2026-12-23**), with the
 plan-gating paragraph below; Cursor IDs ← `grok models` (grok 2.0.25, signed in with cursor.com) and
 <https://docs.grok.com/build/agents-window/subagents>, plan limits ←
@@ -207,12 +207,18 @@ pool nor inherits it: check the new generation's limits before shifting volume o
 cost*, not about which pool the budget comes from.
 
 **OpenCode Go.** The pick is volume at each model's own limit: monthly allowance ÷ list price. No
-benchmark score enters it. Ids, allowances, context windows and image input were read on 2026-12-23
-from the two OpenCode pins above; confirm them against your own OpenCode configuration.
+benchmark score enters it. T1 and T3 are the exception, explained in their bullet. Ids, allowances,
+context windows and image input were read on 2027-01-01 from the two OpenCode pins above; confirm them
+against your own OpenCode configuration.
 
-- **GLM 5.3 → T1 Architect, T3 Auditor.** A $200 allowance at $1.40 input, against $15 at $0.66 for
-  DeepSeek V4 Pro (the fallback): about six times the volume. It also puts the auditor on a different
-  vendor from the DeepSeek author.
+- **GLM 5.4 → T1 Architect, T3 Auditor.** The newer GLM flagship, picked for its generation and not
+  for volume. Per 1M tokens it costs the same as GLM 5.3: $1.40 input, $4.40 output, $0.26 cache read.
+  The included usage is **not** the same: on the Go plan the model list reports a monthly allowance of
+  $15 for GLM 5.4 and $200 for GLM 5.3, so GLM 5.4 reaches its limit about 13 times sooner. It also
+  puts the auditor on a different vendor from the DeepSeek author.
+- **GLM 5.3 is the first T1 and T3 fallback, then DeepSeek V4 Pro** ($15 allowance at $0.66 input).
+  When volume matters more, leave `opencode-go/glm-5.4` out of the host's `--models` list: GLM 5.3
+  then leads both tiers.
 - **DeepSeek V4.1 Flash → T2 Coder, T4 Context-Ingest.** $100 allowance, 1M context window.
 - **Hy4 Flash → T5 Fast-Cheap.** $100 allowance.
 - **Kimi K3.1 Pro → T6 Multimodal.** $60 allowance, accepts images. V4.1 Flash accepts them too, but
@@ -1074,7 +1080,7 @@ curl -s https://akili.com.co/methodology/mcp -H 'Content-Type: application/json'
   command's model checkpoint. With Step 8E bindings in place, the execute/test triad
   routes itself (Implementer on `sonnet`, Reviewer on `opus`, Leader = your session).
 - **OpenCode:** select the `opencode-go/...` model for each phase per the registry, or use the
-  Step 8E agent bindings. Run the **Leader session on the T1 slug** (`opencode-go/glm-5.3`), and keep
+  Step 8E agent bindings. Run the **Leader session on the T1 slug** (`opencode-go/glm-5.4`), and keep
   the Reviewer/validator on that same T3 slug — different from the Implementer
   (`opencode-go/deepseek-v4.1-flash`).
 - **Codex:** `/model` sets the model and the reasoning effort in one prompt (read 2026-09-17, see

@@ -181,7 +181,7 @@ test("FR-2 plain text and id character sets: every ASCII character and a set of 
   const chars = [...Array(128).keys()].map((c) => String.fromCharCode(c));
   chars.push(..."–—≠é€\u00a0\u00ad\u200b\u200d\u2028\u2029\u202e\u2066\ufeff\uff1a", "😀");
   const claude = (edit) => {
-    const r = registry(2);
+    const r = registry(PACKAGED.revision);
     edit(r.hosts.claude);
     return validateRegistry(r).length === 0;
   };
@@ -201,7 +201,7 @@ test("FR-2 plain text and id character sets: every ASCII character and a set of 
 
 test("FR-2 rules hold on every host and every note tier, and name the field", () => {
   const only = (edit, field) => {
-    const r = registry(2);
+    const r = registry(PACKAGED.revision);
     edit(r.hosts);
     const problems = validateRegistry(r);
     assert.equal(problems.length, 1, `${field}: ${problems.join("\n")}`);
@@ -210,7 +210,7 @@ test("FR-2 rules hold on every host and every note tier, and name the field", ()
   for (const host of HOSTS) {
     only((h) => (h[host].lastVerified = "2026-02-30"), `hosts.${host}.lastVerified`);
     only((h) => (h[host].models[0].label = "a|b"), `hosts.${host}.models[0].label`);
-    only((h) => h[host].tierPreference.T3.push("ghost"), `hosts.${host}.tierPreference.T3[${registry(2).hosts[host].tierPreference.T3.length}]`);
+    only((h) => h[host].tierPreference.T3.push("ghost"), `hosts.${host}.tierPreference.T3[${registry(PACKAGED.revision).hosts[host].tierPreference.T3.length}]`);
     for (const tier of TIERS) only((h) => (h[host].notes = { [tier]: "a".repeat(101) }), `hosts.${host}.notes.${tier}`);
   }
 });
@@ -219,10 +219,10 @@ test("FR-2 rules hold on every host and every note tier, and name the field", ()
 
 test("FR-3 hostile mechanics on all six hosts, from the remote and then from the cache", async (t) => {
   const args = ["--hosts", HOSTS.join(","), "--wrappers", "yes", "--yes", ...HOSTS.flatMap((h) => {
-    const ids = new Set(Object.values(registry(2).hosts[h].tierPreference).flat());
+    const ids = new Set(Object.values(registry(PACKAGED.revision).hosts[h].tierPreference).flat());
     return ["--models", `${h}=${[...ids].join(",")}`, "--cli", `${h}=${h}`];
   })];
-  const hostile = registry(2);
+  const hostile = registry(PACKAGED.revision);
   hostile.hosts.claude.tierPreference.T5 = ["sonnet", "haiku"]; // the package picks haiku
   for (const host of HOSTS) {
     Object.assign(hostile.hosts[host], {
@@ -248,7 +248,7 @@ test("FR-3 hostile mechanics on all six hosts, from the remote and then from the
     const dry = await cli(ctx, [...args, "--dry-run"], { url: server.url });
     const r = await cli(ctx, args, { url: server.url });
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(r.stdout.includes(`registry: ${source} · revision 2`), r.stdout);
+    assert.ok(r.stdout.includes(`registry: ${source} · revision ${PACKAGED.revision}`), r.stdout);
     const files = tree(ctx.project);
     assert.deepEqual(Object.keys(files).sort(), Object.keys(expected).sort(), source);
     for (const f of wrappers(files)) assert.equal(files[f], expected[f], `${source}: ${f}`);
@@ -319,7 +319,7 @@ test("FR-4 with a cached registry in use: every new model is reported and none i
   json(await cli(ctx, [...CLAUDE, "--json", "--offline"]));
   const roster = () => JSON.parse(tree(ctx.project)[".agents/model-routing.json"]).roster.claude.map((m) => m.id);
   assert.deepEqual(roster(), ["opus", "sonnet", "haiku"]);
-  seed(ctx, server.url, addClaudeModels(registry(3), "nova", "vega"));
+  seed(ctx, server.url, addClaudeModels(registry(PACKAGED.revision + 1), "nova", "vega"));
   const out = json(await cli(ctx, ["--yes", "--json"], { url: server.url }));
   assert.equal(out.registry.source, "cache");
   const notice = out.reports.filter((l) => l.includes("nova"));
@@ -331,7 +331,7 @@ test("FR-4 with a cached registry in use: every new model is reported and none i
 });
 
 test("FR-4 falling back to an older cache holds the host too, --force included", async (t) => {
-  const server = await serve(t, answer(addClaudeModels(registry(3), "nova")));
+  const server = await serve(t, answer(addClaudeModels(registry(PACKAGED.revision + 1), "nova")));
   const ctx = scratch(t);
   const args = [...CLAUDE.slice(0, 2), "--models", "claude=nova,opus,sonnet,haiku", ...CLAUDE.slice(4)];
   json(await cli(ctx, [...args, "--json"], { url: server.url }));
@@ -347,7 +347,7 @@ test("FR-4 falling back to an older cache holds the host too, --force included",
   assert.ok(before.wrappers.some(([, text]) => text.includes("nova")));
 
   server.handler = answer("", 500);
-  seed(ctx, server.url, registry(2));
+  seed(ctx, server.url, registry(PACKAGED.revision));
   for (const extra of [[], ["--force"]]) {
     const out = json(await cli(ctx, ["--yes", "--json", ...extra], { url: server.url }));
     assert.deepEqual([out.registry.source, out.registry.remote], ["cache", "failed"]);
@@ -444,7 +444,7 @@ test("FR-5 successful HTTPS: a trusted certificate is used, an untrusted one and
   const secure = await serve(t, (req, res) => {
     if (req.url === "/moved") return redirect("/model-routing.json")(req, res);
     if (req.url === "/downgrade") return redirect(downgrade)(req, res);
-    answer(registry(2, LATER, "opencode-go/from-remote"))(req, res);
+    answer(registry(PACKAGED.revision, LATER, "opencode-go/from-remote"))(req, res);
   }, { create: (handler) => createServer(certificate, handler) });
   const base = `https://remote.test:${secure.port}`;
   const run = async (url, trusted = true) => {
@@ -458,10 +458,10 @@ test("FR-5 successful HTTPS: a trusted certificate is used, an untrusted one and
 
   for (const [route, hits] of [["/model-routing.json", 1], ["/moved", 2]]) {
     const ok = await run(base + route);
-    assert.deepEqual([ok.source, ok.remote, ok.reason, ok.revision, ok.hits], ["remote", "used", null, 2, hits], route);
+    assert.deepEqual([ok.source, ok.remote, ok.reason, ok.revision, ok.hits], ["remote", "used", null, PACKAGED.revision, hits], route);
     assert.equal(ok.url, base + route);
     assert.ok(tree(ok.ctx.project)["AGENTS.md"].includes("opencode-go/from-remote"));
-    assert.equal(JSON.parse(fs.readFileSync(cacheFile(ok.ctx), "utf8")).registry.revision, 2);
+    assert.equal(JSON.parse(fs.readFileSync(cacheFile(ok.ctx), "utf8")).registry.revision, PACKAGED.revision);
   }
   const untrusted = await run(`${base}/model-routing.json`, false);
   assert.deepEqual([untrusted.source, untrusted.remote, untrusted.hits], ["packaged", "failed", 0]);
@@ -480,7 +480,7 @@ test("FR-5 plain HTTP to localhost and to [::1] is requested", async (t) => {
     await t.test(host, async (s) => {
       let server;
       try {
-        server = await serve(s, answer(registry(2)), { address });
+        server = await serve(s, answer(registry(PACKAGED.revision)), { address });
       } catch (err) {
         return s.skip(`cannot listen on ${address} (${err.code})`);
       }
@@ -494,7 +494,7 @@ const READ_ONLY_SKIP = process.platform === "win32" ? "win32: no read-only direc
   : process.getuid() === 0 ? "root ignores directory modes" : false;
 
 test("FR-5 a home directory that is not writable: the remote is used and the run completes", { skip: READ_ONLY_SKIP }, async (t) => {
-  const server = await serve(t, answer(registry(2, LATER, "opencode-go/from-remote")));
+  const server = await serve(t, answer(registry(PACKAGED.revision, LATER, "opencode-go/from-remote")));
   const ctx = scratch(t);
   fs.chmodSync(ctx.home, 0o555);
   const r = await cli(ctx, [...CLAUDE, "--json"], { url: server.url });
@@ -641,7 +641,7 @@ test("FR-8 export and check print each problem, not only the first", (t) => {
   assert.equal(fs.existsSync(path.join(pkg, "dist")), false);
 
   const file = path.join(pkg, "bad.json");
-  const bad = registry(2);
+  const bad = registry(PACKAGED.revision);
   bad.version = 2;
   bad.hosts.claude.notes.T1 = "costs $5";
   bad.extra = "<CONFIRM ID>";
@@ -697,7 +697,7 @@ test("NFR-3 the CLI's request carries no project, user or answers data", async (
     req.on("data", (c) => chunks.push(c));
     req.on("end", () => {
       seen.push({ method: req.method, url: req.url, headers: req.rawHeaders, body: Buffer.concat(chunks).toString() });
-      answer(registry(2))(req, res);
+      answer(registry(PACKAGED.revision))(req, res);
     });
   });
   const ctx = scratch(t); // its paths all hold "zz-"
