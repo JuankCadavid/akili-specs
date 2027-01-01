@@ -365,12 +365,12 @@ test("publishable: pricing is found anywhere", () => {
 // ---- packaged registry (FR-1) -----------------------------------------------
 
 // Hash of the packaged content without `revision` and `updatedAt`.
-const LOCK = { revision: 2, sha256: "847ff35feaf18d5a476aaf1a869f46e65459dff158507c63be432e34bbce9af0" };
+const LOCK = { revision: 3, sha256: "dbda780c3ff366a3b2628adf6f5928928eb58a230d2767f95a846f52d90426a4" };
 
 test("packaged registry: carries revision and updatedAt", () => {
   const registry = packagedRegistry();
-  assert.equal(registry.revision, 2);
-  assert.equal(registry.updatedAt, "2026-12-26T00:00:00Z");
+  assert.equal(registry.revision, 3);
+  assert.equal(registry.updatedAt, "2027-01-01T00:00:00Z");
 });
 
 test("packaged registry: a content change needs a new revision", () => {

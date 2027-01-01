@@ -6,9 +6,11 @@ The format is inspired by Keep a Changelog and the repository follows semantic v
 
 ## [Unreleased]
 
-### Notes
+### Changed
 
-- No unreleased changes yet.
+- **OpenCode: GLM 5.4 is the default model for T1 (planning) and T3 (review).** In the packaged registry (revision 3), `opencode-go/glm-5.4` comes first on both tiers, `opencode-go/glm-5.3` is the first fallback and `opencode-go/deepseek-v4-pro` stays after it. No other tier or host changes.
+  - **Same price, different included usage.** Both GLM models cost $1.40 input, $4.40 output and $0.26 cache read per 1M tokens. On the Go plan, the OpenCode model list reports a monthly allowance of $15 for GLM 5.4 and $200 for GLM 5.3 (read 2027-01-01), so GLM 5.4 reaches its limit sooner. To keep GLM 5.3 on both tiers, leave GLM 5.4 out of the `--models` list of `akili routing`.
+  - **Sources:** <https://opencode.ai/zen/go/v1/models> and <https://opencode.ai/docs/go>.
 
 ## [2.54.0] - 2026-12-31
 

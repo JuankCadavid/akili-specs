@@ -23,7 +23,7 @@ const TIERS = ["T1", "T2", "T3", "T4", "T5", "T6"];
 const oc = (id) => `opencode-go/${id}`;
 const MODEL_IDS = {
   claude: ["opus", "sonnet", "haiku"],
-  opencode: ["glm-5.3", "deepseek-v4-pro", "deepseek-v4.1-flash", "glm-5.3-flash", "mimo-v2.6-flash", "hy4-flash", "qwen3.8-flash", "kimi-k3.1-pro"].map(oc),
+  opencode: ["glm-5.4", "glm-5.3", "deepseek-v4-pro", "deepseek-v4.1-flash", "glm-5.3-flash", "mimo-v2.6-flash", "hy4-flash", "qwen3.8-flash", "kimi-k3.1-pro"].map(oc),
   antigravity: [
     "gemini-4-neon-high", "gemini-4-neon-xhigh",
     "gemini-helium-high", "gemini-helium-medium", "gemini-helium-low", "gemini-helium-xhigh",
@@ -38,9 +38,9 @@ const MODEL_IDS = {
 const FR3 = {
   claude: { T1: ["opus", "sonnet"], T2: ["sonnet", "haiku"], T3: ["opus", "sonnet"], T4: ["sonnet", "opus"], T5: ["haiku", "sonnet"], T6: ["sonnet", "opus"] },
   opencode: {
-    T1: ["glm-5.3", "deepseek-v4-pro"].map(oc),
+    T1: ["glm-5.4", "glm-5.3", "deepseek-v4-pro"].map(oc),
     T2: ["deepseek-v4.1-flash", "glm-5.3-flash"].map(oc),
-    T3: ["glm-5.3", "deepseek-v4-pro"].map(oc),
+    T3: ["glm-5.4", "glm-5.3", "deepseek-v4-pro"].map(oc),
     T4: ["deepseek-v4.1-flash", "mimo-v2.6-flash"].map(oc),
     T5: ["hy4-flash", "qwen3.8-flash"].map(oc),
     T6: ["kimi-k3.1-pro", "glm-5.3-flash"].map(oc),
@@ -268,7 +268,7 @@ test("FR-3 / design §5.2: models[], the whole fallback order, dates and pins; n
     const h = REGISTRY.hosts[host];
     assert.deepEqual(h.models.map((m) => m.id), MODEL_IDS[host], host);
     assert.deepEqual(h.tierPreference, FR3[host], host);
-    assert.equal(h.lastVerified, host === "grok" ? "2026-12-26" : "2026-12-23", host);
+    assert.equal(h.lastVerified, { grok: "2026-12-26", opencode: "2027-01-01" }[host] || "2026-12-23", host);
   }
   const ids = Object.values(REGISTRY.hosts).flatMap((h) => h.models.map((m) => m.id));
   assert.deepEqual(ids.filter((id) => /argon|gemini-3\.8-flash|gpt-5\.6|deepseek-v4-flash|mimo-v2\.5/.test(id)), []);
@@ -726,13 +726,13 @@ test("renderRegistryTable: no mapping -> 8 columns, packaged default cells, Fall
   const t1 = cellsOf(lines[2]);
   assert.equal(t1[0], "**T1 Architect**");
   assert.equal(t1[1], "`opus` *(alias — always latest)*");
-  assert.equal(t1[2], "`opencode-go/glm-5.3`");
+  assert.equal(t1[2], "`opencode-go/glm-5.4`");
   assert.equal(t1[3], "`gemini-4-neon-high`");
   assert.equal(t1[4], "`gpt-6.2-sol` Astra where the plan allows");
   assert.equal(t1[5], "`grok-4.7`");
   assert.equal(cellsOf(lines[7])[3], "`gemini-4-neon-high` `<CONFIRM ID>` vision");
   assert.equal(t1[6], "`grok-4.7`");
-  for (const f of ["`claude-opus-5-6` (Grok CLI)", "`sonnet` (Claude Code)", "`opencode-go/deepseek-v4-pro` (OpenCode)", "`gpt-6.1-terra` (Codex)", "`claude-opus-5-6` (Cursor)"]) assert.ok(t1[7].includes(f), f);
+  for (const f of ["`claude-opus-5-6` (Grok CLI)", "`sonnet` (Claude Code)", "`opencode-go/glm-5.3` (OpenCode)", "`gpt-6.1-terra` (Codex)", "`claude-opus-5-6` (Cursor)"]) assert.ok(t1[7].includes(f), f);
 });
 
 test("renderRegistryTable: a host with a mapping renders it; the others keep packaged defaults (C3)", () => {
@@ -754,7 +754,7 @@ test("renderWrapper Claude Code: md-yaml, aliases from the mapping, Reviewer-onl
 
 test("renderWrapper OpenCode: slugs, no Reviewer restriction, agent dir overridable", () => {
   const m = deriveFor("opencode", packagedRoster("opencode"));
-  const want = { leader: "opencode-go/glm-5.3", implementer: "opencode-go/deepseek-v4.1-flash", reviewer: "opencode-go/glm-5.3", tester: "opencode-go/deepseek-v4.1-flash" };
+  const want = { leader: "opencode-go/glm-5.4", implementer: "opencode-go/deepseek-v4.1-flash", reviewer: "opencode-go/glm-5.4", tester: "opencode-go/deepseek-v4.1-flash" };
   for (const role of ROLES) {
     assert.deepEqual(routing.renderWrapper("opencode", role, m, {}, REGISTRY), { relPath: `.opencode/agent/akili-${role}.md`, content: md(role, [`model: ${want[role]}`]) }, role);
   }
@@ -984,7 +984,7 @@ test("buildPlan stale ids: a mapping id absent from the packaged roster is repor
   opencode.T1 = { primary: "opencode-go/old-model", fallback: "—", note: "" };
   const answers = claudeAnswers({ mapping: { opencode }, roster: { claude: packagedRoster("claude"), opencode: [{ id: "opencode-go/old-model", source: "packaged" }] } });
   const p = plan(answers, s2, OCT);
-  assert.deepEqual(p.stale, ["stale? opencode-go/old-model not in packaged roster (2026-12-23)"]);
+  assert.deepEqual(p.stale, ["stale? opencode-go/old-model not in packaged roster (2027-01-01)"]);
   assert.equal(W(p, "AGENTS.md").token, "replaced");
   assert.equal(cellsOf(rowOf(W(p, "AGENTS.md").content, "T1 Architect"))[2], "`opencode-go/old-model`");
 });
@@ -1964,7 +1964,7 @@ test("FR-11: a host whose retired ids are all `source: \"user\"` is not held; no
 test("FR-10: every retired packaged id of the merged roster is reported once, unselected hosts included; user ids never", () => {
   const snap = legacyAll();
   const prev = snap.previousAnswers;
-  const line = (id) => `stale? ${id} not in packaged roster (2026-12-23)`;
+  const line = (id) => `stale? ${id} not in packaged roster (${id.startsWith("opencode-go/") ? "2027-01-01" : "2026-12-23"})`;
   const retired = {
     opencode: ["opencode-go/deepseek-v4-flash", "opencode-go/deepseek-v4-flash-vision-exp", "opencode-go/mimo-v2.5"],
     antigravity: ["gemini-4-argon-high", "gemini-3.8-flash-high", "gemini-3.8-flash-medium", "gemini-3.8-flash-low"],
